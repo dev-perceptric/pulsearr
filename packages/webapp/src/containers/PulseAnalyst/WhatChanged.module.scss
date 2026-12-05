@@ -1,0 +1,119 @@
+// PulseARR B7: the "what changed" page and homepage card. Colors come from PulseMetrics' .root.
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.callout {
+  margin-bottom: 12px;
+}
+
+.empty {
+  border: 1px dashed var(--pm-grid);
+  border-radius: 6px;
+  padding: 24px;
+  text-align: center;
+}
+
+.noteCard {
+  margin-bottom: 16px;
+  max-width: 760px;
+}
+
+.noteHead {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.cardTitle {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--pm-muted);
+
+  svg {
+    fill: currentColor;
+  }
+}
+
+.hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--pm-muted);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tileLabel {
+  color: var(--pm-muted);
+  font-size: 13px;
+}
+
+.tileValue {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tileFoot {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.change {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.good {
+  color: var(--pm-good);
+}
+
+.bad {
+  color: var(--pm-bad);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.table {
+  width: 100%;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Homepage card.
+.homeCard {
+  margin: 0 0 16px;
+}
+
+.homeText {
+  max-width: 760px;
+}

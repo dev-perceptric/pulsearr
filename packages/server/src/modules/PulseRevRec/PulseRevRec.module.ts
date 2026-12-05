@@ -45,6 +45,7 @@ import { PulseRevRecStripeSubscriber } from './subscribers/PulseRevRecStripe.sub
     PulseRevRecBootstrap,
     PulseRevRecStripeSubscriber,
   ],
-  exports: [PulseRevRecPostService],
+  // PulseARR B7: the analyst reads deferred revenue through PulseRevRecReadService.
+  exports: [PulseRevRecPostService, PulseRevRecReadService],
 })
 export class PulseRevRecModule {}

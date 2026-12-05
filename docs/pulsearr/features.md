@@ -185,6 +185,40 @@ again). `pulse-rev-rec.e2e-spec.ts` checks that revenue journals in locked month
 - Ask questions in plain English about the books and the SaaS metrics. Answers come from read-only tools. Every number comes from a query, never from the model's memory.
 - A monthly "what changed" note: why profit, burn or MRR moved, with the top three reasons.
 
+Status: built. Server in `packages/server/src/modules/PulseAnalyst`.
+
+Questions go to the AI assistant (the AI page). It now has six more read-only tools:
+
+- SaaS metrics: MRR, ARR, churn, retention, ARPU, LTV, cash, burn and runway, with the period before.
+- Customers by MRR, and finding a customer by name, email or Stripe id.
+- What changed in a month: profit, net burn and MRR against the month before, the accounts and customers that moved
+  them most, and the top three reasons. Left out for people who can't read the profit and loss report.
+- Deferred revenue by month and by customer.
+- The month-end close checklist for a month.
+- A calculator, for differences, percent changes and other math on numbers from the tools.
+
+The assistant is told that every number must come from a tool, and to use the calculator for any number a tool did not
+return. Then every number in the answer is checked against the tool results in the conversation and the numbers the
+person typed. Under each answer a line says "N numbers checked against your books", or lists the numbers that were
+not found. The check is saved with the answer.
+
+The "what changed" note is at SaaS → What changed, and the latest one is on the homepage. The numbers and the top three
+reasons are worked out by queries. Claude writes them up in plain words (under 170 words). Every number in its note is
+checked against the facts. If one is not found, Claude is asked once more with the numbers that failed. If it fails
+again, or Claude can't be reached, or AI is off, the note is written from the facts alone. The page says which. A job
+writes the note for the month that just ended on the 2nd of each month, for every company. "Write again" writes it now.
+
+- Profit: income and other income minus costs, on the company's accounting basis.
+- Net burn: cash out minus cash in for the month, from the bank and cash accounts. Moves between them cancel out.
+- MRR: at the end of the month, from B3, with its movements. Left out when Stripe isn't connected.
+
+Tests: `lib/lib.spec.ts` (the number finder and check, what changed, the calculator) and
+`packages/server/test/pulse-analyst.e2e-spec.ts` (12 cases in two months before the test company's other data: the
+facts, Claude's note kept, asked again, replaced by the plain note, the notes API, every tool, and the number check on
+an assistant answer with a stand-in model).
+
+Not checked yet: how often real Claude answers pass the number check. That needs `ANTHROPIC_API_KEY` on the server.
+
 ## Later
 
 - Recover failed payments and a cancel flow (from the old PulseARR plan).

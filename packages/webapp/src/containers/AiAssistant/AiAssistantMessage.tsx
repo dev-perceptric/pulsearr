@@ -21,6 +21,13 @@ const TOOL_LABEL_KEYS: Record<string, string> = {
   get_outstanding_receivables: 'ai_assistant.tool.receivables',
   get_cash_position: 'ai_assistant.tool.cash_position',
   get_inventory_levels: 'ai_assistant.tool.inventory',
+  // PulseARR B7: the analyst's tools.
+  calculate: 'ai_assistant.tool.calculate',
+  get_saas_metrics: 'ai_assistant.tool.saas_metrics',
+  get_customers_by_mrr: 'ai_assistant.tool.customers_by_mrr',
+  get_month_changes: 'ai_assistant.tool.month_changes',
+  get_deferred_revenue: 'ai_assistant.tool.deferred_revenue',
+  get_month_end_close: 'ai_assistant.tool.month_end_close',
 };
 
 const getToolLabel = (toolName: string): string => {
@@ -44,7 +51,10 @@ function ToolResultPreview({ toolName, output }: ToolResultPreviewProps) {
   }
   const currency = typeof data.currency === 'string' ? data.currency : null;
 
-  if (Array.isArray(data.customers)) {
+  if (
+    Array.isArray(data.customers) &&
+    'customerName' in (data.customers[0] ?? {})
+  ) {
     return (
       <div className={styles.preview}>
         <table>
@@ -203,6 +213,43 @@ function ToolCall({ part }: { part: any }) {
   );
 }
 
+interface NumberCheck {
+  checked: number;
+  unverified: string[];
+}
+
+const getNumberCheck = (message: UIMessage): NumberCheck | null => {
+  const check = (message.metadata as Record<string, any> | undefined)
+    ?.numberCheck;
+  return check && typeof check.checked === 'number' ? check : null;
+};
+
+/** PulseARR B7: every number in the answer, checked against what the tools read from the books. */
+function NumberCheckBadge({ check }: { check: NumberCheck }) {
+  if (!check.checked) return null;
+  const bad = check.unverified?.length > 0;
+  return (
+    <div
+      className={classnames(styles.numberCheck, {
+        [styles.numberCheckBad]: bad,
+      })}
+    >
+      <Icon icon={bad ? 'info-circle' : 'checkmark-16'} iconSize={12} />
+      <span>
+        {bad
+          ? intl.get('ai_assistant.numbers_unverified', {
+              numbers: check.unverified.join(', '),
+            })
+          : check.checked === 1
+            ? intl.get('ai_assistant.number_checked')
+            : intl.get('ai_assistant.numbers_checked', {
+                count: check.checked,
+              })}
+      </span>
+    </div>
+  );
+}
+
 interface AiAssistantMessageProps {
   message: UIMessage;
   conversationId?: number | null;
@@ -304,6 +351,10 @@ export function AiAssistantMessage({
 
           return null;
         })}
+
+        {showActions && getNumberCheck(message) ? (
+          <NumberCheckBadge check={getNumberCheck(message)!} />
+        ) : null}
 
         {showActions ? (
           <div className={styles.actions}>

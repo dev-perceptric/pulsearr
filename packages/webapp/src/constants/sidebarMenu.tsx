@@ -75,6 +75,13 @@ export const SidebarMenu: SidebarMenuItem[] = [
     text: 'SaaS',
     type: ISidebarMenuItemType.Group,
     children: [
+      // PulseARR change: B7 the monthly "what changed" note.
+      {
+        text: 'What changed',
+        type: ISidebarMenuItemType.Link,
+        disabled: false,
+        href: '/what-changed',
+      },
       {
         text: 'Customers by MRR',
         type: ISidebarMenuItemType.Link,

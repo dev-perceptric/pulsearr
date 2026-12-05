@@ -181,3 +181,22 @@
     max-width: 88%;
   }
 }
+
+// PulseARR B7: the number check under an answer.
+.numberCheck {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #1c7a4b;
+
+  svg {
+    fill: currentColor;
+    flex: none;
+  }
+}
+
+.numberCheckBad {
+  color: #a3540a;
+}

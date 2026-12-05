@@ -31,6 +31,11 @@ import { AI_MODEL, AiLanguageModel } from './providers/ai-model.provider';
 import { AiConversationService } from './AiConversation.service';
 import { AiToolsFactory } from './tools/ai-tools.factory';
 import { buildSystemPrompt } from './prompts/system-prompt';
+import { PulseAnalystToolsService } from '@/modules/PulseAnalyst/tools/PulseAnalystTools.service';
+import {
+  checkNumbers,
+  collectNumbers,
+} from '@/modules/PulseAnalyst/lib/numbers';
 import {
   IAiChatMessage,
   IAiToolContext,
@@ -76,6 +81,8 @@ export class AiAssistantService {
 
     @Inject(AI_MODEL)
     private readonly model: AiLanguageModel | null,
+    // PulseARR B7: the analyst's tools (SaaS metrics, what changed, deferred revenue, close, calculator).
+    private readonly analystTools: PulseAnalystToolsService,
   ) {}
 
   /**
@@ -164,12 +171,41 @@ export class AiAssistantService {
       accountingBasis,
     };
 
-    const tools = new AiToolsFactory({
-      knex,
-      ability: ability as Ability,
-      baseCurrency: toolContext.baseCurrency,
-      accountingBasis,
-    }).build();
+    const tools: ToolSet = {
+      ...new AiToolsFactory({
+        knex,
+        ability: ability as Ability,
+        baseCurrency: toolContext.baseCurrency,
+        accountingBasis,
+      }).build(),
+      ...this.analystTools.build({
+        organizationId: this.clsService.get('organizationId'),
+        userId: systemUserId,
+        canReadProfitLoss: !!ability?.can(
+          ReportsAction.READ_PROFIT_LOSS,
+          AbilitySubject.Report,
+        ),
+      }),
+    };
+
+    // PulseARR B7: every number in the answer is checked against the numbers the tools returned (and the user typed).
+    // Numbers from earlier tool results in the conversation count too. The answer's own earlier text does not.
+    const known = new Set<number>();
+    const addKnown = (data: unknown) => {
+      for (const n of collectNumbers(data)) known.add(n);
+    };
+    for (const message of uiMessages)
+      for (const part of message.parts as any[]) {
+        if (message.role === 'user' && part.type === 'text')
+          addKnown(part.text);
+        else if (
+          typeof part.type === 'string' &&
+          part.type.startsWith('tool-') &&
+          part.state === 'output-available'
+        )
+          addKnown(part.output);
+      }
+    let answerText = '';
 
     let modelMessages: ModelMessage[];
     try {
@@ -223,11 +259,14 @@ export class AiAssistantService {
         if (part.type === 'start') {
           return { createdAt: Date.now(), model: modelId };
         }
+        if (part.type === 'text-delta') answerText += part.text ?? '';
+        else if (part.type === 'tool-result') addKnown(part.output);
         if (part.type === 'finish') {
           return {
             model: modelId,
             finishReason: part.finishReason,
             usage: part.totalUsage,
+            numberCheck: checkNumbers(answerText, [...known]),
           };
         }
         return undefined;
@@ -269,6 +308,8 @@ export class AiAssistantService {
               aborted: isAborted,
               finishReason: (responseMessage.metadata as any)?.finishReason,
               usage: (responseMessage.metadata as any)?.usage,
+              // PulseARR B7: kept with the answer, so the badge shows when the conversation is opened again.
+              numberCheck: (responseMessage.metadata as any)?.numberCheck,
             },
           );
 

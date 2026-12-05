@@ -8,9 +8,16 @@ import { AiAssistantService } from './AiAssistant.service';
 import { AiConversationService } from './AiConversation.service';
 import { AiAccessGuard } from './AiAccess.guard';
 import { aiModelProvider } from './providers/ai-model.provider';
+import { PulseAnalystModule } from '@/modules/PulseAnalyst/PulseAnalyst.module';
 
 @Module({
-  imports: [TenancyModule, RolesModule, FinancialSheetCommonModule],
+  imports: [
+    TenancyModule,
+    RolesModule,
+    FinancialSheetCommonModule,
+    // PulseARR B7: the analyst's tools.
+    PulseAnalystModule,
+  ],
   controllers: [AiAssistantController, AiConversationsController],
   providers: [
     AiAssistantService,

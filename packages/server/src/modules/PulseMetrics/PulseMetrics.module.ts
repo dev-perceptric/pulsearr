@@ -42,5 +42,7 @@ import { PulseMetricsStripeSubscriber } from './subscribers/PulseMetricsStripe.s
     PulseMetricsBootstrap,
     PulseMetricsStripeSubscriber,
   ],
+  // PulseARR B7: the analyst reads the metrics.
+  exports: [PulseMetricsReadService],
 })
 export class PulseMetricsModule {}

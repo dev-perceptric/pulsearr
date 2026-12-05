@@ -1528,6 +1528,18 @@ const buildDashboardRoutes = () => [
     breadcrumb: 'Revenue waterfall',
     pageTitle: 'Revenue waterfall',
   },
+  // PulseARR change: B7 what changed (the monthly note).
+  {
+    path: '/what-changed',
+    component: lazy(() =>
+      import('@/containers/PulseAnalyst/WhatChanged').then((m) => ({
+        default: m.WhatChanged,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'What changed',
+    pageTitle: 'What changed',
+  },
   // PulseARR change: B6 month-end close.
   {
     path: '/month-end-close',
