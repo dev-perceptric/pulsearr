@@ -1,8 +1,9 @@
-// PulseARR logo (PulseARR change). Replaces the PulseARR logo wherever the app shows it.
+// PulseARR logo (PulseARR change). Replaces the Bigcapital logo wherever the app shows it.
 import React from 'react';
+import { useIsDarkMode } from '@/hooks/useDarkMode';
 
 interface PulseArrLogoProps {
-  /** Light text and mark, for dark backgrounds. */
+  /** Light text and mark, for dark backgrounds. Follows the app's dark mode when left out. */
   onDark?: boolean;
   /** Only the square mark, without the name. */
   markOnly?: boolean;
@@ -12,15 +13,17 @@ interface PulseArrLogoProps {
 }
 
 export function PulseArrLogo({
-  onDark = false,
+  onDark,
   markOnly = false,
   width,
   height = 28,
   className,
 }: PulseArrLogoProps) {
-  const ink = onDark ? '#F5F5F5' : '#0F1115';
-  const paper = onDark ? '#0F1115' : '#F5F5F5';
-  const muted = onDark ? '#A1A1A1' : '#6F6F6F';
+  const isDarkMode = useIsDarkMode();
+  const dark = onDark ?? isDarkMode;
+  const ink = dark ? '#F5F5F5' : '#0F1115';
+  const paper = dark ? '#0F1115' : '#F5F5F5';
+  const muted = dark ? '#A1A1A1' : '#6F6F6F';
   const viewWidth = markOnly ? 24 : 132;
   const viewHeight = markOnly ? 24 : 28;
   const w = width ?? Math.round((height * viewWidth) / viewHeight);
