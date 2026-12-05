@@ -29,6 +29,10 @@ Pricing, billing and revenue analytics for SaaS. Usage-based, per-seat and custo
 
 Settings live in `env/.env.prod` (copy from `env/.env.prod.example`).
 
+## Deploy
+
+Production runs on the OVH server at [app.pulsearr.com](https://app.pulsearr.com). Every push to `main` or `claude/lotus-base` builds the images and publishes them to ghcr.io; the server's autodeploy picks them up within 5 minutes. First setup and server commands: [`deploy/pulsearr-billing/README.md`](deploy/pulsearr-billing/README.md).
+
 ## Tech stack
 
 - React + TypeScript (Vite, Ant Design, Tailwind)

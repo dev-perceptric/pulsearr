@@ -1,25 +1,96 @@
+# Builds PulseARR's images and publishes them to GitHub's container registry (ghcr.io), tagged latest and the commit:
+#   pulsearr-backend          (backend, celery and celery-beat)
+#   pulsearr-frontend         (nginx: the web app, and the proxy to the backend and event ingestion)
+#   pulsearr-event-ingestion
+#   pulsearr-event-guidance
+# The OVH server runs them from /docker/pulsearr-billing (deploy/pulsearr-billing). The shared autodeploy container
+# pulls :latest every 5 minutes, like the other apps, so nothing logs in to the server from here.
+# Job "live" then waits until app.pulsearr.com/version.json shows this commit, so a push that doesn't go live turns
+# the run red. Until the server is set up (deploy/pulsearr-billing/README.md) it says so and passes.
 name: Build images
 
-# Builds every Docker image the server builds, so build errors show up here
-# before a deploy.
 on:
   push:
     branches: ["main", "claude/lotus-base"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-images
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: pulsearr-backend
+            context: backend
+            target: production
+          - image: pulsearr-frontend
+            context: frontend
+            target: production
+          - image: pulsearr-event-ingestion
+            context: go/event-ingestion
+            target: ""
+          - image: pulsearr-event-guidance
+            context: go/event-guidance
+            target: ""
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare env file
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          push: true
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:latest
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  live:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Wait for the server to run this commit
+        env:
+          APP_URL: https://app.pulsearr.com
+          SHA: ${{ github.sha }}
         run: |
-          cp env/.env.prod.example env/.env.prod
-          echo "PULSEARR_DOMAIN=app.pulsearr.com" > deploy/ovh/.env
-      - name: Build all images
-        run: |
-          docker compose --project-name pulsearr-billing \
-            -f docker-compose.prod.yaml -f deploy/ovh/docker-compose.ovh.yaml \
-            --env-file env/.env.prod --env-file deploy/ovh/.env \
-            build --progress plain
+          want=${SHA:0:12}
+          build() { curl -fsS -m 10 "$APP_URL/version.json" 2>/dev/null | sed -n 's/.*"build":"\([0-9a-f]*\)".*/\1/p'; }
+          got=$(build || true)
+          if [ -z "$got" ]; then
+            echo "app.pulsearr.com isn't running PulseARR from these images yet (deploy/pulsearr-billing/README.md). Nothing to wait for."
+            exit 0
+          fi
+          # autodeploy checks every 5 minutes, plus the pull and the restart.
+          for _ in $(seq 1 144); do
+            got=$(build || true)
+            if [ "$got" = "$want" ]; then echo "Live: $SHA"; exit 0; fi
+            echo "Waiting for $want (server has ${got:-nothing})"
+            sleep 5
+          done
+          echo "The server didn't switch to $SHA within 12 minutes (it has ${got:-nothing})." >&2
+          exit 1

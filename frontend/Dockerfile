@@ -30,5 +30,8 @@ FROM nginx:1.23-alpine AS production
 RUN rm -rf /usr/share/nginx/html/*
 COPY --from=build /frontend/src/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+# /version.json names the commit this image was built from; Build images waits for it to go live.
+ARG GIT_SHA=dev
+RUN printf '{"build":"%s"}\n' "$(echo "$GIT_SHA" | cut -c1-12)" > /usr/share/nginx/html/version.json
 
 ENTRYPOINT ["nginx", "-g", "daemon off;"]

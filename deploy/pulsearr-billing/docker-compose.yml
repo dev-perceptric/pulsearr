@@ -1,0 +1,175 @@
+# /docker/pulsearr-billing on the OVH server (149.56.19.140). PulseARR at app.pulsearr.com, routed by the shared Traefik.
+# Every image comes from ghcr.io (built by .github/workflows/build-images.yml), so nothing is built on the server.
+# The shared autodeploy container pulls :latest every 5 minutes and restarts what changed, like the other apps.
+# Secrets live in /docker/pulsearr-billing/.env on the server (made by setup.sh), never in the repo.
+# First setup and changes to this file: deploy/pulsearr-billing/README.md.
+services:
+  frontend:
+    image: ghcr.io/dev-perceptric/pulsearr-frontend:latest
+    restart: unless-stopped
+    volumes:
+      - django_static_volume:/app/backend/server/django_staticfiles
+    depends_on:
+      - backend
+      - event-ingestion
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pulsearr-billing.rule=Host(`app.pulsearr.com`)
+      - traefik.http.routers.pulsearr-billing.entrypoints=websecure
+      - traefik.http.routers.pulsearr-billing.tls=true
+      - traefik.http.routers.pulsearr-billing.tls.certresolver=letsencrypt
+      - traefik.http.services.pulsearr-billing.loadbalancer.server.port=80
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  backend:
+    image: ghcr.io/dev-perceptric/pulsearr-backend:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    command: sh -c "./scripts/start_backend.prod.sh"
+    volumes:
+      - django_static_volume:/lotus/staticfiles
+    depends_on:
+      - db
+      - redis
+      - redpanda
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  celery:
+    image: ghcr.io/dev-perceptric/pulsearr-backend:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    command: bash -c "while ! nc -q 1 db 5432 </dev/null; do sleep 5; done; celery -A lotus worker -l info"
+    depends_on:
+      - redis
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  celery-beat:
+    image: ghcr.io/dev-perceptric/pulsearr-backend:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    command: bash -c "while ! nc -q 1 db 5432 </dev/null; do sleep 5; done; celery -A lotus beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler"
+    depends_on:
+      - celery
+      - backend
+      - redis
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  event-ingestion:
+    image: ghcr.io/dev-perceptric/pulsearr-event-ingestion:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+      - redpanda
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  event-guidance:
+    image: ghcr.io/dev-perceptric/pulsearr-event-guidance:latest
+    env_file:
+      - .env
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+      - redpanda
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  db:
+    image: timescale/timescaledb:latest-pg14
+    env_file:
+      - .env
+    restart: unless-stopped
+    volumes:
+      - pgdata_prod:/var/lib/postgresql/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  redpanda:
+    image: docker.redpanda.com/vectorized/redpanda:v22.2.2
+    restart: unless-stopped
+    # --memory keeps Redpanda from reserving most of the shared server's memory.
+    command:
+      - redpanda start
+      - --smp 1
+      - --memory 1G
+      - --reserve-memory 0M
+      - --overprovisioned
+      - --node-id 0
+      - --kafka-addr PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://redpanda:29092,OUTSIDE://localhost:9092
+      - --pandaproxy-addr 0.0.0.0:8082
+      - --advertise-pandaproxy-addr localhost:8082
+    volumes:
+      - redpanda_data:/var/lib/redpanda/data
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  svix-server:
+    image: svix/svix-server:v0.74
+    env_file:
+      - .env
+    environment:
+      WAIT_FOR: "true"
+      SVIX_REDIS_DSN: redis://redis
+      SVIX_DB_DSN: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  pgdata_prod:
+  django_static_volume:
+  redpanda_data:
