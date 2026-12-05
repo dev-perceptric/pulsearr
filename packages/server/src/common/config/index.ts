@@ -26,8 +26,10 @@ import bullBoard from './bull-board';
 import clickhouse from './clickhouse';
 import twoFactor from './two-factor';
 import ai from './ai';
+import pulseStripe from './pulse-stripe';
 
 export const config = [
+  pulseStripe,
   app,
   auth,
   systemDatabase,
