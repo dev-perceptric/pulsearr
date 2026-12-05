@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Lotus API
+  title: PulseARR API
   version: 0.9.3
-  description: Lotus is an open-core pricing and billing engine. We enable API companies
+  description: PulseARR is an open-core pricing and billing engine. We enable API companies
     to automate and optimize their custom usage-based pricing for any metric.
 paths:
   /api/credits/:
@@ -3522,7 +3522,7 @@ components:
         metric_id:
           type: string
           description: The metric_id of the metric. This metric_id can be found in
-            the Lotus frontend if you haven't seen it before.
+            the PulseARR frontend if you haven't seen it before.
         metric_usage:
           type: number
           format: double
@@ -7943,7 +7943,7 @@ components:
         idempotency_id:
           type: string
           description: A unique identifier for the specific event being passed in.
-            Passing in a unique id allows Lotus to make sure no double counting occurs.
+            Passing in a unique id allows PulseARR to make sure no double counting occurs.
             We recommend using a UUID4.
         customer_id:
           type: string
@@ -15331,7 +15331,7 @@ components:
           format: uuid
           writeOnly: true
           nullable: true
-          description: The Lotus plan_id, found in the billing plan object. We will
+          description: The PulseARR plan_id, found in the billing plan object. We will
             make a best-effort attempt to find the correct plan version (matching
             preferred currencies, prioritizing custom plans), but if more than one
             plan version or no plan version matches these criteria this will return
@@ -15387,7 +15387,7 @@ components:
           type: string
           format: uuid
           writeOnly: true
-          description: The Lotus plan_id, found in the billing plan object. This field
+          description: The PulseARR plan_id, found in the billing plan object. This field
             has been deprecated in favor of version_id for the sake of being explicit.
             If used, a best effort will be made to find the correct plan version (matching
             preferred currencies, prioritizing custom plans), but if more than one

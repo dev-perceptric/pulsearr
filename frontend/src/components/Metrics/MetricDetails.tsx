@@ -68,7 +68,7 @@ const MetricDetails: FC<MetricDetailsProps> = ({ metric, onclose }) => {
       width={800}
       onCancel={onclose}
     >
-      <div className="py-4 px-8 rounded-lg bg-[#FFFFFF]  border-2 border-solid  border-[#EAEAEB]">
+      <div className="py-4 px-8 rounded-lg bg-[#17181B]  border-2 border-solid  border-[#2A2D33]">
         {metric.metric_type === "custom" ? (
           <div className="flex flex-col">
             <p>
@@ -82,7 +82,7 @@ const MetricDetails: FC<MetricDetailsProps> = ({ metric, onclose }) => {
               </div>
             </p>
             <b>Query:</b>
-            <p className="text-sm text-gray-800 font-mono whitespace-pre">
+            <p className="text-sm text-fg font-mono whitespace-pre">
               {" "}
               {formattedSQL}
             </p>

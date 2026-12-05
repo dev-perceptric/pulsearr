@@ -253,7 +253,7 @@ const IntegrationsTab: FC = () => {
           <AppCard
             connected={false}
             title="Segment"
-            description="Send Usage Events From Segment to Lotus"
+            description="Send Usage Events From Segment to PulseARR"
             icon={integrationsMap.segment.icon}
             handleClickConnect={() =>
               navigate("/settings/integrations/snowflake")

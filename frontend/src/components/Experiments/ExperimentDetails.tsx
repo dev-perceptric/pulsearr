@@ -99,17 +99,18 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
   return (
     <div>
       {revenueLineGraph !== undefined && (
-        <div className=" bg-[#F9F9F9] px-10 py-10 my-6 ">
-          <div className="text-xl text-black font-semiBold">
+        <div className=" bg-[#1C2127] px-10 py-10 my-6 ">
+          <div className="text-xl text-card-text font-semiBold">
             Revenue over time
           </div>
 
           <Line
+            theme="dark"
             data={revenueLineGraph}
             seriesField="plan_name"
             xField="date"
             yField="revenue"
-            color={["#C3986B", "#E4D5C5", "#EAECF0", "#065F46", "#171412"]}
+            color={["#4C90F0", "#8ABBFF", "#FBB360", "#72CA9B", "#A1A1A1"]}
             lineStyle={{
               lineWidth: 2,
             }}
@@ -144,8 +145,8 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
       )}
 
       {revenuePerMetric !== undefined && (
-        <div className=" bg-[#F9F9F9] px-10 py-10 my-6 ">
-          <div className="text-xl font-semiBold text-black">
+        <div className=" bg-[#1C2127] px-10 py-10 my-6 ">
+          <div className="text-xl font-semiBold text-card-text">
             Revenue by metric
           </div>
           <div className="w-full h-[1.5px] my-8 bg-card-divider" />
@@ -156,6 +157,7 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
                   {item.plan.plan_name}
                 </div>
                 <Pie
+                  theme="dark"
                   data={getPlanData(item.plan.plan_name)}
                   colorField="metric_name"
                   angleField="revenue"
@@ -169,11 +171,11 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
                     },
                   }}
                   color={[
-                    "#C3986B",
-                    "#E4D5C5",
-                    "#EAECF0",
-                    "#065F46",
-                    "#171412",
+                    "#4C90F0",
+                    "#3B4A63",
+                    "#2A2D33",
+                    "#238551",
+                    "#EDEDED",
                   ]}
                 />
               </div>
@@ -182,8 +184,8 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
         </div>
       )}
 
-      <div className=" bg-[#F9F9F9] px-10 py-10 my-6 ">
-        <div className="text-xl  font-semiBold text-black">Top Customers</div>
+      <div className=" bg-[#1C2127] px-10 py-10 my-6 ">
+        <div className="text-xl  font-semiBold text-card-text">Top Customers</div>
         <div className="w-full h-[1.5px] my-8 bg-card-divider" />
         <div className="grid grid-cols-4  gap-12 ">
           {data.top_customers_by_plan &&
@@ -201,7 +203,7 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
                       <div className="text-sm  text-card-grey">
                         {item.customer.customer_name}
                       </div>
-                      <div className=" text-black">
+                      <div className=" text-card-text">
                         {parseFloat(item.value)}
                       </div>
                     </ListItem>
@@ -224,7 +226,7 @@ const ExperimentDetails: FC<Props> = ({ data, kpi }) => {
                       <div className="text-sm  text-card-grey">
                         {item.customer.customer_name}
                       </div>{" "}
-                      <div className=" text-black">
+                      <div className=" text-card-text">
                         {parseFloat(item.value)}
                       </div>
                     </ListItem>

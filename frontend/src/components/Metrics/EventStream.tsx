@@ -99,7 +99,7 @@ function EventInstance({ instance }: { instance: EventPreviewType }) {
             <div>{prettyDate(instance.time_created)}</div>
           </div>
           <div className="flex flex-row flex-1 ">
-            <div className="w-3/4 rounded-md bg-white px-4 py-2">
+            <div className="w-3/4 rounded-md bg-card px-4 py-2">
               {instance.properties &&
                 Object.entries(instance.properties).map(([key, val]) => (
                   <div className="flex flex-row ">
@@ -175,7 +175,7 @@ export default function EventStream() {
             key={"create-plan"}
             className="hover:!bg-primary-700"
             onClick={streamBtnOnClick}
-            style={{ background: "#C3986B", borderColor: "#C3986B" }}
+            style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
           >
             <div className="flex items-center  justify-between text-white">
               <div>{streaming ? "Stop Streaming" : "Start Streaming"}</div>

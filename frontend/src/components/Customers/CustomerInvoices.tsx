@@ -35,7 +35,7 @@ const getPdfUrl = async (
   }
 };
 
-const lotusUrl = new URL("./lotusIcon.svg", import.meta.url).href;
+const pulsearrIconUrl = new URL("./pulsearrIcon.svg", import.meta.url).href;
 
 interface Props {
   invoices: components["schemas"]["CustomerDetail"]["invoices"] | undefined;
@@ -116,7 +116,7 @@ const CustomerInvoiceView: FC<Props> = ({ invoices, paymentMethod }) => {
                         ? integrationsMap.stripe.icon
                         : record.external_payment_obj_type === "braintree"
                         ? integrationsMap.braintree.icon
-                        : lotusUrl
+                        : pulsearrIconUrl
                     }
                     alt={`${record.external_payment_obj_type} icon`}
                   />
@@ -154,7 +154,7 @@ const CustomerInvoiceView: FC<Props> = ({ invoices, paymentMethod }) => {
                   src={
                     record.crm_provider === "salesforce"
                       ? integrationsMap.salesforce.icon
-                      : lotusUrl
+                      : pulsearrIconUrl
                   }
                   alt={`${record.crm_provider} icon`}
                 />

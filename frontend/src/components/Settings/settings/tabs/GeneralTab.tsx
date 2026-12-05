@@ -21,7 +21,11 @@ import { toast } from "react-toastify";
 import { PlusOutlined } from "@ant-design/icons";
 import { Organization, PricingUnits } from "../../../../api/api";
 import { CurrencyType } from "../../../../types/pricing-unit-type";
-import { TaxProviderType, TaxProviders } from "../../../../types/account-type";
+import {
+  TaxProviderType,
+  TaxProviders,
+  taxProviderLabel,
+} from "../../../../types/account-type";
 import LoadingSpinner from "../../../LoadingSpinner";
 import useGlobalStore from "../../../../stores/useGlobalstore";
 import { QueryErrors } from "../../../../types/error-response-types";
@@ -281,7 +285,7 @@ const GeneralTab: FC = () => {
           <p className="text-[16px]">
             <b>Tax Providers:</b>{" "}
             {organizationTaxProviders.map((provider) => (
-              <Tag key={provider}>{provider}</Tag>
+              <Tag key={provider}>{taxProviderLabel(provider)}</Tag>
             ))}
           </p>
 
@@ -464,7 +468,7 @@ const GeneralTab: FC = () => {
                   { value: null, label: "-" },
                   ...TaxProviders.filter(
                     (provider) => provider !== taxProvider2
-                  ).map((provider) => ({ value: provider, label: provider })),
+                  ).map((provider) => ({ value: provider, label: taxProviderLabel(provider) })),
                 ]}
                 defaultValue={taxProvider1}
                 onChange={(value) => setTaxProvider1(value)}
@@ -476,7 +480,7 @@ const GeneralTab: FC = () => {
                   { value: null, label: "-" },
                   ...TaxProviders.filter(
                     (provider) => provider !== taxProvider1
-                  ).map((provider) => ({ value: provider, label: provider })),
+                  ).map((provider) => ({ value: provider, label: taxProviderLabel(provider) })),
                 ]}
                 defaultValue={taxProvider2}
                 onChange={(value) => setTaxProvider2(value)}
@@ -514,7 +518,7 @@ const GeneralTab: FC = () => {
               size="small"
               key="create-plan"
               className="hover:!bg-primary-700 mt-4 float-right py-4"
-              style={{ background: "#C3986B", borderColor: "#C3986B" }}
+              style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
             >
               <div className="flex items-center  justify-between text-white">
                 <div>

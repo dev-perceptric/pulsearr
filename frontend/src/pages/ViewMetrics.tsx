@@ -97,7 +97,7 @@ const ViewMetrics: FC = () => {
           key={"create-plan"}
           onClick={createMetricButton}
           className="hover:!bg-primary-700"
-          style={{ background: "#C3986B", borderColor: "#C3986B" }}
+          style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
         >
           <div className="flex items-center  justify-between text-white">
             <div>
@@ -110,7 +110,7 @@ const ViewMetrics: FC = () => {
     >
       <div className="flex flex-col space-y-4 ">
         {isLoading || data === undefined ? (
-          <div className="flex align-center justify-center min-h-[100px] bg-white">
+          <div className="flex align-center justify-center min-h-[100px] bg-card">
             <LoadingSpinner />{" "}
           </div>
         ) : (

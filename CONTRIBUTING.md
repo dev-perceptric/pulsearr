@@ -1,10 +1,9 @@
-There are many ways to contribute to Lotus.
+There are many ways to contribute to PulseARR.
 
 # Creating a PR
 
 Just create a new pull request if you want to make an update.
 
-For now, please request Mikael (mikael@uselotus.io) to do the QA. Email him if you have any questions as well.
 
 # Issues
 

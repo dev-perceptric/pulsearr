@@ -15,7 +15,7 @@ import quickStartCheck from "./helpers/quickStartCheck";
 import { components } from "./gen-types";
 
 // telemetry for cloud version only
-if ((import.meta as any).env.VITE_API_URL === "https://api.uselotus.io/") {
+if ((import.meta as any).env.VITE_API_URL === "https://api.pulsearr.com/") {
   posthog.init((import.meta as any).env.VITE_POSTHOG_KEY, {
     api_host: "https://app.posthog.com",
   });

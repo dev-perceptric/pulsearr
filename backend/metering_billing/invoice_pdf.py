@@ -48,11 +48,14 @@ TTFSearchPath.append(str(BASE_DIR))
 
 LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")
 
-pdfmetrics.registerFont(TTFont("Alliance", "alliance.ttf"))
-pdfmetrics.registerFont(TTFont("Alliance Bold", "alliance-bold.ttf"))
+_FONT_DIR = os.path.dirname(os.path.abspath(__file__))
+pdfmetrics.registerFont(TTFont("Geist", os.path.join(_FONT_DIR, "geist-regular.ttf")))
+pdfmetrics.registerFont(
+    TTFont("Geist SemiBold", os.path.join(_FONT_DIR, "geist-semibold.ttf"))
+)
 
-FONT_FAMILY = "Alliance"
-FONT_FAMILY_BOLD = "Alliance Bold"
+FONT_FAMILY = "Geist"
+FONT_FAMILY_BOLD = "Geist SemiBold"
 
 
 # generate a PDF invoice based on customers

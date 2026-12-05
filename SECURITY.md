@@ -6,6 +6,5 @@ The latest version is always recommended.
 
 ## Reporting a Vulnerability
 
-Report vulnerabilities by emailing founders@uselotus.io
+Report vulnerabilities by emailing security@pulsearr.com
 
-We offer a bounty for significant vulnerability bugs.

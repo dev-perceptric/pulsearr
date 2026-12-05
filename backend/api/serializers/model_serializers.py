@@ -1623,7 +1623,7 @@ class EventSerializer(TimezoneFieldMixin, serializers.ModelSerializer):
     )
     idempotency_id = serializers.CharField(
         required=True,
-        help_text="A unique identifier for the specific event being passed in. Passing in a unique id allows Lotus to make sure no double counting occurs. We recommend using a UUID4.",
+        help_text="A unique identifier for the specific event being passed in. Passing in a unique id allows PulseARR to make sure no double counting occurs. We recommend using a UUID4.",
     )
 
 
@@ -1671,7 +1671,7 @@ class SubscriptionRecordCreateSerializerOld(
         queryset=Plan.objects.all(),
         write_only=True,
         required=False,
-        help_text="The Lotus plan_id, found in the billing plan object. This field has been deprecated in favor of version_id for the sake of being explicit. If used, a best effort will be made to find the correct plan version (matching preferred currencies, prioritizing custom plans), but if more than one plan versions matches this criteria this will return an error.",
+        help_text="The PulseARR plan_id, found in the billing plan object. This field has been deprecated in favor of version_id for the sake of being explicit. If used, a best effort will be made to find the correct plan version (matching preferred currencies, prioritizing custom plans), but if more than one plan versions matches this criteria this will return an error.",
     )
 
     def validate(self, data):
@@ -1779,7 +1779,7 @@ class SubscriptionRecordCreateSerializer(
         queryset=PlanVersion.plan_versions.all(),
         write_only=True,
         allow_null=True,
-        help_text="The Lotus version_id, found in the billing plan object. For maximum specificity, you can use this to control exactly what plan version becomes part of the subscription.",
+        help_text="The PulseARR version_id, found in the billing plan object. For maximum specificity, you can use this to control exactly what plan version becomes part of the subscription.",
         required=False,
     )
     plan_id = SlugRelatedFieldWithOrganization(
@@ -1789,7 +1789,7 @@ class SubscriptionRecordCreateSerializer(
         write_only=True,
         required=False,
         allow_null=True,
-        help_text="The Lotus plan_id, found in the billing plan object. We will make a best-effort attempt to find the correct plan version (matching preferred currencies, prioritizing custom plans), but if more than one plan version or no plan version matches these criteria this will return an error.",
+        help_text="The PulseARR plan_id, found in the billing plan object. We will make a best-effort attempt to find the correct plan version (matching preferred currencies, prioritizing custom plans), but if more than one plan version or no plan version matches these criteria this will return an error.",
     )
     component_fixed_charges_initial_units = ComponentsFixedChargeInitialValueSerializer(
         many=True,

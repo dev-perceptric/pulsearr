@@ -158,7 +158,7 @@ if DEBUG or SELF_HOSTED:
     ALLOWED_HOSTS = ["*"]
 else:
     ALLOWED_HOSTS = [
-        "*uselotus.io",
+        ".pulsearr.com",
     ]
 
 
@@ -202,7 +202,7 @@ ANYMAIL = {
 
 if not SELF_HOSTED:
     EMAIL_BACKEND = "anymail.backends.mailgun.EmailBackend"
-    APP_URL = "https://app.uselotus.io"
+    APP_URL = "https://app.pulsearr.com"
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
     APP_URL = "http://localhost:8000"
@@ -212,7 +212,7 @@ EMAIL_DOMAIN = os.environ.get("MAILGUN_DOMAIN")
 EMAIL_USERNAME = "noreply"
 DEFAULT_FROM_EMAIL = f"{EMAIL_USERNAME}@{EMAIL_DOMAIN}"
 # ditto (default from-email for Django errors)
-SERVER_EMAIL = "you@uselotus.io"
+SERVER_EMAIL = f"server@{EMAIL_DOMAIN}"
 
 if PROFILER_ENABLED:
     INSTALLED_APPS.append("silk")
@@ -592,9 +592,9 @@ DRF_STANDARDIZED_ERRORS = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Lotus API",
+    "TITLE": "PulseARR API",
     "DESCRIPTION": (
-        "Lotus is an open-core pricing and billing engine. We enable API companies to"
+        "PulseARR is a pricing and billing engine. We enable SaaS and API companies to"
         " automate and optimize their custom usage-based pricing for any metric."
     ),
     "VERSION": "0.9.3",
@@ -667,7 +667,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 #     CORS_ALLOW_ALL_ORIGINS = True
 # else:
 #     CORS_ALLOWED_ORIGIN_REGEXES = [
-#         r"^https://\w+\.uselotus\.io$",
+#         r"^https://\w+\.pulsearr\.com$",
 #     ]
 CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
@@ -690,7 +690,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_HTTPONLY = True
-CSRF_TRUSTED_ORIGINS = ["https://*.uselotus.io"]
+CSRF_TRUSTED_ORIGINS = ["https://*.pulsearr.com"]
 
 
 # Vite generates files with 8 hash digits

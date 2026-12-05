@@ -1,0 +1,77 @@
+/*
+ * PulseARR design tokens.
+ * Dark, mostly monochrome look: near-black page, thin see-through borders,
+ * Geist type, small square-ish corners, one blue accent, green/red status tags.
+ * Values taken from the bigcapital.app style (colors, type scale, radii).
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --pa-bg: #0f1115;          /* page */
+  --pa-surface: #17181b;     /* cards, sidebar, panels */
+  --pa-surface-2: #1c2127;   /* table headers, inputs, raised rows */
+  --pa-surface-3: #252a31;   /* hover */
+  --pa-surface-4: #2f343c;   /* pressed, selected */
+
+  /* Borders */
+  --pa-border: rgba(255, 255, 255, 0.1);
+  --pa-border-strong: rgba(255, 255, 255, 0.15);
+  --pa-border-solid: #2a2d33;
+
+  /* Text */
+  --pa-fg: #f5f5f5;          /* main text, headings */
+  --pa-fg-2: #ededed;        /* body */
+  --pa-muted: #a1a1a1;       /* secondary text, labels */
+  --pa-subtle: #6f6f6f;      /* hints, disabled */
+
+  /* Accent (about 3% of a screen) */
+  --pa-accent: #4c90f0;
+  --pa-accent-hover: #8abbff;
+  --pa-accent-soft: rgba(76, 144, 240, 0.15);
+
+  /* Primary button: white on dark */
+  --pa-btn-bg: #f5f5f5;
+  --pa-btn-fg: #0f1115;
+  --pa-btn-hover: #ffffff;
+
+  /* Status */
+  --pa-success: #72ca9b;
+  --pa-success-soft: rgba(35, 133, 81, 0.2);
+  --pa-danger: #fa999c;
+  --pa-danger-soft: rgba(205, 66, 70, 0.2);
+  --pa-warning: #fbb360;
+  --pa-warning-soft: rgba(200, 118, 25, 0.2);
+
+  /* Charts (canvas needs real colors, keep in sync with chartColors.ts) */
+  --pa-chart-1: #4c90f0;
+  --pa-chart-2: #8abbff;
+  --pa-chart-3: #72ca9b;
+  --pa-chart-4: #fbb360;
+  --pa-chart-5: #a1a1a1;
+
+  /* Type */
+  --pa-font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pa-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --pa-text-xs: 0.75rem;
+  --pa-text-sm: 0.875rem;
+  --pa-text-base: 1rem;
+  --pa-text-2xl: 1.5rem;
+  --pa-text-3xl: 1.875rem;
+  --pa-text-4xl: 2.25rem;
+  --pa-text-5xl: 3rem;
+  --pa-tracking-tight: -0.01em;
+  --pa-tracking-tighter: -0.5px;
+
+  /* Corners */
+  --pa-radius-sm: 0.25rem;
+  --pa-radius-md: 0.375rem;
+  --pa-radius-lg: 0.5rem;
+  --pa-radius-xl: 0.75rem;
+
+  /* Floating layers only (menus, modals) */
+  --pa-shadow-float: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}

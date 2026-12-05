@@ -285,7 +285,7 @@ export function PlanSummary({
                       <span key={index} className="flex gap-2 justify-between">
                         <span className="flex gap-2 items-center">
                           <Badge.Dot fill={tag.tag_hex} />
-                          <span className="text-black">{tag.tag_name}</span>
+                          <span className="text-card-text">{tag.tag_name}</span>
                         </span>
                         {tag.from === "plans" && (
                           <CheckCircleOutlined className="!text-gold" />
@@ -303,7 +303,7 @@ export function PlanSummary({
                 >
                   <input
                     type="text"
-                    className="text-black outline-none"
+                    className="text-card-text outline-none"
                     placeholder="Custom tag..."
                     ref={inputRef}
                   />
@@ -463,7 +463,7 @@ export function PlanInfo({ version, plan, activeKey }: PlanInfoProps) {
                   ? " Customers"
                   : " Customer"}
                 {isTargetCustomersVisible && (
-                  <div className="absolute top-full left-0 bg-white py-2 px-4 rounded-lg shadow-md text-card-text">
+                  <div className="absolute top-full left-0 bg-card py-2 px-4 rounded-lg shadow-md text-card-text">
                     {version.target_customers.map((customer) => (
                       <div className="flex items-center gap-2">
                         {customer.customer_name}
@@ -965,7 +965,7 @@ const PlanComponents: FC<PlanComponentsProps> = ({
                   value={alertThreshold}
                 />
                 {isInvalid && (
-                  <div className="text-red-800">Please enter a number</div>
+                  <div className="text-danger">Please enter a number</div>
                 )}
               </div>
             </Modal>

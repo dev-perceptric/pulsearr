@@ -316,7 +316,7 @@ const AddOnComponents: FC<AddOnsComponentsProps> = ({
                   value={alertThreshold}
                 />
                 {isInvalid && (
-                  <div className="text-red-800">Please enter a number</div>
+                  <div className="text-danger">Please enter a number</div>
                 )}
               </div>
             </Modal>

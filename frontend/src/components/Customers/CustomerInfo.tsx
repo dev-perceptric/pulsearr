@@ -217,17 +217,17 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
     color: (type) => {
       switch (type.metric) {
         case "cost":
-          return "#E4D5C5";
+          return "#3B4A63";
         case "Revenue":
-          return "#C3986B";
+          return "#4C90F0";
         case "type3":
-          return "#D9D9D9";
+          return "#3A3F46";
         case "type4":
-          return "#171412";
+          return "#EDEDED";
         case "type5":
-          return "#547AA5";
+          return "#8ABBFF";
         default:
-          return "#E4D5C5"; // fallback color
+          return "#3B4A63"; // fallback color
       }
     },
   };
@@ -367,7 +367,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
                           <select
                             name="Country"
                             id="country"
-                            className=" w-1/2 bg-white border border-black rounded-sm p-2"
+                            className=" w-1/2 bg-card border border-black rounded-sm p-2"
                             defaultValue={country}
                             onChange={(e) => setCountry(e.target.value)}
                           >
@@ -430,7 +430,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
                     ) : (
                       <div className="min-w-[100px]">
                         <select
-                          className="w-full bg-white border border-black p-4"
+                          className="w-full bg-card border border-black p-4"
                           name="timezone"
                           id="timezone"
                           onChange={(e) =>
@@ -491,7 +491,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
                   ) : (
                     <div className="min-w-[100px]">
                       <select
-                        className="w-full bg-white border border-black p-4"
+                        className="w-full bg-card border border-black p-4"
                         name="currency"
                         id="currency"
                         defaultValue={data.default_currency.code}
@@ -664,7 +664,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
                   <div
                     className={`Inter ${
                       cost_data.profit_margin * 100 > 0
-                        ? "text-emerald-800"
+                        ? "text-success"
                         : "text-rose-700"
                     }`}
                   >
@@ -678,7 +678,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
                   <div
                     className={`Inter ${
                       cost_data.markup * 100 > 0
-                        ? "text-emerald-800"
+                        ? "text-success"
                         : "text-rose-700"
                     }`}
                   >
@@ -711,7 +711,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
                 <div className="flex gap-4 items-center">
                   <div>
                     <Badge className="bg-transparent">
-                      <Badge.Dot className="text-[#E4D5C5]" />
+                      <Badge.Dot className="text-[#3B4A63]" />
                       <Badge.Content>Cost</Badge.Content>
                     </Badge>
                   </div>
@@ -736,7 +736,7 @@ const CustomerInfoView: FC<CustomerInfoViewProps> = ({
           </CustomerCard.Heading>
           <CustomerCard.Container className=" mt-8">
             <CustomerCard.Block>
-              <Column {...config} />
+              <Column theme="dark" {...config} />
             </CustomerCard.Block>
           </CustomerCard.Container>
         </CustomerCard>

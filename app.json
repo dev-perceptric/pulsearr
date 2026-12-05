@@ -1,9 +1,9 @@
 {
-  "name": "Lotus",
+  "name": "PulseARR",
   "description": "Open Source Metering, Billing and Pricing",
-  "website": "https://www.uselotus.io",
-  "repository": "https://github.com/uselotus/lotus",
-  "logo": "https://uploads-ssl.webflow.com/62e1ba3ad04d5942990d1f50/62e1bb93f43aa65fce59c887_Lotus-Brandmark-Logo-RGB-Black-Large%20(1).svg",
+  "website": "https://pulsearr.com",
+  "repository": "https://github.com/dev-perceptric/pulsearr",
+  "logo": "https://raw.githubusercontent.com/dev-perceptric/pulsearr/main/design_resources/pulsearr-logo-light.png",
   "success_url": "/admin",
   "addons":[
     {

@@ -30,7 +30,7 @@ class UserService:
     def send_reset_password_email(self, reset_url, to):
         subject = "Reset Your Password"
         body = f"Use this link to reset your password: {reset_url}"
-        from_email = f"Lotus <{DEFAULT_FROM_EMAIL}>"
+        from_email = f"PulseARR <{DEFAULT_FROM_EMAIL}>"
         html = """
             <p>Please <a href={url}>reset your password</a></p>""".format(
             url=reset_url

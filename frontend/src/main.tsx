@@ -9,6 +9,17 @@ import "./custom.less";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConfigProvider } from "antd";
 import enUS from "antd/lib/locale/en_US";
+import { G2 } from "@ant-design/plots";
+import { chartColors } from "./styles/chartColors";
+
+// Charts use the built-in dark theme on a see-through background, so they
+// sit on PulseARR cards without a separate black box.
+G2.registerTheme("dark", {
+  ...G2.getTheme("dark"),
+  background: "transparent",
+  colors10: chartColors,
+  defaultColor: chartColors[0],
+});
 
 const queryClient = new QueryClient({
   defaultOptions: {

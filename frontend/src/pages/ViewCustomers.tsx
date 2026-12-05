@@ -90,7 +90,7 @@ const ViewCustomers: FC = () => {
           key="create-plan"
           disabled={(import.meta as any).env.VITE_IS_DEMO === "true"}
           className="hover:!bg-primary-700"
-          style={{ background: "#C3986B", borderColor: "#C3986B" }}
+          style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
         >
           <div className="flex items-center  justify-between text-white">
             <div>

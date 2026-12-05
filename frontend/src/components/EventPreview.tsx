@@ -100,12 +100,12 @@ const EventPreview: FC = () => {
           <div className="separator mb-5 mt-5" />
         </div>
       ) : (
-        <div className="w-full rounded border border-[#1d1d1f]">
+        <div className="w-full rounded border border-[#EDEDED]">
           <Collapse
             expandIconPosition="end"
             bordered={false}
             className="hover:bg-background"
-            style={{ background: "#ffffff" }}
+            style={{ background: "#17181B" }}
           >
             {!data && !!cursor.length && (
               <div className="loadMoreSpinner">

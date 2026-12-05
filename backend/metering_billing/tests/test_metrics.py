@@ -276,7 +276,7 @@ class TestArchiveMetric:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert (
             response.data["type"]
-            == "https://docs.uselotus.io/errors/error-responses#validation-error"
+            == "https://docs.pulsearr.com/errors/error-responses#validation-error"
         )
         billing_plan.deleted = now_utc()
         billing_plan.save()

@@ -258,7 +258,7 @@ function CreateAddOns() {
         style={{
           borderRadius: "0.5rem",
           borderWidth: "2px",
-          borderColor: "#EAEAEB",
+          borderColor: "#2A2D33",
           borderStyle: "solid",
         }}
         extra={[
@@ -294,7 +294,7 @@ function CreateAddOns() {
       extra={[
         <Button
           key="create"
-          style={{ background: "#C3986B", borderColor: "#C3986B" }}
+          style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
           onClick={() => form.submit()}
           size="large"
           type="primary"
@@ -314,11 +314,11 @@ function CreateAddOns() {
             className="mt-[32px]"
             key="create-custom-plan"
             style={{
-              background: "#F5F5F5",
-              borderColor: "#F5F5F5",
+              background: "#1C2127",
+              borderColor: "#1C2127",
             }}
           >
-            <div className="flex items-center justify-between text-black">
+            <div className="flex items-center justify-between text-card-text">
               <div>&larr; Go back</div>
             </div>
           </Button>
@@ -341,7 +341,7 @@ function CreateAddOns() {
               style={{
                 borderRadius: "0.5rem",
                 borderWidth: "2px",
-                borderColor: "#EAEAEB",
+                borderColor: "#2A2D33",
                 borderStyle: "solid",
               }}
               className="col-span-1"
@@ -481,7 +481,7 @@ function CreateAddOns() {
                   style={{
                     borderRadius: "0.5rem",
                     borderWidth: "2px",
-                    borderColor: "#EAEAEB",
+                    borderColor: "#2A2D33",
                     borderStyle: "solid",
                   }}
                 >
@@ -503,8 +503,8 @@ function CreateAddOns() {
                       type="primary"
                       className="hover:!bg-primary-700 mt-4"
                       style={{
-                        background: "#C3986B",
-                        borderColor: "#C3986B",
+                        background: "#4C90F0",
+                        borderColor: "#4C90F0",
                       }}
                       onClick={() => setShowRecurringCharges(true)}
                     >
@@ -524,7 +524,7 @@ function CreateAddOns() {
                 style={{
                   borderRadius: "0.5rem",
                   borderWidth: "2px",
-                  borderColor: "#EAEAEB",
+                  borderColor: "#2A2D33",
                   borderStyle: "solid",
                 }}
                 extra={[

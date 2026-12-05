@@ -4,7 +4,7 @@
 }
 
 .movementButton[disabled] {
-  color: #666666;
+  color: #8F8F8F;
   cursor: not-allowed;
 }
 

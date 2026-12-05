@@ -18,8 +18,8 @@ function SelectLabel({
   return <label
     className={
       !className
-        ? "block text-sm font-medium text-gray-700"
-        : ["block text-sm font-medium text-gray-700", className].join(" ")
+        ? "block text-sm font-medium text-fg-2"
+        : ["block text-sm font-medium text-fg-2", className].join(" ")
     }
   >
     {children}
@@ -30,9 +30,9 @@ const SelectElement = forwardRef<SelectRef, PropsWithChildren<SelectProps>>(
     <select
       className={
         !className
-          ? "mt-1 block w-2/5 rounded-md border-black border bg-white p-6 text-base  focus:outline-none  sm:text-sm"
+          ? "mt-1 block w-2/5 rounded-md border-black border bg-card p-6 text-base  focus:outline-none  sm:text-sm"
           : [
-              "mt-1 block w-2/5 rounded-md border-white bg-white p-6 text-base  focus:outline-none  sm:text-sm",
+              "mt-1 block w-2/5 rounded-md border-white bg-card p-6 text-base  focus:outline-none  sm:text-sm",
               className,
             ].join(" ")
       }

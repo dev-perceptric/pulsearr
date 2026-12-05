@@ -12,9 +12,9 @@ export const Paper = (props: Props) => {
       {...props}
       className={[
         "py-4 px-8 rounded-lg",
-        props.color === "white" ? "bg-[#FFFFFF]" : "bg-[#FAFAFA]",
+        props.color === "white" ? "bg-[#17181B]" : "bg-[#1C2127]",
         className,
-        props.border ? "border-2 border-solid border-[#EAEAEB]" : "",
+        props.border ? "border-2 border-solid border-[#2A2D33]" : "",
       ].join(" ")}
     />
   );

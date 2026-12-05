@@ -272,11 +272,11 @@ const ExperimentResults: FC = () => {
             size="large"
             key="create-custom-plan"
             style={{
-              background: "#F5F5F5",
-              borderColor: "#F5F5F5",
+              background: "#1C2127",
+              borderColor: "#1C2127",
             }}
           >
-            <div className="flex items-center justify-between text-black">
+            <div className="flex items-center justify-between text-card-text">
               <div>&larr; Go back</div>
             </div>
           </Button>
@@ -295,11 +295,11 @@ const ExperimentResults: FC = () => {
                 return (
                   <div
                     key={index}
-                    className=" rounded border-[#EAEAEB] px-10  bg-[#F9F9F9] flex-grow"
+                    className=" rounded border-[#2A2D33] px-10  bg-[#1C2127] flex-grow"
                   >
                     <div className=" mt-8">
                       <div className="">
-                        <h2 className="font-semiBold text-xl text-black">
+                        <h2 className="font-semiBold text-xl text-card-text">
                           {summary.plan.plan_name}
                         </h2>
                       </div>
@@ -337,7 +337,7 @@ const ExperimentResults: FC = () => {
           </div>
 
           <div className="mt-14 justify-between flex flex-row">
-            <div className="text-base font-semiBold  text-black">Results</div>
+            <div className="text-base font-semiBold  text-card-text">Results</div>
             <Select
               onChange={(e) => {
                 setSelectedKPI(e);

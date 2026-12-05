@@ -29,7 +29,7 @@ const CodeExample = ({ complete }: { complete: boolean }) => {
       label: "Curl",
       language: "bash",
       code: `curl --request POST \
-      --url https://api.uselotus.io/api/track/ \
+      --url https://api.pulsearr.com/api/track/ \
       --header 'X-API-KEY: AUTH_VALUE' \
       --header 'Content-Type: application/json' \
       --data '{
@@ -43,35 +43,6 @@ const CodeExample = ({ complete }: { complete: boolean }) => {
         },
       ]
     }'`,
-    },
-    pythonSDK: {
-      label: "Python SDK",
-      language: "python",
-      code: `lotus.track_event(
-        customer_id='customer123',
-        event_name='api_call',
-        properties={
-            'region': 'US',
-            'mb_used': 150
-          },
-        idempotency_id='c9799bf9-e5c9-4007-8d10-0663d045d23c',
-        time_created="2023-01-01T21:58:14.193Z"
-      )`,
-    },
-    typescriptSDK: {
-      label: "TypeScript SDK",
-      language: "typescript",
-      code: `lotus.trackEvent({
-        batch: [
-          {
-            event_name: "test", // required
-            time_created: new Date(), // optional, if not provided current time will be taken
-            customer_id: "cust_5894767364aa4e64", // required
-            properties: { test: "test", numeric_quantity: 3.1415 }, //optional, pass in any additional properties you want to aggregate or measure
-            idempotency_id: "c2c5eb5d-de4b-44e0", //optional if not provided Randomly generated ID will be taken
-          },
-        ],
-      });`,
     },
   };
 
@@ -92,7 +63,7 @@ const CodeExample = ({ complete }: { complete: boolean }) => {
   };
 
   return (
-    <div className="p-4 pt-0 bg-[#F5F5F5] w-full">
+    <div className="p-4 pt-0 bg-[#1C2127] w-full">
       <div className="flex space-x-4 mb-12">
         {Object.keys(codeExamples).map((key) => (
           <button
@@ -110,7 +81,7 @@ const CodeExample = ({ complete }: { complete: boolean }) => {
       </div>
       <div
         className={`relative rounded-md border p-4  ${
-          complete ? "bg-[#E3FFF1]" : "bg-slate-100"
+          complete ? "bg-[#16301F]" : "bg-surface-3"
         }`}
       >
         <SyntaxHighlighter
@@ -176,10 +147,10 @@ const quickStartItem = ({
           onKeyDown={() => null}
           role="button"
           tabIndex={0}
-          className={`relative group text-black  duration-200 rounded-md border pl-2 pr-6 py-2 h-[5.5rem] w-full flex items-center justify-between overflow-hidden mb-3 cursor-pointer ${
-            complete ? "bg-[#E3FFF1]" : "bg-[#F5F5F5] "
+          className={`relative group text-card-text  duration-200 rounded-md border pl-2 pr-6 py-2 h-[5.5rem] w-full flex items-center justify-between overflow-hidden mb-3 cursor-pointer ${
+            complete ? "bg-[#16301F]" : "bg-[#1C2127] "
           }
-            ${highlighted && " border-2 border-b-8 border-[#BF9F79] "}
+            ${highlighted && " border-2 border-b-8 border-[#4C90F0] "}
           `}
         >
           <div className="flex flex-row items-center mr-4 ml-4">
@@ -208,10 +179,10 @@ const quickStartItem = ({
         onKeyDown={() => null}
         role="button"
         tabIndex={0}
-        className={`relative group text-black duration-150 rounded-md border pl-2 pr-6 py-2 h-[5.5rem] w-full flex items-center justify-between overflow-hidden mb-3 ${
-          complete ? "bg-[#E3FFF1]" : "bg-[#F5F5F5] "
+        className={`relative group text-card-text duration-150 rounded-md border pl-2 pr-6 py-2 h-[5.5rem] w-full flex items-center justify-between overflow-hidden mb-3 ${
+          complete ? "bg-[#16301F]" : "bg-[#1C2127] "
         }
-        ${highlighted && " border-2 border-b-8 border-[#BF9F79] "}
+        ${highlighted && " border-2 border-b-8 border-[#4C90F0] "}
 
       `}
       >
@@ -350,25 +321,6 @@ const QuickstartPage: FC = () => {
             time: "2 min",
             link: demoLink(`/settings/integrations`),
             highlighted: currentItem === 4,
-          })}
-          {quickStartItem({
-            text: "6. Join Lotus Slack",
-            subText:
-              "Ask any specific or general questions in our community Slack!",
-            complete: false,
-            icon: "ri-slack-line",
-            time: "1 min",
-            userAction: "slack_cta_clicked",
-            link: "https://join.slack.com/t/lotus-community/shared_invite/zt-1fufuktbp-ignnw768aZgdFNlcvAOSrw",
-          })}
-          {quickStartItem({
-            text: "7. Star Lotus on GitHub",
-            subText: "Want to show some open-source love? Give us a star! :)",
-            complete: false,
-            icon: "ri-star-line",
-            time: "1 min",
-            userAction: "star_cta_clicked",
-            link: "https://github.com/uselotus/lotus",
           })}
         </div>
       </div>

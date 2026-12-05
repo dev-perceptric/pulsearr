@@ -236,7 +236,7 @@ const CustomerTable: FC<Props> = ({ customerArray, totals }) => {
         onChange={(e) => setSearchQuery(e.target.value)}
         placeholder="Search Customer"
       />
-      <div className="border-2 border-solid rounded border-[#EAEAEB]">
+      <div className="border-2 border-solid rounded border-[#2A2D33]">
         <ProTable
           columns={columns}
           dataSource={getFilteredTableData(tableData)}

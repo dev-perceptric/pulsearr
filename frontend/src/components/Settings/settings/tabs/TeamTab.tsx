@@ -92,7 +92,7 @@ const TeamTab: FC = () => {
     <div>
       <Typography.Title level={2}>Team Members</Typography.Title>
       <div className="flex flex-row space-x-10">
-        <div className="px-4 sm:px-6 lg:px-8 basis-7/12 border-2 border-solid rounded border-[#EAEAEB]">
+        <div className="px-4 sm:px-6 lg:px-8 basis-7/12 border-2 border-solid rounded border-[#2A2D33]">
           <div className="mt-8 flex flex-col">
             <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
               <div className="inline-block min-w-full align-middle">

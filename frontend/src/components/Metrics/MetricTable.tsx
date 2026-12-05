@@ -177,7 +177,7 @@ const MetricTable: FC<Props> = ({ metricArray }) => {
   ];
 
   return (
-    <div className="border-2 border-solid rounded border-[#EAEAEB]">
+    <div className="border-2 border-solid rounded border-[#2A2D33]">
       <ProTable<MetricType>
         columns={columns}
         dataSource={metricArray}

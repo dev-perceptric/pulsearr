@@ -108,8 +108,8 @@ const LinksExternalIds: React.FC<LinkExternalIdsProps> = ({
           onClick={() => setInputVisible(true)}
           className={
             setExternalLinks
-              ? "bg-[#E0E7FF] text-[#3730A3] cursor-pointer mt-2 w-1/2"
-              : "bg-[#E0E7FF] text-[#3730A3] cursor-pointer mt-2"
+              ? "bg-[#1F2A44] text-[#8ABBFF] cursor-pointer mt-2 w-1/2"
+              : "bg-[#1F2A44] text-[#8ABBFF] cursor-pointer mt-2"
           }
         >
           <Badge.Content>Link External IDs</Badge.Content>

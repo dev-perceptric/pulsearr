@@ -208,7 +208,7 @@ const PlanCard: FC<PlanCardProps> = ({ plan, createTagMutation, pane }) => {
                     <span key={index} className="flex gap-2 justify-between">
                       <span className="flex gap-2 items-center">
                         <Badge.Dot fill={tag.tag_hex} />
-                        <span className="text-black">{tag.tag_name}</span>
+                        <span className="text-card-text">{tag.tag_name}</span>
                       </span>
                       {tag.from === "plans" && (
                         <CheckCircleOutlined className="!text-gold" />
@@ -227,7 +227,7 @@ const PlanCard: FC<PlanCardProps> = ({ plan, createTagMutation, pane }) => {
               >
                 <input
                   type="text"
-                  className="text-black outline-none"
+                  className="text-card-text outline-none"
                   placeholder="Custom tag..."
                   ref={inputRef}
                 />

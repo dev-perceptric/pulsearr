@@ -580,8 +580,8 @@ const SubscriptionView: FC<Props> = ({
             type="primary"
             className="hover:!bg-primary-700"
             style={{
-              background: "#C3986B",
-              borderColor: "#C3986B",
+              background: "#4C90F0",
+              borderColor: "#4C90F0",
             }}
             onClick={() => {
               setTitle("Add New Plan");
@@ -700,7 +700,7 @@ const SubscriptionView: FC<Props> = ({
                         className={` ${
                           !subPlan.auto_renew
                             ? "bg-rose-700 text-white"
-                            : "bg-emerald-100"
+                            : "bg-[var(--pa-success-soft)]"
                         }`}
                       >
                         <Badge.Content>
@@ -717,7 +717,7 @@ const SubscriptionView: FC<Props> = ({
                   <DropdownComponent.Trigger>
                     <button
                       type="button"
-                      className="relative w-full min-w-[151px] flex items-center gap-4  cursor-default p-6 mt-4 bg-[#fff4e9] rounded-md border border-[#fff4e9]  py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none  sm:text-sm hover:text-black hover:bg-[#f8e8d7]"
+                      className="relative w-full min-w-[151px] flex items-center gap-4  cursor-default p-6 mt-4 bg-[#1C2A3F] rounded-md border border-[#1C2A3F]  py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none  sm:text-sm hover:text-card-text hover:bg-[#1C2A3F]"
                       aria-haspopup="listbox"
                       aria-expanded="true"
                       aria-labelledby="listbox-label"
@@ -727,10 +727,10 @@ const SubscriptionView: FC<Props> = ({
                     </button>
                   </DropdownComponent.Trigger>
                   {!fromUpcoming ? (
-                    <DropdownComponent.Container className="!bg-[#fff4e9] ">
+                    <DropdownComponent.Container className="!bg-[#1C2A3F] ">
                       {dropDownOptions.map((key, index) => (
                         <DropdownComponent.MenuItem
-                          className="hover:text-black hover:bg-[#f8e8d7] whitespace-nowrap"
+                          className="hover:text-card-text hover:bg-[#1C2A3F] whitespace-nowrap"
                           // eslint-disable-next-line react/no-array-index-key
                           key={index}
                           onSelect={() => {
@@ -779,10 +779,10 @@ const SubscriptionView: FC<Props> = ({
                     </DropdownComponent.Container>
                   ) : (
                     // from upcoming
-                    (<DropdownComponent.Container className="!bg-[#fff4e9] ">
+                    (<DropdownComponent.Container className="!bg-[#1C2A3F] ">
                       {subDropdownOptions.map((key, index) => (
                         <DropdownComponent.MenuItem
-                          className="hover:text-black hover:bg-[#f8e8d7] whitespace-nowrap"
+                          className="hover:text-card-text hover:bg-[#1C2A3F] whitespace-nowrap"
                           // eslint-disable-next-line react/no-array-index-key
                           key={index}
                           onSelect={() => {
@@ -825,7 +825,7 @@ const SubscriptionView: FC<Props> = ({
                         navigate(`/add-ons/${addon.addon.addon_id}`);
                       }}
                       key={addon.addon.addon_id}
-                      className="flex gap-2 items-center p-2 mt-4 bg-dark rounded-md border text-white border-[#fff4e9] py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none "
+                      className="flex gap-2 items-center p-2 mt-4 bg-dark rounded-md border text-white border-[#1C2A3F] py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none "
                     >
                       {addon.addon.addon_name}
                     </div>
@@ -860,8 +860,8 @@ const SubscriptionView: FC<Props> = ({
                       type="primary"
                       className="hover:!bg-primary-700 "
                       style={{
-                        background: "#C3986B",
-                        borderColor: "#C3986B",
+                        background: "#4C90F0",
+                        borderColor: "#4C90F0",
                       }}
                       onClick={() => {
                         onChange(
@@ -886,8 +886,8 @@ const SubscriptionView: FC<Props> = ({
                       type="primary"
                       className="hover:!bg-primary-700"
                       style={{
-                        background: "#C3986B",
-                        borderColor: "#C3986B",
+                        background: "#4C90F0",
+                        borderColor: "#4C90F0",
                       }}
                       disabled={addOnId.length < 1}
                       onClick={() => {
@@ -1186,7 +1186,7 @@ const SubscriptionView: FC<Props> = ({
                         className={` ${
                           !sub.auto_renew
                             ? "bg-rose-700 text-white"
-                            : "bg-emerald-100"
+                            : "bg-[var(--pa-success-soft)]"
                         }`}
                       >
                         <Badge.Content>{String(sub.auto_renew)}</Badge.Content>
@@ -1201,7 +1201,7 @@ const SubscriptionView: FC<Props> = ({
                   <DropdownComponent.Trigger>
                     <button
                       type="button"
-                      className="relative w-full min-w-[151px] flex items-center gap-4  cursor-default p-6 mt-4 bg-[#fff4e9] rounded-md border border-[#fff4e9]  py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none  sm:text-sm hover:text-black hover:bg-[#f8e8d7]"
+                      className="relative w-full min-w-[151px] flex items-center gap-4  cursor-default p-6 mt-4 bg-[#1C2A3F] rounded-md border border-[#1C2A3F]  py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none  sm:text-sm hover:text-card-text hover:bg-[#1C2A3F]"
                       aria-haspopup="listbox"
                       aria-expanded="true"
                       aria-labelledby="listbox-label"
@@ -1210,10 +1210,10 @@ const SubscriptionView: FC<Props> = ({
                       <ChevronDown />
                     </button>
                   </DropdownComponent.Trigger>
-                  <DropdownComponent.Container className="!bg-[#fff4e9] ">
+                  <DropdownComponent.Container className="!bg-[#1C2A3F] ">
                     {subDropdownOptions.map((key, index) => (
                       <DropdownComponent.MenuItem
-                        className="hover:text-black hover:bg-[#f8e8d7] whitespace-nowrap"
+                        className="hover:text-card-text hover:bg-[#1C2A3F] whitespace-nowrap"
                         // eslint-disable-next-line react/no-array-index-key
                         key={index}
                         onSelect={() => {
@@ -1247,7 +1247,7 @@ const SubscriptionView: FC<Props> = ({
                         navigate(`/add-ons/${addon.addon.addon_id}`);
                       }}
                       key={addon.addon.addon_id}
-                      className="flex gap-2 items-center p-2 mt-4 bg-dark rounded-md border text-white border-[#fff4e9] py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none "
+                      className="flex gap-2 items-center p-2 mt-4 bg-dark rounded-md border text-white border-[#1C2A3F] py-2 pl-3 pr-10 text-left shadow-sm  focus:outline-none "
                     >
                       {addon.addon.addon_name}
                     </div>
@@ -1522,7 +1522,7 @@ const SubscriptionView: FC<Props> = ({
           <Button
             type="primary"
             className="hover:!bg-primary-700"
-            style={{ background: "#C3986B", borderColor: "#C3986B" }}
+            style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
             size="large"
             disabled={false}
             onClick={() => {

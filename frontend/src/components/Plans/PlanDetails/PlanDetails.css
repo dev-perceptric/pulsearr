@@ -1,5 +1,5 @@
 .separator {
-  border-bottom: 1px solid rgba(29, 29, 31, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   height: 1px;
   width: 100%;
 }
@@ -17,7 +17,7 @@
   font-size: 16px;
   font-weight: 500;
   line-height: 24px;
-  color: #9b9ba1;
+  color: #A1A1A1;
 }
 
 .planComponentCost {
@@ -36,27 +36,27 @@
   font-weight: 500;
   font-size: 14px;
   line-height: 18px;
-  color: #68686f;
+  color: #8F8F8F;
 }
 
 .infoLabel {
   font-size: 16px;
   line-height: 24px;
-  color: #9b9ba1;
+  color: #A1A1A1;
 }
 
 .infoValue {
   font-weight: 700;
   font-size: 16px;
   line-height: 24px;
-  color: #1d1d1f;
+  color: #EDEDED;
 }
 
 .planCost {
   font-weight: 900;
   font-size: 36px;
   line-height: 48px;
-  color: #1d1d1f;
+  color: #EDEDED;
 }
 
 .w-30 {

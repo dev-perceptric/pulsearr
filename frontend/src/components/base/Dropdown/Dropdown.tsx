@@ -70,9 +70,9 @@ const Container: React.FC<PropsWithChildren<DropdownProps>> = ({
           id="dd-container"
           className={
             !className
-              ? "absolute right-0 z-10 mt-2  m-w-64 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none "
+              ? "absolute right-0 z-10 mt-2  m-w-64 origin-top-right rounded-md bg-card shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none "
               : [
-                  "absolute right-0 z-10 mt-2 m-w-64 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none",
+                  "absolute right-0 z-10 mt-2 m-w-64 origin-top-right rounded-md bg-card shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none",
                   className,
                 ].join(" ")
           }
@@ -102,8 +102,8 @@ const MenuItem: React.FC<PropsWithChildren<DropdownProps>> = ({
       href="#"
       className={
         !className
-          ? "text-gray-700 block px-4 py-2 text-sm"
-          : ["text-gray-700 block px-4 py-2 text-sm", className].join(" ")
+          ? "text-fg-2 block px-4 py-2 text-sm"
+          : ["text-fg-2 block px-4 py-2 text-sm", className].join(" ")
       }
       role="menuitem"
       tabIndex={-1}

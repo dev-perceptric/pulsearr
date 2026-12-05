@@ -113,7 +113,7 @@ class LoginView(LoginViewMixin, APIView):
             ]
         ):
             return JsonResponse(
-                {"detail": "Cannot login in to Lotus app with a demo account."},
+                {"detail": "Cannot log in to the PulseARR app with a demo account."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

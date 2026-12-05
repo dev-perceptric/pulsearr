@@ -58,7 +58,7 @@ const ExperimentsTable: FC<Props> = ({ experiments }) => {
     navigate(`/experiment/${row.analysis_id}`);
   };
   return (
-    <div className="border-2 border-solid rounded border-[#EAEAEB]">
+    <div className="border-2 border-solid rounded border-[#2A2D33]">
       <ProTable
         columns={columns}
         dataSource={experiments}

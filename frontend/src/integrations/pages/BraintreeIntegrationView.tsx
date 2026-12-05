@@ -82,13 +82,13 @@ const BraintreeIntegrationView: FC = () => {
           data.gen_cust_in_braintree_after_lotus === true
             ? "Enabled"
             : "Disabled";
-        toast.success(`${state} Create Lotus Customers In Braintree`, {
+        toast.success(`${state} Create PulseARR Customers In Braintree`, {
           position: TOAST_POSITION,
         });
       },
       onError: () => {
         setIsSettingValue(false);
-        toast.error("Failed to Update Create Lotus Customers In Braintree", {
+        toast.error("Failed to Update Create PulseARR Customers In Braintree", {
           position: TOAST_POSITION,
         });
       },
@@ -112,7 +112,7 @@ const BraintreeIntegrationView: FC = () => {
         <h2 className="text-16px mb-10">
           Charge and invoice your customers through your Braintree account
         </h2>
-        <div className="grid grid-cols-2 justify-start items-center gap-6 border-2 border-solid rounded border-[#EAEAEB] px-6 py-10">
+        <div className="grid grid-cols-2 justify-start items-center gap-6 border-2 border-solid rounded border-[#2A2D33] px-6 py-10">
           <h3>Import Braintree Customers:</h3>
           <Button
             size="large"
@@ -159,7 +159,7 @@ const BraintreeIntegrationView: FC = () => {
           >
             Transfer
           </Button> */}
-          <h3>Create Lotus Customers In Braintree:</h3>
+          <h3>Create PulseARR Customers In Braintree:</h3>
           <div className="flex h-6 items-center">
             <input
               id="comments"
@@ -172,7 +172,7 @@ const BraintreeIntegrationView: FC = () => {
                 updateGenCustInBraintreeAfterLotus.mutate(value.target.checked);
                 setIsSettingValue(true);
               }}
-              className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-line-strong text-indigo-600 focus:ring-indigo-500"
             />
           </div>
         </div>

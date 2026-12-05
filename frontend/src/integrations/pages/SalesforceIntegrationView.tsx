@@ -41,7 +41,7 @@ const SalesforceIntegrationView: FC = () => {
       .then((response) => {
         toast.success(
           `Customer Information Source of Truth set to ${
-            checked ? "Salesforce" : "Lotus"
+            checked ? "Salesforce" : "PulseARR"
           }`
         );
         setIsChecked(checked);
@@ -75,12 +75,12 @@ const SalesforceIntegrationView: FC = () => {
         <h3 className="text-16px mb-10">
           Sync Customers, Invoices, and Subscriptions
         </h3>
-        <div className="grid grid-cols-2 justify-start items-center gap-6 border-2 border-solid rounded border-[#EAEAEB] px-6 py-10">
+        <div className="grid grid-cols-2 justify-start items-center gap-6 border-2 border-solid rounded border-[#2A2D33] px-6 py-10">
           <h3 className="text-16px font-semibold mb-2">
             Customer Information Source of Truth:
           </h3>
           <div className="flex items-center">
-            <span className="mr-4 text-sm font-medium">Lotus</span>
+            <span className="mr-4 text-sm font-medium">PulseARR</span>
             <Switch checked={isChecked} onChange={handleToggleChange} />
             <span className="ml-4 text-sm font-medium">Salesforce</span>
           </div>
@@ -91,7 +91,7 @@ const SalesforceIntegrationView: FC = () => {
         </div>
         <p className="text-darkgold mb-4">
           Source of truth applies to the following fields: Name, Addresses.
-          Lotus Customers will be synced with Salesforce Accounts, and IDs will
+          PulseARR Customers will be synced with Salesforce Accounts, and IDs will
           be pulled from the Account Number field in the Account Information
           section. If not found Salesforce Account ID will be used.
         </p>

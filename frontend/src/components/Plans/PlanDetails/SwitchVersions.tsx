@@ -177,10 +177,10 @@ const SwitchVersions: FC<SwitchVersionProps> = ({
             className={[
               "flex items-center justify-center p-6 cursor-pointer mx-1 gap-4 h-33px",
               isSelectedVersion(version!.version)
-                ? "bg-[#c3986b] text-white opacity-100 ml-2 mr-2"
-                : "bg-[#EAEAEB] text-black ml-2 mr-2",
+                ? "bg-[#4C90F0] text-white opacity-100 ml-2 mr-2"
+                : "bg-[#2A2D33] text-card-text ml-2 mr-2",
               version?.status === "active" &&
-                "border-2 border-[#c3986b] border-opacity-100 ml-2 mr-2",
+                "border-2 border-[#4C90F0] border-opacity-100 ml-2 mr-2",
             ].join(" ")}
           >
             {/* v{version.version} <ChevronDown /> */}
@@ -197,7 +197,7 @@ const SwitchVersions: FC<SwitchVersionProps> = ({
                   >
                     <span className="flex gap-2 justify-between ">
                       <span className="flex gap-2 items-center">
-                        <span className="text-black">Add Currency</span>
+                        <span className="text-card-text">Add Currency</span>
                       </span>
                     </span>
                   </Menu.Item>
@@ -210,7 +210,7 @@ const SwitchVersions: FC<SwitchVersionProps> = ({
                   >
                     <span className="flex gap-2 justify-between ">
                       <span className="flex gap-2 items-center">
-                        <span className="text-black">Delete</span>
+                        <span className="text-card-text">Delete</span>
                       </span>
                     </span>
                   </Menu.Item> */}
@@ -230,11 +230,11 @@ const SwitchVersions: FC<SwitchVersionProps> = ({
           to={`/create-version/${selectedVersion?.plan_id}`}
           className="mx-4"
         >
-          <div className="flex items-center justify-center px-2 py-2  hover:bg-[#EAEAEB] hover:bg-4">
+          <div className="flex items-center justify-center px-2 py-2  hover:bg-[#2A2D33] hover:bg-4">
             <div className="addVersionButton">
               <PlusOutlined />
             </div>
-            <div className=" text-[#1d1d1f]">Add new version</div>
+            <div className=" text-[#EDEDED]">Add new version</div>
           </div>
         </Link>
         <div>
@@ -271,7 +271,7 @@ const SwitchVersions: FC<SwitchVersionProps> = ({
           </Select>
         </div>
       </div>
-      <div className="bg-white mb-6 flex flex-col py-4 px-10 rounded-lg space-y-12">
+      <div className="bg-card mb-6 flex flex-col py-4 px-10 rounded-lg space-y-12">
         <div className="grid gap-12 grid-cols-1 -mx-10  md:grid-cols-3">
           <div className="col-span-1">
             <PlanSummary

@@ -5,7 +5,7 @@ function LoadingSpinner() {
   return (
     <div className="flex items-center justify-center">
       <PropagateLoader
-        color="#CCA43B"
+        color="#4C90F0"
         loading
         size={20}
         speedMultiplier={0.5}

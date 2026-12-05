@@ -694,7 +694,7 @@ function UsageComponentForm({
         )}
         <div className="mt-8 mb-12 space-y-6">
           <Collapse
-            className="col-span-full bg-white py-8 rounded"
+            className="col-span-full bg-card py-8 rounded"
             defaultActiveKey={prepaid ? [1] : []}
           >
             <Panel header="Pre-Paid Usage" key="1">
@@ -791,7 +791,7 @@ function UsageComponentForm({
             </Panel>
           </Collapse>
           <Collapse
-            className="col-span-full bg-white py-8 rounded"
+            className="col-span-full bg-card py-8 rounded"
             defaultActiveKey={initialData ? [1] : []}
           >
             <Panel header="Component Settings" key="1">

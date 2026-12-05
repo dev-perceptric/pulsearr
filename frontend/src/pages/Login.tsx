@@ -68,7 +68,7 @@ const Login: FC<LoginProps> = (props) => {
         setIsAuthenticated(true);
         const { token, detail, user } = response;
         setUsernameToStore(user.username);
-        if (import.meta.env.VITE_API_URL === "https://api.uselotus.io/") {
+        if (import.meta.env.VITE_API_URL === "https://api.pulsearr.com/") {
           posthog.group("company", user.organization_id, {
             organization_name: user.organization_name,
           });
@@ -112,7 +112,7 @@ const Login: FC<LoginProps> = (props) => {
             style={{
               borderRadius: "0.5rem",
               borderWidth: "2px",
-              borderColor: "#EAEAEB",
+              borderColor: "#2A2D33",
               borderStyle: "solid",
             }}
           >
@@ -149,13 +149,13 @@ const Login: FC<LoginProps> = (props) => {
               </Form.Item>
               <Link
                 to="/reset-password"
-                className=" text-darkgold hover:text-black"
+                className=" text-darkgold hover:text-card-text"
               >
                 Forgot Password?
               </Link>
             </Form>
           </Card>
-          {(import.meta.env.VITE_API_URL !== "https://api.uselotus.io/" ||
+          {(import.meta.env.VITE_API_URL !== "https://api.pulsearr.com/" ||
             import.meta.env.IS_DEMO == "true") && (
             <div>
               <Button

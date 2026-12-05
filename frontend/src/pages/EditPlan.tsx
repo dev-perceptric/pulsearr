@@ -656,9 +656,9 @@ function EditPlan({ type, plan, versionIndex }: Props) {
                         (import.meta as any).env.VITE_IS_DEMO === "true")
                     }
                     style={{
-                      background: "#C3986B",
+                      background: "#4C90F0",
                       color: "#FFFFFF",
-                      borderColor: "#C3986B",
+                      borderColor: "#4C90F0",
                       opacity: !isCurrentStepValid ? 0.5 : 1,
                     }}
                     onClick={async () => {

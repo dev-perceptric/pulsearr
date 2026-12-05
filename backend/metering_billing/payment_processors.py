@@ -64,7 +64,7 @@ class PaymentProcesor(abc.ABC):
 
     @abc.abstractmethod
     def working(self) -> bool:
-        """In order to prevent errors on object creation, this method will be called to decide whether this payment processor is connected to this instance of Lotus."""
+        """In order to prevent errors on object creation, this method will be called to decide whether this payment processor is connected to this instance of PulseARR."""
         pass
 
     @abc.abstractmethod
@@ -92,17 +92,17 @@ class PaymentProcesor(abc.ABC):
     ## IMPORT METHODS
     @abc.abstractmethod
     def import_customers(self, organization) -> int:
-        """This method will be called periodically to match customers from the payment processor with customers in Lotus. Keep in mind that Customers have a payment_provider field that can be used to determine which payment processor the customer should be connected to, and that the payment_provider_id field can be used to store the id of the customer in the associated payment processor. Return the number of customers that were imported."""
+        """This method will be called periodically to match customers from the payment processor with customers in PulseARR. Keep in mind that Customers have a payment_provider field that can be used to determine which payment processor the customer should be connected to, and that the payment_provider_id field can be used to store the id of the customer in the associated payment processor. Return the number of customers that were imported."""
         pass
 
     @abc.abstractmethod
     def import_payment_objects(self, organization) -> dict[str, list[str]]:
-        """Similar to the import_customers method, this method will be called periodically to match invoices from the payment processor with invoices in Lotus. Keep in mind that Invoices have a payment_provider field that can be used to determine which payment processor the invoice should be connected to, and that the payment_provider_id field can be used to store the id of the invoice in the associated payment processor. Return a dictionary mapping customer ids to lists of Lotus Invoice objects that were created from the imports."""
+        """Similar to the import_customers method, this method will be called periodically to match invoices from the payment processor with invoices in PulseARR. Keep in mind that Invoices have a payment_provider field that can be used to determine which payment processor the invoice should be connected to, and that the payment_provider_id field can be used to store the id of the invoice in the associated payment processor. Return a dictionary mapping customer ids to lists of PulseARR Invoice objects that were created from the imports."""
         pass
 
     @abc.abstractmethod
     def transfer_subscriptions(self, organization, end_now=False) -> int:
-        """This method will be used when transferring data from a payment provider's billing solution into Lotus. This method works by taking currently active subscriptions from the payment provider, and checking two things. First, there has to be a customer in Lotus with a linked customer_id (or equivalent) the same as in the subscription. Second, there has to be a Plan with a linked product_id/price_id (or equivalent) the same as in the subscription. If both of these conditions are met, then a Subscription object will be created in Lotus. If the end_now parameter is True, then the subscription in the payment provider will be cancelled and the subscription in Lotus will be set to start immediately. Otherwise, the renew parameter in the payment_provider's subscription will be turned off, and a Subscription object will be created in Lotus with the same start as the end date as the subscription in the payment provider. Return the number of subscriptions that were transferred."""
+        """This method will be used when transferring data from a payment provider's billing solution into PulseARR. This method works by taking currently active subscriptions from the payment provider, and checking two things. First, there has to be a customer in PulseARR with a linked customer_id (or equivalent) the same as in the subscription. Second, there has to be a Plan with a linked product_id/price_id (or equivalent) the same as in the subscription. If both of these conditions are met, then a Subscription object will be created in PulseARR. If the end_now parameter is True, then the subscription in the payment provider will be cancelled and the subscription in PulseARR will be set to start immediately. Otherwise, the renew parameter in the payment_provider's subscription will be turned off, and a Subscription object will be created in PulseARR with the same start as the end date as the subscription in the payment provider. Return the number of subscriptions that were transferred."""
         pass
 
     @abc.abstractmethod
@@ -112,7 +112,7 @@ class PaymentProcesor(abc.ABC):
 
     @abc.abstractmethod
     def retrieve_customer_by_external_id(self, organization, external_id: str):
-        """This method will be called when a customer is created in Lotus and the payment provider is connected. It should return the customer object from the payment provider."""
+        """This method will be called when a customer is created in PulseARR and the payment provider is connected. It should return the customer object from the payment provider."""
         pass
 
     @abc.abstractmethod
@@ -141,7 +141,7 @@ class PaymentProcesor(abc.ABC):
     # EXPORT METHODS
     @abc.abstractmethod
     def create_customer_flow(self, customer) -> None:
-        """Depending on global settings and the way you want to use Lotus, this method will be called when a customer is created in Lotus in order to create the same customer in the payment provider. After creating it, it should insert the payment provider customer id into the customer object in Lotus."""
+        """Depending on global settings and the way you want to use PulseARR, this method will be called when a customer is created in PulseARR in order to create the same customer in the payment provider. After creating it, it should insert the payment provider customer id into the customer object in PulseARR."""
         pass
 
     @abc.abstractmethod
@@ -348,7 +348,7 @@ class BraintreeConnector(PaymentProcesor):
 
     def import_customers(self, organization):
         """
-        Imports customers from Braintree. If they already exist (by checking that either they already have their Stripe ID in our system, or seeing that they have the same email address), then we update the Braintree section of payment_providers dict to reflect new information. If they don't exist, we create them (not as a Lotus customer yet, just as a Braintree customer).
+        Imports customers from Braintree. If they already exist (by checking that either they already have their Stripe ID in our system, or seeing that they have the same email address), then we update the Braintree section of payment_providers dict to reflect new information. If they don't exist, we create them (not as a PulseARR customer yet, just as a Braintree customer).
         """
         from metering_billing.models import BraintreeCustomerIntegration, Customer
 
@@ -903,7 +903,7 @@ class StripeConnector(PaymentProcesor):
 
     def import_customers(self, organization):
         """
-        Imports customers from Stripe. If they already exist (by checking that either they already have their Stripe ID in our system, or seeing that they have the same email address), then we update the Stripe section of payment_providers dict to reflect new information. If they don't exist, we create them (not as a Lotus customer yet, just as a Stripe customer).
+        Imports customers from Stripe. If they already exist (by checking that either they already have their Stripe ID in our system, or seeing that they have the same email address), then we update the Stripe section of payment_providers dict to reflect new information. If they don't exist, we create them (not as a PulseARR customer yet, just as a Stripe customer).
         """
         from metering_billing.models import (
             Customer,
@@ -1265,7 +1265,7 @@ class StripeConnector(PaymentProcesor):
                     quantity=1,
                 )
             else:  # error if multiple plans match
-                err_msg = "Multiple Lotus plans match Stripe subscription {}.".format(
+                err_msg = "Multiple PulseARR plans match Stripe subscription {}.".format(
                     subscription
                 )
                 for plan_id, linked_ids in matching_plans:

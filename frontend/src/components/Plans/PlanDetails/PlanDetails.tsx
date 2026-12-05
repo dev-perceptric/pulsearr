@@ -229,11 +229,11 @@ const PlanDetails: FC = () => {
                 size="large"
                 key="go-back"
                 style={{
-                  background: "#FAFAFA",
-                  borderColor: "#FAFAFA",
+                  background: "#1C2127",
+                  borderColor: "#1C2127",
                 }}
               >
-                <div className="flex items-center justify-between text-black">
+                <div className="flex items-center justify-between text-card-text">
                   <div>&larr; Go back</div>
                 </div>
               </Button>
@@ -247,7 +247,7 @@ const PlanDetails: FC = () => {
               size="large"
               key="create-custom-plan"
               className="hover:!bg-primary-700"
-              style={{ background: "#C3986B", borderColor: "#C3986B" }}
+              style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
             >
               <div className="flex items-center justify-between text-white">
                 <div>

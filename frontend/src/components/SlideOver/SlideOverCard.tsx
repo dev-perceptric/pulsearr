@@ -32,8 +32,8 @@ const SlideOverCard: React.FC<SlideOverCardProps> = ({ switchOrg }) => {
               <span
                 className={
                   org.organization_type.toLowerCase() !== "production"
-                    ? "text-blue-800"
-                    : "text-emerald-800"
+                    ? "text-accent"
+                    : "text-success"
                 }
               >
                 {org.organization_name} Environment

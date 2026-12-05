@@ -1,33 +1,94 @@
-@import "~antd/dist/antd.less";
+// Ant Design 4 in dark mode, tuned to the PulseARR tokens (src/styles/pulsearr-tokens.css).
+@import "~antd/dist/antd.dark.less";
 
-@btn-primary-bg: #1d1d1f;
-@primary-color: #1d1d1f;
-@link-color: #1da57a;
-@highlight-color: #cca43b;
-@btn-primary-hover-bg: @highlight-color;
+// Base
+@body-background: #0f1115;
+@component-background: #17181b;
+@popover-background: #1c2127;
+@background-color-light: #1c2127;
+@background-color-base: #1c2127;
+@layout-body-background: #0f1115;
+@layout-header-background: #0f1115;
+@layout-sider-background: #17181b;
 
-* {
-    font-family: Alliance2, sans-serif !important;
-  }
+// Colors
+@primary-color: #4c90f0;
+@link-color: #4c90f0;
+@link-hover-color: #8abbff;
+@success-color: #72ca9b;
+@warning-color: #fbb360;
+@error-color: #fa999c;
+@highlight-color: #fa999c;
+@heading-color: #f5f5f5;
+@text-color: #ededed;
+@text-color-secondary: #a1a1a1;
+@disabled-color: #6f6f6f;
+@border-color-base: rgba(255, 255, 255, 0.15);
+@border-color-split: rgba(255, 255, 255, 0.1);
+@item-hover-bg: #252a31;
+@item-active-bg: #2f343c;
 
-@picker-basic-cell-active-with-range-color: @highlight-color;
-@picker-basic-cell-hover-with-range-color: lighten(@highlight-color, 35%);
-@picker-date-hover-range-border-color: lighten(@highlight-color, 20%);
-
-@black: #1d1d1f;
-@white: #fafafa;
-@border-radius-base: 4px;
-@typography-title-font-weight: 700;
-@height-base: 48px;
-@border-color-base: #1d1d1f;
+// Type and shape
+@font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@code-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 @font-size-base: 14px;
-@font-size-sm: 14px;
-@heading-1-size: 32px;
-@heading-2-size: 26px;
+@font-size-sm: 13px;
+@heading-1-size: 30px;
+@heading-2-size: 24px;
 @heading-3-size: 16px;
 @heading-4-size: 14px;
-@select-item-selected-bg: @white;
-@menu-item-selected-bg: @white;
-@menu-item-active-bg: @white;
-@btn-font-size-lg: 16px;
-@picker-bg: @white;
+@typography-title-font-weight: 600;
+@border-radius-base: 6px;
+@border-radius-sm: 4px;
+@height-base: 36px;
+@height-lg: 40px;
+@height-sm: 28px;
+
+// Buttons: primary is white on dark
+@btn-primary-bg: #f5f5f5;
+@btn-primary-color: #0f1115;
+@btn-default-bg: transparent;
+@btn-default-border: rgba(255, 255, 255, 0.15);
+@btn-font-weight: 500;
+@btn-font-size-lg: 15px;
+
+// Inputs and pickers
+@input-bg: #1c2127;
+@input-border-color: rgba(255, 255, 255, 0.15);
+@input-hover-border-color: rgba(255, 255, 255, 0.3);
+@select-background: #1c2127;
+@select-item-selected-bg: #2f343c;
+@select-dropdown-bg: #1c2127;
+@picker-bg: #1c2127;
+@picker-basic-cell-active-with-range-color: #4c90f0;
+@picker-basic-cell-hover-with-range-color: fade(#4c90f0, 20%);
+@picker-date-hover-range-border-color: fade(#4c90f0, 50%);
+
+// Tables: dense, thin rules
+@table-bg: #17181b;
+@table-header-bg: #1c2127;
+@table-header-color: #a1a1a1;
+@table-row-hover-bg: #1c2127;
+@table-padding-vertical: 10px;
+@table-padding-horizontal: 12px;
+@table-border-color: rgba(255, 255, 255, 0.1);
+
+// Menus and cards
+@menu-bg: #17181b;
+@menu-item-color: #a1a1a1;
+@menu-highlight-color: #f5f5f5;
+@menu-item-selected-bg: #252a31;
+@menu-item-active-bg: #252a31;
+@menu-dark-bg: #17181b;
+@card-background: #17181b;
+@card-head-color: #f5f5f5;
+@modal-content-bg: #17181b;
+@modal-header-bg: #17181b;
+@modal-footer-bg: #17181b;
+@drawer-bg: #17181b;
+@tabs-ink-bar-color: #f5f5f5;
+@tabs-highlight-color: #f5f5f5;
+@tabs-hover-color: #ffffff;
+@tabs-active-color: #f5f5f5;
+@tag-default-bg: #1c2127;
+@shadow-1-down: 0 25px 50px -12px rgba(0, 0, 0, 0.25);

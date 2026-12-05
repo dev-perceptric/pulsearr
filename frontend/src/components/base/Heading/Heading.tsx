@@ -26,7 +26,7 @@ const Heading: React.FC<HeadingProps> = ({
   const isPlansPage = currentPath === "plans";
   const headingText: string =
     (import.meta as any).env.VITE_IS_DEMO === "true"
-      ? "Welcome To The Lotus Cloud Demo"
+      ? "Welcome To The PulseARR Demo"
       : "";
   return (
     <div className="mt-16">
@@ -37,7 +37,7 @@ const Heading: React.FC<HeadingProps> = ({
             name="search"
             id="search"
             className={`w-[120%]  ml-[10px] hidden rounded ${
-              isPlansPage ? "bg-gold-50" : "bg-white"
+              isPlansPage ? "bg-gold-50" : "bg-card"
             } p-4 outline-none sm:text-sm`}
             placeholder="Search..."
           />
@@ -45,26 +45,13 @@ const Heading: React.FC<HeadingProps> = ({
         <h1 className="text-xl ml-6">{headingText}</h1>
 
         <div className="flex items-center ml-[58%]">
-          {(import.meta as any).env.VITE_IS_DEMO === "true" && (
-            <Button
-              type="primary"
-              size="small"
-              className="hover:!bg-primary-700 mr-8"
-              style={{ background: "#C3986B", borderColor: "#C3986B" }}
-              onClick={() => {
-                window.location.href = "https://github.com/uselotus/lotus";
-              }}
-            >
-              Star Us On Github
-            </Button>
-          )}
           <div className="mr-10">
             <Badge
               onClick={setOpen}
               className={
                 environmentType !== "Production"
-                  ? "bg-blue-100 text-blue-800"
-                  : "bg-emerald-100 text-emerald-800"
+                  ? "bg-accent-soft text-accent"
+                  : "bg-[var(--pa-success-soft)] text-success"
               }
             >
               <Badge.Dot
@@ -83,7 +70,7 @@ const Heading: React.FC<HeadingProps> = ({
             aria-hidden
             onClick={setOpen}
             className={`flex gap-4 items-center p-4 ${
-              isPlansPage ? "hover:bg-gold-50" : "hover:bg-white"
+              isPlansPage ? "hover:bg-gold-50" : "hover:bg-card"
             }`}
           >
             <Avatar className="w-16 h-16" />

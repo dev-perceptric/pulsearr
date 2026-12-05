@@ -390,10 +390,10 @@ function CreateMetricForm(props: {
       </div>
 
       <div className="text-center mb-6 mt-6">
-        <span className="bg-white px-3 text-gray-500 font-bold relative z-10">
+        <span className="bg-card px-3 text-gray-500 font-bold relative z-10">
           or
         </span>
-        <hr className="border-gray-300 border-1 mt-2" />
+        <hr className="border-line-strong border-1 mt-2" />
       </div>
 
       {(!expandForm || preset === "none") && (
@@ -884,7 +884,7 @@ function CreateMetricForm(props: {
                   {errors?.length && errors.length > 0 ? (
                     <div>
                       {errors.map((el, idx) => (
-                        <div className="text-red-700" key={idx}>
+                        <div className="text-danger" key={idx}>
                           {el}
                         </div>
                       ))}

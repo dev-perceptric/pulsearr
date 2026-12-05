@@ -19,7 +19,7 @@ export function CustomerByPlanPie() {
     data: data?.results,
     angleField: "num_customers",
     colorField: "plan_name",
-    color: ["#33658A", "#547AA5", "#C3986B", "#D9D9D9", "#171412"],
+    color: ["#4C90F0", "#72CA9B", "#FBB360", "#8ABBFF", "#A1A1A1"],
     radius: 1,
     innerRadius: 0.6,
     label: {
@@ -60,7 +60,7 @@ export function CustomerByPlanPie() {
         <div className="">
           <h2>Current Subscriptions Per Plan</h2>
           <div className="h-[390px]">
-            <Pie {...config} />
+            <Pie theme="dark" {...config} />
           </div>
         </div>
       )}

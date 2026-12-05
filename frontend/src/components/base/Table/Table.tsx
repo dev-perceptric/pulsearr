@@ -25,7 +25,7 @@ function TableHead({
   grid,
   children,
 }: PropsWithChildren<TableProps>) {
-  return <thead className={`bg-gray-50 ${className && className}`}>
+  return <thead className={`bg-surface-2 ${className && className}`}>
     <tr className={grid ? "grid grid-rows-1 items-center grid-flow-col" : ""}>
       {children}
     </tr>
@@ -48,7 +48,7 @@ function TableBody({
   children,
 }: PropsWithChildren<TableProps>) {
   return <tbody
-    className={`divide-y divide-gray-200 bg-white ${className && className}`}
+    className={`divide-y divide-gray-200 bg-card ${className && className}`}
   >
     <tr className={grid ? "grid grid-rows-1 items-center grid-flow-col" : ""}>
       {children}

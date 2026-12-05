@@ -226,7 +226,7 @@ const CreateBacktest: FC = () => {
             "date_range": dateRange,
           }}
         >
-          <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
+          <div className="border-b border-line bg-card px-4 py-5 sm:px-6">
             <h3 className=" font-bold">Test Type</h3>
             <Radio.Group
               defaultValue="backtest"
@@ -243,7 +243,7 @@ const CreateBacktest: FC = () => {
             </Radio.Group>
           </div>
 
-          <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
+          <div className="border-b border-line bg-card px-4 py-5 sm:px-6">
             <h3 className=" font-bold">Date Range</h3>
             <Form.Item
               name="date_range"
@@ -267,7 +267,7 @@ const CreateBacktest: FC = () => {
               </Radio.Group>
             </Form.Item>
           </div>
-          <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
+          <div className="border-b border-line bg-card px-4 py-5 sm:px-6">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <h3 className=" font-bold">Experiment Name</h3>
@@ -296,7 +296,7 @@ const CreateBacktest: FC = () => {
               </div>
             </div>
           </div>
-          <div className="border-b border-gray-200 bg-white px-4 py-5 sm:px-6">
+          <div className="border-b border-line bg-card px-4 py-5 sm:px-6">
             <h3 className=" font-bold">Test Plan Variations</h3>
             <div className="grid grid-cols-3 mt-6 mb-3 justify-items-center">
               <div className="col-span-1">
@@ -306,7 +306,7 @@ const CreateBacktest: FC = () => {
                 <div>
                   {substitutions.map((substitution, index) => (
                       <div key={index}>
-                        <div className="flex flex-col rounded-lg text-xl bg-[#FAFAFA] py-3 px-2 items-center">
+                        <div className="flex flex-col rounded-lg text-xl bg-[#1C2127] py-3 px-2 items-center">
                           <p>Plan</p>
                           <span className="font-bold">
                             {substitution.original_plan_names[0]}
@@ -317,7 +317,7 @@ const CreateBacktest: FC = () => {
                 </div>
                 <div className="mt-4">
                   {currentPlan && currentPlanVersion && (
-                    <div className="flex flex-col rounded-lg text-xl bg-[#FAFAFA] py-3 px-2 items-center">
+                    <div className="flex flex-col rounded-lg text-xl bg-[#1C2127] py-3 px-2 items-center">
                       <p>Plan</p>
                       <span className="font-bold">
                         {currentPlan.plan_name}: v{currentPlanVersion?.version}
@@ -339,7 +339,7 @@ const CreateBacktest: FC = () => {
                   {substitutions.map((substitution, index) => (
                       <div key={index}>
                         <p>
-                          <div className="flex flex-col rounded-lg text-xl bg-[#FAFAFA] py-3 px-2 items-center">
+                          <div className="flex flex-col rounded-lg text-xl bg-[#1C2127] py-3 px-2 items-center">
                             <p>Plan</p>
                             <span className="font-bold">
                               {substitution.new_plan_name}
@@ -351,7 +351,7 @@ const CreateBacktest: FC = () => {
                 </div>
                 <div className="mt-4">
                   {replacementPlan && replacementPlanVersion && (
-                    <div className="flex flex-col rounded-lg text-xl bg-[#FAFAFA] py-3 px-2 items-center">
+                    <div className="flex flex-col rounded-lg text-xl bg-[#1C2127] py-3 px-2 items-center">
                       <p>Plan</p>
                       <span className="font-bold">
                         {replacementPlan.plan_name}: v
@@ -374,7 +374,7 @@ const CreateBacktest: FC = () => {
         onOk={closeplanCurrentModal}
         closeIcon={<div />}
       >
-        <div className="border-b border-gray-200 bg-[#F7F8FD] px-4 py-5 sm:px-6">
+        <div className="border-b border-line bg-[#1C2127] px-4 py-5 sm:px-6">
           <h3 className="6">Choose An Existing Plan To Replace</h3>
           <Select
             onChange={addCurrentPlanSlot}
@@ -425,7 +425,7 @@ const CreateBacktest: FC = () => {
         ]}
         closeIcon={<div />}
       >
-        <div className="border-b border-gray-200 bg-[#F7F8FD] px-4 py-5 sm:px-6">
+        <div className="border-b border-line bg-[#1C2127] px-4 py-5 sm:px-6">
           <h3 className="mb-6">Choose New Plan To Backtest</h3>
           <h4 className="mb-6">
             Start From An Existing Plan, Then Edit The Differences

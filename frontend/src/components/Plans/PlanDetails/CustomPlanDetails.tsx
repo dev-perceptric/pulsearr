@@ -99,7 +99,7 @@ const CustomPlanDetails: FC<CustomPlanDetailsProps> = ({
 
   return (
     <div>
-      <div className="bg-white mb-6 flex flex-col py-4 px-10 rounded-lg space-y-12">
+      <div className="bg-card mb-6 flex flex-col py-4 px-10 rounded-lg space-y-12">
         <div className="grid gap-12 grid-cols-1 -mx-10 md:grid-cols-3">
           <div className="col-span-1">
             <PlanSummary

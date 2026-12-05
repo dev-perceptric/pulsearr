@@ -86,11 +86,11 @@ function NumberDisplay(props: {
               <p className="text-sm mb-4 mt-4 leading-[18px] font-normal">
                 Prev. Period{" "}
                 {percentageChange >= 0 ? (
-                  <span className="text-[#34B220] ">
+                  <span className="text-[#72CA9B] ">
                     +{percentageChange.toFixed(2)}%{" "}
                   </span>
                 ) : (
-                  <span className="text-[#cf1322] ">
+                  <span className="text-[#FA999C] ">
                     {percentageChange.toFixed(0)}%{" "}
                   </span>
                 )}

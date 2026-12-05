@@ -93,7 +93,7 @@ const StateTabs: FC<StateTabsProps> = ({
             }}
             className={[
               "tabItem flex items-center",
-              currentActiveTab === tab && "activeTab text-black",
+              currentActiveTab === tab && "activeTab text-card-text",
             ].join(" ")}
           >
             {tab}

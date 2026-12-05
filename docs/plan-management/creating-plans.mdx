@@ -21,11 +21,11 @@ Additionally, we know that you might have existing subscriptions associated with
 a payment provider (such as [Stripe](/external-integrations/stripe)), so we
 allow you to link this plan to any ID that represents a plan in your payment
 provider. This is useful when you want to migrate your existing subscriptions to
-Lotus.
+PulseARR.
 
 For example, in Stripe, [Prices](https://stripe.com/docs/api/prices) and
 [Products](https://stripe.com/docs/api/products) together specify what you might
-consider a "plan" in Lotus, so if you had a product with id
+consider a "plan" in PulseARR, so if you had a product with id
 `prod_MkU7Sl81DXLqyZ` in Stripe, you could link them together by adding it to
 the `Link External ids` field. No subscriptions will be migrated until you
 instruct us to do so, but this will allow you to keep track of which plans are
@@ -33,7 +33,7 @@ linked to which external ids.
 
 ## Version Information
 
-One of Lotus' core concepts is [plan versioning](./versioning.md), the ability to track plan changes over time as you iterate on pricing.
+One of PulseARR' core concepts is [plan versioning](./versioning.md), the ability to track plan changes over time as you iterate on pricing.
 
 Here your first option is Invoice Time, which means when should the invoice be issued.
 

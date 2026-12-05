@@ -89,7 +89,7 @@ export function AppCard({
         {connected ? (
           <div className="flex justify-end pt-4">
             <Link to={link}>
-              <h3 className="text-darkgold hover:text-black">
+              <h3 className="text-darkgold hover:text-card-text">
                 View Integration
               </h3>
             </Link>

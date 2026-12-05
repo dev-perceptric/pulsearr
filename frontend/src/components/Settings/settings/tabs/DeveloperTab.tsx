@@ -304,7 +304,7 @@ export function DeveloperTab() {
           Add API Key
         </Button>
       </div>
-      <div className="border-2 border-solid rounded border-[#EAEAEB]">
+      <div className="border-2 border-solid rounded border-[#2A2D33]">
         <Table
           dataSource={apiKeyData}
           pagination={false}
@@ -371,7 +371,7 @@ export function DeveloperTab() {
         </Button>
       </div>
 
-      <div className="border-2 border-solid rounded border-[#EAEAEB]">
+      <div className="border-2 border-solid rounded border-[#2A2D33]">
         <Table
           dataSource={webhookData}
           pagination={false}

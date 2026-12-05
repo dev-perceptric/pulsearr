@@ -74,7 +74,7 @@ const SetNewPassword: FC = () => {
             style={{
               borderRadius: "0.5rem",
               borderWidth: "2px",
-              borderColor: "#EAEAEB",
+              borderColor: "#2A2D33",
               borderStyle: "solid",
             }}
           >

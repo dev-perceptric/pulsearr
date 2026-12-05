@@ -3,6 +3,10 @@ import { CurrencyType } from "./pricing-unit-type";
 import { PaymentProcessorType } from "./payment-processor-type";
 
 export const TaxProviders = ["lotus", "taxjar"] as const;
+
+// "lotus" is the stored value for built-in tax rates; show it as PulseARR.
+export const taxProviderLabel = (provider: string): string =>
+  provider === "lotus" ? "PulseARR" : provider === "taxjar" ? "TaxJar" : provider;
 export type TaxProviderType = (typeof TaxProviders)[number];
 
 export interface AddressType {

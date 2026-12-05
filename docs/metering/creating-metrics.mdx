@@ -2,12 +2,12 @@
 title: "Create Metrics"
 description:
   "Creating billable metrics is the first step in setting up your pricing on
-  Lotus."
+  PulseARR."
 ---
 
 Metrics represent everything that you want to track in your software and either bill on, or restrict access to. The metrics you define can later be packaged into plans and used to bill your customers or regulate their access to parts of your product based on their usage.
 
-Lotus supports three types of metrics out of the box:
+PulseARR supports three types of metrics out of the box:
 
 1. **Counter**
    Counter metrics allow you to track specific events or the properties of events, such as the total number of API calls made to a service or the sum of bytes uploaded. The key feature of counter metrics is that they aggregate data, similar to SQL-like aggregations like SUM or COUNT.
@@ -25,7 +25,7 @@ in an event name, please refer to the [Logging Events](/metering/logging-events)
 section.
 
 Next, define the aggregation type. To pick an aggregation type, think about how
-you want to pass in usage information as events into Lotus. Many of the
+you want to pass in usage information as events into PulseARR. Many of the
 aggregation types depend on you passing in certain key/value pairs in the
 properties.
 
@@ -44,7 +44,7 @@ The allowed aggregation metrics are:
 
 ### Gauge Metrics
 
-To define a gauge metric, you'll need to specify the event_name, metric_name, and event_type. Lotus currently supports two event_types: DELTA and TOTAL. The DELTA event represents a change in the underlying state, such as a change in the number of active seats, and could have values like +1 or -2 to represent a seat(s) being added or removed. The TOTAL event represents the current value of the underlying state, such as the total gigabytes of storage a customer is using.
+To define a gauge metric, you'll need to specify the event_name, metric_name, and event_type. PulseARR currently supports two event_types: DELTA and TOTAL. The DELTA event represents a change in the underlying state, such as a change in the number of active seats, and could have values like +1 or -2 to represent a seat(s) being added or removed. The TOTAL event represents the current value of the underlying state, such as the total gigabytes of storage a customer is using.
 
 Gauge metrics can additionally can have an optional `proration` field. The allowed values for `proration` are `second`, `minute`, `hour`, `day`, `month`, `quarter`, and `year`. The proration fieldis a way for you to allow for "fair" pricing.
 

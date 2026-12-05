@@ -24,7 +24,7 @@ class RFC7807Formatter(ExceptionFormatter):
         elif error_response.type == ErrorType.SERVER_ERROR:
             url_error_type = "server-error"
         return_d = {
-            "type": f"https://docs.uselotus.io/errors/error-responses#{url_error_type}",
+            "type": f"https://docs.pulsearr.com/errors/error-responses#{url_error_type}",
             "detail": error.detail,
             "title": error.code,
         }

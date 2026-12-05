@@ -14,7 +14,7 @@ const BreadCrumbItem = ({ label, onClick, isActive }: BreadCrumbItemProps) => (
     className={clsx(["inline-flex items-center justify-center"])}
     onClick={onClick}
     style={{
-      color: isActive ? "#C3986B" : undefined,
+      color: isActive ? "#4C90F0" : undefined,
     }}
   >
     {label}
@@ -33,7 +33,7 @@ const BreadCrumbs = ({ items, activeItem, onItemClick }: Props) => (
       "inline-flex items-center justify-start",
       "cursor-pointer",
       "text-xs",
-      "bg-gray-50",
+      "bg-surface-2",
       "p-4",
     ])}
   >

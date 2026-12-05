@@ -124,12 +124,12 @@ const DemoSignup: React.FC = () => {
               <div className="">
                 <div>
                   <Card
-                    title="Create Lotus Demo Account"
+                    title="Create PulseARR Demo Account"
                     className="flex flex-col"
                     style={{
                       borderRadius: "0.5rem",
                       borderWidth: "2px",
-                      borderColor: "#EAEAEB",
+                      borderColor: "#2A2D33",
                       borderStyle: "solid",
                     }}
                   >

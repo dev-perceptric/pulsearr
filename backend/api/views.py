@@ -2409,7 +2409,7 @@ class ComponentUsageSerializer(serializers.Serializer):
     )
     metric_name = serializers.CharField(help_text="The name of the metric.")
     metric_id = serializers.CharField(
-        help_text="The metric_id of the metric. This metric_id can be found in the Lotus frontend if you haven't seen it before."
+        help_text="The metric_id of the metric. This metric_id can be found in the PulseARR app if you haven't seen it before."
     )
     metric_usage = serializers.FloatField(
         help_text="The current usage of the metric. Keep in mind the current usage of the metric can be different from the billable usage of the metric."

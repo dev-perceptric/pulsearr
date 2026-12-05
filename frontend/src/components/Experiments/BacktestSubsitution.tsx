@@ -34,7 +34,7 @@ const BacktestSubstitution: FC<Props> = ({ substitution }) => {
     angleField: "new_plan_revenue",
     colorField: "metric_name",
     radius: 1,
-    color: ["#33658A", "#547AA5", "#C3986B", "#D9D9D9", "#171412"],
+    color: ["#4C90F0", "#72CA9B", "#FBB360", "#8ABBFF", "#A1A1A1"],
 
     innerRadius: 0.5,
     label: {
@@ -73,7 +73,7 @@ const BacktestSubstitution: FC<Props> = ({ substitution }) => {
     data: substitution.results.revenue_by_metric,
     angleField: "original_plan_revenue",
     colorField: "metric_name",
-    color: ["#33658A", "#547AA5", "#C3986B", "#D9D9D9", "#171412"],
+    color: ["#4C90F0", "#72CA9B", "#FBB360", "#8ABBFF", "#A1A1A1"],
 
     radius: 1,
     innerRadius: 0.5,
@@ -136,7 +136,7 @@ const BacktestSubstitution: FC<Props> = ({ substitution }) => {
 
   return (
     <div>
-      <div className="border-2 bg-white px-4 py-6 sm:px-6 my-6 ">
+      <div className="border-2 bg-card px-4 py-6 sm:px-6 my-6 ">
         <h2>Revenue Over Time</h2>
         <LineChart
           data={revenueLineGraph}
@@ -156,21 +156,21 @@ const BacktestSubstitution: FC<Props> = ({ substitution }) => {
           marginTop="mt-0"
         />
       </div>
-      <div className="border-2 bg-white px-4 py-6 sm:px-6 my-6 ">
+      <div className="border-2 bg-card px-4 py-6 sm:px-6 my-6 ">
         <h2>Revenue By Metric</h2>
         <ColGrid numColsMd={2}>
           <div>
             <Title marginTop="mt-8">Old Plan</Title>
-            <Pie {...pieConfigOld} />
+            <Pie theme="dark" {...pieConfigOld} />
           </div>
           <div>
             <Title marginTop="mt-8">New Plan</Title>
-            <Pie {...pieConfigNew} />
+            <Pie theme="dark" {...pieConfigNew} />
           </div>
         </ColGrid>
       </div>
 
-      <div className="border-2 bg-white px-4 py-6 sm:px-6 my-6 ">
+      <div className="border-2 bg-card px-4 py-6 sm:px-6 my-6 ">
         <h2>Top Customers</h2>
 
         <ColGrid numColsMd={4} gapX="gap-x-8" gapY="gap-y-2">

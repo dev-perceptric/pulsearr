@@ -48,7 +48,7 @@ const AppRoutes: FC = () => {
           trigger={null}
           collapsible={false}
           collapsed={collapse}
-          style={{ minHeight: "100vh", background: "#FAFAFA" }}
+          style={{ minHeight: "100vh", background: "#1C2127" }}
         >
           <SideBar />
         </Sider>
@@ -60,8 +60,8 @@ const AppRoutes: FC = () => {
             currentPath === "customers" ||
             currentPath === "dashboard" ||
             currentPath === "create-addons"
-              ? { background: "#ffffff" }
-              : { background: "#ffffff" }
+              ? { background: "#17181B" }
+              : { background: "#17181B" }
           }
         >
           <Routes>

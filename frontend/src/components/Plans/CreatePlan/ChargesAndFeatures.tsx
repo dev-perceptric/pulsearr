@@ -38,7 +38,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
               style={{
                 borderRadius: "0.5rem",
                 borderWidth: "2px",
-                borderColor: "#EAEAEB",
+                borderColor: "#2A2D33",
                 borderStyle: "solid",
               }}
             >
@@ -61,7 +61,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
                   htmlType="button"
                   type="primary"
                   className="hover:!bg-primary-700 mt-4"
-                  style={{ background: "#C3986B", borderColor: "#C3986B" }}
+                  style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
                   onClick={() => props.setShowRecurringChargeModal(true)}
                 >
                   <div className="flex items-center  justify-between text-white">
@@ -83,7 +83,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
               style={{
                 borderRadius: "0.5rem",
                 borderWidth: "2px",
-                borderColor: "#EAEAEB",
+                borderColor: "#2A2D33",
                 borderStyle: "solid",
               }}
             >
@@ -105,7 +105,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
                   htmlType="button"
                   type="primary"
                   className="hover:!bg-primary-700 mt-4"
-                  style={{ background: "#C3986B", borderColor: "#C3986B" }}
+                  style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
                   onClick={() => props.showComponentModal()}
                 >
                   <div className="flex items-center  justify-between text-white">
@@ -127,7 +127,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
               style={{
                 borderRadius: "0.5rem",
                 borderWidth: "2px",
-                borderColor: "#EAEAEB",
+                borderColor: "#2A2D33",
                 borderStyle: "solid",
               }}
             >
@@ -149,7 +149,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
                   type="primary"
                   onClick={props.showFeatureModal}
                   className="hover:!bg-primary-700 mt-4"
-                  style={{ background: "#C3986B", borderColor: "#C3986B" }}
+                  style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
                 >
                   <div className="flex items-center  justify-between text-white">
                     <div>
@@ -169,7 +169,7 @@ const ChargesAndFeatures = ({ form, ...props }: StepProps) => {
               style={{
                 borderRadius: "0.5rem",
                 borderWidth: "2px",
-                borderColor: "#EAEAEB",
+                borderColor: "#2A2D33",
                 borderStyle: "solid",
               }}
             >

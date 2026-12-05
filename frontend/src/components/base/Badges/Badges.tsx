@@ -19,7 +19,7 @@ const Badge = ({
       onClick={onClick}
       className={
         !className
-          ? "flex items-center rounded-full bg-emerald-100 px-4 py-1 text-sm font-medium text-emerald-800"
+          ? "flex items-center rounded-full bg-[var(--pa-success-soft)] px-4 py-1 text-sm font-medium text-success"
           : [
               "flex items-center rounded-full  px-4 py-1 text-sm font-medium",
               className,

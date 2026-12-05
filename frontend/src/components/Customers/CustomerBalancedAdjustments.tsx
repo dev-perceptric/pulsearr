@@ -211,7 +211,7 @@ const CustomerBalancedAdjustments: FC<Props> = ({ customerId }) => {
         <Button
           type="primary"
           className="hover:!bg-primary-700"
-          style={{ background: "#C3986B", borderColor: "#C3986B" }}
+          style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
           size="large"
           disabled={(import.meta as any).env.VITE_IS_DEMO === "true"}
           onClick={() => setShowCreateCredit(true)}

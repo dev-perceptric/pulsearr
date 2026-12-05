@@ -142,7 +142,7 @@ const VersionInformation = ({ form, ...props }: StepProps) => {
                         style={
                           props.highlightedFields?.includes("plan_currency")
                             ? {
-                                border: "2px solid #C3986B",
+                                border: "2px solid #4C90F0",
                                 padding: "4px",
                               }
                             : undefined

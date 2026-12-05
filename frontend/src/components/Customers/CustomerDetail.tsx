@@ -225,7 +225,7 @@ function CustomerDetail() {
           key="create-plan"
           disabled={(import.meta as any).env.VITE_IS_DEMO === "true"}
           className="hover:!bg-primary-700"
-          style={{ background: "#C3986B", borderColor: "#C3986B" }}
+          style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
         >
           <div className="flex items-center  justify-between text-white">
             <div>
@@ -243,11 +243,11 @@ function CustomerDetail() {
             size="large"
             key="create-custom-plan"
             style={{
-              background: "#F5F5F5",
-              borderColor: "#F5F5F5",
+              background: "#1C2127",
+              borderColor: "#1C2127",
             }}
           >
-            <div className="flex items-center justify-between text-black">
+            <div className="flex items-center justify-between text-card-text">
               <div>&larr; Go back</div>
             </div>
           </Button>
@@ -316,7 +316,7 @@ function CustomerDetail() {
             <Button
               key="back"
               onClick={() => setShowDeleteModal(false)}
-              style={{ background: "#F5F5F5", borderColor: "#F5F5F5" }}
+              style={{ background: "#1C2127", borderColor: "#1C2127" }}
             >
               Cancel
             </Button>,
@@ -329,7 +329,7 @@ function CustomerDetail() {
                   deleteCustomerMutation.mutate(customer_id);
                 }
               }}
-              style={{ background: "#C3986B", borderColor: "#C3986B" }}
+              style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
             >
               Confirm Delete
             </Button>,

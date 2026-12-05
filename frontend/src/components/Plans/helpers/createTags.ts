@@ -2,7 +2,7 @@ export const createTags = (tag: string) => {
   const tagList = [
     {
       tag_color: "bg-emerald-600",
-      tag_hex: "#065F46",
+      tag_hex: "#238551",
       tag_name: "Documentation",
     },
     {

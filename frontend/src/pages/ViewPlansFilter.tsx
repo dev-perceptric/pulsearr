@@ -32,21 +32,21 @@ const ViewPlansFilter = ({
       <Input
         onFocus={() => onFocusHandler(true)}
         placeholder="Search plans..."
-        className="!w-1/4 !bg-[#f8f8f8] border !border-[#f8f8f8]"
+        className="!w-1/4 !bg-[#1C2127] border !border-[#1C2127]"
         value={value}
         onChange={onChangeHandler}
       />
       <DropdownComponent>
         <DropdownComponent.Trigger>
           {tags.length && tags && internalTags.length ? (
-            <div className="flex gap-8 px-4 py-6 items-center border border-[#f8f8f8] bg-[#f8f8f8]">
+            <div className="flex gap-8 px-4 py-6 items-center border border-[#1C2127] bg-[#1C2127]">
               <PlansTags tags={internalTags} />
               <ChevronDown />
             </div>
           ) : (
             <button
               type="button"
-              className="relative w-full px-4 py-6 flex items-center gap-8  cursor-default  bg-[#f8f8f8] rounded-md border border-[#f8f8f8]    text-left shadow-sm  focus:outline-none  sm:text-sm"
+              className="relative w-full px-4 py-6 flex items-center gap-8  cursor-default  bg-[#1C2127] rounded-md border border-[#1C2127]    text-left shadow-sm  focus:outline-none  sm:text-sm"
               aria-haspopup="listbox"
               aria-expanded="true"
               aria-labelledby="listbox-label"
@@ -81,7 +81,7 @@ const ViewPlansFilter = ({
                 >
                   <span className="flex gap-2 items-center">
                     <Badge.Dot fill={tag.tag_hex} />
-                    <span className="text-black">{tag.tag_name}</span>
+                    <span className="text-card-text">{tag.tag_name}</span>
                   </span>
                   {tag.from && <CheckCircleOutlined className="!text-gold" />}
                 </span>

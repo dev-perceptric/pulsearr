@@ -75,7 +75,7 @@ function MetricBarGraph(props: { range: any }) {
       position: "bottom-left",
     },
 
-    color: ["#33658A", "#547AA5", "#C3986B", "#D9D9D9", "#171412"],
+    color: ["#4C90F0", "#72CA9B", "#FBB360", "#8ABBFF", "#A1A1A1"],
     label: {
       layout: [
         {
@@ -118,7 +118,7 @@ function MetricBarGraph(props: { range: any }) {
       </div>
 
       <div className="mt-6">
-        <Column {...config} />
+        <Column theme="dark" {...config} />
       </div>
     </Paper>
   );

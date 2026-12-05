@@ -6,7 +6,7 @@
     "configurations": [
 
         {
-            "name": "Lotus Debug",
+            "name": "PulseARR Debug",
             "type": "python",
             "request": "launch",
             "program": "${workspaceFolder}/manage.py",
@@ -18,7 +18,7 @@
             "justMyCode": false
         },
         {
-            "name": "Lotus Free Roam",
+            "name": "PulseARR Free Roam",
             "type": "python",
             "request": "launch",
             "program": "${workspaceFolder}/manage.py",

@@ -110,9 +110,9 @@ class InviteLinkView(APIView):
 
 
 def send_invite_email(reset_url, organization_name, to):
-    subject = f"Join {organization_name} in Lotus"
+    subject = f"Join {organization_name} in PulseARR"
     body = f"Use this link to join {organization_name} team: {reset_url}"
-    from_email = f"Lotus <{DEFAULT_FROM_EMAIL}>"
+    from_email = f"PulseARR <{DEFAULT_FROM_EMAIL}>"
     html = """
             <p>Register to <a href={url}>join {organization_name}</a> team</p>""".format(
         url=reset_url, organization_name=organization_name

@@ -1,8 +1,8 @@
 .tabsContainer {
   padding: 5px;
-  background: #eaeaeb;
+  background: #2A2D33;
   border-radius: 20px;
-  color: rgba(0, 0, 0, 0.65);
+  color: rgba(255, 255, 255, 0.65);
   font-size: 14px;
   cursor: pointer;
   height: 30px;
@@ -15,7 +15,7 @@
 .activeTab {
   height: 24px;
   margin: -1px;
-  background: #ffffff;
+  background: #17181B;
   box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.05);
   border-radius: 20px;
 }

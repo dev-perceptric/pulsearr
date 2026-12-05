@@ -43,7 +43,7 @@ const AddCurrencyModal = ({
         <Button
           key="back"
           onClick={() => setShowModal(false)}
-          style={{ background: "#F5F5F5", borderColor: "#F5F5F5" }}
+          style={{ background: "#1C2127", borderColor: "#1C2127" }}
         >
           Cancel
         </Button>,
@@ -55,7 +55,7 @@ const AddCurrencyModal = ({
             setShowModal(false);
           }}
           disabled={currency.length < 1}
-          style={{ background: "#C3986B", borderColor: "#C3986B" }}
+          style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
         >
           Add Currency
         </Button>,

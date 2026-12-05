@@ -101,12 +101,12 @@ const SlideOver: React.FC<SlideOverProps> = () => {
             }
           >
             <div className="pointer-events-auto w-screen h-screen max-w-md">
-              <div className="flex h-full flex-col overflow-y-scroll bg-white py-6 shadow-xl">
+              <div className="flex h-full flex-col overflow-y-scroll bg-card py-6 shadow-xl">
                 <div className="px-4 sm:px-6">
                   {!isCreating ? (
                     <div className="flex items-baseline mt-4">
                       <h2
-                        className="text-lg font-medium text-gray-900 font-arimo"
+                        className="text-lg font-medium text-fg font-arimo"
                         id="slide-over-title"
                       >
                         Account Environments
@@ -131,7 +131,7 @@ const SlideOver: React.FC<SlideOverProps> = () => {
                             onClick={() => setIsCreating(false)}
                           />
                           <h2
-                            className="text-[20px] font-medium text-gray-900 font-arimo"
+                            className="text-[20px] font-medium text-fg font-arimo"
                             id="slide-over-title"
                           >
                             Create environment
@@ -163,7 +163,7 @@ const SlideOver: React.FC<SlideOverProps> = () => {
                       <div>
                         <label
                           htmlFor="organization_name"
-                          className="block text-sm font-medium text-[#9E9E9E]"
+                          className="block text-sm font-medium text-[#A1A1A1]"
                         >
                           Name*
                         </label>
@@ -173,20 +173,20 @@ const SlideOver: React.FC<SlideOverProps> = () => {
                             name="organization_name"
                             id="organization_name"
                             onChange={(e) => setOrgName(e.target.value)}
-                            className="block w-[90%] rounded-md  text-[#9E9E9E] p-6 bg-gold-100 outline-none  shadow-sm  sm:text-sm"
+                            className="block w-[90%] rounded-md  text-[#A1A1A1] p-6 bg-gold-100 outline-none  shadow-sm  sm:text-sm"
                             placeholder="Enter name here..."
                           />
                         </div>
                       </div>
                       <Select>
-                        <Select.Label className="text-[#9E9E9E] mb-2">
+                        <Select.Label className="text-[#A1A1A1] mb-2">
                           Type*
                         </Select.Label>
                         <Select.Select
                           onChange={(e) =>
                             setOrgType(e.target.value.toLowerCase())
                           }
-                          className="bg-gold-100 text-[#9E9E9E] !w-[90%]"
+                          className="bg-gold-100 text-[#A1A1A1] !w-[90%]"
                         >
                           <Select.Option selected>Development</Select.Option>
                           {["Production"].map((opt) => (
@@ -196,12 +196,12 @@ const SlideOver: React.FC<SlideOverProps> = () => {
                       </Select>
 
                       <Select>
-                        <Select.Label className="text-[#9E9E9E] mb-2">
+                        <Select.Label className="text-[#A1A1A1] mb-2">
                           Currency
                         </Select.Label>
                         <Select.Select
                           onChange={(e) => setCurrencyCode(e.target.value)}
-                          className="bg-gold-100 text-[#9e9e9e] !w-[90%]"
+                          className="bg-gold-100 text-[#A1A1A1] !w-[90%]"
                         >
                           <Select.Option selected>
                             Select an option
@@ -221,8 +221,8 @@ const SlideOver: React.FC<SlideOverProps> = () => {
                         }
                         key="create-org"
                         style={{
-                          background: "#C3986B",
-                          borderColor: "#C3986B",
+                          background: "#4C90F0",
+                          borderColor: "#4C90F0",
                           width: "20%",
                         }}
                       >
@@ -234,7 +234,7 @@ const SlideOver: React.FC<SlideOverProps> = () => {
                   )}
                   <div className="absolute inset-0 px-4 sm:px-6">
                     <div
-                      className="h-full border-2 border-dashed border-gray-200"
+                      className="h-full border-2 border-dashed border-line"
                       aria-hidden="true"
                     />
                   </div>

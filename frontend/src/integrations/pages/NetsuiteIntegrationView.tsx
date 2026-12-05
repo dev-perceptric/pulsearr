@@ -60,7 +60,7 @@ const NetsuiteIntegrationView: FC = () => {
     >
       <div className="w-6/12">
         <h3 className="text-16px mb-10">Generate Invoice CSVs for Netsuite</h3>
-        <div className="grid grid-cols-2 justify-start items-center gap-6 border-2 border-solid rounded border-[#EAEAEB] px-6 py-10">
+        <div className="grid grid-cols-2 justify-start items-center gap-6 border-2 border-solid rounded border-[#2A2D33] px-6 py-10">
           <h3>Select date range:</h3>
           <DatePicker.RangePicker
             className="w-6/12"

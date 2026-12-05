@@ -40,7 +40,7 @@ const ViewAddOns: FC = () => {
                 disabled={(import.meta as any).env.VITE_IS_DEMO === "true"}
                 key="create-addon"
                 className="hover:!bg-primary-700"
-                style={{ background: "#C3986B", borderColor: "#C3986B" }}
+                style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
               >
                 <div className="flex items-center  justify-between text-white">
                   <div>
@@ -85,7 +85,7 @@ const ViewAddOns: FC = () => {
                   key="create-addon"
                   disabled={(import.meta as any).env.VITE_IS_DEMO === "true"}
                   className="hover:!bg-primary-700"
-                  style={{ background: "#C3986B", borderColor: "#C3986B" }}
+                  style={{ background: "#4C90F0", borderColor: "#4C90F0" }}
                 >
                   <div className="flex items-center  justify-between text-white">
                     <div>

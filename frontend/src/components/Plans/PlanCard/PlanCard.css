@@ -3,12 +3,12 @@
 }
 
 .activeSubscriptions {
-  color: #c3986b;
+  color: #4C90F0;
 }
 
 .planDetailsValue {
   font-weight: 600;
-  color: #1d1d1f;
+  color: #EDEDED;
   align-self: center;
 }
 
@@ -27,7 +27,7 @@
 } */
 
 .planMenuArchiveIcon {
-  color: #c20022;
+  color: #FA999C;
   align-items: center;
   justify-content: center;
   display: flex;

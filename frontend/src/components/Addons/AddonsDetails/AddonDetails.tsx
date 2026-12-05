@@ -69,11 +69,11 @@ const AddOnDetails: FC = () => {
                   size="large"
                   key="create-custom-plan"
                   style={{
-                    background: "#F5F5F5",
-                    borderColor: "#F5F5F5",
+                    background: "#1C2127",
+                    borderColor: "#1C2127",
                   }}
                 >
-                  <div className="flex items-center justify-between text-black">
+                  <div className="flex items-center justify-between text-card-text">
                     <div>&larr; Go back</div>
                   </div>
                 </Button>
@@ -81,7 +81,7 @@ const AddOnDetails: FC = () => {
             }
           />
           <div className="mx-10">
-            <div className="bg-white mb-6 flex flex-col py-4 px-10 rounded-lg space-y-12">
+            <div className="bg-card mb-6 flex flex-col py-4 px-10 rounded-lg space-y-12">
               <div>
                 <AddOnInfo addOnInfo={addon} />
               </div>
