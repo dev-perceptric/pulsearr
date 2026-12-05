@@ -1,73 +1,61 @@
-# Deploy PulseARR to OVHCloud
+# Deploy PulseARR to the OVHCloud server
 
-GitHub Actions copies the code to the server over SSH and runs Docker Compose there.
-Caddy sits in front and gets a free HTTPS certificate for your domain.
+PulseARR runs on the shared server (`149.56.19.140`) next to the other apps, in
+`/docker/pulsearr-billing`, as the Compose project `pulsearr-billing`.
+Traefik (already running, ports 80/443) routes the domain to it and gets the HTTPS
+certificate from Let's Encrypt. No service publishes a host port.
 
-## 1. Prepare the server (once)
+## 1. DNS (once)
 
-Use an OVHCloud VPS with Ubuntu 22.04/24.04 or Debian 12, at least 4 GB RAM (8 GB is better).
+Add an A record at the DNS host for `pulsearr.com` (Namecheap):
 
-```sh
-scp deploy/ovh/setup-server.sh root@SERVER_IP:/root/
-ssh root@SERVER_IP 'bash /root/setup-server.sh'
-```
+| Type | Host | Value |
+|---|---|---|
+| A | `billing` | `149.56.19.140` |
 
-This installs Docker, opens ports 22, 80 and 443, adds swap and creates `/opt/pulsearr`.
+Wait until `billing.pulsearr.com` resolves to the server before the first deploy,
+so Let's Encrypt can issue the certificate.
 
-## 2. Make a deploy key
+## 2. Deploy from the server
 
-On your computer:
-
-```sh
-ssh-keygen -t ed25519 -f pulsearr_deploy -N "" -C "pulsearr-deploy"
-ssh-copy-id -i pulsearr_deploy.pub root@SERVER_IP
-```
-
-## 3. Add GitHub settings
-
-In the repo: **Settings → Secrets and variables → Actions**.
-
-Secrets:
-
-| Name | Value |
-|---|---|
-| `OVH_HOST` | Server IP or hostname |
-| `OVH_USER` | `root` (or a user in the `docker` group that owns `/opt/pulsearr`) |
-| `OVH_SSH_KEY` | Contents of the `pulsearr_deploy` private key file |
-| `OVH_PORT` | Optional. SSH port if not 22 |
-| `OVH_KNOWN_HOSTS` | Optional. Output of `ssh-keyscan SERVER_IP`, to pin the server's key |
-
-Variables:
-
-| Name | Value |
-|---|---|
-| `PULSEARR_DOMAIN` | Optional. For example `app.pulsearr.com`. Leave unset to use plain HTTP on the IP. |
-
-If you set a domain, point its DNS A record at the server IP first.
-
-## 4. Deploy
-
-Every push to `main` or `claude/lotus-base` deploys. You can also run **Actions → Deploy to OVHCloud → Run workflow**.
-
-The first deploy creates `/opt/pulsearr/env/.env.prod` with random passwords. Read the admin login with:
+SSH in (`ssh ubuntu@149.56.19.140`) and run:
 
 ```sh
-ssh root@SERVER_IP 'grep -E "^ADMIN_(USERNAME|PASSWORD)=" /opt/pulsearr/env/.env.prod'
+read -rsp "GitHub token: " GITHUB_TOKEN && echo && export GITHUB_TOKEN && \
+curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+  "https://api.github.com/repos/dev-perceptric/pulsearr/contents/deploy/ovh/install.sh?ref=claude/lotus-base" \
+  -o ~/install-pulsearr.sh && PULSEARR_DOMAIN=billing.pulsearr.com bash ~/install-pulsearr.sh
 ```
 
-Edit that file on the server for Stripe keys, email and other settings, then run the deploy again. Deploys never overwrite it.
+The token needs read access to `dev-perceptric/pulsearr`. It's used for the download only.
+Run the same command again to deploy a newer version.
 
-## Manual deploy (without GitHub)
+The first deploy creates `/docker/pulsearr-billing/env/.env.prod` with random passwords.
+Read the admin login with:
 
 ```sh
-rsync -az --delete --exclude .git --exclude node_modules --exclude env/.env.prod --exclude deploy/ovh/.env ./ root@SERVER_IP:/opt/pulsearr/
-ssh root@SERVER_IP 'cd /opt/pulsearr && PULSEARR_DOMAIN=app.pulsearr.com bash deploy/ovh/deploy.sh'
+grep -E "^ADMIN_(USERNAME|PASSWORD)=" /docker/pulsearr-billing/env/.env.prod
 ```
+
+Edit that file for Stripe keys, email and other settings, then run the deploy again.
+Deploys never overwrite it.
+
+## 3. Optional: deploy from GitHub Actions
+
+`.github/workflows/deploy-ovh.yml` deploys on every push to `main` or
+`claude/lotus-base` once these are set in **Settings → Secrets and variables → Actions**:
+
+- Secrets: `OVH_HOST` (`149.56.19.140`), `OVH_USER` (`ubuntu`), `OVH_SSH_KEY` (a private
+  key whose public key is in `~/.ssh/authorized_keys` on the server)
+- Variable: `PULSEARR_DOMAIN` (`billing.pulsearr.com`)
+
+Until then the workflow skips.
 
 ## Useful commands on the server
 
 ```sh
-cd /opt/pulsearr
-docker compose -p pulsearr ps
-docker compose -p pulsearr logs -f backend
+cd /docker/pulsearr-billing
+docker compose -p pulsearr-billing ps
+docker compose -p pulsearr-billing logs -f backend
+docker compose -p pulsearr-billing down      # stop (keeps data)
 ```

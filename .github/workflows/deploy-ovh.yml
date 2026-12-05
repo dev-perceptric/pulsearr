@@ -56,16 +56,16 @@ jobs:
       - name: Upload code
         if: steps.check.outputs.ready == 'true'
         run: |
-          ssh ovh 'mkdir -p /opt/pulsearr'
+          ssh ovh 'mkdir -p /docker/pulsearr-billing'
           rsync -az --delete \
             --exclude '.git/' \
             --exclude 'node_modules/' \
             --exclude 'frontend/src/dist/' \
             --exclude 'env/.env.prod' \
             --exclude 'deploy/ovh/.env' \
-            ./ ovh:/opt/pulsearr/
+            ./ ovh:/docker/pulsearr-billing/
 
       - name: Build and start
         if: steps.check.outputs.ready == 'true'
         run: |
-          ssh ovh "cd /opt/pulsearr && PULSEARR_DOMAIN='${PULSEARR_DOMAIN}' bash deploy/ovh/deploy.sh"
+          ssh ovh "cd /docker/pulsearr-billing && PULSEARR_DOMAIN='${PULSEARR_DOMAIN}' bash deploy/ovh/deploy.sh"
