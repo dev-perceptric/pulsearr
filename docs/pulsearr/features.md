@@ -109,6 +109,35 @@ both reports and the journals in the books.
 
 Done when: on a test set of 2,000 real-looking transactions, at least 85% get the right account, and no line below the bar is posted.
 
+Status: built; the accuracy run is still to do. It needs an Anthropic API key. Server in
+`packages/server/src/modules/PulseAiBooks`, page at Banking → AI bookkeeping. About half a minute after new bank lines
+come in (one run for a whole bank feed sync), PulseARR runs the bank rules, then sends the lines they missed to Claude
+Haiku in batches of 40. Each call holds the chart of accounts and up to 400 kinds of past labels (cached, so later
+batches cost less), and the answer comes back in a fixed JSON shape. Each suggestion is checked: an account the line
+can't go to is dropped, and when the company has labeled the same kind of line to one account at least twice, agreeing
+with that raises the confidence and disagreeing caps it at 50%. Lines at or above the bar (90% to start, set on the
+page) are labeled through Bigcapital's normal categorize. Every other line waits on the page, where the user accepts
+or picks another account. Any labeled line can be undone, from the page or from the bank screen. Lines labeled or
+undone on the bank screen update the page too. After two corrections of the same kind of line to the same account,
+the page offers a bank rule ("description contains …").
+
+Server settings: `ANTHROPIC_API_KEY` (required), `PULSE_AI_BOOKS_MODEL` (default `claude-haiku-5-5`),
+`PULSE_AI_BOOKS_BATCH` (default 40), `PULSE_AI_BOOKS_BASE_URL` (leave empty).
+
+Tests: `lib/lib.spec.ts` (line kinds, account checks, the prompt, the answer checks) and
+`packages/server/test/pulse-ai-books.e2e-spec.ts` (19 cases with a stand-in for Claude: rules first, the bar, nothing
+below it posted, undo, the bank screen, rule offers, retries). The accuracy test set is `PulseAiBooks/eval/dataset.ts`:
+a 20-person SaaS company's bank and card lines for 2026, written the way bank feeds write them. January to June
+(1,958 lines) are the past labels. July to December are the 2,000 test lines, 330 of them from vendors not in the past
+labels. Run it with the real prompt and model:
+
+```bash
+cd packages/server && ANTHROPIC_API_KEY=... npx ts-node -T src/modules/PulseAiBooks/eval/run.ts
+```
+
+It prints how many lines got the right account and how many were posted below the bar, and writes a report to
+`PulseAiBooks/eval/results/`.
+
 ## B6. Month-end close (1 to 2 weeks)
 
 A close checklist with automatic checks:

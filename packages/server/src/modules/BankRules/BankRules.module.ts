@@ -33,6 +33,11 @@ const models = [
     BankRulesApplication,
     UnlinkBankRuleOnDeleteBankRuleSubscriber,
   ],
-  exports: [...models, DeleteBankRuleService, DeleteBankRulesService],
+  exports: [
+    ...models,
+    CreateBankRuleService,
+    DeleteBankRuleService,
+    DeleteBankRulesService,
+  ],
 })
 export class BankRulesModule {}

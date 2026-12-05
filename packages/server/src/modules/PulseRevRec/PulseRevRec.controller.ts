@@ -48,16 +48,17 @@ export class PulseRevRecController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Turn revenue recognition on or off' })
   async save(
-    @Body() body: { enabled?: boolean; deferred_account_id?: number | null },
+    // The app's request interceptor turns snake case keys into camel case (deferred_account_id → deferredAccountId).
+    @Body() body: { enabled?: boolean; deferredAccountId?: number | null },
   ) {
     const settings = await this.post.save({
       enabled: typeof body?.enabled === 'boolean' ? body.enabled : undefined,
       deferredAccountId:
-        body?.deferred_account_id === undefined
+        body?.deferredAccountId === undefined
           ? undefined
-          : body.deferred_account_id == null
+          : body.deferredAccountId == null
             ? null
-            : Number(body.deferred_account_id),
+            : Number(body.deferredAccountId),
     });
     if (settings.connected && (settings as { enabled?: boolean }).enabled)
       await this.queue.all(this.cls.get('organizationId'), true);

@@ -1528,6 +1528,18 @@ const buildDashboardRoutes = () => [
     breadcrumb: 'Revenue waterfall',
     pageTitle: 'Revenue waterfall',
   },
+  // PulseARR change: B5 AI bookkeeping.
+  {
+    path: '/ai-bookkeeping',
+    component: lazy(() =>
+      import('@/containers/PulseAiBooks/PulseAiBooks').then((m) => ({
+        default: m.PulseAiBooks,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'AI bookkeeping',
+    pageTitle: 'AI bookkeeping',
+  },
   // AI Assistant
   {
     path: '/ai',

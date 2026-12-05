@@ -1,0 +1,70 @@
+// PulseARR B5: AI bookkeeping page. Colors come from PulseMetrics' .root.
+.card {
+  border: 1px solid var(--pm-grid);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cardRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.switch {
+  margin: 0;
+}
+
+.callout {
+  margin: 0;
+}
+
+.offers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.offerText {
+  flex: 1;
+  min-width: 260px;
+}
+
+.check {
+  width: 32px;
+
+  :global(.bp6-control) {
+    margin: 0;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.accountSelect {
+  min-width: 220px;
+  max-width: 320px;
+}
+
+.moneyIn {
+  color: var(--pm-good);
+}
+
+.error {
+  color: var(--pm-bad);
+  font-size: 13px;
+}

@@ -555,6 +555,12 @@ export const SidebarMenu: SidebarMenuItem[] = [
             href: '/bank-rules',
             type: ISidebarMenuItemType.Link,
           },
+          // PulseARR change: B5 AI bookkeeping.
+          {
+            text: 'AI bookkeeping',
+            href: '/ai-bookkeeping',
+            type: ISidebarMenuItemType.Link,
+          },
         ],
       },
       {

@@ -36,6 +36,7 @@
   "dependencies": {
     "@ai-sdk/anthropic": "3.0.146",
     "@ai-sdk/openai": "3.0.143",
+    "@anthropic-ai/sdk": "1.17.0",
     "@aws-sdk/client-s3": "^3.576.0",
     "@aws-sdk/s3-request-presigner": "^3.583.0",
     "@bigcapital/email-components": "workspace:*",

@@ -27,9 +27,11 @@ import clickhouse from './clickhouse';
 import twoFactor from './two-factor';
 import ai from './ai';
 import pulseStripe from './pulse-stripe';
+import pulseAiBooks from './pulse-ai-books';
 
 export const config = [
   pulseStripe,
+  pulseAiBooks,
   app,
   auth,
   systemDatabase,
