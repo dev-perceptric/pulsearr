@@ -1,0 +1,50 @@
+{
+  "name": "refund_and_cancel",
+  "notes": [
+    "$1,200 a year from Jan 1 2026, paid Jan 1. On Apr 1 the customer cancels and gets $900 back for the 9 months left.",
+    "Jan to Mar: $100 each. The refund takes the $900 not earned yet. Nothing after March."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2026-01-01",
+        "lines": [
+          {
+            "id": "il_1",
+            "subscriptionId": "sub_1",
+            "amount": 120000,
+            "start": "2026-01-01",
+            "end": "2027-01-01"
+          }
+        ]
+      }
+    ],
+    "refunds": [
+      {
+        "id": "re_1",
+        "invoiceId": "in_1",
+        "day": "2026-04-01",
+        "amount": 90000
+      }
+    ],
+    "ends": [
+      {
+        "subscriptionId": "sub_1",
+        "day": "2026-04-01"
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2026-01": 10000,
+      "2026-02": 10000,
+      "2026-03": 10000
+    },
+    "deferred": {
+      "2026-03": 90000,
+      "2026-04": 0
+    }
+  }
+}

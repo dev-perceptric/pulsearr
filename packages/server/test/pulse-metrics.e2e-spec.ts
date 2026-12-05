@@ -26,6 +26,7 @@ import {
 import { PulseFxService } from '../src/modules/PulseMetrics/services/PulseFx.service';
 import { PulseMetricsBuildService } from '../src/modules/PulseMetrics/services/PulseMetricsBuild.service';
 import { PulseMetricsQueueService } from '../src/modules/PulseMetrics/services/PulseMetricsQueue.service';
+import { PulseRevRecQueueService } from '../src/modules/PulseRevRec/services/PulseRevRecQueue.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 type Obj = Record<string, any>;
@@ -160,6 +161,9 @@ beforeAll(async () => {
     jest.spyOn(mq, name).mockImplementation((async (...args: any[]) => {
       queued.push({ name, args });
     }) as any);
+  const rq = app.get(PulseRevRecQueueService, { strict: false });
+  for (const name of ['customer', 'all', 'post'] as const)
+    jest.spyOn(rq, name).mockImplementation((async () => {}) as any);
   const sq = app.get(PulseStripeQueueService, { strict: false });
   for (const name of [
     'backfill',

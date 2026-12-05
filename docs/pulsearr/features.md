@@ -79,6 +79,27 @@ SaaS companies that sell annual plans must spread that revenue across the months
 
 Done when: tests cover upgrades, downgrades, refunds, cancellations and leap years, and every month's revenue matches a hand-worked spreadsheet.
 
+Status: built. `PulseRevRec/lib/schedule.ts` spreads each paid invoice line over the months it covers: a full month
+counts as one share and a part month by its days, in exact fractions, rounded so each line adds up to the cent. Plan
+changes come in as Stripe's proration lines and follow the same rules. A refund comes out of what is not earned yet, and
+any part over that is taken off revenue on the refund day. A subscription that ends early earns the rest on its last
+day. Credit a customer keeps on their balance after a downgrade is counted as owed until it is used. Tax stays out of
+revenue, as in B2. The schedules are built from the stored Stripe rows a few seconds after a Stripe change, for everyone
+after an import, and every night.
+
+Turn it on in Settings → Stripe, under "Revenue recognition" (Stripe in your books must be on). PulseARR makes a
+"Deferred Revenue" liability account. For each month once it ends, one journal moves the change in what customers are
+owed between the Stripe sales account and Deferred Revenue. When the books start after the first invoice, an opening
+journal brings in what was owed before. The card checks the Deferred Revenue balance against the schedules. Two
+reports sit under "SaaS" in the sidebar: Deferred revenue (by customer, with when it will be earned, and month by
+month) and Revenue waterfall (month billed against month earned).
+
+Tests: `lib/schedule.spec.ts` runs the 13 hand-worked cases in `packages/server/test/fixtures/pulse-revrec` (annual,
+mid-month starts, leap years, upgrade, downgrade with credit, refunds, cancellations, monthly plans, late payment) and
+checks every month to the cent. `lib/posting.spec.ts` checks the journals, and
+`packages/server/test/pulse-rev-rec.e2e-spec.ts` stores Stripe data the way a sync does, then checks the schedules,
+both reports and the journals in the books.
+
 ## B5. AI bookkeeping (2 to 3 weeks)
 
 - New bank lines run through the bank rules first.

@@ -1505,6 +1505,29 @@ const buildDashboardRoutes = () => [
     breadcrumb: 'Customers by MRR',
     pageTitle: 'Customers by MRR',
   },
+  // PulseARR change: B4 revenue recognition reports.
+  {
+    path: '/saas-metrics/deferred-revenue',
+    component: lazy(() =>
+      import('@/containers/PulseMetrics/PulseDeferredRevenue').then((m) => ({
+        default: m.PulseDeferredRevenue,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'Deferred revenue',
+    pageTitle: 'Deferred revenue',
+  },
+  {
+    path: '/saas-metrics/revenue-waterfall',
+    component: lazy(() =>
+      import('@/containers/PulseMetrics/PulseRevenueWaterfall').then((m) => ({
+        default: m.PulseRevenueWaterfall,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'Revenue waterfall',
+    pageTitle: 'Revenue waterfall',
+  },
   // AI Assistant
   {
     path: '/ai',

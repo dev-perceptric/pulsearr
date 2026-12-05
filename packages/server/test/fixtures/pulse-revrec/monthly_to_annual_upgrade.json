@@ -1,0 +1,72 @@
+{
+  "name": "monthly_to_annual_upgrade",
+  "notes": [
+    "$100 a month from Jan 1 2026, paid Jan 1. On Jan 16 the customer switches to $1,200 a year, which starts a new year from Jan 16.",
+    "Stripe bills Jan 16: -$51.61 unused month (Jan 16 to Feb 1) and +$1,200 for Jan 16 2026 to Jan 16 2027.",
+    "January: $100 month, less $51.61 credit, plus 16/31 of a $100 month from the year (51.61) = $100.",
+    "Feb to Dec: $100. Jan 2027: 15/31 of $100 = 48.39. The year rounds to 5161 and 4839 so it adds to $1,200.",
+    "Deferred at the end of January: billed 100 - 51.61 + 1,200 = 1,248.39, less $100 earned = 1,148.39."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2026-01-01",
+        "lines": [
+          {
+            "id": "il_month",
+            "subscriptionId": "sub_1",
+            "amount": 10000,
+            "start": "2026-01-01",
+            "end": "2026-02-01"
+          }
+        ]
+      },
+      {
+        "id": "in_2",
+        "customerId": "cus_a",
+        "paidDay": "2026-01-16",
+        "lines": [
+          {
+            "id": "il_unused",
+            "subscriptionId": "sub_1",
+            "amount": -5161,
+            "start": "2026-01-16",
+            "end": "2026-02-01"
+          },
+          {
+            "id": "il_year",
+            "subscriptionId": "sub_1",
+            "amount": 120000,
+            "start": "2026-01-16",
+            "end": "2027-01-16"
+          }
+        ],
+        "endingBalance": 0
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2026-01": 10000,
+      "2026-02": 10000,
+      "2026-03": 10000,
+      "2026-04": 10000,
+      "2026-05": 10000,
+      "2026-06": 10000,
+      "2026-07": 10000,
+      "2026-08": 10000,
+      "2026-09": 10000,
+      "2026-10": 10000,
+      "2026-11": 10000,
+      "2026-12": 10000,
+      "2027-01": 4839
+    },
+    "deferred": {
+      "2026-01": 114839,
+      "2026-12": 4839,
+      "2027-01": 0
+    }
+  }
+}

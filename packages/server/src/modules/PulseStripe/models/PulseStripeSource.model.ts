@@ -28,6 +28,12 @@ export type BooksSettings = {
   >;
 };
 
+/** Revenue recognition settings (B4): on or off, and the deferred revenue account. */
+export type RevRecSettings = {
+  enabled?: boolean;
+  deferredAccountId?: number | null;
+};
+
 /** PulseARR: the company's Stripe connection. Keys and tokens are sealed (lib/seal.ts). */
 export class PulseStripeSource extends BaseModel {
   id!: number;
@@ -53,6 +59,11 @@ export class PulseStripeSource extends BaseModel {
   /** B3: when the metrics were last built, and why some customers could not be counted. */
   metricsBuiltAt!: Date | string | null;
   metricsError!: string | null;
+  /** B4: revenue recognition settings, and when it was last built and posted. */
+  revrec!: RevRecSettings | null;
+  revrecBuiltAt!: Date | string | null;
+  revrecPostedAt!: Date | string | null;
+  revrecError!: string | null;
   createdAt!: Date | string;
   updatedAt!: Date | string;
 
@@ -65,6 +76,6 @@ export class PulseStripeSource extends BaseModel {
   }
 
   static get jsonAttributes() {
-    return ['backfill', 'books'];
+    return ['backfill', 'books', 'revrec'];
   }
 }

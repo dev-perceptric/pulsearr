@@ -29,6 +29,7 @@ import { PulseStripeQueueService } from '../src/modules/PulseStripe/services/Pul
 import { PulseStripeSourceService } from '../src/modules/PulseStripe/services/PulseStripeSource.service';
 import { PulseStripeSyncService } from '../src/modules/PulseStripe/services/PulseStripeSync.service';
 import { PulseMetricsQueueService } from '../src/modules/PulseMetrics/services/PulseMetricsQueue.service';
+import { PulseRevRecQueueService } from '../src/modules/PulseRevRec/services/PulseRevRecQueue.service';
 
 const NOW_S = Math.floor(Date.now() / 1000);
 const fake = new FakeStripe();
@@ -110,6 +111,10 @@ beforeAll(async () => {
   const metrics = app.get(PulseMetricsQueueService, { strict: false });
   for (const name of ['customer', 'all', 'daily'] as const)
     jest.spyOn(metrics, name).mockImplementation((async () => {}) as any);
+  // B4: and revenue recognition builds (test/pulse-rev-rec.e2e-spec.ts).
+  const revrec = app.get(PulseRevRecQueueService, { strict: false });
+  for (const name of ['customer', 'all', 'post'] as const)
+    jest.spyOn(revrec, name).mockImplementation((async () => {}) as any);
   // A run left over from a retried test.
   await authed(api().delete('/pulse-stripe'));
 });

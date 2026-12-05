@@ -70,12 +70,30 @@ export const SidebarMenu: SidebarMenuItem[] = [
     matchExact: true,
     aiAssistant: true,
   },
-  // PulseARR change: B3 customers by MRR.
+  // PulseARR change: B3 customers by MRR, B4 revenue recognition reports.
   {
-    text: 'Customers by MRR',
-    type: ISidebarMenuItemType.Link,
-    disabled: false,
-    href: '/saas-metrics/customers',
+    text: 'SaaS',
+    type: ISidebarMenuItemType.Group,
+    children: [
+      {
+        text: 'Customers by MRR',
+        type: ISidebarMenuItemType.Link,
+        disabled: false,
+        href: '/saas-metrics/customers',
+      },
+      {
+        text: 'Deferred revenue',
+        type: ISidebarMenuItemType.Link,
+        disabled: false,
+        href: '/saas-metrics/deferred-revenue',
+      },
+      {
+        text: 'Revenue waterfall',
+        type: ISidebarMenuItemType.Link,
+        disabled: false,
+        href: '/saas-metrics/revenue-waterfall',
+      },
+    ],
   },
   // ---------------
   // # Sales & Inventory

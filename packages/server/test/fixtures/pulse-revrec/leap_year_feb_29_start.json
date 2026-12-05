@@ -1,0 +1,49 @@
+{
+  "name": "leap_year_feb_29_start",
+  "notes": [
+    "$1,200 a year from Feb 29 2028. Stripe ends the year on Feb 28 2029.",
+    "Months of service: Feb 2028 1/29, Mar 2028 to Jan 2029 11 full, Feb 2029 27/28 (Feb 1 to 27). Total 11 + 811/812.",
+    "A full month: 120000 / (11 + 811/812) = 10001.03 cents. Feb 2028: 10001.03 / 29 = 344.86. Feb 2029: 10001.03 x 27/28 = 9643.85.",
+    "Rounded down that is 344 + 11 x 10001 + 9643 = 119998; the two largest leftovers (Feb 2028 .86, Feb 2029 .85) get a cent each: 345, eleven months of 10001, 9644."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2028-02-29",
+        "lines": [
+          {
+            "id": "il_1",
+            "subscriptionId": "sub_1",
+            "amount": 120000,
+            "start": "2028-02-29",
+            "end": "2029-02-28"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2028-02": 345,
+      "2028-03": 10001,
+      "2028-04": 10001,
+      "2028-05": 10001,
+      "2028-06": 10001,
+      "2028-07": 10001,
+      "2028-08": 10001,
+      "2028-09": 10001,
+      "2028-10": 10001,
+      "2028-11": 10001,
+      "2028-12": 10001,
+      "2029-01": 10001,
+      "2029-02": 9644
+    },
+    "deferred": {
+      "2028-02": 119655,
+      "2029-01": 9644,
+      "2029-02": 0
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "paid_late",
+  "notes": [
+    "$1,200 a year for Jan 1 2026 to Jan 1 2027, paid late on Feb 10.",
+    "Nothing is earned before it is paid: January's $100 is earned on Feb 10, so February earns $200. March to December: $100."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2026-02-10",
+        "lines": [
+          {
+            "id": "il_1",
+            "subscriptionId": "sub_1",
+            "amount": 120000,
+            "start": "2026-01-01",
+            "end": "2027-01-01"
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2026-02": 20000,
+      "2026-03": 10000,
+      "2026-04": 10000,
+      "2026-05": 10000,
+      "2026-06": 10000,
+      "2026-07": 10000,
+      "2026-08": 10000,
+      "2026-09": 10000,
+      "2026-10": 10000,
+      "2026-11": 10000,
+      "2026-12": 10000
+    },
+    "deferred": {
+      "2026-02": 100000,
+      "2026-12": 0
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "refund_after_earned",
+  "notes": [
+    "$50 for January 2026, paid Jan 1. Refunded in full on Feb 10.",
+    "January earns $50. Nothing is left to refund from, so February gives the $50 back: -$50."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2026-01-01",
+        "lines": [
+          {
+            "id": "il_1",
+            "subscriptionId": "sub_1",
+            "amount": 5000,
+            "start": "2026-01-01",
+            "end": "2026-02-01"
+          }
+        ]
+      }
+    ],
+    "refunds": [
+      {
+        "id": "re_1",
+        "invoiceId": "in_1",
+        "day": "2026-02-10",
+        "amount": 5000
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2026-01": 5000,
+      "2026-02": -5000
+    },
+    "deferred": {
+      "2026-01": 0,
+      "2026-02": 0
+    }
+  }
+}

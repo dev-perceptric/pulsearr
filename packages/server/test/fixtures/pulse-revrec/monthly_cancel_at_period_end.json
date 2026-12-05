@@ -1,0 +1,59 @@
+{
+  "name": "monthly_cancel_at_period_end",
+  "notes": [
+    "$50 a month from Jan 20 2026, paid each Jan 20 and Feb 20. Canceled at the end of the period, Mar 20.",
+    "Period 1: Jan 12/31 and Feb 19/28 of a month. Jan = 5000 x (12/31) / (12/31 + 19/28) = 1816.22, Feb = 3183.78. Rounded 1816 and 3184.",
+    "Period 2: Feb 9/28 and Mar 19/31. Feb = 5000 x (9/28) / (9/28 + 19/31) = 1720.10, Mar = 3279.90. Rounded 1720 and 3280.",
+    "Jan 1816, Feb 3184 + 1720 = 4904, Mar 3280."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2026-01-20",
+        "lines": [
+          {
+            "id": "il_1",
+            "subscriptionId": "sub_1",
+            "amount": 5000,
+            "start": "2026-01-20",
+            "end": "2026-02-20"
+          }
+        ]
+      },
+      {
+        "id": "in_2",
+        "customerId": "cus_a",
+        "paidDay": "2026-02-20",
+        "lines": [
+          {
+            "id": "il_2",
+            "subscriptionId": "sub_1",
+            "amount": 5000,
+            "start": "2026-02-20",
+            "end": "2026-03-20"
+          }
+        ]
+      }
+    ],
+    "ends": [
+      {
+        "subscriptionId": "sub_1",
+        "day": "2026-03-20"
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2026-01": 1816,
+      "2026-02": 4904,
+      "2026-03": 3280
+    },
+    "deferred": {
+      "2026-01": 3184,
+      "2026-02": 3280,
+      "2026-03": 0
+    }
+  }
+}

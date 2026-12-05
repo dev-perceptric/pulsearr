@@ -1,0 +1,42 @@
+{
+  "name": "cancel_now_no_refund",
+  "notes": [
+    "$1,200 a year from Jan 1 2026, paid Jan 1. Canceled at once on Mar 16 with no refund.",
+    "Jan, Feb: $100. March earns Mar 1 to 15 (15/31 of $100 = 48.39) and everything left when service stops (951.61): $1,000."
+  ],
+  "input": {
+    "invoices": [
+      {
+        "id": "in_1",
+        "customerId": "cus_a",
+        "paidDay": "2026-01-01",
+        "lines": [
+          {
+            "id": "il_1",
+            "subscriptionId": "sub_1",
+            "amount": 120000,
+            "start": "2026-01-01",
+            "end": "2027-01-01"
+          }
+        ]
+      }
+    ],
+    "ends": [
+      {
+        "subscriptionId": "sub_1",
+        "day": "2026-03-16"
+      }
+    ]
+  },
+  "expected": {
+    "recognized": {
+      "2026-01": 10000,
+      "2026-02": 10000,
+      "2026-03": 100000
+    },
+    "deferred": {
+      "2026-02": 100000,
+      "2026-03": 0
+    }
+  }
+}

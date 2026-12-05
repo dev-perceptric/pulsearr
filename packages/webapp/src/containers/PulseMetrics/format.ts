@@ -124,3 +124,26 @@ export const KIND_LABELS: Record<string, string> = {
   churn: 'Churn',
   reactivation: 'Reactivation',
 };
+
+// PulseARR B4: months as YYYY-MM.
+const monthShort = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  year: '2-digit',
+  timeZone: 'UTC',
+});
+
+/** "Jan 26" for a YYYY-MM month. */
+export const shortMonth = (month: string) =>
+  monthShort.format(new Date(`${month}-01T00:00:00Z`));
+
+/** "January 2026" for a YYYY-MM month. */
+export const longMonth = (month: string) => niceMonthYear(`${month}-01`);
+
+export const monthText = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+
+/** The month `n` months after a YYYY-MM month. */
+export const addMonths = (month: string, n: number) => {
+  const [y, m] = month.split('-').map(Number);
+  return monthText(new Date(y, m - 1 + n, 1));
+};

@@ -1,5 +1,6 @@
 // PulseARR: Settings → Stripe. Connect Stripe (the PulseARR Stripe App, or a read-only restricted key), watch the
 // history import, and disconnect. B2: book Stripe activity into journals and check them against Stripe.
+// B4: revenue recognition (deferred revenue journals).
 import {
   Alert,
   Button,
@@ -21,7 +22,13 @@ import type { WithDashboardActionsProps } from '@/containers/Dashboard/withDashb
 import { AppToaster, Card } from '@/components';
 import { CLASSES } from '@/constants/classes';
 import { withDashboardActions } from '@/containers/Dashboard/withDashboardActions';
+import { longMonth } from '@/containers/PulseMetrics/format';
 import { useAccounts } from '@/hooks/query/accounts/queries';
+import {
+  usePulseRevRec,
+  usePulseRevRecRun,
+  usePulseRevRecSave,
+} from '@/hooks/query/pulse-rev-rec';
 import {
   PULSE_STRIPE_NONCE,
   PulseStripeBookRole,
@@ -507,6 +514,162 @@ function BooksCard() {
   );
 }
 
+/** B4: annual and other prepaid plans earned month by month, through a Deferred Revenue account. */
+function RevRecCard() {
+  const { data, isLoading, error } = usePulseRevRec();
+  const { data: accountList } = useAccounts();
+  const save = usePulseRevRecSave();
+  const run = usePulseRevRecRun();
+
+  if (isLoading) return <StripeCard className="gap">Loading…</StripeCard>;
+  if (error || !data)
+    return (
+      <StripeCard className="gap">
+        <Callout intent={Intent.DANGER}>{pulseStripeError(error)}</Callout>
+      </StripeCard>
+    );
+
+  const s = data.settings;
+  const currency = data.summary.currency ?? 'usd';
+  const accounts = (
+    (accountList as unknown as {
+      id: number;
+      name: string;
+      code?: string;
+      accountType: string;
+    }[]) ?? []
+  ).filter(
+    (a) =>
+      a.accountType === 'other-current-liability' ||
+      a.accountType === 'long-term-liability' ||
+      a.id === s.deferredAccountId,
+  );
+  const onError = (e: unknown) =>
+    AppToaster.show({ message: pulseStripeError(e), intent: Intent.DANGER });
+  const check = s.check;
+
+  return (
+    <StripeCard className="gap">
+      <Header>
+        <div>
+          <h3>Revenue recognition</h3>
+          <div className="muted">
+            When a customer pays for a year up front, the payment goes to
+            Deferred Revenue. Each month, the part earned that month moves into
+            revenue. Plan changes, refunds and cancellations are handled too.
+          </div>
+        </div>
+        <Switch
+          large
+          checked={!!s.enabled}
+          disabled={save.isPending || (!s.enabled && !s.booksEnabled)}
+          label={s.enabled ? 'On' : 'Off'}
+          onChange={(e) =>
+            save.mutate(
+              { enabled: (e.target as HTMLInputElement).checked },
+              { onError },
+            )
+          }
+        />
+      </Header>
+
+      {!s.booksEnabled && (
+        <Callout intent={Intent.PRIMARY}>
+          Turn on Stripe in your books first. Revenue recognition moves revenue
+          out of the accounts those journals use.
+        </Callout>
+      )}
+      {s.error && (
+        <Callout intent={Intent.WARNING} className="gap">
+          {s.error}
+        </Callout>
+      )}
+
+      {s.enabled && (
+        <>
+          <FormGroup
+            label="Deferred revenue account"
+            helperText="A liability account. PulseARR made one for you."
+            className="gap"
+          >
+            <HTMLSelect
+              fill
+              value={s.deferredAccountId ?? ''}
+              disabled={save.isPending}
+              onChange={(e) =>
+                save.mutate(
+                  { deferred_account_id: Number(e.target.value) || null },
+                  { onError },
+                )
+              }
+            >
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.code ? `${a.code} · ${a.name}` : a.name}
+                </option>
+              ))}
+            </HTMLSelect>
+          </FormGroup>
+
+          <HTMLTable compact className="gap counts">
+            <tbody>
+              <tr>
+                <td>Deferred revenue now</td>
+                <td className="num">
+                  {money(data.summary.deferred, currency)}
+                </td>
+              </tr>
+              <tr>
+                <td>Customer credit now</td>
+                <td className="num">{money(data.summary.credit, currency)}</td>
+              </tr>
+              {check && (
+                <tr>
+                  <td>
+                    Owed to customers at the end of {longMonth(check.month)},
+                    against the books
+                  </td>
+                  <td className="num">
+                    {money(check.owed, currency)} ·{' '}
+                    {money(check.inBooks, currency)}{' '}
+                    <Tag
+                      minimal
+                      intent={check.matches ? Intent.SUCCESS : Intent.WARNING}
+                    >
+                      {check.matches ? 'Matches' : 'Differs'}
+                    </Tag>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </HTMLTable>
+
+          <div className="muted gap">
+            Journals cover each month once it ends. Last posted{' '}
+            {when(s.postedAt)}.
+          </div>
+          <Button
+            intent={Intent.PRIMARY}
+            loading={run.isPending}
+            onClick={() =>
+              run.mutate(undefined, {
+                onSuccess: () =>
+                  AppToaster.show({
+                    message: 'Started. This takes a few seconds.',
+                    intent: Intent.SUCCESS,
+                  }),
+                onError,
+              })
+            }
+          >
+            Update now
+          </Button>
+        </>
+      )}
+    </StripeCard>
+  );
+}
+
 function PreferencesStripePage({
   changePreferencesPageTitle,
 }: Pick<WithDashboardActionsProps, 'changePreferencesPageTitle'>) {
@@ -528,7 +691,12 @@ function PreferencesStripePage({
         (data.connected ? (
           <>
             <ConnectedCard status={data} />
-            {data.source?.status !== 'importing' && <BooksCard />}
+            {data.source?.status !== 'importing' && (
+              <>
+                <BooksCard />
+                <RevRecCard />
+              </>
+            )}
           </>
         ) : (
           <ConnectCard status={data} />
