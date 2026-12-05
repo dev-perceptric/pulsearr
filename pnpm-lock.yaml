@@ -39,6 +39,9 @@ importers:
 
   packages/server:
     dependencies:
+      '@ai-sdk/anthropic':
+        specifier: 3.0.146
+        version: 3.0.146(zod@3.25.76)
       '@ai-sdk/openai':
         specifier: 3.0.143
         version: 3.0.143(zod@3.25.76)
@@ -1081,6 +1084,12 @@ importers:
 
 packages:
 
+  '@ai-sdk/anthropic@3.0.146':
+    resolution: {integrity: sha512-yS5X/RZo9TmYaGAycAEjIpns0VUSRSyZcrO4OXKWGEu6/qVj5w/AP1eYK3Kp0SbC5h3w5k12jHKLJNaKhaAbfQ==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
   '@ai-sdk/gateway@3.0.237':
     resolution: {integrity: sha512-77ZtS/ne2hoGTEL5r31q4xqqc3J6lKqdjfeDmOowzTmj1QG4jOwnjiqk+6/XUdpTu/nZuCpWvenWqwRo5A0Mmg==}
     engines: {node: '>=18'}
@@ -1095,6 +1104,12 @@ packages:
 
   '@ai-sdk/provider-utils@4.0.66':
     resolution: {integrity: sha512-tITCIYBJlxD4PmDIAI2VXb67yEbWRepvJBJrv2pIY5vMRUta51AFRxLlxm0IexRGdIBGuQ10+ClClZMXtawkbA==}
+    engines: {node: '>=18.17'}
+    peerDependencies:
+      zod: ^3.25.76 || ^4.1.8
+
+  '@ai-sdk/provider-utils@4.0.69':
+    resolution: {integrity: sha512-j4coUNodGSDug1pGqmBOdRJKSoJ+QwbVs+gsfufLUx6YPuO87b3Q5ryUfsk1G5xL7IvGLFH+SNih26Oh8Ucv2Q==}
     engines: {node: '>=18.17'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -13958,6 +13973,12 @@ packages:
 
 snapshots:
 
+  '@ai-sdk/anthropic@3.0.146(zod@3.25.76)':
+    dependencies:
+      '@ai-sdk/provider': 3.0.19
+      '@ai-sdk/provider-utils': 4.0.69(zod@3.25.76)
+      zod: 3.25.76
+
   '@ai-sdk/gateway@3.0.237(zod@3.25.76)':
     dependencies:
       '@ai-sdk/provider': 3.0.19
@@ -13972,6 +13993,14 @@ snapshots:
       zod: 3.25.76
 
   '@ai-sdk/provider-utils@4.0.66(zod@3.25.76)':
+    dependencies:
+      '@ai-sdk/provider': 3.0.19
+      '@standard-schema/spec': 1.1.0
+      eventsource-parser: 3.1.1
+      undici: 6.29.1
+      zod: 3.25.76
+
+  '@ai-sdk/provider-utils@4.0.69(zod@3.25.76)':
     dependencies:
       '@ai-sdk/provider': 3.0.19
       '@standard-schema/spec': 1.1.0

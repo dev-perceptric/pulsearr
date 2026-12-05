@@ -19,14 +19,35 @@ const parseReasoningEffort = (value: string | undefined): string => {
   return value && REASONING_EFFORTS.includes(value) ? value : 'low';
 };
 
+// PulseARR change: Claude (Anthropic) is the default provider. OpenAI still works when only OPENAI_API_KEY is set,
+// or when AI_PROVIDER=openai.
 export default registerAs('ai', () => {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  const anthropicKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  const requested = process.env.AI_PROVIDER?.trim().toLowerCase();
+  const provider =
+    requested === 'openai' || requested === 'anthropic'
+      ? requested
+      : anthropicKey || !openaiKey
+        ? 'anthropic'
+        : 'openai';
+  const isAnthropic = provider === 'anthropic';
+  const apiKey = isAnthropic ? anthropicKey : openaiKey;
 
   return {
     enabled: process.env.AI_ASSISTANT_ENABLED !== 'false' && Boolean(apiKey),
+    provider,
     apiKey: apiKey || undefined,
-    baseUrl: process.env.OPENAI_BASE_URL?.trim() || undefined,
-    model: process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna',
+    baseUrl:
+      (isAnthropic
+        ? process.env.ANTHROPIC_BASE_URL
+        : process.env.OPENAI_BASE_URL
+      )?.trim() || undefined,
+    model:
+      process.env.AI_MODEL?.trim() ||
+      (isAnthropic
+        ? process.env.ANTHROPIC_MODEL?.trim() || 'claude-sonnet-5-5'
+        : process.env.OPENAI_MODEL?.trim() || 'gpt-6-luna'),
     reasoningEffort: parseReasoningEffort(
       process.env.AI_REASONING_EFFORT?.trim().toLowerCase(),
     ),

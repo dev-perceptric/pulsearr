@@ -205,6 +205,13 @@ export class AiAssistantService {
           store: false,
           reasoningEffort: aiConfig.reasoningEffort as any,
         },
+        // PulseARR change: Claude options. Claude's effort levels start at 'low'.
+        anthropic: {
+          thinking: { type: 'adaptive' },
+          effort: (['none', 'minimal'].includes(aiConfig.reasoningEffort)
+            ? 'low'
+            : aiConfig.reasoningEffort) as any,
+        },
       },
     });
 
