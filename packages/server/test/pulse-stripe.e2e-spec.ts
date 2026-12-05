@@ -485,6 +485,23 @@ describe('Stripe into the books', () => {
     }),
   );
 
+  // Leave no bank deposit behind: other test files use bank transaction ids from 1 up.
+  afterAll(() =>
+    inOrg(async () => {
+      const ids = (
+        await db()('uncategorized_cashflow_transactions')
+          .where('description', 'STRIPE TRANSFER')
+          .select('id')
+      ).map((r: any) => r.id);
+      await db()('matched_bank_transactions')
+        .whereIn('uncategorized_transaction_id', ids)
+        .delete();
+      await db()('uncategorized_cashflow_transactions')
+        .whereIn('id', ids)
+        .delete();
+    }),
+  );
+
   it('turns on, with an account for every kind of activity', async () => {
     const res = await authed(
       api().put('/pulse-stripe/books').send({ enabled: true }),
