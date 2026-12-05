@@ -14,3 +14,5 @@ e2e/.auth/
 
 
 .pnpm-store
+# Redis data file (local Redis started inside the repo)
+dump.rdb
