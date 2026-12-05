@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import intl from 'react-intl-universal';
 import type { ComponentType } from 'react';
 import { Icon, IconProps, FormattedMessage as T } from '@/components';
+import { PulseArrLogo } from '@/components/Icons/PulseArrLogo';
 import { NS } from '@/constants/classes';
 import { DRAWERS } from '@/constants/drawers';
 import {
@@ -333,12 +334,7 @@ function SidebarHeadJSX({
       </div>
 
       <div className="sidebar__head-logo">
-        <Icon
-          icon={'mini-bigcapital'}
-          width={28}
-          height={28}
-          className="bigcapital--alt"
-        />
+        <PulseArrLogo onDark markOnly height={28} />
       </div>
     </div>
   );

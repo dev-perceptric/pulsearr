@@ -1,0 +1,91 @@
+# PulseARR features roadmap
+
+PulseARR is books and SaaS metrics in one place, for SaaS startups. AI labels the bank lines, the
+dashboard stays live, you can ask questions in plain English, and month-end checks run on their own. Every screen uses
+Bigcapital's existing styles and components (Blueprint and the app's SCSS), so new pages look like the rest of the app.
+
+New PulseARR code goes in new folders where it can (`packages/server/src/modules/Pulse*`,
+`packages/webapp/src/containers/Pulse*`), so pulling upstream Bigcapital changes stays easy.
+
+## B0. The base (about 1 week)
+
+- Fork, rebrand, switch off EE and Loops.
+- Switch the AI assistant from OpenAI to Claude. It uses the Vercel AI SDK, so this means adding `@ai-sdk/anthropic` and changing the model provider. Use Claude Sonnet 5.5 for questions and Claude Haiku 5.5 for labeling.
+- Add a `PulseAI` gateway that every model call goes through. It keeps a cache (the same question on the same data never calls the model twice) and per-company monthly limits, the same idea as the old `askClaude()`.
+- Deploy to OVH (section 7) and retire Lotus.
+
+Done when: PulseARR runs at app.pulsearr.com, sign-up, the 15-day trial, a bank connection and an invoice all work, and the Ask chat answers with Claude.
+
+## B1. Stripe connect and sync (1 to 2 weeks)
+
+- One click "Connect Stripe" through the PulseARR Stripe App. A pasted restricted key is the fallback, under Settings.
+- First import of the account's history: customers, subscriptions, invoices, charges, refunds, disputes, balance transactions, payouts.
+- Webhooks keep it current. The nightly check catches anything a webhook missed.
+- Disconnect really deletes the Stripe rows.
+
+Done when: the ported tests pass, including repeated and out-of-order webhooks, a lost job lease and a retry.
+
+## B2. Stripe into the books (about 2 weeks)
+
+This is the biggest bookkeeping pain for SaaS companies, and the main reason to choose PulseARR.
+
+- Every Stripe charge, fee, refund, dispute and payout becomes a correct journal entry through a "Stripe clearing" account.
+- Each payout is matched to the deposit in the bank feed, so the bank reconciles in one click.
+- Stripe fees go to a fees expense account, and refunds reduce revenue.
+- Foreign currency charges use Stripe's own exchange rate.
+
+Done when: for a test Stripe account, the Stripe clearing account balances to zero after every payout, and the totals match Stripe's own balance report to the cent.
+
+## B3. SaaS metrics (1 to 2 weeks)
+
+- Port the MRR engine. Show MRR, ARR, net new MRR (new, expansion, contraction, churn, reactivation), customer churn, revenue churn, net revenue retention, ARPU and LTV.
+- A home dashboard that puts these next to cash in the bank, burn and runway from the books.
+- Customer pages with each customer's MRR history.
+
+Done when: the numbers match the hand-checked fixtures, and the dashboard loads in under one second for 5,000 customers.
+
+## B4. Revenue recognition (about 2 weeks)
+
+SaaS companies that sell annual plans must spread that revenue across the months it covers.
+
+- When a customer pays for a year up front, PulseARR records the payment as deferred revenue, then moves one twelfth into revenue each month.
+- This also handles plan changes partway through a term, refunds and cancellations.
+- A deferred revenue report and a "waterfall" report show what revenue is still to come.
+- This uses our own `PulseRevRec` schedule module, independent of the EE folder.
+
+Done when: tests cover upgrades, downgrades, refunds, cancellations and leap years, and every month's revenue matches a hand-worked spreadsheet.
+
+## B5. AI bookkeeping (2 to 3 weeks)
+
+- New bank lines run through the bank rules first.
+- What the rules miss goes to Claude Haiku in batches, with the chart of accounts and the company's past labels. It suggests an account, a vendor and a confidence score.
+- Lines above the confidence bar are labeled on their own. Lines below it wait in a review list. Nothing is posted that the user can't undo.
+- When the user corrects the same kind of line twice, PulseARR offers to make a bank rule.
+
+Done when: on a test set of 2,000 real-looking transactions, at least 85% get the right account, and no line below the bar is posted.
+
+## B6. Month-end close (1 to 2 weeks)
+
+A close checklist with automatic checks:
+
+- Bank lines still unlabeled.
+- Accounts not reconciled.
+- Expenses over $75 without a receipt.
+- Stripe clearing not at zero.
+- Revenue recognition not run for the month.
+- Balances that look wrong (for example, a negative bank balance).
+
+When every check passes, one click locks the month.
+
+## B7. Pulse, the analyst (about 1 week)
+
+- Ask questions in plain English about the books and the SaaS metrics. Answers come from read-only tools. Every number comes from a query, never from the model's memory.
+- A monthly "what changed" note: why profit, burn or MRR moved, with the top three reasons.
+
+## Later
+
+- Recover failed payments and a cancel flow (from the old PulseARR plan).
+- A dashboard for bookkeepers across all their client companies.
+- More billing sources: Paddle, Lemon Squeezy, the App Store.
+- Payroll imports from Gusto.
+- An MCP server so AI assistants can read the books.

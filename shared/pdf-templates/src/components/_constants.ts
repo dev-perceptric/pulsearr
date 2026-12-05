@@ -9,7 +9,7 @@ export const DefaultPdfTemplateItemName = 'Web development';
 export const DefaultPdfTemplateItemDescription =
   'Website development with content and SEO optimization';
 
-export const DefaultPdfTemplateAddressBilledTo = `Bigcapital Technology, Inc.<br />
+export const DefaultPdfTemplateAddressBilledTo = `PulseARR<br />
 131 Continental Dr, <br />
 Suite 305, <br />
 Newark, Delaware 19713, <br />
@@ -17,9 +17,9 @@ United States,<br />
 +1 762-339-5634
 `;
 
-export const DefaultPdfTemplateAddressBilledFrom = `131 Continental Dr Suite 305 Newark, <br />
-Delaware 19713,<br />
+export const DefaultPdfTemplateAddressBilledFrom = `100 Main Street, <br />
+Springfield, <br />
 United States, <br />
-+1 762-339-5634, <br />
-ahmed@bigcapital.app
++1 555-0100, <br />
+billing@example.com
 `;

@@ -1337,7 +1337,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the Bigcapital Cloud plan catalog */
+        /** Get the PulseARR Cloud plan catalog */
         get: operations["SubscriptionsController_getPlans"];
         put?: never;
         post?: never;
@@ -6260,7 +6260,7 @@ export interface components {
             secret: string;
             /**
              * @description otpauth:// URI to show as a QR code.
-             * @example otpauth://totp/Bigcapital:user%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Bigcapital&algorithm=SHA1&digits=6&period=30
+             * @example otpauth://totp/PulseARR:user%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=PulseARR&algorithm=SHA1&digits=6&period=30
              */
             otpauthUrl: string;
         };
@@ -19413,7 +19413,7 @@ export interface components {
              */
             features: components["schemas"]["DashboardFeatureResponseDto"][];
             /**
-             * @description Whether the app is running on Bigcapital Cloud
+             * @description Whether the app is running on PulseARR Cloud
              * @example true
              */
             isBigcapitalCloud: boolean;
@@ -37125,7 +37125,7 @@ export interface operations {
                      *         "showDifferencePercentage": true
                      *       },
                      *       "meta": {
-                     *         "organizationName": "Bigcapital, Inc.",
+                     *         "organizationName": "PulseARR, Inc.",
                      *         "baseCurrency": "USD",
                      *         "dateFormat": "YYYY MMM DD",
                      *         "sheetName": "Budget vs actual",

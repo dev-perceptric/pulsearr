@@ -1,5 +1,5 @@
-import { Icon } from '@/components/Icon';
+import { PulseArrLogo } from '@/components/Icons/PulseArrLogo';
 
 export function AuthCopyright() {
-  return <Icon width={122} height={22} icon={'bigcapital'} />;
+  return <PulseArrLogo height={22} />;
 }

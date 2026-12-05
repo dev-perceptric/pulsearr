@@ -109,7 +109,7 @@ export function useSubscription(slug = 'main') {
 }
 
 /**
- * The Bigcapital Cloud plan catalog.
+ * The PulseARR Cloud plan catalog.
  */
 export function useGetSubscriptionPlans(
   options?: UseQueryOptions<SubscriptionPlansResponse, Error>,

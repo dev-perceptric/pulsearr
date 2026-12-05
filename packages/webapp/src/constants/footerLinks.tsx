@@ -1,24 +1,17 @@
 import intl from 'react-intl-universal';
 
+// PulseARR change: PulseARR links. "Source code" points to the public repo, as AGPL-3.0 asks for a hosted copy.
 export const getFooterLinks = (): Array<{ title: string; link: string }> => [
   {
-    title: intl.get('blog'),
-    link: 'https://docs.bigcapital.ly/blog',
-  },
-  {
-    title: intl.get('community'),
-    link: 'https://discord.com/invite/c8nPBJafeb',
-  },
-  {
     title: intl.get('support'),
-    link: 'https://discord.com/invite/c8nPBJafeb',
+    link: 'mailto:hello@pulsearr.com',
   },
   {
-    title: intl.get('docs'),
-    link: 'https://docs.bigcapital.ly',
+    title: 'Source code',
+    link: 'https://github.com/dev-perceptric/pulsearr',
   },
   {
-    title: 'Bigcapital',
-    link: 'http://bigcapital.ly',
+    title: 'PulseARR',
+    link: 'https://pulsearr.com',
   },
 ];
