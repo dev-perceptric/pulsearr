@@ -74,7 +74,7 @@ export class PulseStripeSyncService {
           }
           if (c.deleted === true) {
             await knex.raw(
-              `INSERT INTO pulse_stripe_customers (source_id, id, deleted, raw, updated_at) VALUES (?, ?, 1, ?, ?)
+              `INSERT INTO PULSE_STRIPE_CUSTOMERS (source_id, id, deleted, raw, updated_at) VALUES (?, ?, 1, ?, ?)
                ON DUPLICATE KEY UPDATE deleted = IF(updated_at <= VALUES(updated_at), 1, deleted), updated_at = GREATEST(updated_at, VALUES(updated_at))`,
               [source.id, id, JSON.stringify(c), mysqlTime(at)],
             );
@@ -178,7 +178,7 @@ export class PulseStripeSyncService {
       else await this.sources.failure(source, e, `sync ${type}`);
     }
     await knex.raw(
-      'UPDATE pulse_stripe_events SET processed_at = ? WHERE source_id = ? AND sync_id = ? AND processed_at IS NULL AND received_at <= ?',
+      'UPDATE PULSE_STRIPE_EVENTS SET processed_at = ? WHERE source_id = ? AND sync_id = ? AND processed_at IS NULL AND received_at <= ?',
       [
         mysqlTime(new Date(this.sources.now()).toISOString()),
         source.id,
@@ -188,7 +188,7 @@ export class PulseStripeSyncService {
     );
     // An event that arrived while this ran: its job id was taken by this job, so queue the object again.
     const [later] = await knex.raw(
-      'SELECT 1 FROM pulse_stripe_events WHERE source_id = ? AND sync_id = ? AND processed_at IS NULL AND received_at > ? LIMIT 1',
+      'SELECT 1 FROM PULSE_STRIPE_EVENTS WHERE source_id = ? AND sync_id = ? AND processed_at IS NULL AND received_at > ? LIMIT 1',
       [source.id, id, mysqlTime(startedAt)],
     );
     if (later.length)
@@ -220,7 +220,7 @@ export class PulseStripeSyncService {
     let fresh = 0;
     for (const r of rows) {
       const [res] = await knex.raw(
-        `INSERT IGNORE INTO pulse_stripe_events (source_id, id, type, created, object_id, customer_id, changed, sync_type, sync_id, received_at)
+        `INSERT IGNORE INTO PULSE_STRIPE_EVENTS (source_id, id, type, created, object_id, customer_id, changed, sync_type, sync_id, received_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           source.id,
@@ -252,7 +252,7 @@ export class PulseStripeSyncService {
     await this.sources
       .knex()
       .raw(
-        'UPDATE pulse_stripe_sources SET last_event_id = ?, last_event_at = ? WHERE id = ?',
+        'UPDATE PULSE_STRIPE_SOURCES SET last_event_id = ?, last_event_at = ? WHERE id = ?',
         [
           str(e.id),
           mysqlTime(new Date((Number(e.created) || 0) * 1000).toISOString()),
@@ -317,7 +317,7 @@ export class PulseStripeSyncService {
     }
     await this.sources
       .knex()
-      .raw('UPDATE pulse_stripe_sources SET last_synced_at = ? WHERE id = ?', [
+      .raw('UPDATE PULSE_STRIPE_SOURCES SET last_synced_at = ? WHERE id = ?', [
         mysqlTime(new Date(this.sources.now()).toISOString()),
         source.id,
       ]);

@@ -541,7 +541,7 @@ test("rows: a refund keeps its charge as an id and takes the charge's customer; 
   const sql = stripe.upsertSql('invoice_lines', 2);
   assert.match(
     sql,
-    /^INSERT INTO `pulse_stripe_invoice_lines` \(`source_id`, `invoice_id`, `id`, /,
+    /^INSERT INTO `PULSE_STRIPE_INVOICE_LINES` \(`source_id`, `invoice_id`, `id`, /,
   );
   assert.equal((sql.match(/\(\?(, \?)+\)/g) ?? []).length, 2);
   assert.match(

@@ -87,14 +87,21 @@ export class PulseStripeSourceService {
     const secretKey = this.configService.get<string>('pulseStripe.secretKey');
     const outcome = await this.knex().transaction(async (trx) => {
       const [rows] = await trx.raw(
-        'SELECT access_token, refresh_token, token_expires_at FROM pulse_stripe_sources WHERE id = ? FOR UPDATE',
+        'SELECT access_token, refresh_token, token_expires_at FROM PULSE_STRIPE_SOURCES WHERE id = ? FOR UPDATE',
         [sourceId],
       );
-      const row = rows[0];
+      // Raw rows keep the column names as written (snake case).
+      const row = rows[0] as
+        | {
+            access_token: string | null;
+            refresh_token: string | null;
+            token_expires_at: Date | string | null;
+          }
+        | undefined;
       if (!row) return { gone: true as const };
-      const current = row.accessToken ? unseal(row.accessToken) : null;
-      const expires = row.tokenExpiresAt
-        ? new Date(row.tokenExpiresAt).getTime()
+      const current = row.access_token ? unseal(row.access_token) : null;
+      const expires = row.token_expires_at
+        ? new Date(row.token_expires_at).getTime()
         : 0;
       // Another worker refreshed while this one waited for the lock: use its token.
       if (
@@ -103,16 +110,16 @@ export class PulseStripeSourceService {
         expires > this.now() + REFRESH_EARLY_MS
       )
         return { token: current };
-      if (!row.refreshToken) return { dead: true as const };
+      if (!row.refresh_token) return { dead: true as const };
       try {
-        const t = await refreshTokens(unseal(row.refreshToken), secretKey, {
+        const t = await refreshTokens(unseal(row.refresh_token), secretKey, {
           fetch: this.deps.fetch,
           retry: this.deps.retry,
           now: () => this.now(),
         });
         // Saved (and committed with the transaction) before the access token is used anywhere.
         await trx.raw(
-          'UPDATE pulse_stripe_sources SET access_token = ?, refresh_token = ?, token_expires_at = ?, updated_at = ? WHERE id = ?',
+          'UPDATE PULSE_STRIPE_SOURCES SET access_token = ?, refresh_token = ?, token_expires_at = ?, updated_at = ? WHERE id = ?',
           [
             seal(t.accessToken),
             seal(t.refreshToken),
@@ -248,7 +255,7 @@ export class PulseStripeSourceService {
   ): Promise<Record<string, BackfillState> | null> {
     return this.knex().transaction(async (trx) => {
       const [rows] = await trx.raw(
-        'SELECT backfill FROM pulse_stripe_sources WHERE id = ? FOR UPDATE',
+        'SELECT backfill FROM PULSE_STRIPE_SOURCES WHERE id = ? FOR UPDATE',
         [sourceId],
       );
       if (!rows[0]) return null;
@@ -256,7 +263,7 @@ export class PulseStripeSourceService {
       const current = (typeof raw === 'string' ? JSON.parse(raw) : raw) ?? {};
       const next = { ...current, [object]: state };
       await trx.raw(
-        'UPDATE pulse_stripe_sources SET backfill = ?, updated_at = ? WHERE id = ?',
+        'UPDATE PULSE_STRIPE_SOURCES SET backfill = ?, updated_at = ? WHERE id = ?',
         [
           JSON.stringify(next),
           mysqlTime(new Date(this.now()).toISOString()),

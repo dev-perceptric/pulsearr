@@ -229,7 +229,7 @@ export class PulseStripeBackfillService {
       await this.sources
         .knex()
         .raw(
-          "UPDATE pulse_stripe_sources SET status = 'live', last_error = NULL WHERE id = ? AND status = 'importing'",
+          "UPDATE PULSE_STRIPE_SOURCES SET status = 'live', last_error = NULL WHERE id = ? AND status = 'importing'",
           [source.id],
         );
     }

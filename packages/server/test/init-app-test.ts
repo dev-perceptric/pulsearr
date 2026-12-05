@@ -18,7 +18,8 @@ beforeAll(async () => {
     imports: [AppModule],
   }).compile();
 
-  app = moduleFixture.createNestApplication();
+  // Raw body as in main.ts: webhook signatures are checked on the bytes sent.
+  app = moduleFixture.createNestApplication({ rawBody: true });
   await app.init();
 
   const signinResponse = await request(app.getHttpServer())

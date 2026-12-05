@@ -303,7 +303,9 @@ export function upsertSql(name: TableName, n: number): string {
   const updates = cols
     .filter((c) => c !== 'source_id' && !spec.key.includes(c))
     .map((c) => `${q(c)} = IF(${newer}, ${value(c)}, ${q(c)})`);
-  return `INSERT INTO ${q(spec.table)} (${cols.map(q).join(', ')}) VALUES ${Array.from({ length: n }, () => row).join(', ')} ON DUPLICATE KEY UPDATE ${updates.join(', ')}`;
+  // The table name in upper case: the app's knex (knexSnakeCaseMappers upperCase) creates tables that way, and
+  // MariaDB on Linux matches table names case by case. Column names match either way.
+  return `INSERT INTO ${q(spec.table.toUpperCase())} (${cols.map(q).join(', ')}) VALUES ${Array.from({ length: n }, () => row).join(', ')} ON DUPLICATE KEY UPDATE ${updates.join(', ')}`;
 }
 
 /** MySQL text for a time: UTC, milliseconds. */
