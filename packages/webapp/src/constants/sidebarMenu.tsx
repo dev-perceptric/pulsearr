@@ -484,6 +484,12 @@ export const SidebarMenu: SidebarMenuItem[] = [
                   ability: RecurringJournalAction.View,
                 },
               },
+              // PulseARR change: B6 month-end close.
+              {
+                text: 'Month-end close',
+                href: '/month-end-close',
+                type: ISidebarMenuItemType.Link,
+              },
               {
                 text: <T id={'sidebar.transactions_locaking'} />,
                 href: '/transactions-locking',

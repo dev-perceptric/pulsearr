@@ -27,5 +27,7 @@ import { SettingsModule } from '../Settings/Settings.module';
     QueryTransactionsLocking,
   ],
   controllers: [TransactionsLockingController],
+  // PulseARR change: B6 month-end close locks months through these.
+  exports: [TransactionsLockingService, TransactionsLockingRepository],
 })
 export class TransactionsLockingModule {}

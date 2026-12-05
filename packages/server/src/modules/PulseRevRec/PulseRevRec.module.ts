@@ -6,6 +6,7 @@ import { ManualJournalsModule } from '../ManualJournals/ManualJournals.module';
 import { PulseStripeAccount } from '../PulseStripe/models/PulseStripeAccount.model';
 import { PulseStripeModule } from '../PulseStripe/PulseStripe.module';
 import { InjectSystemModel } from '../System/SystemModels/SystemModels.module';
+import { TransactionsLockingModule } from '../TransactionsLocking/TransactionsLocking.module';
 import { TenancyModule } from '../Tenancy/Tenancy.module';
 import { PulseRevRecController } from './PulseRevRec.controller';
 import { PULSE_REV_REC_QUEUE } from './PulseRevRec.constants';
@@ -25,6 +26,8 @@ import { PulseRevRecStripeSubscriber } from './subscribers/PulseRevRecStripe.sub
     TenancyModule,
     PulseStripeModule,
     ManualJournalsModule,
+    // PulseARR B6: journals in locked months are left alone.
+    TransactionsLockingModule,
     BullModule.registerQueue({ name: PULSE_REV_REC_QUEUE }),
     BullBoardModule.forFeature({
       name: PULSE_REV_REC_QUEUE,
@@ -42,5 +45,6 @@ import { PulseRevRecStripeSubscriber } from './subscribers/PulseRevRecStripe.sub
     PulseRevRecBootstrap,
     PulseRevRecStripeSubscriber,
   ],
+  exports: [PulseRevRecPostService],
 })
 export class PulseRevRecModule {}

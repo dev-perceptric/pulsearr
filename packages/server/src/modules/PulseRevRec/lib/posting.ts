@@ -22,7 +22,7 @@ export type PlannedPosting = {
   amount: number;
 };
 
-const prevMonth = (m: string) => {
+export const prevMonth = (m: string) => {
   const [y, mm] = m.split('-').map(Number);
   return mm === 1 ? `${y - 1}-12` : `${y}-${String(mm - 1).padStart(2, '0')}`;
 };
@@ -33,7 +33,7 @@ export function lastDay(month: string): string {
 }
 
 /** What is owed (deferred + credit) at the end of each month; 0 before the first, the last value after. */
-function owedAt(months: RevMonthOut[]) {
+export function owedAt(months: RevMonthOut[]) {
   const by = new Map(months.map((m) => [m.month, m.deferred + m.credit]));
   const first = months[0]?.month;
   const last = months[months.length - 1];

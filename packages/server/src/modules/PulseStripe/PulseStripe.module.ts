@@ -6,6 +6,7 @@ import { BankingMatchingModule } from '../BankingMatching/BankingMatching.module
 import { BankingTransactionsModule } from '../BankingTransactions/BankingTransactions.module';
 import { ManualJournalsModule } from '../ManualJournals/ManualJournals.module';
 import { InjectSystemModel } from '../System/SystemModels/SystemModels.module';
+import { TransactionsLockingModule } from '../TransactionsLocking/TransactionsLocking.module';
 import { TenancyModule } from '../Tenancy/Tenancy.module';
 import { RegisterTenancyModel } from '../Tenancy/TenancyModels/Tenancy.module';
 import { PulseStripeAccount } from './models/PulseStripeAccount.model';
@@ -31,6 +32,8 @@ import { PulseStripeBankFeedSubscriber } from './subscribers/PulseStripeBankFeed
     RegisterTenancyModel(PulseStripeSource),
     TenancyModule,
     ManualJournalsModule,
+    // PulseARR B6: journals in locked months are left alone.
+    TransactionsLockingModule,
     BankingMatchingModule,
     BankingTransactionsModule,
     BullModule.registerQueue({ name: PULSE_STRIPE_QUEUE }),
@@ -54,6 +57,6 @@ import { PulseStripeBankFeedSubscriber } from './subscribers/PulseStripeBankFeed
     PulseStripeBooksService,
     PulseStripeBankFeedSubscriber,
   ],
-  exports: [PulseStripeSourceService],
+  exports: [PulseStripeSourceService, PulseStripeBooksService],
 })
 export class PulseStripeModule {}

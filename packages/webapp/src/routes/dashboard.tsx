@@ -1528,6 +1528,18 @@ const buildDashboardRoutes = () => [
     breadcrumb: 'Revenue waterfall',
     pageTitle: 'Revenue waterfall',
   },
+  // PulseARR change: B6 month-end close.
+  {
+    path: '/month-end-close',
+    component: lazy(() =>
+      import('@/containers/PulseClose/PulseClose').then((m) => ({
+        default: m.PulseClose,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'Month-end close',
+    pageTitle: 'Month-end close',
+  },
   // PulseARR change: B5 AI bookkeeping.
   {
     path: '/ai-bookkeeping',

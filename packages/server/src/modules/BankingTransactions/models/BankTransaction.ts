@@ -7,7 +7,10 @@ import {
 import { CASHFLOW_DIRECTION, CASHFLOW_TRANSACTION_TYPE } from '../constants';
 import { BankTransactionLine } from './BankTransactionLine';
 import { Account } from '@/modules/Accounts/models/Account.model';
+import { InjectAttachable } from '@/modules/Attachments/decorators/InjectAttachable.decorator';
 
+// PulseARR change: B6 month-end close. Bank transactions take receipts, like expenses.
+@InjectAttachable()
 export class BankTransaction extends BaseModel {
   transactionType: string;
   amount: number;

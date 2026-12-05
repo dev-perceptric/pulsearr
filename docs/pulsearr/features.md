@@ -151,6 +151,35 @@ A close checklist with automatic checks:
 
 When every check passes, one click locks the month.
 
+Status: built. Server in `packages/server/src/modules/PulseClose`, page at Accounting → Month-end close. Pick a month
+(the last 12 are listed; it starts on the oldest month that has ended and is not locked). The six checks run against
+the books as they stand on the month's last day:
+
+- Bank lines: every bank line dated up to the end of the month is labeled (excluded and pending lines don't count).
+- Reconciled: every bank and card account is reconciled through its last activity in or before the month.
+- Receipts: every expense and every bank expense over $75 (in the company's currency) has a file attached. Bank
+  transactions now take attachments like expenses do, and the page has an "Attach receipt" button on each one.
+- Stripe Clearing: the account holds exactly what Stripe still held at the end of the month, from Stripe's own
+  records (B2). Skipped when Stripe isn't in the books.
+- Revenue recognition: Deferred Revenue equals what customers were owed at the end of the month (B4). Skipped when
+  revenue recognition is off or the month is before the books start.
+- Balances: no bank or cash account below zero, no card account with more paid than spent, no customer or vendor
+  total below zero.
+
+Each failed check lists what to fix (up to 50 items) with a link to it. When every check passes and the month has
+ended, "Lock" sets Bigcapital's own transactions locking for everything up to the month's last day, so nothing dated
+in it can be added, changed or deleted. The checks run again on the server before it locks. The last locked month can
+be opened again: the lock goes back to where it was before. If months before were never locked, the checks cover
+everything since the last lock.
+
+The Stripe books and revenue recognition jobs leave journals in locked months alone and say so on Settings → Stripe.
+Undoing a labeled bank line in a locked month is now refused. Before, Bigcapital marked the line as not labeled but
+kept its bank transaction in the books.
+
+Tests: `lib/period.spec.ts` and `packages/server/test/pulse-close.e2e-spec.ts` (14 cases in a month before the test
+company's other data: each check failing and passing, the lock, nothing added or undone in a locked month, opening
+again). `pulse-rev-rec.e2e-spec.ts` checks that revenue journals in locked months are left alone.
+
 ## B7. Pulse, the analyst (about 1 week)
 
 - Ask questions in plain English about the books and the SaaS metrics. Answers come from read-only tools. Every number comes from a query, never from the model's memory.

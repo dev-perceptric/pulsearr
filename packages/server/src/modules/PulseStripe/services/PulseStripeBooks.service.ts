@@ -26,6 +26,12 @@ import { ManualJournal } from '@/modules/ManualJournals/models/ManualJournal';
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import { TenancyContext } from '@/modules/Tenancy/TenancyContext.service';
 import {
+  isLocked,
+  lockedNote,
+  lockedThrough,
+} from '@/modules/PulseClose/lib/locked';
+import { TransactionsLockingRepository } from '@/modules/TransactionsLocking/TransactionsLockingRepository';
+import {
   BOOK_ROLES,
   BookBt,
   BookRole,
@@ -111,6 +117,7 @@ export class PulseStripeBooksService {
     private readonly bankTxModel: TenantModelProxy<
       typeof UncategorizedBankTransaction
     >,
+    private readonly lockingRepo: TransactionsLockingRepository,
   ) {}
 
   private knex() {
@@ -193,6 +200,40 @@ export class PulseStripeBooksService {
       if (id) accounts[role] = id;
     }
     return { enabled: !!books.enabled, from: books.from ?? null, accounts };
+  }
+
+  /**
+   * PulseARR B6: what the Stripe Clearing account should hold at the end of a day, from Stripe's own records (the
+   * journals this service plans, up to that day). Null when the Stripe books are off or start after the day.
+   */
+  public async clearingAt(
+    day: string,
+  ): Promise<{ accountId: number; expected: number; currency: string } | null> {
+    const source = await this.sources.current();
+    const books = source?.books;
+    if (!source || !books?.enabled) return null;
+    if (books.from && books.from > day) return null;
+    const accountId =
+      books.accounts?.clearing ??
+      (
+        await this.accountModel()
+          .query()
+          .findOne({ slug: StripeClearingAccount.slug })
+      )?.id;
+    if (!accountId) return null;
+    const { timezone, baseCurrency } = await this.meta();
+    const planned = planJournals(
+      await this.balanceTransactions(source.id, books.from ?? null),
+      timezone,
+    );
+    const minor = planned
+      .filter((j) => j.date <= day && j.currency === baseCurrency)
+      .reduce((t, j) => t + (j.sums.clearing ?? 0), 0);
+    return {
+      accountId,
+      expected: toMajor(minor, baseCurrency),
+      currency: baseCurrency,
+    };
   }
 
   public async settings() {
@@ -351,15 +392,18 @@ export class PulseStripeBooksService {
       timezone,
     );
     const [existingRows] = await this.knex().raw(
-      'SELECT booking_key, manual_journal_id, hash FROM PULSE_STRIPE_BOOKINGS WHERE source_id = ?',
+      "SELECT booking_key, manual_journal_id, hash, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM PULSE_STRIPE_BOOKINGS WHERE source_id = ?",
       [source.id],
     );
     const existing = new Map(
       (existingRows as any[]).map((r) => [
         r.booking_key as string,
-        r as { manual_journal_id: number | null; hash: string },
+        r as { manual_journal_id: number | null; hash: string; date: string },
       ]),
     );
+    // PulseARR B6: journals in locked months are left as they are.
+    const lockedTo = await lockedThrough(this.lockingRepo);
+    let locked = 0;
     const result: BooksRunResult = {
       created: 0,
       updated: 0,
@@ -380,6 +424,10 @@ export class PulseStripeBooksService {
           : null;
         if (before && before.hash === hash && (journal || !lines.length)) {
           result.unchanged++;
+          continue;
+        }
+        if (isLocked(j.date, lockedTo) || isLocked(before?.date, lockedTo)) {
+          locked++;
           continue;
         }
         let journalId: number | null = journal?.id ?? null;
@@ -423,6 +471,10 @@ export class PulseStripeBooksService {
     }
     // Bookings whose Stripe rows are gone (the start day moved later): remove their journals.
     for (const [key, row] of existing) {
+      if (isLocked(row.date, lockedTo)) {
+        locked++;
+        continue;
+      }
       try {
         if (
           row.manual_journal_id &&
@@ -443,7 +495,9 @@ export class PulseStripeBooksService {
       source.id,
       errors.length
         ? `${errors.length} journal(s) could not be booked. First: ${errors[0]}`
-        : null,
+        : locked && lockedTo
+          ? lockedNote(locked, lockedTo, 'Stripe journal')
+          : null,
     );
     return result;
   }

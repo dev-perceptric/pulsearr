@@ -14,7 +14,11 @@ export class DeleteCashflowTransactionOnUncategorizeSubscriber {
    * Deletes the cashflow transaction once uncategorize the bank transaction.
    * @param {ICashflowTransactionUncategorizedPayload} payload
    */
-  @OnEvent(events.cashflow.onTransactionUncategorized)
+  // PulseARR change: B6 month-end close. Errors stop the undo (and roll it back). Before, an error here (such as a
+  // locked month) was swallowed: the line showed as not labeled while its bank transaction stayed in the books.
+  @OnEvent(events.cashflow.onTransactionUncategorized, {
+    suppressErrors: false,
+  })
   public async deleteCashflowTransactionOnUncategorize({
     oldMainUncategorizedTransaction,
     trx,

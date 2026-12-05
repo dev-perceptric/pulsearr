@@ -15,6 +15,12 @@ import { CreateManualJournalService } from '@/modules/ManualJournals/commands/Cr
 import { DeleteManualJournalService } from '@/modules/ManualJournals/commands/DeleteManualJournal.service';
 import { EditManualJournal } from '@/modules/ManualJournals/commands/EditManualJournal.service';
 import { ManualJournal } from '@/modules/ManualJournals/models/ManualJournal';
+import {
+  isLocked,
+  lockedNote,
+  lockedThrough,
+} from '@/modules/PulseClose/lib/locked';
+import { TransactionsLockingRepository } from '@/modules/TransactionsLocking/TransactionsLockingRepository';
 import { toMajor } from '@/modules/PulseStripe/lib/books';
 import { mysqlTime } from '@/modules/PulseStripe/lib/rows';
 import { RevRecSettings } from '@/modules/PulseStripe/models/PulseStripeSource.model';
@@ -22,6 +28,7 @@ import { PulseStripeSourceService } from '@/modules/PulseStripe/services/PulseSt
 import { TenantModelProxy } from '@/modules/System/models/TenantBaseModel';
 import {
   PlannedPosting,
+  owedAt,
   planPostings,
   postingHash,
   postingLines,
@@ -65,6 +72,7 @@ export class PulseRevRecPostService {
     private readonly accountModel: TenantModelProxy<typeof Account>,
     @Inject(ManualJournal.name)
     private readonly journalModel: TenantModelProxy<typeof ManualJournal>,
+    private readonly lockingRepo: TransactionsLockingRepository,
   ) {}
 
   private knex() {
@@ -122,6 +130,30 @@ export class PulseRevRecPostService {
     const last = prevMonth(now);
     const start = booksFrom ? booksFrom.slice(0, 7) : months[0]?.month;
     return { start: start ?? null, last };
+  }
+
+  /**
+   * PulseARR B6: what customers are owed at the end of a month (deferred revenue and credit) and the account it should
+   * be in. Null when revenue recognition is off. `startMonth` is the books' first month.
+   */
+  public async deferredAt(month: string): Promise<{
+    accountId: number;
+    owed: number;
+    startMonth: string | null;
+  } | null> {
+    const source = await this.sources.current();
+    const revrec = source?.revrec ?? {};
+    if (!source || !revrec.enabled || !revrec.deferredAccountId) return null;
+    const months = await this.read.months(source.id);
+    const { currency } = await this.build.meta();
+    const books = source.books ?? {};
+    return {
+      accountId: revrec.deferredAccountId,
+      owed: toMajor(owedAt(months)(month), currency),
+      startMonth: books.from
+        ? books.from.slice(0, 7)
+        : (months[0]?.month ?? null),
+    };
   }
 
   public async settings() {
@@ -265,15 +297,18 @@ export class PulseRevRecPostService {
     const { start, last } = await this.range(months, source.books.from ?? null);
     const planned = start ? planPostings(months, start, last) : [];
     const [existingRows] = await this.knex().raw(
-      'SELECT posting_key, manual_journal_id, hash FROM PULSE_REV_REC_POSTINGS WHERE source_id = ?',
+      "SELECT posting_key, manual_journal_id, hash, DATE_FORMAT(date, '%Y-%m-%d') AS date FROM PULSE_REV_REC_POSTINGS WHERE source_id = ?",
       [source.id],
     );
     const existing = new Map(
       (existingRows as any[]).map((r) => [
         r.posting_key as string,
-        r as { manual_journal_id: number | null; hash: string },
+        r as { manual_journal_id: number | null; hash: string; date: string },
       ]),
     );
+    // PulseARR B6: journals in locked months are left as they are.
+    const lockedTo = await lockedThrough(this.lockingRepo);
+    let locked = 0;
     const result: RevRecPostResult = {
       created: 0,
       updated: 0,
@@ -293,6 +328,10 @@ export class PulseRevRecPostService {
           : null;
         if (before && before.hash === hash && journal) {
           result.unchanged++;
+          continue;
+        }
+        if (isLocked(p.date, lockedTo) || isLocked(before?.date, lockedTo)) {
+          locked++;
           continue;
         }
         let journalId = journal?.id ?? null;
@@ -331,6 +370,10 @@ export class PulseRevRecPostService {
     }
     // Months that no longer need a journal (nothing changed in them, or the start moved).
     for (const [key, row] of existing) {
+      if (isLocked(row.date, lockedTo)) {
+        locked++;
+        continue;
+      }
       try {
         if (
           row.manual_journal_id &&
@@ -350,7 +393,9 @@ export class PulseRevRecPostService {
       source.id,
       errors.length
         ? `${errors.length} journal(s) could not be posted. First: ${errors[0]}`
-        : null,
+        : locked && lockedTo
+          ? lockedNote(locked, lockedTo, 'revenue journal')
+          : null,
     );
     return result;
   }

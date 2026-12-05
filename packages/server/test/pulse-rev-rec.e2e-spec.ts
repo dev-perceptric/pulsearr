@@ -27,6 +27,8 @@ import { PulseRevRecBuildService } from '../src/modules/PulseRevRec/services/Pul
 import { PulseRevRecPostService } from '../src/modules/PulseRevRec/services/PulseRevRecPost.service';
 import { PulseRevRecQueueService } from '../src/modules/PulseRevRec/services/PulseRevRecQueue.service';
 import { PulseRevRecReadService } from '../src/modules/PulseRevRec/services/PulseRevRecRead.service';
+import { TransactionsLockingService } from '../src/modules/TransactionsLocking/commands/CommandTransactionsLockingService';
+import { TransactionsLockingGroup } from '../src/modules/TransactionsLocking/types/TransactionsLocking.types';
 import { DeleteManualJournalService } from '../src/modules/ManualJournals/commands/DeleteManualJournal.service';
 
 type Obj = Record<string, any>;
@@ -674,6 +676,44 @@ describe('Deferred revenue journals', () => {
     ]);
     const settings = await inOrg(() => post.settings());
     expect(settings.check).toMatchObject({ owed: 1800, matches: true });
+  });
+
+  it('leaves journals in locked months alone, and says so (B6)', async () => {
+    const locking = app.get(TransactionsLockingService, { strict: false });
+    await inOrg(() =>
+      locking.commandTransactionsLocking(TransactionsLockingGroup.All, {
+        module: TransactionsLockingGroup.All,
+        lockToDate: '2026-08-31T12:00:00Z' as unknown as Date,
+        reason: 'test',
+      }),
+    );
+    try {
+      // Starting the books earlier would change every journal; they are all in locked months.
+      await inOrg(() => books.save({ enabled: true, from: '2026-06-01' }));
+      const r = await inOrg(() => post.post());
+      expect(r).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+      const keys = (
+        await rows(
+          'SELECT posting_key FROM PULSE_REV_REC_POSTINGS WHERE source_id = ? ORDER BY posting_key',
+          [sourceId],
+        )
+      ).map((p) => p.posting_key);
+      expect(keys).toEqual(['month:2026-07', 'month:2026-08', 'opening']);
+      const [src] = await rows(
+        'SELECT revrec_error FROM PULSE_STRIPE_SOURCES WHERE id = ?',
+        [sourceId],
+      );
+      expect(src.revrec_error).toContain('locked through 2026-08-31');
+    } finally {
+      await inOrg(() =>
+        locking.cancelTransactionLocking(TransactionsLockingGroup.All, {
+          reason: 'test',
+        }),
+      );
+      await inOrg(() => books.save({ enabled: true, from: '2026-07-01' }));
+    }
+    const again = await inOrg(() => post.post());
+    expect(again).toMatchObject({ created: 0, updated: 0, deleted: 0 });
   });
 });
 
