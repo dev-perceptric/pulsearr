@@ -35,6 +35,10 @@ COPY --chown=root:root ./packages/webapp/nginx/sites/default.conf /etc/nginx/con
 # Copy built webapp assets from builder stage
 COPY --from=builder --chown=nginx:nginx /app/packages/webapp/dist /usr/share/nginx/html
 
+# PulseARR change: /version.json names the commit this image was built from; Build images waits for it to go live.
+ARG GIT_SHA=dev
+RUN printf '{"build":"%s"}\n' "$(echo "$GIT_SHA" | cut -c1-12)" > /usr/share/nginx/html/version.json
+
 # Expose port
 EXPOSE 80
 

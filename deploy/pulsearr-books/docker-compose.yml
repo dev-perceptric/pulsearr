@@ -1,0 +1,139 @@
+# PulseARR change: /docker/pulsearr-books on the OVH server (149.56.19.140). PulseARR at app.pulsearr.com, routed by
+# the shared Traefik: /api goes to the server, everything else to the webapp.
+# Every PulseARR image comes from ghcr.io (built by .github/workflows/build-images.yml), so nothing is built on the server.
+# The shared autodeploy container pulls :latest every 5 minutes and restarts what changed, like the other apps.
+# Secrets live in /docker/pulsearr-books/.env on the server (made by setup.sh), never in the repo.
+# Left out from Bigcapital's docker-compose.prod.yml: Envoy (Traefik routes instead), Watchtower (autodeploy does this)
+# and ClickHouse (off unless CLICKHOUSE_ENABLED=true).
+# First setup and changes to this file: deploy/pulsearr-books/README.md.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  webapp:
+    image: ghcr.io/dev-perceptric/pulsearr-webapp:latest
+    restart: unless-stopped
+    mem_limit: 128m
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pulsearr-books-web.rule=Host(`${PULSEARR_DOMAIN:-app.pulsearr.com}`)
+      - traefik.http.routers.pulsearr-books-web.entrypoints=websecure
+      - traefik.http.routers.pulsearr-books-web.tls=true
+      - traefik.http.routers.pulsearr-books-web.tls.certresolver=letsencrypt
+      - traefik.http.routers.pulsearr-books-web.service=pulsearr-books-web
+      - traefik.http.services.pulsearr-books-web.loadbalancer.server.port=80
+    logging: *logging
+
+  server:
+    image: ghcr.io/dev-perceptric/pulsearr-server:latest
+    restart: unless-stopped
+    mem_limit: 1g
+    env_file:
+      - .env
+    environment:
+      # Service names inside this Compose project always win over .env.
+      - DB_HOST=mysql
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - QUEUE_HOST=redis
+      - QUEUE_PORT=6379
+      - GOTENBERG_URL=http://gotenberg:3000
+      - GOTENBERG_DOCS_URL=http://server:3000/public/
+      - S3_ENDPOINT=http://garage:3900
+      - "APP_JWT_SECRET=${APP_JWT_SECRET:?APP_JWT_SECRET is required in .env}"
+      - THROTTLE_GLOBAL_TTL=${THROTTLE_GLOBAL_TTL:-60000}
+      - THROTTLE_GLOBAL_LIMIT=${THROTTLE_GLOBAL_LIMIT:-300}
+      - THROTTLE_AUTH_TTL=${THROTTLE_AUTH_TTL:-60000}
+      - THROTTLE_AUTH_LIMIT=${THROTTLE_AUTH_LIMIT:-30}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+      gotenberg:
+        condition: service_started
+      garage:
+        condition: service_started
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pulsearr-books-api.rule=Host(`${PULSEARR_DOMAIN:-app.pulsearr.com}`) && PathPrefix(`/api`)
+      - traefik.http.routers.pulsearr-books-api.entrypoints=websecure
+      - traefik.http.routers.pulsearr-books-api.tls=true
+      - traefik.http.routers.pulsearr-books-api.tls.certresolver=letsencrypt
+      - traefik.http.routers.pulsearr-books-api.service=pulsearr-books-api
+      - traefik.http.services.pulsearr-books-api.loadbalancer.server.port=3000
+    logging: *logging
+
+  # Runs the system and company database migrations on every deploy, then exits.
+  migrate:
+    image: ghcr.io/dev-perceptric/pulsearr-migrate:latest
+    restart: "no"
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=mysql
+    depends_on:
+      - mysql
+    logging: *logging
+
+  mysql:
+    image: ghcr.io/dev-perceptric/pulsearr-mariadb:latest
+    restart: unless-stopped
+    mem_limit: 1g
+    environment:
+      - MYSQL_DATABASE=${SYSTEM_DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql:/var/lib/mysql
+    logging: *logging
+
+  redis:
+    image: redis:6.2.21-alpine
+    restart: unless-stopped
+    mem_limit: 128m
+    command:
+      [
+        "redis-server",
+        "--save",
+        "900",
+        "1",
+        "--save",
+        "300",
+        "10",
+        "--appendonly",
+        "no",
+      ]
+    volumes:
+      - redis:/data
+    logging: *logging
+
+  # Makes the invoice and report PDFs.
+  gotenberg:
+    image: gotenberg/gotenberg:7
+    restart: unless-stopped
+    mem_limit: 512m
+    logging: *logging
+
+  # S3 storage for attachments (setup.sh makes the bucket and key).
+  garage:
+    image: dxflrs/garage:v1.3.1
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      - GARAGE_CONFIG_FILE=/etc/garage.toml
+      - GARAGE_RPC_SECRET=${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET is required in .env}
+      - GARAGE_ADMIN_TOKEN=${GARAGE_ADMIN_TOKEN}
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage:/var/lib/garage
+    logging: *logging
+
+volumes:
+  mysql:
+  redis:
+  garage:

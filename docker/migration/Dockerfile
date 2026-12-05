@@ -1,4 +1,6 @@
-FROM bigcapitalhq/server:latest as build
+# PulseARR change: built on PulseARR's own server image (Build images passes the commit's image).
+ARG SERVER_IMAGE=ghcr.io/dev-perceptric/pulsearr-server:latest
+FROM ${SERVER_IMAGE} as build
 
 ARG DB_HOST= \
   DB_USER= \

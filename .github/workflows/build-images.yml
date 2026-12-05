@@ -1,0 +1,126 @@
+# PulseARR: builds the images and publishes them to GitHub's container registry (ghcr.io), tagged latest and the commit:
+#   pulsearr-server    (NestJS API, from packages/server/Dockerfile)
+#   pulsearr-webapp    (nginx with the React app, from packages/webapp/Dockerfile)
+#   pulsearr-migrate   (runs the database migrations once, then exits; from docker/migration/Dockerfile)
+#   pulsearr-mariadb   (MariaDB with the setup script that lets the app make one database per company)
+# The OVH server runs them from /docker/pulsearr (deploy/pulsearr). The shared autodeploy container pulls :latest every
+# 5 minutes, like the other apps, so nothing logs in to the server from here.
+# Job "live" then waits until app.pulsearr.com/version.json shows this commit, so a push that doesn't go live turns the
+# run red. Until the server runs these images it says so and passes.
+name: Build images
+
+on:
+  push:
+    branches: ["main", "claude/bigcapital-base"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-images-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: pulsearr-server
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packages/server/Dockerfile
+          push: true
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ${{ env.REGISTRY }}/pulsearr-server:latest
+            ${{ env.REGISTRY }}/pulsearr-server:${{ github.sha }}
+          cache-from: type=gha,scope=pulsearr-server
+          cache-to: type=gha,mode=max,scope=pulsearr-server
+      - name: pulsearr-migrate
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/migration/Dockerfile
+          push: true
+          build-args: SERVER_IMAGE=${{ env.REGISTRY }}/pulsearr-server:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ${{ env.REGISTRY }}/pulsearr-migrate:latest
+            ${{ env.REGISTRY }}/pulsearr-migrate:${{ github.sha }}
+
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: pulsearr-webapp
+            context: .
+            file: packages/webapp/Dockerfile
+          - image: pulsearr-mariadb
+            context: docker/mariadb
+            file: docker/mariadb/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          push: true
+          build-args: GIT_SHA=${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ matrix.image }}:latest
+            ${{ env.REGISTRY }}/${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  live:
+    needs: [server, images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Wait for the server to run this commit
+        env:
+          APP_URL: https://app.pulsearr.com
+          SHA: ${{ github.sha }}
+        run: |
+          want=${SHA:0:12}
+          build() { curl -fsS -m 10 "$APP_URL/version.json" 2>/dev/null | sed -n 's/.*"build":"\([0-9a-f]*\)".*/\1/p'; }
+          # The Lotus app also has a version.json. Only wait when the server runs these images (the API answers).
+          if ! curl -fsS -m 10 "$APP_URL/api/system_db" >/dev/null 2>&1; then
+            echo "app.pulsearr.com isn't running these images yet (deploy/pulsearr/README.md). Nothing to wait for."
+            exit 0
+          fi
+          # autodeploy checks every 5 minutes, plus the pull and the restart.
+          for _ in $(seq 1 144); do
+            got=$(build || true)
+            if [ "$got" = "$want" ]; then echo "Live: $SHA"; exit 0; fi
+            echo "Waiting for $want (server has ${got:-nothing})"
+            sleep 5
+          done
+          echo "The server didn't switch to $SHA within 12 minutes (it has ${got:-nothing})." >&2
+          exit 1
