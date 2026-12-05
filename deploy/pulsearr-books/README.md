@@ -6,7 +6,8 @@ PulseARR runs on the shared OVH server (`149.56.19.140`) in `/docker/pulsearr-bo
 - GitHub Actions (`.github/workflows/build-images.yml`) builds the images on every push to `main` or
   `claude/bigcapital-base` and publishes them to ghcr.io: `pulsearr-server`, `pulsearr-webapp`, `pulsearr-migrate` and
   `pulsearr-mariadb`.
-- The shared `autodeploy` container pulls `:latest` every 5 minutes and restarts what changed. When the migrate image
+- The shared `autodeploy` container finds every app in `/docker/` on its own, pulls `:latest` every 5 minutes and
+  restarts what changed. When the migrate image
   changes, the migrations run again before the server starts.
 - Traefik sends `app.pulsearr.com/api` to the server and everything else to the webapp, and gets the certificate from
   Let's Encrypt.
@@ -31,8 +32,6 @@ It:
 4. Stops the Lotus app (`pulsearr-billing`). Its containers and data stay on the server.
 5. Starts PulseARR. The database migrations run first, so give it a few minutes.
 6. Makes the file storage bucket and key (Garage) the first time.
-7. Puts `pulsearr-books` on the autodeploy list in place of `pulsearr-billing`, and restarts autodeploy. If it can't find
-   the list, it says so: add `pulsearr-books` by hand, take `pulsearr-billing` off, and restart autodeploy.
 
 Then open https://app.pulsearr.com and sign up to make the first account.
 
@@ -75,5 +74,3 @@ curl -s https://app.pulsearr.com/version.json
 ssh ubuntu@149.56.19.140 'cd /docker/pulsearr-books && sudo docker compose stop webapp server && cd /docker/pulsearr-billing && sudo docker compose up -d'
 ```
 
-Then put `pulsearr-billing` back on the autodeploy list in place of `pulsearr-books` (the setup script left a `.bak-`
-copy of the file it changed next to it).

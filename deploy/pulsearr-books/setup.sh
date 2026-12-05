@@ -14,7 +14,6 @@
 #      Its containers and data stay on the server.
 #   5. Starts PulseARR (the database migrations run first).
 #   6. Makes the file storage bucket and key the first time.
-#   7. Puts pulsearr-books on the autodeploy list in place of pulsearr-billing, when it can.
 set -euo pipefail
 
 REPO=dev-perceptric/pulsearr
@@ -115,41 +114,8 @@ else
   echo "    Made bucket $bucket and its key."
 fi
 
-say "Autodeploy list"
-auto=$(docker ps -a --format '{{.ID}} {{.Names}}' | awk '$2 ~ /autodeploy/ {print $1}' | head -n 1)
-dir=""
-[ -n "$auto" ] && dir=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$auto")
-if [ -z "$dir" ] || [ ! -d "$dir" ]; then
-  warn "Couldn't find the autodeploy project. Add $PROJECT to its list, take $OLD_PROJECT off, and restart it."
-else
-  files=$(grep -lsE "(^|[^a-z-])pulsearr-(web|worker|billing|books)([^a-z-]|$)" "$dir"/* 2>/dev/null | grep -v '\.bak-' || true)
-  # shellcheck disable=SC2086
-  if grep -qsE "(^|[^a-z-])$PROJECT([^a-z-]|$)" $files /dev/null; then
-    echo "    $PROJECT is already on the list in $dir."
-  elif [ -n "$files" ]; then
-    for f in $files; do
-      cp "$f" "$f.bak-$(date +%Y%m%d%H%M%S)"
-      sed -i -E \
-        -e "s/pulsearr-web pulsearr-worker/$PROJECT/g" \
-        -e "s/(^|[^a-z-])$OLD_PROJECT([^a-z-]|$)/\1$PROJECT\2/g" "$f"
-      echo "    Updated $f (backup next to it)."
-    done
-    # Recreate it from its own compose files, so a list kept in its environment is read again too.
-    aproject=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$auto")
-    aservice=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$auto")
-    afiles=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$auto")
-    fargs=()
-    IFS=',' read -ra parts <<< "$afiles"
-    for p in "${parts[@]}"; do fargs+=(-f "$p"); done
-    if docker compose --project-directory "$dir" -p "$aproject" "${fargs[@]}" up -d --force-recreate "$aservice" >/dev/null; then
-      echo "    Restarted autodeploy."
-    else
-      docker restart "$auto" >/dev/null && echo "    Restarted autodeploy."
-    fi
-  else
-    warn "Found autodeploy in $dir, but not where its list is. Add $PROJECT to the list, take $OLD_PROJECT off, and restart it."
-  fi
-fi
+# The shared autodeploy container finds every app in /docker/*/ on its own, so there is no list to change.
+# It only updates apps with running containers, so the stopped Lotus app stays off.
 
 echo
 dc ps
