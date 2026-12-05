@@ -75,7 +75,12 @@ export async function up(knex: Knex): Promise<void> {
 }
 
 export async function down(knex: Knex): Promise<void> {
-  for (const t of ['pulse_mrr_daily', 'pulse_mrr_customers', 'pulse_mrr_customer_days', 'pulse_mrr_movements'])
+  for (const t of [
+    'pulse_mrr_daily',
+    'pulse_mrr_customers',
+    'pulse_mrr_customer_days',
+    'pulse_mrr_movements',
+  ])
     await knex.schema.dropTableIfExists(t);
   await knex.schema.alterTable('pulse_stripe_sources', (table) => {
     table.dropColumn('metrics_built_at');
