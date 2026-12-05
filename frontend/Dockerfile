@@ -3,7 +3,9 @@
 # ---------------------------------------
 FROM node:18.11.0-alpine AS development
 WORKDIR /frontend
-ENV NODE_OPTIONS=--max_old_space_size=2048
+ENV NODE_OPTIONS=--max_old_space_size=4096
+# Cypress is only for local tests; skip its large browser download.
+ENV CYPRESS_INSTALL_BINARY=0
 COPY package*.json yarn.lock tsconfig.json \
     vite.config.ts tsconfig.node.json postcss.config.cjs\
     tailwind.config.cjs ./

@@ -7,9 +7,11 @@ WORKDIR /lotus
 # pip install optimization
 RUN apt-get update && apt-get install -y netcat-openbsd
 COPY pyproject.toml poetry.lock ./
-RUN pip install --no-cache-dir --disable-pip-version-check poetry
+# Pinned: poetry.lock was made with Poetry 1.4; newer Poetry/virtualenv
+# releases fail to build some sdists (pycountry) on Python 3.9.
+RUN pip install --no-cache-dir --disable-pip-version-check "poetry==1.8.5" "virtualenv==20.26.6"
 RUN poetry config virtualenvs.create false \
-  && poetry install --no-interaction --no-ansi
+  && poetry install --no-interaction --no-ansi --no-root
 COPY ./lotus/ ./lotus/
 COPY ./metering_billing/ ./metering_billing/
 COPY ./api/ ./api/
