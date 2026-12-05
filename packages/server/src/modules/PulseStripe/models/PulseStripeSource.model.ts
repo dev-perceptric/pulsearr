@@ -10,6 +10,24 @@ export type BackfillState = {
   finished_at?: string;
 };
 
+/** Books settings (B2): booking on or off, from which day, and the account for each role (lib/books.ts). */
+export type BooksSettings = {
+  enabled?: boolean;
+  from?: string | null;
+  accounts?: Partial<
+    Record<
+      | 'clearing'
+      | 'revenue'
+      | 'refunds'
+      | 'disputes'
+      | 'fees'
+      | 'other'
+      | 'payout',
+      number
+    >
+  >;
+};
+
 /** PulseARR: the company's Stripe connection. Keys and tokens are sealed (lib/seal.ts). */
 export class PulseStripeSource extends BaseModel {
   id!: number;
@@ -29,6 +47,9 @@ export class PulseStripeSource extends BaseModel {
   lastSyncedAt!: Date | string | null;
   lastError!: string | null;
   connectedBy!: number | null;
+  books!: BooksSettings | null;
+  booksRunAt!: Date | string | null;
+  booksError!: string | null;
   createdAt!: Date | string;
   updatedAt!: Date | string;
 
@@ -41,6 +62,6 @@ export class PulseStripeSource extends BaseModel {
   }
 
   static get jsonAttributes() {
-    return ['backfill'];
+    return ['backfill', 'books'];
   }
 }

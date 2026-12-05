@@ -28,6 +28,9 @@ import { PulseStripeSourceService } from './PulseStripeSource.service';
 import { PulseStripeStoreService, StoreCtx } from './PulseStripeStore.service';
 
 type Obj = Record<string, unknown>;
+
+/** Object types whose changes move money in the Stripe balance (B2 books them). */
+const BOOKED_TYPES = new Set<string>(['charge', 'refund', 'dispute', 'payout']);
 const str = (v: unknown): string | null =>
   typeof v === 'string' && v !== '' ? v : null;
 const DAY_S = 86_400;
@@ -135,13 +138,15 @@ export class PulseStripeSyncService {
           );
           break;
         }
-        case 'refund':
-          await this.store.refunds(
-            ctx,
-            [await stripe.get(path('/v1/refunds'), { expand: ['charge'] })],
-            at,
-          );
+        case 'refund': {
+          // B2: the refund's balance transaction is booked, so it comes along.
+          const r = await stripe.get(path('/v1/refunds'), {
+            expand: ['charge', 'balance_transaction'],
+          });
+          await this.storeExpandedBts(ctx, r, ['balance_transaction'], at);
+          await this.store.refunds(ctx, [r], at);
           break;
+        }
         case 'dispute':
           await this.store.disputes(
             ctx,
@@ -149,13 +154,20 @@ export class PulseStripeSyncService {
             at,
           );
           break;
-        case 'payout':
-          await this.store.payouts(
+        case 'payout': {
+          // B2: the payout's own balance transaction (and a failed payout's return) are booked.
+          const p = await stripe.get(path('/v1/payouts'), {
+            expand: ['balance_transaction', 'failure_balance_transaction'],
+          });
+          await this.storeExpandedBts(
             ctx,
-            [await stripe.get(path('/v1/payouts'))],
+            p,
+            ['balance_transaction', 'failure_balance_transaction'],
             at,
           );
+          await this.store.payouts(ctx, [p], at);
           break;
+        }
         case 'price':
         case 'product':
         case 'coupon': {
@@ -193,7 +205,28 @@ export class PulseStripeSyncService {
     );
     if (later.length)
       await this.queue.syncObject(organizationId, source.id, type, id, true);
+    // B2: money moved, so book it (the job waits a little to gather a burst).
+    if (written && BOOKED_TYPES.has(type) && source.books?.enabled)
+      await this.queue.book(organizationId);
     return { written };
+  }
+
+  /** Store the balance transactions expanded on an object, and put their ids back in their place. */
+  private async storeExpandedBts(
+    ctx: StoreCtx,
+    o: Obj,
+    fields: string[],
+    at: string,
+  ) {
+    const bts: Obj[] = [];
+    for (const f of fields) {
+      const v = o[f];
+      if (v && typeof v === 'object') {
+        bts.push(v as Obj);
+        o[f] = str((v as Obj).id);
+      }
+    }
+    if (bts.length) await this.store.balanceTransactions(ctx, bts, at);
   }
 
   /** Store events once each, oldest first, and queue a sync for each new one. Returns how many were new. */

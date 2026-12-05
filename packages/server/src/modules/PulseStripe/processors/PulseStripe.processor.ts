@@ -11,6 +11,7 @@ import {
 } from '../PulseStripe.constants';
 import { WaitError, stopJob } from '../services/errors';
 import { PulseStripeBackfillService } from '../services/PulseStripeBackfill.service';
+import { PulseStripeBooksService } from '../services/PulseStripeBooks.service';
 import { PulseStripeQueueService } from '../services/PulseStripeQueue.service';
 import { PulseStripeSyncService } from '../services/PulseStripeSync.service';
 
@@ -26,6 +27,7 @@ export class PulseStripeProcessor extends WorkerHost {
     private readonly cls: ClsService,
     private readonly backfill: PulseStripeBackfillService,
     private readonly sync: PulseStripeSyncService,
+    private readonly books: PulseStripeBooksService,
     private readonly queue: PulseStripeQueueService,
     @Inject(PulseStripeAccount.name)
     private readonly accountModel: typeof PulseStripeAccount,
@@ -77,8 +79,16 @@ export class PulseStripeProcessor extends WorkerHost {
         );
       case PulseStripeJobs.PollEvents:
         return this.sync.pollEvents(organizationId);
-      case PulseStripeJobs.Check:
-        return this.sync.check();
+      case PulseStripeJobs.Check: {
+        const r = await this.sync.check();
+        await this.queue.book(organizationId);
+        return r;
+      }
+      case PulseStripeJobs.Book:
+        // One booking at a time per company: two at once could book the same day twice.
+        if (await this.queue.bookRunning(organizationId, String(job.id)))
+          throw new WaitError('another booking is running', 15_000);
+        return this.books.run();
       default:
         throw stopJob(`unknown job ${job.name}`);
     }

@@ -57,6 +57,9 @@ import { ValidateBulkDeleteManualJournalsService } from './ValidateBulkDeleteMan
     ManualJournalImportable,
     CreateManualJournalService,
     CommandManualJournalValidators,
+    // PulseARR change: used by PulseStripe books.
+    EditManualJournal,
+    DeleteManualJournalService,
   ],
 })
 export class ManualJournalsModule {}

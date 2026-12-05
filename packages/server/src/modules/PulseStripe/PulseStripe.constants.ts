@@ -12,7 +12,12 @@ export const PulseStripeJobs = {
   /** Every 5 minutes / nightly: enqueue PollEvents / Check for every company with Stripe connected. */
   ScanPoll: 'scan-poll',
   ScanCheck: 'scan-check',
+  /** B2: book Stripe activity into journals and match payouts to the bank. Data: organizationId. */
+  Book: 'book',
 } as const;
+
+/** How long a book job waits, so a burst of changes is booked once. */
+export const BOOK_DELAY_MS = 30_000;
 
 export type PulseStripeJobData = {
   organizationId?: string;

@@ -106,3 +106,84 @@ export function usePulseStripeConnectUrl() {
       ),
   });
 }
+
+// ---------- B2: Stripe into the books ----------
+
+export type PulseStripeBookRole =
+  | 'clearing'
+  | 'revenue'
+  | 'refunds'
+  | 'disputes'
+  | 'fees'
+  | 'other'
+  | 'payout';
+
+export interface PulseStripeBooksCheckRow {
+  role: string;
+  stripe: number;
+  books: number;
+  matches: boolean;
+}
+
+export interface PulseStripeBooks {
+  connected: boolean;
+  enabled?: boolean;
+  from?: string | null;
+  accounts?: Partial<Record<PulseStripeBookRole, number>>;
+  runAt?: string | null;
+  error?: string | null;
+  problem?: string | null;
+  queued?: boolean;
+  check?: {
+    currency: string;
+    rows: PulseStripeBooksCheckRow[];
+    matches: boolean;
+    balance: {
+      stripe: number | null;
+      imported: number;
+      matches: boolean | null;
+    };
+  } | null;
+}
+
+const booksKey = () => ['pulse-stripe', 'books'] as const;
+
+export function usePulseStripeBooks(enabled = true) {
+  const fetcher = useApiFetcher({ enableCamelCaseTransform: true });
+  return useQuery({
+    queryKey: booksKey(),
+    queryFn: () =>
+      rawRequest<PulseStripeBooks>(fetcher, 'GET', '/api/pulse-stripe/books'),
+    enabled,
+  });
+}
+
+function useBooksMutation<TArgs>(
+  run: (
+    fetcher: ReturnType<typeof useApiFetcher>,
+    args: TArgs,
+  ) => Promise<PulseStripeBooks>,
+) {
+  const fetcher = useApiFetcher({ enableCamelCaseTransform: true });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (args: TArgs) => run(fetcher, args),
+    onSuccess: (data) => {
+      queryClient.setQueryData(booksKey(), data);
+      // The booked journals show in reports and the bank feed.
+      queryClient.invalidateQueries({ queryKey: ['pulse-stripe', 'books'] });
+    },
+  });
+}
+
+export const usePulseStripeSaveBooks = () =>
+  useBooksMutation<{
+    enabled?: boolean;
+    from?: string | null;
+    accounts?: Partial<Record<PulseStripeBookRole, number | null>>;
+  }>((f, body) => rawRequest(f, 'PUT', '/api/pulse-stripe/books', body));
+
+export const usePulseStripeBookNow = () =>
+  useBooksMutation<void>((f) =>
+    rawRequest(f, 'POST', '/api/pulse-stripe/books/run'),
+  );

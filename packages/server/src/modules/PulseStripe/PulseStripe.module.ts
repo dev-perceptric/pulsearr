@@ -2,7 +2,11 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
+import { BankingMatchingModule } from '../BankingMatching/BankingMatching.module';
+import { BankingTransactionsModule } from '../BankingTransactions/BankingTransactions.module';
+import { ManualJournalsModule } from '../ManualJournals/ManualJournals.module';
 import { InjectSystemModel } from '../System/SystemModels/SystemModels.module';
+import { TenancyModule } from '../Tenancy/Tenancy.module';
 import { RegisterTenancyModel } from '../Tenancy/TenancyModels/Tenancy.module';
 import { PulseStripeAccount } from './models/PulseStripeAccount.model';
 import { PulseStripeSource } from './models/PulseStripeSource.model';
@@ -11,6 +15,7 @@ import { PULSE_STRIPE_QUEUE } from './PulseStripe.constants';
 import { PulseStripeWebhooksController } from './PulseStripeWebhooks.controller';
 import { PulseStripeProcessor } from './processors/PulseStripe.processor';
 import { PulseStripeBackfillService } from './services/PulseStripeBackfill.service';
+import { PulseStripeBooksService } from './services/PulseStripeBooks.service';
 import { PulseStripeBootstrapService } from './services/PulseStripeBootstrap.service';
 import { PulseStripeConnectService } from './services/PulseStripeConnect.service';
 import { PulseStripeQueueService } from './services/PulseStripeQueue.service';
@@ -18,11 +23,16 @@ import { PulseStripeSourceService } from './services/PulseStripeSource.service';
 import { PulseStripeStoreService } from './services/PulseStripeStore.service';
 import { PulseStripeSyncService } from './services/PulseStripeSync.service';
 import { PulseStripeWebhookService } from './services/PulseStripeWebhook.service';
+import { PulseStripeBankFeedSubscriber } from './subscribers/PulseStripeBankFeed.subscriber';
 
-/** PulseARR B1: Stripe connect, history import and live sync. */
+/** PulseARR B1: Stripe connect, history import and live sync. B2: Stripe activity into the books. */
 @Module({
   imports: [
     RegisterTenancyModel(PulseStripeSource),
+    TenancyModule,
+    ManualJournalsModule,
+    BankingMatchingModule,
+    BankingTransactionsModule,
     BullModule.registerQueue({ name: PULSE_STRIPE_QUEUE }),
     BullBoardModule.forFeature({
       name: PULSE_STRIPE_QUEUE,
@@ -41,6 +51,8 @@ import { PulseStripeWebhookService } from './services/PulseStripeWebhook.service
     PulseStripeConnectService,
     PulseStripeProcessor,
     PulseStripeBootstrapService,
+    PulseStripeBooksService,
+    PulseStripeBankFeedSubscriber,
   ],
   exports: [PulseStripeSourceService],
 })

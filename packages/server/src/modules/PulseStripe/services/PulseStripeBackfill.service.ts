@@ -232,6 +232,8 @@ export class PulseStripeBackfillService {
           "UPDATE PULSE_STRIPE_SOURCES SET status = 'live', last_error = NULL WHERE id = ? AND status = 'importing'",
           [source.id],
         );
+      // B2: the history is in, so book it.
+      await this.queue.book(organizationId);
     }
     return { pages, rows };
   }

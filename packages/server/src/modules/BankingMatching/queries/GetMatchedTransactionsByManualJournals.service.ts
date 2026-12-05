@@ -25,32 +25,38 @@ export class GetMatchedTransactionsByManualJournals extends GetMatchedTransactio
   async getMatchedTransactions(
     filter: Omit<GetMatchedTransactionsFilter, 'transactionType'>,
   ) {
-    // @todo: get the account id from the filter
-    const accountId = 1000;
+    // PulseARR change: the account id comes from the filter (upstream hard-coded 1000).
+    const accountId = filter.accountId;
 
-    const manualJournals = await this.manualJournalModel()
+    // PulseARR change: built without withGraphJoined. Upstream called it inside onBuild, which fails with
+    // "table metadata has not been fetched", so manual journals never showed as matches.
+    const query = this.manualJournalModel()
       .query()
-      .onBuild((query) => {
-        query.withGraphJoined('matchedBankTransaction');
-        query.whereNull('matchedBankTransaction.id');
+      .whereNotExists(ManualJournal.relatedQuery('matchedBankTransaction'))
+      .modify('filterByPublished');
 
-        query.withGraphJoined('entries');
-        query.where('entries.accountId', accountId);
-        query.modify('filterByPublished');
-
-        if (filter.fromDate) {
-          query.where('date', '>=', filter.fromDate);
-        }
-        if (filter.toDate) {
-          query.where('date', '<=', filter.toDate);
-        }
-        if (filter.minAmount) {
-          query.where('amount', '>=', filter.minAmount);
-        }
-        if (filter.maxAmount) {
-          query.where('amount', '<=', filter.maxAmount);
-        }
-      });
+    if (accountId) {
+      // Only journals that touch the bank account, with only those entries (the amount is what hit the bank).
+      query
+        .whereExists(
+          ManualJournal.relatedQuery('entries').where('accountId', accountId),
+        )
+        .withGraphFetched('entries')
+        .modifyGraph('entries', (b) => b.where('accountId', accountId));
+    }
+    if (filter.fromDate) {
+      query.where('manual_journals.date', '>=', filter.fromDate);
+    }
+    if (filter.toDate) {
+      query.where('manual_journals.date', '<=', filter.toDate);
+    }
+    if (filter.minAmount) {
+      query.where('manual_journals.amount', '>=', filter.minAmount);
+    }
+    if (filter.maxAmount) {
+      query.where('manual_journals.amount', '<=', filter.maxAmount);
+    }
+    const manualJournals = await query;
     return this.transformer.transform(
       manualJournals,
       new GetMatchedTransactionManualJournalsTransformer(),

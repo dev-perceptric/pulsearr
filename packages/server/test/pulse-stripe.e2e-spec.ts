@@ -22,7 +22,9 @@ import { signatureHeader } from '../src/modules/PulseStripe/lib/webhook';
 import { PulseStripeAccount } from '../src/modules/PulseStripe/models/PulseStripeAccount.model';
 import { RECONNECT } from '../src/modules/PulseStripe/PulseStripe.constants';
 import { WaitError } from '../src/modules/PulseStripe/services/errors';
+import { dayIn } from '../src/modules/PulseStripe/lib/books';
 import { PulseStripeBackfillService } from '../src/modules/PulseStripe/services/PulseStripeBackfill.service';
+import { PulseStripeBooksService } from '../src/modules/PulseStripe/services/PulseStripeBooks.service';
 import { PulseStripeQueueService } from '../src/modules/PulseStripe/services/PulseStripeQueue.service';
 import { PulseStripeSourceService } from '../src/modules/PulseStripe/services/PulseStripeSource.service';
 import { PulseStripeSyncService } from '../src/modules/PulseStripe/services/PulseStripeSync.service';
@@ -35,6 +37,7 @@ let cls: ClsService;
 let sources: PulseStripeSourceService;
 let backfill: PulseStripeBackfillService;
 let sync: PulseStripeSyncService;
+let books: PulseStripeBooksService;
 let sourceId = 0;
 
 const api = () => request(app.getHttpServer());
@@ -84,6 +87,7 @@ beforeAll(async () => {
   sources = app.get(PulseStripeSourceService, { strict: false });
   backfill = app.get(PulseStripeBackfillService, { strict: false });
   sync = app.get(PulseStripeSyncService, { strict: false });
+  books = app.get(PulseStripeBooksService, { strict: false });
   sources.deps = {
     fetch: fake.fetch as unknown as typeof fetch,
     retry: { tries: 1, baseMs: 1, maxMs: 1 },
@@ -95,6 +99,7 @@ beforeAll(async () => {
     'syncObject',
     'pollEvents',
     'check',
+    'book',
   ] as const) {
     jest.spyOn(queue, name).mockImplementation((async (...args: any[]) => {
       queued.push({ name, args });
@@ -426,6 +431,241 @@ describe('Stripe event polling', () => {
   });
 });
 
+describe('Stripe into the books', () => {
+  const TZ = 'America/New_York'; // the test company's time zone
+  const day = (s: number) =>
+    dayIn(new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 19), TZ);
+  let accounts: Record<string, number> = {};
+
+  /** The general ledger of the booked journals, by account: debit minus credit, in dollars. */
+  const ledger = () =>
+    inOrg(async () => {
+      const ids = (
+        await db()('pulse_stripe_bookings')
+          .where({ source_id: sourceId })
+          .whereNotNull('manual_journal_id')
+      ).map((b: any) => b.manualJournalId);
+      const rows = await db()('accounts_transactions')
+        .where('reference_type', 'Journal')
+        .whereIn('reference_id', ids)
+        .groupBy('account_id')
+        .select('account_id')
+        .sum({ debit: 'debit', credit: 'credit' });
+      return Object.fromEntries(
+        rows.map((r: any) => [
+          r.accountId,
+          Math.round((Number(r.debit) - Number(r.credit)) * 100) / 100,
+        ]),
+      );
+    });
+
+  // Journals outlive a disconnect, so clear the ones an earlier run of these tests left.
+  beforeAll(() =>
+    inOrg(async () => {
+      const ids = (
+        await db()('manual_journals')
+          .where('journal_type', 'Stripe')
+          .select('id')
+      ).map((j: any) => j.id);
+      await db()('matched_bank_transactions')
+        .where('reference_type', 'ManualJournal')
+        .whereIn('reference_id', ids)
+        .delete();
+      await db()('uncategorized_cashflow_transactions')
+        .where('description', 'STRIPE TRANSFER')
+        .delete();
+      await db()('accounts_transactions')
+        .where('reference_type', 'Journal')
+        .whereIn('reference_id', ids)
+        .delete();
+      await db()('manual_journals_entries')
+        .whereIn('manual_journal_id', ids)
+        .delete();
+      await db()('manual_journals').whereIn('id', ids).delete();
+    }),
+  );
+
+  it('turns on, with an account for every kind of activity', async () => {
+    const res = await authed(
+      api().put('/pulse-stripe/books').send({ enabled: true }),
+    );
+    expect(res.status).toBe(200);
+    expect(res.body.enabled).toBe(true);
+    accounts = res.body.accounts;
+    for (const role of [
+      'clearing',
+      'revenue',
+      'refunds',
+      'disputes',
+      'fees',
+      'other',
+      'payout',
+    ])
+      expect(accounts[role]).toBeGreaterThan(0);
+    const clearing = await inOrg(() =>
+      db()('accounts').where({ id: accounts.clearing }).first(),
+    );
+    expect(clearing.slug).toBe('stripe-clearing');
+    const bank = await inOrg(() =>
+      db()('accounts').where({ id: accounts.payout }).first(),
+    );
+    expect(bank.slug).toBe('bank-account');
+    expect(queued.some((q) => q.name === 'book' && q.args[1] === true)).toBe(
+      true,
+    );
+  });
+
+  it('refuses a payout account that is not a bank account', async () => {
+    const res = await authed(
+      api()
+        .put('/pulse-stripe/books')
+        .send({ accounts: { payout: accounts.revenue } }),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it('books each day and each payout, and the clearing account ends at zero', async () => {
+    const out = await inOrg(() => books.run());
+    // The charge's day, the refund's day and the payout.
+    expect(out).toMatchObject({ created: 3, updated: 0, deleted: 0 });
+    const journals = await inOrg(() =>
+      db()('manual_journals')
+        .where('journal_type', 'Stripe')
+        .orderBy('date')
+        .select('journal_number', 'date', 'amount', 'published_at'),
+    );
+    expect(journals).toHaveLength(3);
+    expect(journals.every((j: any) => j.publishedAt)).toBe(true);
+    expect(journals.map((j: any) => j.journalNumber)).toContain(
+      `ST${sourceId}-PO-po_1`,
+    );
+    // The payout is booked on the day it reached the bank.
+    const payout = journals.find((j: any) =>
+      j.journalNumber.endsWith('PO-po_1'),
+    );
+    const booked =
+      payout.date instanceof Date
+        ? payout.date.toISOString().slice(0, 10)
+        : String(payout.date).slice(0, 10);
+    expect(booked).toBe(day(Math.floor(Date.now() / 1000) - 86_400 * 2));
+
+    expect(await ledger()).toEqual({
+      [accounts.clearing]: 0, // 48.25 in, 10.00 refunded, 38.25 paid out
+      [accounts.revenue]: -50,
+      [accounts.refunds]: 10,
+      [accounts.fees]: 1.75,
+      [accounts.payout]: 38.25,
+    });
+  });
+
+  it('changes nothing when it runs again', async () => {
+    const before = await inOrg(() => db()('manual_journals').count({ n: '*' }));
+    expect(await inOrg(() => books.run())).toMatchObject({
+      created: 0,
+      updated: 0,
+      deleted: 0,
+      unchanged: 3,
+    });
+    const after = await inOrg(() => db()('manual_journals').count({ n: '*' }));
+    expect(after[0].n).toBe(before[0].n);
+  });
+
+  it('finds the payout journal when matching its bank deposit', async () => {
+    await inOrg(() =>
+      db()('uncategorized_cashflow_transactions')
+        .where('description', 'STRIPE TRANSFER')
+        .delete(),
+    );
+    const [id] = await inOrg(() =>
+      db()('uncategorized_cashflow_transactions').insert({
+        date: day(Math.floor(Date.now() / 1000) - 86_400),
+        amount: 38.25,
+        currency_code: 'USD',
+        account_id: accounts.payout,
+        description: 'STRIPE TRANSFER',
+        categorized: false,
+        created_at: new Date(),
+      }),
+    );
+    // Through the API, the way the Banking page asks.
+    const res = await authed(
+      api()
+        .get('/banking/matching/matched')
+        .query({ uncategorizedTransactionIds: [id] }),
+    );
+    expect(res.status).toBe(200);
+    const body = res.body;
+    const all = [
+      ...(body.perfectMatches ?? body.perfect_matches ?? []),
+      ...(body.possibleMatches ?? body.possible_matches ?? []),
+    ];
+    expect(
+      all.some(
+        (m: any) =>
+          (m.transactionType ?? m.transaction_type) === 'ManualJournal' &&
+          m.amount === 38.25,
+      ),
+    ).toBe(true);
+  });
+
+  it('matches the payout to its bank deposit', async () => {
+    const out = await inOrg(() => books.run());
+    expect(out!.matched).toBe(1);
+    const matched = await inOrg(() =>
+      db()('matched_bank_transactions').where({
+        reference_type: 'ManualJournal',
+      }),
+    );
+    expect(matched).toHaveLength(1);
+    // Matched once: the next run leaves it alone.
+    expect((await inOrg(() => books.run()))!.matched).toBe(0);
+  });
+
+  it('agrees with Stripe to the cent', async () => {
+    const res = await authed(api().get('/pulse-stripe/books'));
+    expect(res.status).toBe(200);
+    expect(res.body.check.matches).toBe(true);
+    expect(res.body.check.balance).toMatchObject({
+      stripe: 0,
+      imported: 0,
+      matches: true,
+    });
+    const revenue = res.body.check.rows.find((r: any) => r.role === 'revenue');
+    expect(revenue).toMatchObject({ stripe: -50, books: -50, matches: true });
+
+    fake.balanceOffset = 1;
+    const off = await authed(api().get('/pulse-stripe/books'));
+    expect(off.body.check.balance.matches).toBe(false);
+    fake.balanceOffset = 0;
+  });
+
+  it('books a late Stripe fee into its day again', async () => {
+    const created = Math.floor(Date.now() / 1000) - 86_400 * 6 + 60;
+    fake.data.balance_transactions.unshift({
+      id: 'txn_fee_late',
+      object: 'balance_transaction',
+      type: 'stripe_fee',
+      reporting_category: 'fee',
+      amount: -200,
+      fee: 0,
+      net: -200,
+      currency: 'usd',
+      status: 'available',
+      source: null,
+      created,
+      available_on: created,
+    } as any);
+    const out = await inOrg(() => books.run());
+    expect(out).toMatchObject({ created: 0, updated: 1 });
+    const gl = await ledger();
+    expect(gl[accounts.fees]).toBe(3.75);
+    expect(gl[accounts.clearing]).toBe(-2); // what Stripe now holds: the fee taken after the payout
+    const res = await authed(api().get('/pulse-stripe/books'));
+    expect(res.body.check.matches).toBe(true);
+    expect(res.body.check.balance).toMatchObject({ stripe: -2, matches: true });
+  });
+});
+
 describe('Stripe disconnect', () => {
   it('marks the source when the app is removed in Stripe', async () => {
     const res = await sendEvent(
@@ -451,6 +691,12 @@ describe('Stripe disconnect', () => {
     for (const spec of Object.values(TABLES))
       expect(await count(spec.table)).toBe(0);
     expect(await count('pulse_stripe_events')).toBe(0);
+    // The booked journals stay: they are the company's books.
+    expect(await count('pulse_stripe_bookings')).toBe(0);
+    const journals = await inOrg(() =>
+      db()('manual_journals').where('journal_type', 'Stripe').count({ n: '*' }),
+    );
+    expect(Number(journals[0].n)).toBeGreaterThan(0);
     expect(
       await PulseStripeAccount.query().where({ accountId: 'acct_fake1' }),
     ).toHaveLength(0);

@@ -9,7 +9,7 @@
 //
 // Either way, the source starts 'importing' with one backfill job per object type, and the system table
 // pulse_stripe_accounts records which company the Stripe account belongs to, so webhooks find it.
-// Disconnect deletes every Stripe row, event, the source and that record.
+// Disconnect deletes every Stripe row, event, the source and that record. Booked journals (B2) stay.
 import {
   BadRequestException,
   ConflictException,
@@ -267,6 +267,8 @@ export class PulseStripeConnectService {
     for (const spec of Object.values(TABLES))
       await knex(spec.table).where('source_id', source.id).delete();
     await knex('pulse_stripe_events').where('source_id', source.id).delete();
+    // B2: the journals stay (they are the company's books); only the record of what was booked goes.
+    await knex('pulse_stripe_bookings').where('source_id', source.id).delete();
     await knex('pulse_stripe_sources').where('id', source.id).delete();
     const tenant = await this.tenantModel
       .query()

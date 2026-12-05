@@ -1,16 +1,33 @@
-import { Body, Controller, Delete, Get, HttpCode, Post } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Post,
+  Put,
+} from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ClsService } from 'nestjs-cls';
+import {
+  PulseStripeBooksDto,
   PulseStripeCallbackDto,
   PulseStripeKeyDto,
 } from './dtos/PulseStripe.dto';
+import { PulseStripeBooksService } from './services/PulseStripeBooks.service';
 import { PulseStripeConnectService } from './services/PulseStripeConnect.service';
+import { PulseStripeQueueService } from './services/PulseStripeQueue.service';
 
 /** PulseARR: Settings → Stripe. */
 @Controller('pulse-stripe')
 @ApiTags('PulseARR Stripe')
 export class PulseStripeController {
-  constructor(private readonly connect: PulseStripeConnectService) {}
+  constructor(
+    private readonly connect: PulseStripeConnectService,
+    private readonly books: PulseStripeBooksService,
+    private readonly queue: PulseStripeQueueService,
+    private readonly cls: ClsService,
+  ) {}
 
   @Get('/')
   @ApiOperation({
@@ -50,5 +67,33 @@ export class PulseStripeController {
   @ApiOperation({ summary: 'Disconnect Stripe and delete its rows' })
   disconnect() {
     return this.connect.disconnect();
+  }
+
+  @Get('/books')
+  @ApiOperation({
+    summary:
+      'B2: the books settings, the last booking and the check against Stripe',
+  })
+  booksStatus() {
+    return this.books.settings();
+  }
+
+  @Put('/books')
+  @ApiOperation({ summary: 'B2: save the books settings, then book' })
+  async saveBooks(@Body() body: PulseStripeBooksDto) {
+    const out = await this.books.save(body);
+    if ((out as { enabled?: boolean }).enabled)
+      await this.queue.book(this.cls.get('organizationId'), true);
+    return out;
+  }
+
+  @Post('/books/run')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'B2: book now' })
+  async bookNow() {
+    const s = await this.books.settings();
+    if (!(s as { enabled?: boolean }).enabled) return s;
+    await this.queue.book(this.cls.get('organizationId'), true);
+    return { ...s, queued: true };
   }
 }

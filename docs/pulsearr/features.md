@@ -39,6 +39,16 @@ This is the biggest bookkeeping pain for SaaS companies, and the main reason to 
 
 Done when: for a test Stripe account, the Stripe clearing account balances to zero after every payout, and the totals match Stripe's own balance report to the cent.
 
+Status: built. Turn it on at Settings → Stripe ("Stripe in your books"). It books one published journal for each day of
+Stripe activity (in the company's time zone) and one for each payout (dated the day it reached the bank), and edits a
+journal when a late Stripe change lands on its day. Amounts come from Stripe's balance transactions, which are already
+in the balance currency at Stripe's own rate. The card checks each account against Stripe and the live Stripe balance.
+Server in `PulseStripe/services/PulseStripeBooks.service.ts` and `PulseStripe/lib/books.ts`, tests in
+`lib/books.spec.ts` and `packages/server/test/pulse-stripe.e2e-spec.ts`.
+
+Limits for now: a Stripe balance in a currency other than the books' currency is not booked yet (the card says so).
+Bigcapital's own Stripe payment links also post to Stripe Clearing, so a company using both counts those sales twice.
+
 ## B3. SaaS metrics (1 to 2 weeks)
 
 - Port the MRR engine. Show MRR, ARR, net new MRR (new, expansion, contraction, churn, reactivation), customer churn, revenue churn, net revenue retention, ARPU and LTV.

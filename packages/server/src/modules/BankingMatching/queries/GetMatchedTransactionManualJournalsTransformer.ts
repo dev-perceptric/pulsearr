@@ -55,7 +55,11 @@ export class GetMatchedTransactionManualJournalsTransformer extends Transformer 
    * @returns {number}
    */
   protected amount(manualJournal) {
-    return Math.abs(this.total(manualJournal));
+    // PulseARR change: without entries on the bank account (getMatchedTransaction loads none), use the journal's
+    // amount. Upstream gave 0, so matching a manual journal always failed the total check.
+    return (
+      Math.abs(this.total(manualJournal)) || Number(manualJournal.amount) || 0
+    );
   }
 
   /**

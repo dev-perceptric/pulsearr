@@ -69,7 +69,12 @@ export class GetMatchedTransactions {
     const matchedTransactions = await PromisePool.withConcurrency(2)
       .for(filtered)
       .process(async ({ type: _type, service }) => {
-        return service.getMatchedTransactions(filter);
+        // PulseARR change: pass the bank account so manual journals are found on it.
+        return service.getMatchedTransactions({
+          ...filter,
+          accountId:
+            filter.accountId ?? first(uncategorizedTransactions)?.accountId,
+        });
       });
     const { perfectMatches, possibleMatches } = this.groupMatchedResults(
       uncategorizedTransactions,

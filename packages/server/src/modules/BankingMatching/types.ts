@@ -42,6 +42,8 @@ export interface GetMatchedTransactionsFilter {
   minAmount: number;
   maxAmount: number;
   transactionType: string;
+  // PulseARR change: the bank account of the transactions being matched (manual journals need it).
+  accountId?: number;
 }
 
 export interface MatchedTransactionPOJO {

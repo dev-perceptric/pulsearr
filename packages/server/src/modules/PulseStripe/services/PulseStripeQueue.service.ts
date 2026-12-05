@@ -2,6 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import {
+  BOOK_DELAY_MS,
   PULSE_STRIPE_QUEUE,
   PulseStripeJobData,
   PulseStripeJobs,
@@ -73,6 +74,54 @@ export class PulseStripeQueueService {
       { organizationId },
       { ...BASE, attempts: 3, jobId: `check:${organizationId}:${day}` },
     );
+  }
+
+  /**
+   * B2: book the company's Stripe activity. Waits a little so a burst of changes is booked once; `now` runs it
+   * at once. While a book job runs, one more is queued as `:next` so changes made during the run are booked too.
+   */
+  async book(organizationId: string, now = false) {
+    const id = `book:${organizationId}`;
+    const delay = now ? 0 : BOOK_DELAY_MS;
+    const job = await this.queue.getJob(id);
+    if (job) {
+      const state = await job.getState();
+      if (state === 'delayed') {
+        if (now) await job.promote().catch(() => undefined);
+        return job;
+      }
+      if (state === 'waiting' || state === 'prioritized') return job;
+      if (state === 'active')
+        return this.queue.add(
+          PulseStripeJobs.Book,
+          { organizationId },
+          {
+            ...BASE,
+            attempts: 3,
+            delay: Math.max(delay, 2_000),
+            jobId: `${id}:next`,
+          },
+        );
+      await job.remove().catch(() => undefined);
+    }
+    return this.queue.add(
+      PulseStripeJobs.Book,
+      { organizationId },
+      { ...BASE, attempts: 3, delay, jobId: id },
+    );
+  }
+
+  /** Whether another book job for the company is running now. */
+  async bookRunning(organizationId: string, exceptJobId?: string) {
+    for (const id of [
+      `book:${organizationId}`,
+      `book:${organizationId}:next`,
+    ]) {
+      if (id === exceptJobId) continue;
+      const job = await this.queue.getJob(id);
+      if (job && (await job.getState()) === 'active') return true;
+    }
+    return false;
   }
 
   /** The repeating scans: events every 5 minutes, the check every night. */

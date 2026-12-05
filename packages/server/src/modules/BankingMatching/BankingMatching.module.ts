@@ -52,6 +52,7 @@ const models = [RegisterTenancyModel(MatchedBankTransaction)];
     ValidateMatchingOnManualJournalDeleteSubscriber,
     ValidateMatchingOnCashflowDeleteSubscriber,
   ],
-  exports: [...models],
+  // PulseARR change: MatchBankTransactions is used by PulseStripe books.
+  exports: [...models, MatchBankTransactions],
 })
 export class BankingMatchingModule {}

@@ -50,6 +50,8 @@ export class FakeStripe {
   goodCode = 'ac_good';
   refreshes = 0;
   grantDead = false;
+  /** Added to the balance /v1/balance reports (to make it differ from the transactions). */
+  balanceOffset = 0;
 
   constructor() {
     this.reset();
@@ -349,6 +351,18 @@ export class FakeStripe {
       });
     }
     if (path === '/v1/account') return json(200, this.account);
+    // The Stripe balance: everything the balance transactions added up to (B2 checks the books against it).
+    if (path === '/v1/balance') {
+      const sum = (this.data.balance_transactions ?? []).reduce(
+        (t, b) => t + Number(b.net ?? 0),
+        0,
+      );
+      return json(200, {
+        object: 'balance',
+        available: [{ amount: sum + this.balanceOffset, currency: 'usd' }],
+        pending: [],
+      });
+    }
 
     if (LIST_PATHS[path]) {
       const page = this.list(LIST_PATHS[path], q);
