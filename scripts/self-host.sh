@@ -11,7 +11,7 @@ else
 fi
 
 # Set Docker images and compose args
-DOCKER_IMAGES=("lotus-frontend:latest" "lotus-celery:latest" "event-ingestion:latest"  "event-guidance:latest" "lotus-backend:latest" "lotus-celery-beat:latest" "svix/svix-server:latest" "redis:7-alpine" "timescale/timescaledb-ha:latest" "docker.redpanda.com/vectorized/redpanda:v22.2.2")
+DOCKER_IMAGES=("lotus-frontend:latest" "lotus-celery:latest" "event-ingestion:latest"  "event-guidance:latest" "lotus-backend:latest" "lotus-celery-beat:latest" "svix/svix-server:latest" "redis:7-alpine" "timescale/timescaledb-ha:latest" "redpandadata/redpanda:v22.2.2")
 DOCKER_COMPOSE_ARGS="-f docker-compose.prod.yaml --env-file env/.env.prod"
 
 

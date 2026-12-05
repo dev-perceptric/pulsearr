@@ -28,7 +28,7 @@ services:
     restart: on-failure
 
   redpanda:
-    image: docker.redpanda.com/vectorized/redpanda:v22.2.2
+    image: redpandadata/redpanda:v22.2.2
     command:
       - redpanda start
       - --smp 1

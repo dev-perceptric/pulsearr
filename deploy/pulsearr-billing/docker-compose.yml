@@ -129,7 +129,7 @@ services:
         max-file: "3"
 
   redpanda:
-    image: docker.redpanda.com/vectorized/redpanda:v22.2.2
+    image: redpandadata/redpanda:v22.2.2
     restart: unless-stopped
     # --memory keeps Redpanda from reserving most of the shared server's memory.
     command:

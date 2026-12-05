@@ -30,7 +30,7 @@ if [[ "$*" == *"--no-events"* ]]; then
   echo "Skipping event ingestion, event guidance and redpanda images/containers 🚀"
   export NO_EVENTS=true
 else
-  DOCKER_IMAGES+=("event-ingestion:latest" "event-guidance:latest" "docker.redpanda.com/vectorized/redpanda:v22.2.2")
+  DOCKER_IMAGES+=("event-ingestion:latest" "event-guidance:latest" "redpandadata/redpanda:v22.2.2")
   SERVICES+=("event-ingestion" "event-guidance" "redpanda")
 fi
 
