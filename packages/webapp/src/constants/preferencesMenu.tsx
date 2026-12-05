@@ -85,6 +85,11 @@ export const PreferencesMenu: PreferencesMenuItem[] = [
   //   href: '/preferences/integrations'
   // },
   {
+    text: 'Stripe',
+    disabled: false,
+    href: '/preferences/stripe',
+  },
+  {
     text: 'API Keys',
     disabled: false,
     href: '/preferences/api-keys',

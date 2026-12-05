@@ -1,0 +1,75 @@
+{
+  "$schema": "https://stripe.com/stripe-app.schema.json",
+  "id": "com.pulsearr.analytics",
+  "name": "PulseARR",
+  "version": "0.0.2",
+  "icon": "./icon.png",
+  "extensions": null,
+  "permissions": [
+    {
+      "permission": "connected_account_read",
+      "purpose": "Show the connected account's name and default currency in PulseARR."
+    },
+    {
+      "permission": "customer_read",
+      "purpose": "Match payments and invoices to customers in the books."
+    },
+    {
+      "permission": "subscription_read",
+      "purpose": "Work out recurring revenue and deferred revenue from subscriptions."
+    },
+    {
+      "permission": "invoice_read",
+      "purpose": "Book invoices as revenue and track what is still unpaid."
+    },
+    {
+      "permission": "plan_read",
+      "purpose": "Read price amounts and billing intervals."
+    },
+    {
+      "permission": "product_read",
+      "purpose": "Show product names on revenue lines."
+    },
+    {
+      "permission": "coupon_read",
+      "purpose": "Book discounts customers receive."
+    },
+    {
+      "permission": "charge_read",
+      "purpose": "Book payments and refunds."
+    },
+    {
+      "permission": "dispute_read",
+      "purpose": "Book disputed payments and their fees."
+    },
+    {
+      "permission": "payout_read",
+      "purpose": "Match Stripe payouts to deposits in the bank account."
+    },
+    {
+      "permission": "balance_read",
+      "purpose": "Read balance transactions to book Stripe fees and the clearing account."
+    },
+    {
+      "permission": "balance_transaction_source_read",
+      "purpose": "Link each balance transaction to the payment, refund or payout behind it."
+    },
+    {
+      "permission": "credit_note_read",
+      "purpose": "Book credits issued against invoices."
+    },
+    {
+      "permission": "billing_clock_read",
+      "purpose": "In test mode, include customers and subscriptions on test clocks."
+    },
+    {
+      "permission": "event_read",
+      "purpose": "Keep the books current as Stripe objects change."
+    }
+  ],
+  "allowed_redirect_uris": [
+    "https://app.pulsearr.com/preferences/stripe/callback"
+  ],
+  "distribution_type": "public",
+  "stripe_api_access_type": "oauth"
+}

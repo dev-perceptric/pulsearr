@@ -187,6 +187,26 @@ export const getPreferenceRoutes = () => [
     exact: true,
   },
   {
+    path: `${BASE_URL}/stripe`,
+    component: lazy(() =>
+      import('@/containers/Preferences/Stripe/PreferencesStripe').then((m) => ({
+        default: m.PreferencesStripe,
+      })),
+    ),
+    exact: true,
+  },
+  {
+    path: `${BASE_URL}/stripe/callback`,
+    component: lazy(() =>
+      import(
+        '@/containers/Preferences/Stripe/PreferencesStripeConnectCallback'
+      ).then((m) => ({
+        default: m.PreferencesStripeConnectCallback,
+      })),
+    ),
+    exact: true,
+  },
+  {
     path: `${BASE_URL}/api-keys`,
     component: lazy(() =>
       import('@/containers/Preferences/ApiKeys/ApiKeys').then((m) => ({

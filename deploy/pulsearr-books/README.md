@@ -41,6 +41,9 @@ public. Then run the setup line again.
 ## Settings
 
 The Claude key (`ANTHROPIC_API_KEY`), Stripe, Plaid, email and other settings go in `/docker/pulsearr-books/.env`.
+Stripe connect (Settings → Stripe) uses `PULSE_STRIPE_APP_CLIENT_ID`, `PULSE_STRIPE_APP_TEST_LINK`,
+`PULSE_STRIPE_SECRET_KEY` and `PULSE_STRIPE_WEBHOOK_SECRET` (see `stripe-app/README.md`). The restricted key option works
+without them.
 After editing it, run from your Mac:
 
 ```sh
@@ -73,4 +76,3 @@ curl -s https://app.pulsearr.com/version.json
 ```sh
 ssh ubuntu@149.56.19.140 'cd /docker/pulsearr-books && sudo docker compose stop webapp server && cd /docker/pulsearr-billing && sudo docker compose up -d'
 ```
-

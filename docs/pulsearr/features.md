@@ -25,6 +25,9 @@ Done when: PulseARR runs at app.pulsearr.com, sign-up, the 15-day trial, a bank 
 
 Done when: the ported tests pass, including repeated and out-of-order webhooks, a lost job lease and a retry.
 
+Status: built. Server in `packages/server/src/modules/PulseStripe`, page at Settings → Stripe, tests in
+`packages/server/test/pulse-stripe.e2e-spec.ts`. The Stripe App needs uploading again (`stripe-app/README.md`).
+
 ## B2. Stripe into the books (about 2 weeks)
 
 This is the biggest bookkeeping pain for SaaS companies, and the main reason to choose PulseARR.
