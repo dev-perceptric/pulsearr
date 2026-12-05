@@ -1,0 +1,71 @@
+name: Deploy to OVHCloud
+
+on:
+  push:
+    branches: ["main", "claude/lotus-base"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ovh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OVH_HOST: ${{ secrets.OVH_HOST }}
+      OVH_USER: ${{ secrets.OVH_USER }}
+      OVH_PORT: ${{ secrets.OVH_PORT }}
+      PULSEARR_DOMAIN: ${{ vars.PULSEARR_DOMAIN }}
+      OVH_KEY_SET: ${{ secrets.OVH_SSH_KEY != '' }}
+    steps:
+      - name: Check server settings
+        id: check
+        run: |
+          if [ -z "$OVH_HOST" ] || [ -z "$OVH_USER" ] || [ "$OVH_KEY_SET" != "true" ]; then
+            echo "OVH_HOST, OVH_USER and OVH_SSH_KEY secrets are not set yet. Skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - name: Set up SSH
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.OVH_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          if [ -n "${{ secrets.OVH_KNOWN_HOSTS }}" ]; then
+            printf '%s\n' "${{ secrets.OVH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "${OVH_PORT:-22}" -H "$OVH_HOST" > ~/.ssh/known_hosts
+          fi
+          cat > ~/.ssh/config <<EOF
+          Host ovh
+            HostName $OVH_HOST
+            User $OVH_USER
+            Port ${OVH_PORT:-22}
+            IdentityFile ~/.ssh/id_deploy
+            ServerAliveInterval 30
+          EOF
+
+      - name: Upload code
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          ssh ovh 'mkdir -p /opt/pulsearr'
+          rsync -az --delete \
+            --exclude '.git/' \
+            --exclude 'node_modules/' \
+            --exclude 'frontend/src/dist/' \
+            --exclude 'env/.env.prod' \
+            --exclude 'deploy/ovh/.env' \
+            ./ ovh:/opt/pulsearr/
+
+      - name: Build and start
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          ssh ovh "cd /opt/pulsearr && PULSEARR_DOMAIN='${PULSEARR_DOMAIN}' bash deploy/ovh/deploy.sh"

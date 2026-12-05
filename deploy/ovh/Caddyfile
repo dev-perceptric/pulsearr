@@ -1,0 +1,6 @@
+# With PULSEARR_DOMAIN set, Caddy gets a free HTTPS certificate for it.
+# Without it, PulseARR is served over plain HTTP on port 80.
+{$PULSEARR_DOMAIN::80} {
+	encode gzip
+	reverse_proxy frontend:80
+}

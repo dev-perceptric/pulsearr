@@ -1,0 +1,32 @@
+# OVHCloud additions on top of docker-compose.prod.yaml:
+# Caddy in front for automatic HTTPS, and the frontend no longer exposed directly.
+services:
+  frontend:
+    ports: !reset []
+    expose:
+      - 80
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    environment:
+      PULSEARR_DOMAIN: ${PULSEARR_DOMAIN:-}
+    volumes:
+      - ./deploy/ovh/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
+  db:
+    restart: always
+
+  redis:
+    restart: always
+
+volumes:
+  caddy_data:
+  caddy_config:

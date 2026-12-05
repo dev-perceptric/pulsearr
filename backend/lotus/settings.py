@@ -690,7 +690,11 @@ CSRF_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 SESSION_COOKIE_HTTPONLY = True
-CSRF_TRUSTED_ORIGINS = ["https://*.pulsearr.com"]
+CSRF_TRUSTED_ORIGINS = ["https://*.pulsearr.com"] + [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS_EXTRA", "").split(",")
+    if origin.strip()
+]
 
 
 # Vite generates files with 8 hash digits
