@@ -1,0 +1,60 @@
+// PulseARR B8: the MCP card on the API keys page.
+.card {
+  margin-top: 16px;
+  padding: 20px;
+  max-width: 820px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.text,
+.steps {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.steps {
+  padding-left: 20px;
+}
+
+.block {
+  margin-bottom: 12px;
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+
+.code {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--color-report-item-border, rgba(127, 127, 127, 0.12));
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.75;
+}

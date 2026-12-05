@@ -219,10 +219,30 @@ an assistant answer with a stand-in model).
 
 Not checked yet: how often real Claude answers pass the number check. That needs `ANTHROPIC_API_KEY` on the server.
 
+## B8. MCP server
+
+An MCP server so AI assistants (Claude Code, Claude Desktop, Cursor and others) can read the books.
+
+Status: built. Server in `packages/server/src/modules/PulseMcp`, at `/api/mcp`. It uses Streamable HTTP without
+sessions: each request is a POST and gets a JSON answer.
+
+- Sign in with an API key (Preferences → API keys), sent as `Authorization: Bearer bc_…`. The assistant sees what the
+  key's owner can see: the same report permissions as the AI assistant. A role that can't read any report is turned
+  away. A revoked key stops working at once.
+- The tools are the AI assistant's tools and the analyst's tools from B7, about 15 in all. Every tool only reads, and
+  each one says so to the assistant (`readOnlyHint`).
+- The server tells the assistant to take every number from a tool and to use the calculator for any other number.
+- Arguments are checked against each tool's schema before it runs. Results are JSON, cut at 100,000 characters.
+- Each tool call is logged with the company, the person and the tool.
+
+The API keys page has a card with the server address, a Claude Code command and JSON settings for other apps.
+
+Tests: `packages/server/test/pulse-mcp.e2e-spec.ts` (9 cases with the official MCP client over HTTP: the tool list,
+calls, wrong arguments, no key, a revoked key, and GET and DELETE refused).
+
 ## Later
 
 - Recover failed payments and a cancel flow (from the old PulseARR plan).
 - A dashboard for bookkeepers across all their client companies.
 - More billing sources: Paddle, Lemon Squeezy, the App Store.
 - Payroll imports from Gusto.
-- An MCP server so AI assistants can read the books.

@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import intl from 'react-intl-universal';
 import styled from 'styled-components';
 import { ApiKeysDataTable } from './ApiKeysDataTable';
+import { McpConnectCard } from './McpConnectCard';
 import type { WithDashboardActionsProps } from '@/containers/Dashboard/withDashboardActions';
 import { Card } from '@/components';
 import { CLASSES } from '@/constants/classes';
@@ -35,6 +36,8 @@ function ApiKeysPreferences({
       <ApiKeysPreferencesCard>
         <ApiKeysDataTable />
       </ApiKeysPreferencesCard>
+      {/* PulseARR change: B8 connect an AI assistant through MCP. */}
+      <McpConnectCard />
     </div>
   );
 }

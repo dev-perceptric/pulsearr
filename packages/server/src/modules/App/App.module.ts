@@ -120,6 +120,7 @@ import { PulseRevRecModule } from '../PulseRevRec/PulseRevRec.module';
 import { PulseAiBooksModule } from '../PulseAiBooks/PulseAiBooks.module';
 import { PulseCloseModule } from '../PulseClose/PulseClose.module';
 import { PulseAnalystModule } from '../PulseAnalyst/PulseAnalyst.module';
+import { PulseMcpModule } from '../PulseMcp/PulseMcp.module';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppThrottleModule } from './AppThrottle.module';
 
@@ -290,6 +291,7 @@ import { AppThrottleModule } from './AppThrottle.module';
     PulseAiBooksModule,
     PulseCloseModule,
     PulseAnalystModule,
+    PulseMcpModule,
     ExchangeRatesModule,
     WebhooksModule,
   ],
