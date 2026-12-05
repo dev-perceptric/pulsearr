@@ -1,0 +1,19 @@
+import create from "zustand";
+import { persist } from "zustand/middleware";
+
+const useOrganizationStore = create(
+  persist(
+    (set) => ({
+      organization_name: "", //company name
+      changeCompanyName: () =>
+        set((state) => ({
+          organization_name: state.company,
+        })),
+    }),
+    {
+      name: "organization_name",
+    }
+  )
+);
+
+export default useOrganizationStore;

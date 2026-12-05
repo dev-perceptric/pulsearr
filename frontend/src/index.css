@@ -1,0 +1,325 @@
+@import url("https://fonts.googleapis.com/css2?family=Arimo:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Menlo";
+  src: url("./fonts/Menlo-Regular.woff") format("woff");
+}
+@font-face {
+  font-family: "Alliance2";
+  src: url("./fonts/Alliance-No.2-Regular.otf") format("opentype");
+}
+.Inter {
+  font-family: "Inter", sans-serif;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("./fonts/Satoshi-Regular.woff") format("woff");
+}
+
+.font-menlo {
+  font-family: Menlo, serif;
+}
+
+.font-satoshi {
+  font-family: Satoshi, serif;
+}
+.font-alliance {
+  font-family: "Alliance2", sans-serif;
+}
+
+svg {
+  vertical-align: baseline;
+}
+
+:root {
+  --toastify-color-success: #cca43b;
+  font-family: "Alliance2", sans-serif !important;
+}
+
+h1 {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 100%;
+  font-family: "Alliance2", sans-serif;
+  /* identical to box height, or 32px */
+
+  /* Black */
+
+  color: #1d1d1f;
+}
+
+h2 {
+  font-size: 26px;
+  line-height: 100%;
+  color: #1d1d1f;
+  font-family: "Alliance2", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+h3 {
+  font-style: normal;
+  font-weight: 500;
+  font-family: "Alliance2", sans-serif;
+  font-size: 16px;
+  line-height: 100%;
+}
+
+html,
+body {
+  font-family: "Alliance2", sans-serif;
+  padding: 0;
+  margin: 0;
+  font-weight: 500;
+}
+
+
+a {
+  color: #cca43b;
+  text-decoration: none;
+}
+.ant-modal {
+  min-height: 60%;
+}
+.ant-modal-title {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 100%;
+}
+
+
+
+.ant-modal.font-alliance > .ant-modal-content > .ant-modal-header > .ant-modal-title{
+font-size: 24px;
+}
+.ant-descriptions-header {
+  margin-bottom: 0;
+}
+.ant-input-number-input:invalid {
+  border: 2px solid red;
+}
+.ant-input-number-input-wrap:has(> .ant-input-number-input:invalid) {
+  border: 2px solid red;
+}
+.ant-descriptions-title {
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.ant-input.w-full {
+  min-width: 150%;
+  margin-top: 10px;
+}
+.required:after {
+  content:" *";
+  color: red;
+}
+.ant-input-number.w-full {
+  min-width: 150%;
+  margin-top: 10px;
+}
+.input-class {
+  width: 150px;
+}
+.input-class-last {
+  min-width: 100px;
+}
+.ant-select.w-full {
+  min-width: 150%;
+  margin-top: 10px;
+}
+.ant-select.margin {
+  margin-top: 10px;
+}
+.ant-descriptions-small .ant-descriptions-title {
+  font-size: 16px;
+  line-height: 18px;
+}
+
+.ant-descriptions-item-label {
+  opacity: 0.4;
+}
+
+.ant-page-header-ghost {
+  height: 88px;
+  border-bottom: 1px solid rgba(29, 29, 31, 0.1);
+}
+/* tabs */
+.ant-tabs-tab.ant-tabs-tab-active {
+  border-bottom: 2px solid #c3986b !important;
+  z-index: 2;
+  color: #c3986b !important;
+}
+.ant-tabs-tab.ant-tabs-tab-active > .ant-tabs-tab-btn {
+  color: #c3986b !important;
+}
+.ant-switch {
+  color: #fff;
+}
+.ant-switch-checked {
+  background-color: #cca43b;
+}
+.ant-page-header.ant-page-header-ghost {
+  height: 0px;
+}
+.ant-table-row.ant-table-row-level-0 td.arr:not(:first-of-type) {
+  text-align: right !important;
+}
+th.ant-table-cell {
+  white-space: nowrap;
+}
+.ant-picker {
+  border-radius: 100px;
+  border-color: #1d1d1d;
+}
+.ant-page-header-heading-title {
+  overflow: visible;
+}
+
+.ant-menu {
+  border: none;
+}
+
+.ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected {
+  background-color: transparent;
+}
+.ant-menu-inline .ant-menu-item {
+  height: 30px;
+}
+.ant-menu-inline .ant-menu-item:hover {
+  background-color: #dddddf;
+}
+.ant-menu-inline .ant-menu-item::after {
+  display: none;
+}
+
+.ant-menu-inline .ant-menu-item::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  transform: scaleY(0.0001);
+  opacity: 0;
+  transition: transform 0.15s cubic-bezier(0.215, 0.61, 0.355, 1),
+    opacity 0.15s cubic-bezier(0.215, 0.61, 0.355, 1);
+  content: url("data:image/svg+xml,%3Csvg width='8' height='32' viewBox='0 0 8 32' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg clip-path='url(%23clip0_419_2471)'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M0.000199344 -9.53314C0.00019933 -10.9007 -1.09925 -12 -2.46708 -12V-12C-3.86047 -12 -4.9998 -10.8609 -4.9998 -9.46772L-4.9998 0.511521C-4.9998 5.2309 -8.58354 9.50664 -9.6609 14.1156C-9.80269 14.7221 -9.8815 15.3525 -9.88997 15.9993C-9.89907 16.6949 -9.82633 17.3714 -9.68066 18.0198C-8.63738 22.6637 -4.9998 26.9018 -4.9998 31.6748L-4.9998 41.5331C-4.9998 42.9007 -3.90036 44 -2.53252 44V44C-1.13913 44 0.000198827 42.8609 0.000198868 41.4677L0.000199095 33.5825C0.000199243 28.4404 4.80644 24.063 6.82446 19.3068C7.25711 18.2871 7.50296 17.1702 7.51829 15.9993C7.53416 14.7871 7.30145 13.6329 6.86744 12.5844C4.88544 7.79624 0.000199481 3.47991 0.000199426 -1.72599L0.000199344 -9.53314Z' fill='%23C3986B'/%3E%3C/g%3E%3Cdefs%3E%3CclipPath id='clip0_419_2471'%3E%3Crect width='8' height='32' fill='white'/%3E%3C/clipPath%3E%3C/defs%3E%3C/svg%3E%0A");
+}
+.ant-menu-inline .ant-menu-item-selected::before {
+  transform: scaleY(1);
+  opacity: 1;
+  transition: transform 0.15s cubic-bezier(0.645, 0.045, 0.355, 1),
+    opacity 0.15s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+.ant-menu-inline .ant-menu-item-selected {
+  font-weight: 700;
+}
+.ant-menu-inline .ant-menu-item-selected::after {
+  display: none;
+}
+
+.ant-menu > .ant-menu-item-divider {
+  margin: 24px auto;
+  width: 75%;
+}
+
+/*.ant-picker-ranges .ant-picker-preset > .ant-tag-blue [id="preset"] {*/
+/*  background: none;*/
+/*  border-color: #cca43b;*/
+/*  color: #1d1d1d;*/
+/*}*/
+
+.ant-picker-ranges .ant-picker-preset > .ant-tag-blue {
+  color: #1d1d1f;
+  background: #cca43b !important;
+  border-color: #1d1d1f !important;
+  cursor: pointer;
+}
+
+.ant-input:focus {
+  border-color: #cca43b;
+}
+
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+.customer-detail-card {
+  background: #d3d3d33d;
+  padding: 20px 20px;
+  border-radius: 10px;
+  width: 500px;
+}
+
+.pos-relative {
+  position: relative !important;
+}
+.customer-search {
+  margin-bottom: 20px !important;
+  width: 400px !important;
+}
+
+.highlightText {
+  background: #cca43b4f;
+  border-radius: 4px;
+}
+
+.mt-0 {
+  margin-top: 0 !important;
+}
+
+/**
+ * @license
+ *
+ * Font Family: Satoshi
+ * Designed by: Deni Anggara
+ * URL: https://www.fontshare.com/fonts/satoshi
+ * Â© 2022 Indian Type Foundry
+ *
+ * Font Styles:
+ * Satoshi Variable(Variable font)
+ * Satoshi Variable Italic(Variable font)
+ * Satoshi Light
+ * Satoshi Light Italic
+ * Satoshi Regular
+ * Satoshi Italic
+ * Satoshi Medium
+ * Satoshi Medium Italic
+ * Satoshi Bold
+ * Satoshi Bold Italic
+ * Satoshi Black
+ * Satoshi Black Italic
+ *
+*/
+
+/**
+* This is a variable font
+* You can controll variable axes as shown below:
+* font-variation-settings: 'wght' 900.0;
+*
+* available axes:
+
+* 'wght' (range from 300.0 to 900.0)
+
+*/
+
+@font-face {
+  font-family: "Satoshi-Variable";
+  src: url("./fonts/Satoshi-Variable.woff2") format("woff2"),
+    url("./fonts/Satoshi-Variable.woff") format("woff"),
+    url("./fonts/Satoshi-Variable.ttf") format("truetype");
+  font-weight: 300 900;
+  font-display: swap;
+  font-style: normal;
+}
+
+.apiKeyCopyClass {
+  border: 0.5px solid #0000008f;
+  border-radius: 6px;
+  box-shadow: 0 0 3px rgba(33, 33, 33, 0.2);
+}
