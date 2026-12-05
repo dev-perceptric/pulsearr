@@ -57,6 +57,17 @@ Bigcapital's own Stripe payment links also post to Stripe Clearing, so a company
 
 Done when: the numbers match the hand-checked fixtures, and the dashboard loads in under one second for 5,000 customers.
 
+Status: built. The MRR engine from the old app is ported as it was (`PulseMetrics/lib/mrr`, exact fractions, 38 tests).
+It builds each customer from the stored Stripe rows a few seconds after a Stripe change, everyone after an import and
+every night, and the company's daily totals after that. The homepage now starts with SaaS metrics (MRR, ARR, net new MRR
+by kind, customer and revenue churn, net revenue retention, ARPU, LTV, each with the change from the period before),
+12 months of MRR, and cash in bank, burn and runway from the books. "Customers by MRR" in the sidebar lists customers,
+and each customer page shows its MRR history, its MRR changes and its subscriptions. Charges in other currencies use the
+European Central Bank's daily rates, loaded each afternoon. Server in `packages/server/src/modules/PulseMetrics`, pages
+in `packages/webapp/src/containers/PulseMetrics`. Tests: `lib/mrr/mrr.spec.ts`, `lib/metrics.spec.ts` and
+`packages/server/test/pulse-metrics.e2e-spec.ts`, which stores every fixture the way a Stripe sync does and checks each
+movement to the cent, and loads the dashboard for 5,000 customers (about 35 ms a call locally).
+
 ## B4. Revenue recognition (about 2 weeks)
 
 SaaS companies that sell annual plans must spread that revenue across the months it covers.

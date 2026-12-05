@@ -70,6 +70,13 @@ export const SidebarMenu: SidebarMenuItem[] = [
     matchExact: true,
     aiAssistant: true,
   },
+  // PulseARR change: B3 customers by MRR.
+  {
+    text: 'Customers by MRR',
+    type: ISidebarMenuItemType.Link,
+    disabled: false,
+    href: '/saas-metrics/customers',
+  },
   // ---------------
   // # Sales & Inventory
   // ---------------

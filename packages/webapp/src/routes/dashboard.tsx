@@ -1482,6 +1482,29 @@ const buildDashboardRoutes = () => [
     pageTitle: 'Bank Rules',
     breadcrumb: 'Bank Rules',
   },
+  // PulseARR change: B3 customer MRR pages.
+  {
+    path: '/saas-metrics/customers/:id',
+    component: lazy(() =>
+      import('@/containers/PulseMetrics/PulseMetricsCustomer').then((m) => ({
+        default: m.PulseMetricsCustomer,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'Customer MRR',
+    pageTitle: 'Customer MRR',
+  },
+  {
+    path: '/saas-metrics/customers',
+    component: lazy(() =>
+      import('@/containers/PulseMetrics/PulseMetricsCustomers').then((m) => ({
+        default: m.PulseMetricsCustomers,
+      })),
+    ),
+    exact: true,
+    breadcrumb: 'Customers by MRR',
+    pageTitle: 'Customers by MRR',
+  },
   // AI Assistant
   {
     path: '/ai',

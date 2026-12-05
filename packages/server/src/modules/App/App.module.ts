@@ -115,6 +115,7 @@ import { EEModule } from '../EE/EE.module';
 import { AnalyticsModule } from '../Analytics/Analytics.module';
 import { AiAssistantModule } from '../AiAssistant/AiAssistant.module';
 import { PulseStripeModule } from '../PulseStripe/PulseStripe.module';
+import { PulseMetricsModule } from '../PulseMetrics/PulseMetrics.module';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AppThrottleModule } from './AppThrottle.module';
 
@@ -280,6 +281,7 @@ import { AppThrottleModule } from './AppThrottle.module';
     AnalyticsModule,
     AiAssistantModule,
     PulseStripeModule,
+    PulseMetricsModule,
     ExchangeRatesModule,
     WebhooksModule,
   ],

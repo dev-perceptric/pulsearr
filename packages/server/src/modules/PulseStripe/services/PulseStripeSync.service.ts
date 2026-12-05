@@ -13,6 +13,7 @@
 //   check        Nightly: fetch every subscription Stripe still has open, and any ours still open that Stripe
 //                doesn't list as open, and write them.
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   PAGE_LIMIT,
   StripeError,
@@ -20,6 +21,7 @@ import {
   type StripeObject,
 } from '../lib/client';
 import { mysqlTime } from '../lib/rows';
+import { PulseStripeEvent, PulseStripeEvents } from '../PulseStripe.constants';
 import { eventRow, isSyncType, parseEvent } from '../lib/webhook';
 import { PulseStripeSource } from '../models/PulseStripeSource.model';
 import { stopJob } from './errors';
@@ -45,6 +47,7 @@ export class PulseStripeSyncService {
     private readonly sources: PulseStripeSourceService,
     private readonly store: PulseStripeStoreService,
     private readonly queue: PulseStripeQueueService,
+    private readonly events: EventEmitter2,
   ) {}
 
   public async syncObject(
@@ -208,6 +211,12 @@ export class PulseStripeSyncService {
     // B2: money moved, so book it (the job waits a little to gather a burst).
     if (written && BOOKED_TYPES.has(type) && source.books?.enabled)
       await this.queue.book(organizationId);
+    await this.events.emitAsync(PulseStripeEvents.Synced, {
+      organizationId,
+      sourceId: source.id,
+      objectType: type,
+      objectId: id,
+    } satisfies PulseStripeEvent);
     return { written };
   }
 
@@ -355,6 +364,10 @@ export class PulseStripeSyncService {
         source.id,
       ]);
     return { seen, stored };
+  }
+
+  public currentSource() {
+    return this.sources.current();
   }
 
   public async check(): Promise<{ open: number; refetched: number } | null> {

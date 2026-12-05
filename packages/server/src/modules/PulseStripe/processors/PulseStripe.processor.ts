@@ -1,11 +1,14 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Inject, Logger, Scope } from '@nestjs/common';
 import { DelayedError, Job } from 'bullmq';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ClsService, UseCls } from 'nestjs-cls';
 import { TenantModel } from '@/modules/System/models/TenantModel';
 import { PulseStripeAccount } from '../models/PulseStripeAccount.model';
 import {
   PULSE_STRIPE_QUEUE,
+  PulseStripeEvent,
+  PulseStripeEvents,
   PulseStripeJobData,
   PulseStripeJobs,
 } from '../PulseStripe.constants';
@@ -28,6 +31,7 @@ export class PulseStripeProcessor extends WorkerHost {
     private readonly backfill: PulseStripeBackfillService,
     private readonly sync: PulseStripeSyncService,
     private readonly books: PulseStripeBooksService,
+    private readonly events: EventEmitter2,
     private readonly queue: PulseStripeQueueService,
     @Inject(PulseStripeAccount.name)
     private readonly accountModel: typeof PulseStripeAccount,
@@ -82,6 +86,12 @@ export class PulseStripeProcessor extends WorkerHost {
       case PulseStripeJobs.Check: {
         const r = await this.sync.check();
         await this.queue.book(organizationId);
+        const source = await this.sync.currentSource();
+        if (source)
+          await this.events.emitAsync(PulseStripeEvents.Checked, {
+            organizationId,
+            sourceId: source.id,
+          } satisfies PulseStripeEvent);
         return r;
       }
       case PulseStripeJobs.Book:

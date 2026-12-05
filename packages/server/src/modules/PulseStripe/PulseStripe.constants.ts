@@ -28,3 +28,25 @@ export type PulseStripeJobData = {
 };
 
 export const RECONNECT = 'Stripe access was removed. Connect Stripe again.';
+
+/**
+ * Events other modules listen to (B3 metrics). Payload: PulseStripeEvent. Emitted with emitAsync inside the job or
+ * request, so listeners run in the same company context.
+ */
+export const PulseStripeEvents = {
+  /** One object was fetched fresh and stored. */
+  Synced: 'pulseStripe.synced',
+  /** The history import finished. */
+  Imported: 'pulseStripe.imported',
+  /** The nightly check ran. */
+  Checked: 'pulseStripe.checked',
+  /** The source and its rows were deleted. */
+  Disconnected: 'pulseStripe.disconnected',
+} as const;
+
+export type PulseStripeEvent = {
+  organizationId: string;
+  sourceId: number;
+  objectType?: string;
+  objectId?: string;
+};

@@ -18,10 +18,12 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ClsService } from 'nestjs-cls';
 import { TenantModel } from '@/modules/System/models/TenantModel';
 import { BACKFILL_OBJECTS, OLDER_INVOICES } from '../lib';
 import { stripeClient } from '../lib/client';
+import { PulseStripeEvent, PulseStripeEvents } from '../PulseStripe.constants';
 import { KeyCheckError, accountName, checkRestrictedKey } from '../lib/keys';
 import {
   StateError,
@@ -72,6 +74,7 @@ export class PulseStripeConnectService {
     private readonly accountModel: typeof PulseStripeAccount,
     @Inject(TenantModel.name)
     private readonly tenantModel: typeof TenantModel,
+    private readonly events: EventEmitter2,
   ) {}
 
   private org(): string {
@@ -269,6 +272,11 @@ export class PulseStripeConnectService {
     await knex('pulse_stripe_events').where('source_id', source.id).delete();
     // B2: the journals stay (they are the company's books); only the record of what was booked goes.
     await knex('pulse_stripe_bookings').where('source_id', source.id).delete();
+    // B3: the metrics built from these rows go too.
+    await this.events.emitAsync(PulseStripeEvents.Disconnected, {
+      organizationId: this.org(),
+      sourceId: source.id,
+    } satisfies PulseStripeEvent);
     await knex('pulse_stripe_sources').where('id', source.id).delete();
     const tenant = await this.tenantModel
       .query()

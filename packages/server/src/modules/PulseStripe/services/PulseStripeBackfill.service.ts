@@ -12,6 +12,7 @@
 // (backfill[object].parts) and goes through them one at a time (.part), each with its own cursor. A key that can't
 // read test clocks (403) just skips them.
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   StripeError,
   PAGE_LIMIT,
@@ -24,6 +25,7 @@ import {
   BackfillState,
   PulseStripeSource,
 } from '../models/PulseStripeSource.model';
+import { PulseStripeEvent, PulseStripeEvents } from '../PulseStripe.constants';
 import { stopJob } from './errors';
 import { PulseStripeQueueService } from './PulseStripeQueue.service';
 import { PulseStripeSourceService } from './PulseStripeSource.service';
@@ -55,6 +57,7 @@ export class PulseStripeBackfillService {
     private readonly sources: PulseStripeSourceService,
     private readonly store: PulseStripeStoreService,
     private readonly queue: PulseStripeQueueService,
+    private readonly events: EventEmitter2,
   ) {}
 
   private specs(): Record<BackfillObject, Spec> {
@@ -232,8 +235,12 @@ export class PulseStripeBackfillService {
           "UPDATE PULSE_STRIPE_SOURCES SET status = 'live', last_error = NULL WHERE id = ? AND status = 'importing'",
           [source.id],
         );
-      // B2: the history is in, so book it.
+      // B2: the history is in, so book it. B3: and build the metrics.
       await this.queue.book(organizationId);
+      await this.events.emitAsync(PulseStripeEvents.Imported, {
+        organizationId,
+        sourceId: source.id,
+      } satisfies PulseStripeEvent);
     }
     return { pages, rows };
   }

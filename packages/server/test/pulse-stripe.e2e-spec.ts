@@ -28,6 +28,7 @@ import { PulseStripeBooksService } from '../src/modules/PulseStripe/services/Pul
 import { PulseStripeQueueService } from '../src/modules/PulseStripe/services/PulseStripeQueue.service';
 import { PulseStripeSourceService } from '../src/modules/PulseStripe/services/PulseStripeSource.service';
 import { PulseStripeSyncService } from '../src/modules/PulseStripe/services/PulseStripeSync.service';
+import { PulseMetricsQueueService } from '../src/modules/PulseMetrics/services/PulseMetricsQueue.service';
 
 const NOW_S = Math.floor(Date.now() / 1000);
 const fake = new FakeStripe();
@@ -105,6 +106,10 @@ beforeAll(async () => {
       queued.push({ name, args });
     }) as any);
   }
+  // B3: Stripe changes queue metrics builds; not run here (test/pulse-metrics.e2e-spec.ts covers them).
+  const metrics = app.get(PulseMetricsQueueService, { strict: false });
+  for (const name of ['customer', 'all', 'daily'] as const)
+    jest.spyOn(metrics, name).mockImplementation((async () => {}) as any);
   // A run left over from a retried test.
   await authed(api().delete('/pulse-stripe'));
 });

@@ -1,0 +1,304 @@
+// PulseARR B3: SaaS metrics. Uses the app's report colors so it sits with the rest of the homepage.
+.root {
+  --pm-series-1: #257de0;
+  --pm-gain: #257de0;
+  --pm-loss: #f47230;
+  --pm-good: #1c6e42;
+  --pm-bad: #ac2f33;
+  --pm-muted: #5f6b7c;
+  --pm-grid: #e5e8eb;
+  --pm-axis: #abb3bf;
+
+  :global(.bp6-dark) & {
+    --pm-series-1: #338ced;
+    --pm-gain: #338ced;
+    --pm-loss: #e76624;
+    --pm-good: #72ca9b;
+    --pm-bad: #fa999c;
+    --pm-muted: #abb3bf;
+    --pm-grid: #383e47;
+    --pm-axis: #5f6b7c;
+  }
+}
+
+.section {
+  padding: 20px 32px 4px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+
+  h2 {
+    font-weight: 600;
+    font-size: 18px;
+    margin: 0;
+    color: var(--color-report-section-title-text);
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.note {
+  color: var(--pm-muted);
+  font-size: 13px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.tile {
+  border: 1px solid var(--color-report-item-border);
+  background: var(--color-report-item-background);
+  padding: 14px 16px;
+  min-height: 96px;
+}
+
+.tileLabel {
+  font-size: 13px;
+  color: var(--pm-muted);
+  margin-bottom: 6px;
+}
+
+.tileValue {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-report-item-text);
+  line-height: 1.2;
+}
+
+.tileChange {
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--pm-muted);
+}
+
+.good {
+  color: var(--pm-good);
+  font-weight: 500;
+}
+
+.bad {
+  color: var(--pm-bad);
+  font-weight: 500;
+}
+
+.groupLabel {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pm-muted);
+  margin: 4px 0 8px;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.card {
+  border: 1px solid var(--color-report-item-border);
+  background: var(--color-report-item-background);
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-report-item-text);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.grid {
+  stroke: var(--pm-grid);
+  stroke-width: 1;
+}
+
+.baseline {
+  stroke: var(--pm-axis);
+  stroke-width: 1;
+}
+
+.axisText {
+  fill: var(--pm-muted);
+  font-size: 11px;
+}
+
+.mrrLine {
+  fill: none;
+  stroke: var(--pm-series-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.mrrArea {
+  fill: var(--pm-series-1);
+  opacity: 0.1;
+}
+
+.mrrDot {
+  fill: var(--pm-series-1);
+  stroke: var(--color-report-item-background);
+  stroke-width: 2;
+}
+
+.crosshair {
+  stroke: var(--pm-axis);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.highlight {
+  stroke: var(--pm-series-1);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+
+.barGain {
+  fill: var(--pm-gain);
+}
+
+.barLoss {
+  fill: var(--pm-loss);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--pm-muted);
+  margin-bottom: 4px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.swatchGain,
+.swatchLoss {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.swatchGain {
+  background: var(--pm-gain);
+}
+
+.swatchLoss {
+  background: var(--pm-loss);
+}
+
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  width: 200px;
+  background: var(--color-report-item-background);
+  border: 1px solid var(--color-report-item-border);
+  box-shadow: 0 2px 8px rgba(17, 20, 24, 0.15);
+  padding: 8px 10px;
+  font-size: 12px;
+  z-index: 2;
+}
+
+.tooltipTitle {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--color-report-item-text);
+}
+
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--pm-muted);
+
+  b {
+    color: var(--color-report-item-text);
+    font-weight: 500;
+  }
+}
+
+.tableToggle {
+  margin: 0 0 8px;
+}
+
+.table {
+  width: 100%;
+  margin-bottom: 12px;
+
+  td.num,
+  th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Customer pages.
+.page {
+  padding: 20px 32px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.rowLink {
+  cursor: pointer;
+}
+
+.sub {
+  color: var(--pm-muted);
+  font-size: 12px;
+}
+
+.pager {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.customerHead {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    color: var(--color-report-section-title-text);
+  }
+}

@@ -50,6 +50,9 @@ export class PulseStripeSource extends BaseModel {
   books!: BooksSettings | null;
   booksRunAt!: Date | string | null;
   booksError!: string | null;
+  /** B3: when the metrics were last built, and why some customers could not be counted. */
+  metricsBuiltAt!: Date | string | null;
+  metricsError!: string | null;
   createdAt!: Date | string;
   updatedAt!: Date | string;
 
