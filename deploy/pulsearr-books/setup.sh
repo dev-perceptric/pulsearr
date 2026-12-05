@@ -31,8 +31,11 @@ rand() { openssl rand -hex "${1:-24}"; }
 setenv() { # setenv KEY VALUE: set or add a line in .env
   if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi
 }
-dc() { docker compose -p "$PROJECT" "$@"; }
+dc() { docker compose -p "$PROJECT" "$@" </dev/null; }
 
+# Everything runs inside main, so bash reads the whole script before it starts. With "curl | bash" the script comes in
+# on stdin, and a command that reads stdin (docker compose exec) would otherwise swallow the rest of it.
+main() {
 mkdir -p "$APP_DIR"
 cd "$APP_DIR"
 
@@ -152,3 +155,6 @@ echo
 dc ps
 echo
 say "PulseARR is at https://$DOMAIN. Open it and sign up to make the first account."
+}
+
+main "$@" </dev/null
