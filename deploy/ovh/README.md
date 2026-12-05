@@ -5,16 +5,21 @@ PulseARR runs on the shared server (`149.56.19.140`) next to the other apps, in
 Traefik (already running, ports 80/443) routes the domain to it and gets the HTTPS
 certificate from Let's Encrypt. No service publishes a host port.
 
-## 1. DNS (once)
+## 1. DNS
 
-Add an A record at the DNS host for `pulsearr.com` (Namecheap):
+`app.pulsearr.com` already points to `149.56.19.140`. Nothing to change.
 
-| Type | Host | Value |
-|---|---|---|
-| A | `billing` | `149.56.19.140` |
+The old PulseARR app (`pulsearr-web`, `pulsearr-worker`) used the same domain.
+Stop it after the first deploy so Traefik only routes to the new one:
 
-Wait until `billing.pulsearr.com` resolves to the server before the first deploy,
-so Let's Encrypt can issue the certificate.
+```sh
+docker update --restart=no pulsearr-web-web-1 pulsearr-worker-worker-1
+docker stop pulsearr-web-web-1 pulsearr-worker-worker-1
+```
+
+Its database (`sb-pulsearr`) and backups keep running. To bring it back:
+`docker update --restart=unless-stopped pulsearr-web-web-1 pulsearr-worker-worker-1 && docker start pulsearr-web-web-1 pulsearr-worker-worker-1`
+and stop `pulsearr-billing-frontend-1`.
 
 ## 2. Deploy from the server
 
@@ -24,7 +29,7 @@ SSH in (`ssh ubuntu@149.56.19.140`) and run:
 read -rsp "GitHub token: " GITHUB_TOKEN && echo && export GITHUB_TOKEN && \
 curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
   "https://api.github.com/repos/dev-perceptric/pulsearr/contents/deploy/ovh/install.sh?ref=claude/lotus-base" \
-  -o ~/install-pulsearr.sh && PULSEARR_DOMAIN=billing.pulsearr.com bash ~/install-pulsearr.sh
+  -o ~/install-pulsearr.sh && PULSEARR_DOMAIN=app.pulsearr.com bash ~/install-pulsearr.sh
 ```
 
 The token needs read access to `dev-perceptric/pulsearr`. It's used for the download only.
@@ -47,7 +52,7 @@ Deploys never overwrite it.
 
 - Secrets: `OVH_HOST` (`149.56.19.140`), `OVH_USER` (`ubuntu`), `OVH_SSH_KEY` (a private
   key whose public key is in `~/.ssh/authorized_keys` on the server)
-- Variable: `PULSEARR_DOMAIN` (`billing.pulsearr.com`)
+- Variable: `PULSEARR_DOMAIN` (`app.pulsearr.com`)
 
 Until then the workflow skips.
 

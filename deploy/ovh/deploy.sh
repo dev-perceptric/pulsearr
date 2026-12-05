@@ -2,7 +2,7 @@
 # Builds and starts PulseARR on the shared OVHCloud server behind Traefik.
 # Safe to run again on every deploy.
 # Usage (on the server, from the app folder):
-#   PULSEARR_DOMAIN=billing.pulsearr.com bash deploy/ovh/deploy.sh
+#   PULSEARR_DOMAIN=app.pulsearr.com bash deploy/ovh/deploy.sh
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/docker/pulsearr-billing}"
@@ -15,7 +15,7 @@ if [ -z "${PULSEARR_DOMAIN:-}" ] && [ -f "$DOMAIN_FILE" ]; then
   PULSEARR_DOMAIN="$(sed -n 's/^PULSEARR_DOMAIN=//p' "$DOMAIN_FILE")"
 fi
 if [ -z "${PULSEARR_DOMAIN:-}" ]; then
-  echo "Set PULSEARR_DOMAIN, for example: PULSEARR_DOMAIN=billing.pulsearr.com bash deploy/ovh/deploy.sh" >&2
+  echo "Set PULSEARR_DOMAIN, for example: PULSEARR_DOMAIN=app.pulsearr.com bash deploy/ovh/deploy.sh" >&2
   exit 1
 fi
 echo "PULSEARR_DOMAIN=${PULSEARR_DOMAIN}" > "$DOMAIN_FILE"

@@ -4,7 +4,7 @@
 #   read -rsp "GitHub token: " GITHUB_TOKEN && echo && export GITHUB_TOKEN && \
 #   curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
 #     "https://api.github.com/repos/dev-perceptric/pulsearr/contents/deploy/ovh/install.sh?ref=claude/lotus-base" \
-#     -o ~/install-pulsearr.sh && PULSEARR_DOMAIN=billing.pulsearr.com bash ~/install-pulsearr.sh
+#     -o ~/install-pulsearr.sh && PULSEARR_DOMAIN=app.pulsearr.com bash ~/install-pulsearr.sh
 # The token is used for the download only and is not saved anywhere.
 set -euo pipefail
 
