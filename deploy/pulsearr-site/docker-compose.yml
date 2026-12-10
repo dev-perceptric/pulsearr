@@ -1,0 +1,17 @@
+# pulsearr.com on the OVH server, in /docker/pulsearr-site/. Started once by hand:
+#   docker compose -f /docker/pulsearr-site/docker-compose.yml up -d
+# After that every push to main that changes site/ publishes a new :latest image and the server's autodeploy container restarts this one
+# within 5 minutes. Caddy inside listens on 8080 without HTTPS; Traefik handles HTTPS (Let's Encrypt) from the labels.
+services:
+  site:
+    image: ghcr.io/dev-perceptric/pulsearr-site:latest
+    container_name: pulsearr-site
+    restart: unless-stopped
+    mem_limit: 128m
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.pulsearr-site.rule=Host(`pulsearr.com`) || Host(`www.pulsearr.com`)
+      - traefik.http.routers.pulsearr-site.entrypoints=websecure
+      - traefik.http.routers.pulsearr-site.tls=true
+      - traefik.http.routers.pulsearr-site.tls.certresolver=letsencrypt
+      - traefik.http.services.pulsearr-site.loadbalancer.server.port=8080

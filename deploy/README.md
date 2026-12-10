@@ -40,6 +40,7 @@ Server: Hostinger KVM 2, `45.90.109.7`. Each folder here is one Docker Compose p
 | `sb-public/pulsearr.yml` | merged into `/docker/sb-public/docker-compose.yml` | The Caddy entry for `db.pulsearr.com` |
 | `pulsearr-migrate/` | `/docker/pulsearr-migrate` | Runs new migrations from `main` |
 | `pulsearr-web/` | `/docker/pulsearr-web` | The app at `app.pulsearr.com` |
+| `pulsearr-site/` | `/docker/pulsearr-site` | The homepage at `pulsearr.com` (`site/`, built by `.github/workflows/site-image.yml`) |
 | `pulsearr-worker/` | `/docker/pulsearr-worker` | The job worker |
 | `pulsearr-backup/` | `/docker/pulsearr-backup` | Nightly database dump, copied to Backblaze B2 when set |
 | `uptime/gatus-endpoint.yaml` | added to the `uptime` project's Gatus config | The health check |
@@ -68,7 +69,7 @@ Real use is about 1 GB, so the server peaks near 6.4 GB of 8 GB. Check `free -m`
 2. **DNS at Namecheap** (pulsearr.com > Advanced DNS). Add early: Let's Encrypt needs them to resolve.
    - `A` `app` → `45.90.109.7`
    - `A` `db` → `45.90.109.7`
-   - The apex (`@`) and `www` stay on Hostinger web hosting at `191.101.228.21`. Don't change them.
+   - The apex (`@`) and `www` serve the homepage (`site/`) from the OVH server (`149.56.19.140`), like the app.
    - Check: `dig +short app.pulsearr.com` and `dig +short db.pulsearr.com` both print `45.90.109.7`.
 3. **Resend.** Add `pulsearr.com` as a domain in Resend and put its DKIM, SPF and return-path records in Namecheap. Wait until Resend shows it verified. Make one API key for PulseARR (sending access, this domain only).
 4. **Google sign-in.** In Google Cloud, create an OAuth client (web) with the redirect address `https://db.pulsearr.com/auth/v1/callback` and `https://app.pulsearr.com` as an allowed origin.

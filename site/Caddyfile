@@ -1,0 +1,22 @@
+# pulsearr.com on the OVH server (Dec 2026): the homepage in this folder, served by Caddy behind Traefik (which handles
+# HTTPS). Built by site/Dockerfile, published by .github/workflows/site-image.yml.
+{
+	auto_https off
+	admin off
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	# One host: www goes to the bare domain.
+	@www host www.pulsearr.com
+	redir @www https://pulsearr.com{uri} 301
+
+	@hidden path /Caddyfile /Dockerfile /.dockerignore
+	respond @hidden 404
+
+	header /version.json Cache-Control "no-store"
+	header / Cache-Control "public, max-age=600"
+	file_server
+}
