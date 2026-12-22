@@ -82,15 +82,15 @@ export function SourcesSettings() {
               <Loading />
             )
           ) : !live.length ? (
-            <p className="border border-line px-6 py-8 text-[14px] text-muted">{admin ? "No Stripe account connected" : "No Stripe account connected. Ask an owner or admin to connect one."}</p>
+            <p className="card px-6 py-8 text-[15px] text-muted">{admin ? "No Stripe account connected" : "No Stripe account connected. Ask an owner or admin to connect one."}</p>
           ) : (
             <>
-            <ul className="border border-line md:hidden" aria-label="Stripe accounts">
+            <ul className="card md:hidden" aria-label="Stripe accounts">
               {live.map((s) => (
                 <SourceItem key={s.id} s={s} admin={admin} onDisconnect={() => void disconnect(s)} />
               ))}
             </ul>
-            <div className="hidden overflow-x-auto border border-line md:block">
+            <div className="hidden overflow-x-auto card md:block">
               <table className="w-full min-w-[560px] border-collapse">
                 <thead>
                   <tr>
@@ -142,8 +142,8 @@ function SourceRow({ s, admin, onDisconnect }: { s: Source; admin: boolean; onDi
           {!s.livemode ? <Badge tone="amber">Test mode</Badge> : null}
           {s.kind === "stripe_key" ? <Badge>Key</Badge> : null}
         </span>
-        {s.account_name ? <span className="block font-mono text-[12px] leading-4 wrap-anywhere text-muted">{s.account_id}</span> : null}
-        {s.status === "error" && s.last_error ? <span className="mt-1 block text-[12px] leading-4 wrap-break-word text-danger">{plainError(s.last_error, "The sync stopped. Connect again.")}</span> : null}
+        {s.account_name ? <span className="block font-mono text-[13px] leading-[18px] wrap-anywhere text-muted">{s.account_id}</span> : null}
+        {s.status === "error" && s.last_error ? <span className="mt-1 block text-[13px] leading-[18px] wrap-break-word text-danger">{plainError(s.last_error, "The sync stopped. Connect again.")}</span> : null}
       </Td>
       <Td>
         <Badge tone={statusTone(s.status)}>{STATUS_LABEL[s.status]}</Badge>
@@ -174,19 +174,19 @@ function SourceItem({ s, admin, onDisconnect }: { s: Source; admin: boolean; onD
   return (
     <li className="flex items-start gap-3 border-b border-line px-4 py-3 last:border-b-0">
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-[14px] leading-5 wrap-anywhere text-ink">{name}</p>
-        {s.account_name ? <p className="font-mono text-[12px] leading-4 wrap-anywhere text-muted">{s.account_id}</p> : null}
+        <p className="text-[15px] leading-5 wrap-anywhere text-ink">{name}</p>
+        {s.account_name ? <p className="font-mono text-[13px] leading-[18px] wrap-anywhere text-muted">{s.account_id}</p> : null}
         <p className="flex flex-wrap items-center gap-1.5">
           <Badge tone={statusTone(s.status)}>{STATUS_LABEL[s.status]}</Badge>
           {!s.livemode ? <Badge tone="amber">Test mode</Badge> : null}
           {s.kind === "stripe_key" ? <Badge>Key</Badge> : null}
         </p>
-        {s.status === "error" && s.last_error ? <p className="text-[12px] leading-4 wrap-break-word text-danger">{plainError(s.last_error, "The sync stopped. Connect again.")}</p> : null}
-        <p className="num flex items-start gap-2 text-[13px] leading-[18px] text-muted">
+        {s.status === "error" && s.last_error ? <p className="text-[13px] leading-[18px] wrap-break-word text-danger">{plainError(s.last_error, "The sync stopped. Connect again.")}</p> : null}
+        <p className="num flex items-start gap-2 text-[14px] leading-5 text-muted">
           {importing ? <Loader size={4} className="mt-1.5 text-brand" /> : null}
           <span className="min-w-0 wrap-break-word">{p.text || (importing ? "Starting" : "—")}</span>
         </p>
-        <p className="num text-[12px] leading-4 text-muted">{s.last_synced_at ? `Synced ${fmtAgo(s.last_synced_at)}` : "Not synced yet"}</p>
+        <p className="num text-[13px] leading-[18px] text-muted">{s.last_synced_at ? `Synced ${fmtAgo(s.last_synced_at)}` : "Not synced yet"}</p>
       </div>
       {admin ? (
         <IconButton label={`Disconnect ${name}`} align="end" onClick={onDisconnect}>

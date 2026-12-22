@@ -13,7 +13,7 @@ export function AccountSettings() {
   return (
     <>
       <SettingsSection title="Email" sub="The address you sign in with">
-        <p className="text-[14px] wrap-anywhere text-ink">{user.email}</p>
+        <p className="text-[15px] wrap-anywhere text-ink">{user.email}</p>
       </SettingsSection>
       <SettingsSection
         title="Sign out"

@@ -7,7 +7,7 @@ import { Loader } from "@/components/Loader";
 import { useSources } from "@/components/revenue";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { notify } from "@/components/Undo";
-import { Badge, Button, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { Avatar, Badge, Button, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
 import { SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
 import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
@@ -94,37 +94,37 @@ function List({ show, search }: { show: Show; search: string }) {
     ) : (
       <Loading />
     );
-  if (!rows.length) return <p className={`${WIDE} py-12 text-center text-[14px] text-muted`}>{search ? "Nobody matches" : show === "all" ? "No visitors yet" : show === "identified" ? "Nobody identified yet" : "No customers matched yet"}</p>;
+  if (!rows.length) return <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>{search ? "Nobody matches" : show === "all" ? "No visitors yet" : show === "identified" ? "Nobody identified yet" : "No customers matched yet"}</p>;
 
   const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
   return (
     <div className={WIDE}>
-      <ul className="border border-line md:hidden" aria-label="Visitors">
+      <ul className="card md:hidden" aria-label="Visitors">
         {rows.map((r) => (
           <li key={r.id} className="border-b border-line last:border-b-0">
             <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3">
               <Who r={r} />
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] leading-4 text-muted">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-[18px] text-muted">
                 <span className="min-w-0 wrap-anywhere">{r.source}</span>
                 <span className="num">{fmtAgo(r.last_seen)}</span>
-                {r.customers ? <span className="num ml-auto text-[13px] text-ink">{money(r.mrr)}</span> : null}
+                {r.customers ? <span className="num ml-auto text-[14px] text-ink">{money(r.mrr)}</span> : null}
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto border border-line md:block">
-        <table className="w-full min-w-[820px] border-collapse">
+      <div className="hidden overflow-x-auto card md:block">
+        <table className="w-full min-w-[1000px] border-collapse">
           <thead>
             <tr>
               <Th>Visitor</Th>
-              <Th className="w-44">First source</Th>
+              <Th className="w-32">First source</Th>
               <Th className="w-44">First page</Th>
-              <Th className="w-32">First seen</Th>
-              <Th className="w-32">Last seen</Th>
-              <Th className="w-20 text-right">Visits</Th>
-              <Th className="w-20 text-right">Pages</Th>
-              <Th className="w-28 text-right">MRR</Th>
+              <Th className="w-[124px]">First seen</Th>
+              <Th className="w-[124px]">Last seen</Th>
+              <Th className="w-16 text-right">Visits</Th>
+              <Th className="w-16 text-right">Pages</Th>
+              <Th className="w-24 text-right">MRR</Th>
             </tr>
           </thead>
           <tbody>
@@ -137,7 +137,7 @@ function List({ show, search }: { show: Show; search: string }) {
                 </Td>
                 <Td>
                   <span className="block wrap-anywhere text-ink">{r.source}</span>
-                  {r.channel !== r.source ? <span className="block text-[12px] leading-4 text-muted">{r.channel}</span> : null}
+                  {r.channel !== r.source ? <span className="block text-[13px] leading-[18px] text-muted">{r.channel}</span> : null}
                 </Td>
                 <Td className="wrap-anywhere text-muted">{r.landing}</Td>
                 <Td className="num text-muted">{fmtDate(r.first_seen)}</Td>
@@ -165,12 +165,15 @@ function List({ show, search }: { show: Show; search: string }) {
 function Who({ r }: { r: VisitorRow }) {
   const name = visitorName(r);
   return (
-    <span className="block">
+    <span className="flex items-center gap-3">
+      <Avatar label={r.person || r.customers ? name : "?"} size={36} />
+      <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={`min-w-0 text-[14px] leading-5 wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
+        <span className={`min-w-0 text-[15px] leading-5 font-semibold wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
         {r.customers ? <Badge tone="green">Customer</Badge> : null}
       </span>
-      {r.email && r.email !== name ? <span className="block text-[12px] leading-4 wrap-anywhere text-muted">{r.email}</span> : null}
+      {r.email && r.email !== name ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.email}</span> : null}
+      </span>
     </span>
   );
 }

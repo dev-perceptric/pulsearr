@@ -5,10 +5,10 @@ import { areaPath, axisDate, barGeometry, labelIndices, linePath, nearestIndex, 
 import type { Interval } from "@/lib/ranges";
 import { Floating } from "./Floating";
 
-// The hand-drawn charts (docs/brand.md section 10): square, navy lines and bars, pulse blue for the current value
-// only, the previous period as a dashed sky line, gridlines in hover gray, axis labels in muted through format.ts.
-// Hover (or the arrow keys once focused) shows one tooltip on the floating layer with the date, each value and the
-// change. Each chart is an image with a spoken summary.
+// The hand-drawn charts (docs/brand.md, "The app's look"): thick round blue lines and round-topped blue bars, sun for
+// the current period's bar, the previous period as a dashed sky line, gridlines in line gray, axis labels in muted
+// through format.ts. Hover (or the arrow keys once focused) shows one tooltip on the floating layer with the date, each
+// value and the change. Each chart is an image with a spoken summary.
 
 /** The width of a box, kept up to date as it resizes. */
 function useWidth<T extends HTMLElement>() {
@@ -59,7 +59,7 @@ function ChartTip({ hover, children }: { hover: NonNullable<Hover>; children: Re
   return (
     <>
       <span ref={mark} aria-hidden="true" className="pointer-events-none absolute size-px" style={{ left: hover.x, top: hover.y }} />
-      <Floating anchor={mark} placement="top" gap={8} passive role="tooltip" track={`${hover.x}:${hover.y}`} className="min-w-44 rounded-md border border-line bg-panel px-3 py-2.5 text-[12px] leading-4 text-ink shadow-pop">
+      <Floating anchor={mark} placement="top" gap={8} passive role="tooltip" track={`${hover.x}:${hover.y}`} className="min-w-44 rounded-md border border-line bg-panel px-3 py-2.5 text-[13px] leading-[18px] text-ink shadow-pop">
         {children}
       </Floating>
     </>
@@ -79,9 +79,9 @@ export function TipRow({ swatch, label, value, tone }: { swatch?: React.ReactNod
 
 const DeltaRow = ({ d }: { d: { text: string; tone?: "green" | "red" } }) => <TipRow label="Change" value={d.text} tone={d.tone} />;
 
-/** A small square in a series' color, for tooltips and legends. */
+/** A small tile in a series' color, for tooltips and legends. */
 export function Swatch({ className, dashed = false }: { className: string; dashed?: boolean }) {
-  return dashed ? <span aria-hidden="true" className={`inline-block h-0 w-3 shrink-0 border-t-2 border-dashed ${className}`} /> : <span aria-hidden="true" className={`inline-block size-2.5 shrink-0 ${className}`} />;
+  return dashed ? <span aria-hidden="true" className={`inline-block h-0 w-3 shrink-0 border-t-2 border-dashed ${className}`} /> : <span aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-[4px] ${className}`} />;
 }
 
 function YAxis({ ticks, y, width, format }: { ticks: number[]; y: (v: number) => number; width: number; format: (v: number) => string }) {
@@ -89,8 +89,8 @@ function YAxis({ ticks, y, width, format }: { ticks: number[]; y: (v: number) =>
     <g aria-hidden="true">
       {ticks.map((t, i) => (
         <g key={t}>
-          <line x1={PAD.left} x2={width - PAD.right} y1={Math.round(y(t)) + 0.5} y2={Math.round(y(t)) + 0.5} className={t === 0 || i === 0 ? "stroke-line-strong" : "stroke-hover"} strokeWidth={1} />
-          <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[11px] tabular-nums">
+          <line x1={PAD.left} x2={width - PAD.right} y1={Math.round(y(t)) + 0.5} y2={Math.round(y(t)) + 0.5} className={t === 0 || i === 0 ? "stroke-line-strong" : "stroke-line"} strokeWidth={2} />
+          <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[12px] tabular-nums">
             {format(t)}
           </text>
         </g>
@@ -105,7 +105,7 @@ function XAxis({ periods, xs, width, height, interval }: { periods: string[]; xs
   return (
     <g aria-hidden="true">
       {idx.map((i) => (
-        <text key={i} x={xs[i]} y={height - 8} textAnchor={idx.length > 1 && i === idx[idx.length - 1] && xs[i]! > width - 40 ? "end" : "middle"} className="fill-muted text-[11px] tabular-nums">
+        <text key={i} x={xs[i]} y={height - 8} textAnchor={idx.length > 1 && i === idx[idx.length - 1] && xs[i]! > width - 40 ? "end" : "middle"} className="fill-muted text-[12px] tabular-nums">
           {axisDate(periods[i]!, interval)}
         </text>
       ))}
@@ -164,7 +164,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
       {width > 0 ? (
         <svg width={width} height={height} role="img" aria-label={label} overflow="visible" className={`block select-none ${onPick ? "cursor-pointer" : ""}`} {...handlers} onClick={(e) => onPick && n && onPick(nearestIndex(xs, e.clientX - e.currentTarget.getBoundingClientRect().left))}>
           <YAxis ticks={ticks} y={y} width={width} format={(v) => format(v)} />
-          {shown != null ? <line x1={xs[shown]} x2={xs[shown]} y1={PAD.top} y2={height - PAD.bottom} className="stroke-line-strong" strokeWidth={1} aria-hidden="true" /> : null}
+          {shown != null ? <line x1={xs[shown]} x2={xs[shown]} y1={PAD.top} y2={height - PAD.bottom} className="stroke-line-strong" strokeWidth={2} aria-hidden="true" /> : null}
           {bars ? (
             <g aria-hidden="true">
               {values.map((v, i) =>
@@ -175,7 +175,8 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
                     width={bar}
                     y={Math.min(y(v), y0)}
                     height={Math.max(1, Math.abs(y(v) - y0))}
-                    className={i === current ? "fill-brand" : "fill-navy"}
+                    className={i === current ? "fill-sun" : "fill-brand"}
+                    rx={Math.min(5, bar / 3)}
                     opacity={picked != null && picked !== i ? 0.35 : 1}
                   />
                 ),
@@ -183,14 +184,14 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
             </g>
           ) : (
             <g aria-hidden="true">
-              <path d={areaPath(xs, ys, y0)} className="fill-navy" opacity={0.08} />
-              <path d={linePath(xs, ys)} className="fill-none stroke-navy" strokeWidth={2} strokeLinejoin="miter" strokeLinecap="square" />
+              <path d={areaPath(xs, ys, y0)} className="fill-brand" opacity={0.1} />
+              <path d={linePath(xs, ys)} className="fill-none stroke-brand" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
             </g>
           )}
-          {compare ? <path d={linePath(xs, compare.map((v) => (v == null ? null : y(v))))} aria-hidden="true" className="fill-none stroke-sky" strokeWidth={2} strokeDasharray="4 4" strokeLinejoin="miter" /> : null}
-          {!bars && current >= 0 ? <rect x={xs[current]! - 4} y={ys[current]! - 4} width={8} height={8} className="fill-brand" aria-hidden="true" /> : null}
-          {!bars && shown != null && shown !== current && ys[shown] != null ? <rect x={xs[shown]! - 3} y={ys[shown]! - 3} width={6} height={6} className="fill-navy" aria-hidden="true" /> : null}
-          {!bars && picked != null && ys[picked] != null ? <rect x={xs[picked]! - 5} y={ys[picked]! - 5} width={10} height={10} className="fill-none stroke-brand" strokeWidth={2} aria-hidden="true" /> : null}
+          {compare ? <path d={linePath(xs, compare.map((v) => (v == null ? null : y(v))))} aria-hidden="true" className="fill-none stroke-sky" strokeWidth={3} strokeDasharray="1 7" strokeLinecap="round" strokeLinejoin="round" /> : null}
+          {!bars && current >= 0 ? <circle cx={xs[current]} cy={ys[current]!} r={7} className="fill-brand stroke-white" strokeWidth={3} aria-hidden="true" /> : null}
+          {!bars && shown != null && shown !== current && ys[shown] != null ? <circle cx={xs[shown]} cy={ys[shown]!} r={6} className="fill-brand stroke-white" strokeWidth={2} aria-hidden="true" /> : null}
+          {!bars && picked != null && ys[picked] != null ? <circle cx={xs[picked]} cy={ys[picked]!} r={9} className="fill-none stroke-sun" strokeWidth={4} aria-hidden="true" /> : null}
           <XAxis periods={periods} xs={xs} width={width} height={height} interval={interval} />
         </svg>
       ) : (
@@ -199,7 +200,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
       {hover ? (
         <ChartTip hover={hover}>
           <p className="mb-1.5 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
-          <TipRow swatch={<Swatch className={hover.i === current ? "bg-brand" : "bg-navy"} />} label="This period" value={format(values[hover.i] ?? null)} />
+          <TipRow swatch={<Swatch className={bars && hover.i === current ? "bg-sun" : "bg-brand"} />} label="This period" value={format(values[hover.i] ?? null)} />
           {compare ? (
             <>
               <TipRow swatch={<Swatch className="border-sky" dashed />} label={comparePeriods?.[hover.i] ? periodLabel(comparePeriods[hover.i]!, interval) : "Previous period"} value={format(compare[hover.i] ?? null)} />
@@ -251,12 +252,12 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, label
         <svg width={width} height={height} role="img" aria-label={label} overflow="visible" className="block select-none" {...handlers}>
           <YAxis ticks={t1} y={y1} width={width} format={(v) => format(v)} />
           <YAxis ticks={t2} y={y2} width={width} format={(v) => format(v)} />
-          {hover ? <line x1={hover.x} x2={hover.x} y1={PAD.top} y2={height - PAD.bottom} className="stroke-line-strong" strokeWidth={1} aria-hidden="true" /> : null}
+          {hover ? <line x1={hover.x} x2={hover.x} y1={PAD.top} y2={height - PAD.bottom} className="stroke-line-strong" strokeWidth={2} aria-hidden="true" /> : null}
           <g aria-hidden="true">
-            <path d={areaPath(xs, ys, y1(t1[0]!))} className="fill-navy" opacity={0.08} />
-            <path d={linePath(xs, ys)} className="fill-none stroke-navy" strokeWidth={2} strokeLinejoin="miter" strokeLinecap="square" />
-            {current >= 0 ? <rect x={xs[current]! - 4} y={ys[current]! - 4} width={8} height={8} className="fill-brand" /> : null}
-            {hover && hover.i !== current && ys[hover.i] != null ? <rect x={xs[hover.i]! - 3} y={ys[hover.i]! - 3} width={6} height={6} className="fill-navy" /> : null}
+            <path d={areaPath(xs, ys, y1(t1[0]!))} className="fill-brand" opacity={0.1} />
+            <path d={linePath(xs, ys)} className="fill-none stroke-brand" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
+            {current >= 0 ? <circle cx={xs[current]} cy={ys[current]!} r={7} className="fill-brand stroke-white" strokeWidth={3} /> : null}
+            {hover && hover.i !== current && ys[hover.i] != null ? <circle cx={xs[hover.i]} cy={ys[hover.i]!} r={6} className="fill-brand stroke-white" strokeWidth={2} /> : null}
           </g>
           <g aria-hidden="true">
             {stacks.map((segs, i) =>
@@ -267,49 +268,50 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, label
                   width={bar}
                   y={Math.min(y2(s.from), y2(s.to))}
                   height={Math.max(1, Math.abs(y2(s.to) - y2(s.from)))}
-                  className={good.get(s.key) ? "fill-success" : "fill-danger"}
+                  rx={Math.min(4, bar / 3)}
+                  className={good.get(s.key) ? "fill-mint" : "fill-coral"}
                   opacity={shadeOf(s.key)}
                 />
               )),
             )}
-            <path d={linePath(xs, net.map((v) => (v == null ? null : y2(v))))} className="fill-none stroke-ink" strokeWidth={2} strokeLinejoin="miter" />
+            <path d={linePath(xs, net.map((v) => (v == null ? null : y2(v))))} className="fill-none stroke-ink" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
           </g>
           <XAxis periods={periods} xs={xs} width={width} height={height} interval={interval} />
         </svg>
       ) : (
         <div style={{ height: topH + gap + barH }} />
       )}
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 pl-[60px] text-[12px] leading-4 text-muted max-sm:pl-0" aria-label="Legend">
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 pl-[60px] text-[13px] leading-[18px] text-muted max-sm:pl-0" aria-label="Legend">
         <li className="flex items-center gap-1.5">
-          <Swatch className="bg-navy" />
+          <Swatch className="bg-brand" />
           MRR
         </li>
         {movements.map((m) => (
           <li key={m.key} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className={`inline-block size-2.5 shrink-0 ${m.good ? "bg-success" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />
+            <span aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-[4px] ${m.good ? "bg-mint" : "bg-coral"}`} style={{ opacity: shadeOf(m.key) }} />
             {m.label}
           </li>
         ))}
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="inline-block h-0.5 w-3 shrink-0 bg-ink" />
+          <span aria-hidden="true" className="inline-block h-[3px] w-3 shrink-0 rounded-[2px] bg-ink" />
           Net
         </li>
       </ul>
       {hover ? (
         <ChartTip hover={hover}>
           <p className="mb-1.5 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
-          <TipRow swatch={<Swatch className={hover.i === current ? "bg-brand" : "bg-navy"} />} label="MRR" value={format(mrr[hover.i] ?? null)} />
+          <TipRow swatch={<Swatch className="bg-brand" />} label="MRR" value={format(mrr[hover.i] ?? null)} />
           {movements.map((m) => (
-            <TipRow key={m.key} swatch={<span aria-hidden="true" className={`inline-block size-2.5 shrink-0 ${m.good ? "bg-success" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />} label={m.label} value={format(m.values[hover.i] ?? null)} />
+            <TipRow key={m.key} swatch={<span aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-[4px] ${m.good ? "bg-mint" : "bg-coral"}`} style={{ opacity: shadeOf(m.key) }} />} label={m.label} value={format(m.values[hover.i] ?? null)} />
           ))}
-          <TipRow swatch={<span aria-hidden="true" className="inline-block h-0.5 w-2.5 shrink-0 bg-ink" />} label="Net" value={format(net[hover.i] ?? null)} tone={(net[hover.i] ?? 0) > 0 ? "green" : (net[hover.i] ?? 0) < 0 ? "red" : undefined} />
+          <TipRow swatch={<span aria-hidden="true" className="inline-block h-[3px] w-3 shrink-0 rounded-[2px] bg-ink" />} label="Net" value={format(net[hover.i] ?? null)} tone={(net[hover.i] ?? 0) > 0 ? "green" : (net[hover.i] ?? 0) < 0 ? "red" : undefined} />
         </ChartTip>
       ) : null}
     </div>
   );
 }
 
-/** The tiny line at the bottom of a number card: 32px tall, no axes, the current value as a pulse-blue square. */
+/** The tiny line at the bottom of a number card: 32px tall, no axes, the current value as a dot. */
 export function Sparkline({ values, label }: { values: (number | null)[]; label: string }) {
   const [box, width] = useWidth<HTMLDivElement>();
   const h = 32;
@@ -317,16 +319,16 @@ export function Sparkline({ values, label }: { values: (number | null)[]; label:
   const lo = pts.length ? Math.min(...pts) : 0;
   const hi = pts.length ? Math.max(...pts) : 0;
   const n = values.length;
-  const xs = values.map((_, i) => (n <= 1 ? width / 2 : 3 + ((width - 6) * i) / (n - 1)));
-  const y = scale(lo, hi, h - 4, 4);
+  const xs = values.map((_, i) => (n <= 1 ? width / 2 : 5 + ((width - 10) * i) / (n - 1)));
+  const y = scale(lo, hi, h - 5, 5);
   const ys = values.map((v) => (v == null ? null : y(v)));
   const cur = lastIndex(values);
   return (
     <div ref={box} className="h-8 w-full">
       {width > 0 && pts.length ? (
         <svg width={width} height={h} role="img" aria-label={label} className="block" overflow="visible">
-          <path d={linePath(xs, ys)} className="fill-none stroke-navy" strokeWidth={1.5} strokeLinejoin="miter" />
-          {cur >= 0 ? <rect x={xs[cur]! - 2.5} y={ys[cur]! - 2.5} width={5} height={5} className="fill-brand" /> : null}
+          <path d={linePath(xs, ys)} className="fill-none stroke-sky" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
+          {cur >= 0 ? <circle cx={xs[cur]} cy={ys[cur]!} r={4} className="fill-brand" /> : null}
         </svg>
       ) : null}
     </div>

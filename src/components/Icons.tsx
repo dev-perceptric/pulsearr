@@ -10,9 +10,12 @@ import {
   Copy as LCopy,
   CreditCard as LCreditCard,
   Ellipsis as LEllipsis,
+  FileText as LFileText,
+  Flag as LFlag,
   Info as LInfo,
   KeyRound as LKeyRound,
   LayoutDashboard as LLayoutDashboard,
+  LogIn as LLogIn,
   LogOut as LLogOut,
   Mail as LMail,
   Menu as LMenu,
@@ -22,21 +25,22 @@ import {
   Search as LSearch,
   Settings as LSettings,
   Globe as LGlobe,
-  Split as LSplit,
+  Star as LStar,
   Trash as LTrash,
+  TriangleAlert as LTriangleAlert,
   User as LUser,
   Users as LUsers,
   X as LX,
   type LucideIcon,
 } from "lucide-react";
 
-// The app's icons: Lucide at 1.5px stroke with square caps (docs/brand.md section 8). 16px in tables and buttons,
-// 20px in navigation, 24px in empty states. Each takes a size and a className and takes the text color.
+// The app's icons: Lucide at 2.5px stroke with round caps. 16px in tables and buttons,
+// 20px in journey steps; the sidebar has its own drawings (NavIcons.tsx). Each takes a size and a className and takes the text color.
 
 type P = { size?: number; className?: string };
 
 function line(I: LucideIcon, name: string) {
-  const Icon = ({ size = 16, className = "" }: P) => <I size={size} strokeWidth={1.5} strokeLinecap="square" strokeLinejoin="miter" className={`shrink-0 ${className}`} aria-hidden="true" />;
+  const Icon = ({ size = 16, className = "" }: P) => <I size={size} strokeWidth={2.5} className={`shrink-0 ${className}`} aria-hidden="true" />;
   Icon.displayName = name;
   return Icon;
 }
@@ -64,7 +68,11 @@ export const Refresh = line(LRotateCw, "Refresh");
 export const SearchIcon = line(LSearch, "SearchIcon");
 export const Settings = line(LSettings, "Settings");
 export const Globe = line(LGlobe, "Globe");
-export const Split = line(LSplit, "Split");
+export const Star = line(LStar, "Star");
+export const FileText = line(LFileText, "FileText");
+export const Flag = line(LFlag, "Flag");
+export const LogIn = line(LLogIn, "LogIn");
+export const Warning = line(LTriangleAlert, "Warning");
 export const Trash = line(LTrash, "Trash");
 export const UserIcon = line(LUser, "UserIcon");
 export const Users = line(LUsers, "Users");

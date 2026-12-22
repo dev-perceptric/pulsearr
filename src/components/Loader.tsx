@@ -1,9 +1,9 @@
 "use client";
 
-// The four-square loader and the burst for big moments. Loading a screen uses the skeleton `Loading` (ui.tsx); the
+// The four-dot loader and the burst for big moments. Loading a screen uses the skeleton `Loading` (ui.tsx); the
 // loader is for work in progress inside a button or a line ("Syncing Stripe").
 
-/** Four squares blinking in turn. Takes the text color; `size` is one square. */
+/** Four dots blinking in turn. Takes the text color; `size` is one dot. */
 export function Loader({ size = 6, className = "text-brand" }: { size?: number; className?: string }) {
   return (
     <span className={`loader ${className}`} style={{ "--l": `${size}px` } as React.CSSProperties} aria-hidden="true">
@@ -15,13 +15,13 @@ export function Loader({ size = 6, className = "text-brand" }: { size?: number; 
   );
 }
 
-/** Big moments only (something launched): small squares in the brand's blues burst out from a point. */
+/** Big moments only (something launched): confetti in the play colors bursts out from a point. */
 export function burst(x: number, y: number) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["var(--pulse-blue)", "var(--sky)", "var(--ice)", "var(--navy-deep)"];
+  const colors = ["var(--sun)", "var(--mint)", "var(--sky)", "var(--coral)"];
   for (let i = 0; i < 30; i++) {
     const p = document.createElement("i");
-    const s = 4 + Math.random() * 4;
+    const s = 6 + Math.random() * 6;
     p.className = "burst-bit";
     p.style.cssText = `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${colors[i % colors.length]}`;
     document.body.appendChild(p);

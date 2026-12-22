@@ -38,8 +38,10 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 
 ## Rule: one brand style
 - Follow `docs/brand.md` for the app, the website, emails and decks, with the tokens in `src/app/globals.css`. Tokens only, never a hex.
-- Cards, panels, tables and charts are square. Buttons, inputs, menus and dialogs have 8px corners; tags 2px. Navy and white with one blue accent (`--pulse-blue`, about 3% of a screen). Serif for page titles and big numbers, Inter for everything else.
-- No pills, no shadows on cards (only floating layers), no gradients, no emoji. `tests/ui-rules.test.ts` enforces it.
+- The app is playful and chunky (`docs/brand.md`, "The app's look"): cards use `.card` (18px corners, a 2px line, a thicker bottom edge), buttons use `Button` or `buttonClass` and press down on a solid edge, inputs, menus and tooltips have 12px corners and tags 8px. Nunito for everything. White pages with one blue accent (`--pulse-blue`) for what people can press; coral, sun and mint only in icons, charts and drawings, never for text.
+- Otto the octopus (`src/components/Otto.tsx`) is the mascot: first screens, sign-in and good news. He's decoration, so what he reacts to is always written too.
+- No blurred shadows on cards (only floating layers), no gradients, no emoji, sentence case labels. `tests/ui-rules.test.ts` enforces it.
+- The website (`site/`), emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
 
 ## Rule: dates and numbers through src/lib/format.ts
 - Every date, money amount, percent and count on screen or in an email goes through `src/lib/format.ts` (en-US, the real minus sign, the formats in `docs/brand.md` section 10). No local `toLocaleString` or `Intl` calls.

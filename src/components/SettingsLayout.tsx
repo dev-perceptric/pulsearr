@@ -24,7 +24,7 @@ export function SettingsLayout<T extends string>({ label, groups, value, onPick,
                 type="button"
                 onClick={() => onPick(i.value)}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-left text-[14px] transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] [&_svg]:shrink-0 ${on ? "bg-brand-soft font-medium text-brand" : "text-muted hover:bg-hover hover:text-ink"}`}
+                className={`flex min-h-9 shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-left text-[15px] transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] [&_svg]:shrink-0 ${on ? "bg-brand-soft font-medium text-brand" : "text-muted hover:bg-hover hover:text-ink"}`}
               >
                 {i.icon ? <span className="flex items-center">{i.icon}</span> : null}
                 {i.label}
@@ -59,8 +59,8 @@ export function SettingsSection({ title, sub, action, danger = false, children }
     <section>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 basis-56">
-          <h2 className={`flex items-center gap-1.5 text-[16px] leading-[22px] font-semibold wrap-break-word ${danger ? "text-danger" : ""}`}>{title}</h2>
-          {sub ? <p className="mt-1 text-[14px] wrap-break-word text-muted">{sub}</p> : null}
+          <h2 className={`flex items-center gap-1.5 text-[16px] leading-6 font-black wrap-break-word ${danger ? "text-danger" : ""}`}>{title}</h2>
+          {sub ? <p className="mt-1 text-[15px] wrap-break-word text-muted">{sub}</p> : null}
         </div>
         {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
       </div>

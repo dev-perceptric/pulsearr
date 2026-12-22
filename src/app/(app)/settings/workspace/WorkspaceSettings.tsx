@@ -86,7 +86,7 @@ export function WorkspaceSettings() {
             </div>
           </form>
         ) : (
-          <p className="text-[14px] wrap-anywhere text-ink">{workspace.name}</p>
+          <p className="text-[15px] wrap-anywhere text-ink">{workspace.name}</p>
         )}
       </SettingsSection>
       {canDeleteWorkspace(workspace.role) ? (

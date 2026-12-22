@@ -162,7 +162,7 @@ export function useTip(delay = 300) {
 /** A tooltip: ink, white 12px text, 8px corners, above everything. */
 export function Tip({ anchor, text, placement = "bottom", wrap = false, className }: { anchor: React.RefObject<HTMLElement | null>; text: React.ReactNode; placement?: Placement; wrap?: boolean; className?: string }) {
   return (
-    <Floating anchor={anchor} placement={placement} gap={6} passive role="tooltip" className={className ?? `rounded-md bg-ink px-2 py-1 text-[12px] leading-4 font-normal text-white shadow-pop ${wrap ? "w-64 whitespace-normal" : "max-w-[min(20rem,calc(100vw-16px))] wrap-break-word"}`}>
+    <Floating anchor={anchor} placement={placement} gap={6} passive role="tooltip" className={className ?? `rounded-md bg-ink px-2 py-1 text-[13px] leading-[18px] font-normal text-white shadow-pop ${wrap ? "w-64 whitespace-normal" : "max-w-[min(20rem,calc(100vw-16px))] wrap-break-word"}`}>
       {text}
     </Floating>
   );

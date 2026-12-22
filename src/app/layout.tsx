@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Nunito } from "next/font/google";
 import "./globals.css";
 
 // Served from our own domain with the page, so text never waits on Google. globals.css reads the variables.
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
-const serif = Newsreader({ subsets: ["latin"], weight: ["400", "500"], display: "swap", variable: "--font-newsreader" });
+const nunito = Nunito({ subsets: ["latin"], display: "swap", variable: "--font-nunito" });
 
 export const metadata: Metadata = {
   title: { default: "PulseARR", template: "%s | PulseARR" },
@@ -12,11 +11,11 @@ export const metadata: Metadata = {
   applicationName: "PulseARR",
 };
 
-export const viewport: Viewport = { themeColor: "#000522" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`h-full ${inter.variable} ${serif.variable}`}>
+    <html lang="en" className={`h-full ${nunito.variable}`}>
       <body className="min-h-full font-sans antialiased">{children}</body>
     </html>
   );

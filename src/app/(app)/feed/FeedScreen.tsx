@@ -30,7 +30,7 @@ export function FeedScreen() {
       title="Feed"
       badge={
         state && state !== "none" ? (
-          <span className="flex items-center gap-1.5 text-[12px] leading-4 text-muted">
+          <span className="flex items-center gap-1.5 text-[13px] leading-[18px] text-muted">
             <Dot tone="green" />
             Live
           </span>
@@ -147,11 +147,11 @@ function Feed() {
       <Loading />
     );
 
-  if (!items.length) return <p className={`${WIDE} py-12 text-center text-[14px] text-muted`}>No events yet</p>;
+  if (!items.length) return <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>No events yet</p>;
 
   return (
     <div className={WIDE}>
-      <ul className="border border-line" aria-label="Events" aria-live="polite">
+      <ul className="card" aria-label="Events" aria-live="polite">
         {items.map((f) => (
           <FeedRow key={f.id} f={f} fresh={fresh.has(f.id)} />
         ))}
@@ -178,14 +178,14 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
         <Badge tone={feedTone(f.kind)}>{FEED_LABEL[f.kind]}</Badge>
       </span>
       <span className="min-w-0 max-md:col-start-1 max-md:row-start-2">
-        <span className="block text-[14px] leading-5 wrap-anywhere text-ink">{who}</span>
-        {f.customer_name && f.customer_email ? <span className="block text-[12px] leading-4 wrap-anywhere text-muted">{f.customer_email}</span> : null}
+        <span className="block text-[15px] leading-5 font-semibold wrap-anywhere text-ink">{who}</span>
+        {f.customer_name && f.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{f.customer_email}</span> : null}
       </span>
-      <span className="num text-right text-[14px] leading-5 text-ink max-md:col-start-2 max-md:row-start-2">
+      <span className="num text-right text-[15px] leading-5 font-black text-ink max-md:col-start-2 max-md:row-start-2">
         {fmtMoneyExact(fromMinor(f.amount, code), code, { code: other })}
-        {other ? <span className="block text-[12px] leading-4 text-muted">{fmtMoneyExact(fromMinor(f.original_amount, f.original_currency), f.original_currency.toUpperCase(), { code: true })}</span> : null}
+        {other ? <span className="block text-[13px] leading-[18px] text-muted">{fmtMoneyExact(fromMinor(f.original_amount, f.original_currency), f.original_currency.toUpperCase(), { code: true })}</span> : null}
       </span>
-      <span tabIndex={0} className="num rounded-xs text-right text-[13px] leading-5 text-muted max-md:col-start-2 max-md:row-start-1">
+      <span tabIndex={0} className="num rounded-xs text-right text-[14px] leading-5 text-muted max-md:col-start-2 max-md:row-start-1">
         {fmtAgo(f.at)}
         <HoverTip text={fmtDateTime(f.at, { year: true })} placement="top-end" />
       </span>

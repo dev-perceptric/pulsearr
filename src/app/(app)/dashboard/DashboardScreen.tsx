@@ -47,6 +47,7 @@ export function DashboardScreen() {
         <Empty
           drawing="revenue"
           title="Stripe needs a look"
+          mood="worried"
           action={
             <Link href="/settings/sources" className={buttonClass("primary")}>
               Open Sources
@@ -131,14 +132,14 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
         )
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             {DASHBOARD_METRICS.map((id) => (
               <MetricCard key={id} id={id} board={data} currency={currency} range={range} href={`/metrics/${id}${q ? `?${q}` : ""}`} />
             ))}
           </div>
-          <section className="border border-line bg-panel" aria-labelledby="mrr-chart">
+          <section className="card" aria-labelledby="mrr-chart">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-              <h2 id="mrr-chart" className="text-[16px] leading-[22px] font-semibold">
+              <h2 id="mrr-chart" className="text-[16px] leading-6 font-black">
                 <Link href={`/metrics/mrr${q ? `?${q}` : ""}`} className="rounded-xs hover:text-brand">
                   MRR
                 </Link>
@@ -188,10 +189,10 @@ function MetricCard({ id, board, currency, range, href }: { id: MetricId; board:
   const change = fmtDelta(m, value, previous, currency);
   const series = board.series[id] ?? [];
   return (
-    <Link href={href} className="group flex min-w-0 flex-col bg-panel px-4 pt-4 pb-3 transition-colors md:px-6 md:pt-5 md:pb-4 duration-[var(--dur-hover)] hover:bg-paper focus-visible:relative">
+    <Link href={href} className="card flex min-w-0 flex-col px-4 pt-4 pb-3 md:px-5">
       <p className="eyebrow wrap-break-word">{m.label}</p>
-      <p className="mt-2 font-serif text-[24px] leading-7 font-medium wrap-break-word text-ink tabular-nums md:text-[28px] md:leading-8">{text}</p>
-      <p className={`mt-1 text-[12px] leading-4 wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
+      <p className="mt-1 font-display text-[24px] leading-8 font-black wrap-break-word text-ink tabular-nums md:text-[28px] md:leading-9">{text}</p>
+      <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
         {change === "—" ? "—" : `${change} vs. ${compareLabel(range)}`}
       </p>
       <div className="mt-auto pt-3">
@@ -204,9 +205,9 @@ function MetricCard({ id, board, currency, range, href }: { id: MetricId; board:
 function CardsSkeleton({ bare = false }: { bare?: boolean }) {
   const body = (
     <div className="space-y-6" role="status" aria-label="Loading">
-      <div className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="space-y-3 bg-panel px-6 py-5">
+          <div key={i} className="card space-y-3 px-5 py-4">
             <span className="bone block h-2.5 w-20" />
             <span className="bone block h-7 w-28" />
             <span className="bone block h-2.5 w-32" />
@@ -214,7 +215,7 @@ function CardsSkeleton({ bare = false }: { bare?: boolean }) {
           </div>
         ))}
       </div>
-      <div className="border border-line p-6">
+      <div className="card p-6">
         <span className="bone block h-[400px] w-full" />
       </div>
     </div>

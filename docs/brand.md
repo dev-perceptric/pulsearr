@@ -1,12 +1,55 @@
 # PulseARR brand guidelines
 
-Version 1.0, November 10, 2026.
+Version 1.1, December 22, 2026.
 
 This guide covers everything PulseARR looks like and sounds like: the app, the website, emails, social posts, decks and anything else with our name on it. When something isn't covered here, pick the option that is calmer, clearer and more exact.
 
 The visual system is taken from Mosaic's site (mosaic.pe, pulled November 10, 2026): deep navy and white, one strong blue, serif headlines over a clean sans, square shapes and slow, smooth motion. We use the system with our own names and our own assets. **Never use Mosaic's logo, pictures, videos, icons or wording.**
 
 Code tokens live in `docs/brand-tokens.css`. Use tokens everywhere. A raw hex code in a screen is a bug.
+
+
+---
+
+## The app's look
+
+The app moved to a playful look in December 2026. **For the app, this section replaces sections 3 to 9, 12 and the chart colors in section 10.** The website, emails and decks still follow those sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
+
+The idea: revenue is serious, and looking at it can still feel good. Things look like you could pick them up and press them.
+
+### Color
+Every value lives in `src/app/globals.css`.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--pulse-blue` | `#1F5BE0` | What people can press, the picked item, chart lines |
+| `--pulse-blue-deep` | `#1743A8` | The edge under a blue button |
+| `--ink` | `#25305A` | Text and numbers |
+| `--muted` | `#5B6485` | Second-level text |
+| `--line` | `#E2E6F1` | Card lines and edges |
+| `--ice` | `#E3EEFF` | The picked item's fill |
+| `--coral`, `--sun`, `--mint` | `#FF7463`, `#FFC933`, `#12A67C` | Icons, charts, tiles and Otto |
+
+Coral, sun and mint never color text, because they're too light to read on white. Good and bad numbers use `--up` and `--down`.
+
+### Type
+Nunito for everything: 900 for titles, big numbers and buttons, 800 for names, 700 for labels, 600 for the rest. Labels are sentence case.
+
+### Shape
+- **Cards** (`.card`): 18px corners, a 2px line and a 5px bottom edge. A card people can press moves down when they do.
+- **Buttons** (`Button`, `buttonClass`): 40px tall, 12px corners, on a 4px solid edge they press down onto.
+- **Inputs, menus and tooltips**: 12px corners. **Tags**: 8px.
+- **Round things**: people's initials, journey steps and the status dot. Sources get a square letter tile.
+- No blurred shadows except on floating layers. No gradients.
+
+### Otto
+Otto is a coral octopus with eight arms and three hearts. He waves on first screens and sign-in, cheers good news and looks worried when something needs fixing. One Otto on a screen is plenty. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
+
+### Icons
+The sidebar has its own small color drawings (`src/components/NavIcons.tsx`). Everything else is Lucide at a 2.5px stroke with round ends.
+
+### Charts
+Thick round blue lines, round-topped blue bars with the current period in sun, and the previous period as a dotted sky line. MRR that came in is mint and MRR that went out is coral, with the exact numbers in the tooltip and the table.
 
 ---
 

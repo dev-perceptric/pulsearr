@@ -65,7 +65,7 @@ export function WebsiteSettings() {
           <Loading />
         )
       ) : !data.length ? (
-        <p className="border border-line px-6 py-8 text-[14px] text-muted">{admin ? "No website added" : "No website added. Ask an owner or admin to add one."}</p>
+        <p className="card px-6 py-8 text-[15px] text-muted">{admin ? "No website added" : "No website added. Ask an owner or admin to add one."}</p>
       ) : (
         <ul className="space-y-6">
           {data.map((s) => (
@@ -82,11 +82,11 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
   const [open, setOpen] = useState(!s.last_event_at);
   const status = siteStatus(s);
   return (
-    <li className="border border-line">
+    <li className="card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-4">
-        <span className="min-w-0 text-[14px] leading-5 font-medium wrap-anywhere text-ink">{s.domain}</span>
+        <span className="min-w-0 text-[15px] leading-5 font-medium wrap-anywhere text-ink">{s.domain}</span>
         <Badge tone={status.tone}>{status.label}</Badge>
-        {s.last_event_at ? <span className="num text-[12px] leading-4 text-muted">{fmtAgo(s.last_event_at)}</span> : null}
+        {s.last_event_at ? <span className="num text-[13px] leading-[18px] text-muted">{fmtAgo(s.last_event_at)}</span> : null}
         <span className="ml-auto flex items-center gap-1">
           <Button variant="secondary" small onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             {open ? "Hide code" : "Show code"}
@@ -102,10 +102,10 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
         ? snippets(origin, s.key).map((x) => (
             <div key={x.label} className="border-t border-line px-6 py-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="min-w-0 flex-1 text-[13px] leading-[18px] text-ink">{x.label}</span>
+                <span className="min-w-0 flex-1 text-[14px] leading-5 text-ink">{x.label}</span>
                 <CopyButton text={x.code} />
               </div>
-              <pre className="bg-paper p-3 font-mono text-[12px] leading-[18px] whitespace-pre-wrap wrap-anywhere text-ink">{x.code}</pre>
+              <pre className="rounded-md bg-paper p-3 font-mono text-[13px] leading-5 whitespace-pre-wrap wrap-anywhere text-ink">{x.code}</pre>
             </div>
           ))
         : null}

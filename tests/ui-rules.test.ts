@@ -1,5 +1,5 @@
 // The screen rules from docs/brand.md, checked on every file in src/components and src/app, so a screen can't drift
-// back to its own colors, dialog shells, unnamed icon buttons, date formats, pills, rounded cards or card shadows.
+// back to its own colors, dialog shells, unnamed icon buttons, date formats, corners or shadows.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -32,8 +32,8 @@ function scan(list: string[], bad: (line: string) => boolean) {
 }
 
 test("no raw colors in the app's screens", () => {
-  // Logos and the empty-state drawings draw real colors on purpose.
-  const allowed = /(BrandLogo|Logo|Drawing|Icons)\.tsx$/;
+  // Logos draw real colors on purpose.
+  const allowed = /(BrandLogo|\/Icons)\.tsx$/;
   const hits = scan(
     app.filter((f) => !allowed.test(f)),
     (l) => {
@@ -124,8 +124,9 @@ test("never hide text: no truncate, line clamps or ellipsis", () => {
   assert.deepEqual(hits, [], "let the text wrap (wrap-anywhere, wrap-break-word) and give it room");
 });
 
-// No pills (docs/brand.md section 7): buttons, inputs, menus and segments use rounded-md, tags rounded-xs. The one
-// round thing is the 8px status dot, so `rounded-full` may only sit in the same class list as an 8px size (`size-2`,
+// No pills (docs/brand.md, "The app's look"): buttons, inputs, menus and segments use rounded-md, tags rounded-xs. Round
+// faces and journey steps come from .tile-round and .token in globals.css. In a class list, only the 8px status dot is
+// round, so `rounded-full` may only sit in the same class list as an 8px size (`size-2`,
 // or `h-2` with `w-2`). Every .ts and .tsx file in src.
 test("no pills: rounded-full only on the 8px status dot", () => {
   const ts = everything.filter((f) => /\.tsx?$/.test(f));
@@ -138,16 +139,16 @@ test("no pills: rounded-full only on the 8px status dot", () => {
   assert.deepEqual(hits, [], "use rounded-md for controls and rounded-xs for tags; only the 8px status dot (size-2) is round");
 });
 
-// Cards, panels, sheets and tables are square; controls, menus and dialogs are rounded-md (8px).
-test("no rounded cards: no rounded-lg, -xl, -2xl or -3xl", () => {
+// Cards and dialogs get their corners, line and edge from .card and .dialog; controls, menus and tooltips are rounded-md.
+test("cards use .card: no rounded-lg, -xl, -2xl or -3xl", () => {
   const hits = scan(everything, (l) => /(?<![\w-])rounded(-[trblse]{1,2})?-(lg|xl|2xl|3xl)(?![\w-])/.test(l));
-  assert.deepEqual(hits, [], "cards are square (no radius class); controls, menus and dialogs use rounded-md");
+  assert.deepEqual(hits, [], "use the card class for cards; controls and menus use rounded-md");
 });
 
-// Depth comes from navy against white and paper against white. Only floating layers cast a shadow.
+// Depth comes from solid edges (.card, .btn, .token). Only floating layers cast a blurred shadow.
 test("no card shadows: only shadow-pop, shadow-modal and shadow-focus", () => {
   const old = scan(everything, (l) => /(?<![\w-])shadow-(card|chip|hover|picked|outline|primary|green|pill|input|float|stick)(?![\w-])/.test(l));
-  assert.deepEqual(old, [], "cards get a 1px border-line, never a shadow");
+  assert.deepEqual(old, [], "use the card class, never a shadow");
   const ts = everything.filter((f) => /\.tsx?$/.test(f));
   const other = scan(ts, (l) => [...l.matchAll(/(?<![\w-])shadow-([\w[\]-]+)/g)].some((m) => !/^(pop|modal|focus|none)$/.test(m[1])));
   assert.deepEqual(other, [], "only floating layers have a shadow: shadow-pop (menus, tooltips) or shadow-modal (dialogs, sheets)");
@@ -157,4 +158,20 @@ test("no card shadows: only shadow-pop, shadow-modal and shadow-focus", () => {
 test("no signal- tokens anywhere", () => {
   const hits = everything.flatMap((f) => read(f).split("\n").flatMap((l, i) => (/(?<![\w])signal-/.test(l) ? [`${f}:${i + 1}: ${l.trim().slice(0, 120)}`] : [])));
   assert.deepEqual(hits, [], "use brand, brand-soft and the other PulseARR tokens");
+});
+
+// The look comes from tokens: a drawing or an icon colors itself with var(--coral) and friends, so one edit in globals.css
+// changes it everywhere. Other companies' logos keep their own colors.
+test("no hex colors outside globals.css and company logos", () => {
+  const allowed = /(BrandLogo|\/Icons|layout)\.tsx$/;
+  const hits = scan(
+    app.filter((f) => !allowed.test(f)),
+    (l) => /["'`(]#[0-9a-fA-F]{3,8}\b/.test(l) && !/href=/.test(l),
+  );
+  assert.deepEqual(hits, [], "use var(--token) from globals.css");
+});
+
+// Labels are sentence case in the app's look (emails keep their own until they move to it).
+test("no uppercase labels", () => {
+  assert.deepEqual(scan(app, (l) => /(?<![\w-])uppercase(?![\w-])/.test(l)), [], "write labels in sentence case");
 });

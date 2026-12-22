@@ -141,7 +141,7 @@ export function Select<T extends string | number>({
               role="listbox"
               aria-label={ariaLabel}
               style={{ position: "fixed", left: pos.left, top: pos.top, minWidth: pos.width, maxHeight: 280 }}
-              className="z-[100] overflow-y-auto rounded-md border border-line bg-panel p-1 text-[14px] shadow-pop"
+              className="z-[100] overflow-y-auto rounded-md border border-line bg-panel p-1 text-[15px] shadow-pop"
             >
               {options.map((o, i) => (
                 <li
@@ -156,7 +156,7 @@ export function Select<T extends string | number>({
                 >
                   {o.dot ? <span className="size-2 shrink-0" style={{ background: o.dot }} /> : null}
                   <span className="min-w-0 flex-1 wrap-break-word">{o.label}</span>
-                  {o.hint ? <span className="text-[12px] text-muted tabular-nums">{o.hint}</span> : null}
+                  {o.hint ? <span className="text-[13px] text-muted tabular-nums">{o.hint}</span> : null}
                   {o.value === value ? <Check size={14} className="text-brand" /> : <span className="w-3.5" />}
                 </li>
               ))}
