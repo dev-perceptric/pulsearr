@@ -139,7 +139,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
           </div>
           <section className="card" aria-labelledby="mrr-chart">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-              <h2 id="mrr-chart" className="text-[16px] leading-6 font-black">
+              <h2 id="mrr-chart" className="text-[16px] leading-6 font-semibold">
                 <Link href={`/metrics/mrr${q ? `?${q}` : ""}`} className="rounded-xs hover:text-brand">
                   MRR
                 </Link>
@@ -191,7 +191,7 @@ function MetricCard({ id, board, currency, range, href }: { id: MetricId; board:
   return (
     <Link href={href} className="card flex min-w-0 flex-col px-4 pt-4 pb-3 md:px-5">
       <p className="eyebrow wrap-break-word">{m.label}</p>
-      <p className="mt-1 font-display text-[24px] leading-8 font-black wrap-break-word text-ink tabular-nums md:text-[28px] md:leading-9">{text}</p>
+      <p className="mt-1 font-display text-[24px] leading-8 font-semibold wrap-break-word text-ink tabular-nums md:text-[28px] md:leading-9">{text}</p>
       <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
         {change === "—" ? "—" : `${change} vs. ${compareLabel(range)}`}
       </p>

@@ -13,43 +13,43 @@ Code tokens live in `docs/brand-tokens.css`. Use tokens everywhere. A raw hex co
 
 ## The app's look
 
-The app moved to a playful look in December 2026. **For the app, this section replaces sections 3 to 9, 12 and the chart colors in section 10.** The website, emails and decks still follow those sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
+The app moved to a clean blue look in December 2026. **For the app, this section replaces sections 3 to 9, 12 and the chart colors in section 10.** The website, emails and decks still follow those sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
 
-The idea: revenue is serious, and looking at it can still feel good. Things look like you could pick them up and press them.
+The idea: the numbers are the page. White space and thin lines do the sorting, and one blue, shared with Perceptric, marks what matters.
 
 ### Color
 Every value lives in `src/app/globals.css`.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--pulse-blue` | `#1F5BE0` | What people can press, the picked item, chart lines |
-| `--pulse-blue-deep` | `#1743A8` | The edge under a blue button |
-| `--ink` | `#25305A` | Text and numbers |
-| `--muted` | `#5B6485` | Second-level text |
-| `--line` | `#E2E6F1` | Card lines and edges |
-| `--ice` | `#E3EEFF` | The picked item's fill |
-| `--coral`, `--sun`, `--mint` | `#FF7463`, `#FFC933`, `#12A67C` | Icons, charts, tiles and Otto |
+| `--pulse-blue` | `#0943B0` | Money in charts, what people can press, the picked item, the blue band |
+| `--visits` | `#6B93E4` | Visitors in charts and on the map |
+| `--ice` | `#E9F0FD` | The bar behind a table row, the picked item's fill |
+| `--on-blue` | `#D5E1FA` | Labels on the blue band |
+| `--ink` | `#0B0D12` | Text and numbers |
+| `--muted` | `#566072` | Second-level text |
+| `--line`, `--line-strong` | `#E3E8F1`, `#C9D3E4` | Dividers, and the outline of buttons and inputs |
 
-Coral, sun and mint never color text, because they're too light to read on white. Good and bad numbers use `--up` and `--down`.
+**Full blue is money and pale blue is visitors**, on every chart, table and map. Pale blue never colors text, because it's too light to read on white. Good and bad numbers use `--up` and `--down`, and nothing else does.
 
 ### Type
-Nunito for everything: 900 for titles, big numbers and buttons, 800 for names, 700 for labels, 600 for the rest. Labels are sentence case.
+Inter for everything: 600 for titles and the money column, 500 for buttons, names and big numbers, 400 for the rest. Titles and big numbers sit a little tighter. Labels are sentence case.
 
 ### Shape
-- **Cards** (`.card`): 18px corners, a 2px line and a 5px bottom edge. A card people can press moves down when they do.
-- **Buttons** (`Button`, `buttonClass`): 40px tall, 12px corners, on a 4px solid edge they press down onto.
-- **Inputs, menus and tooltips**: 12px corners. **Tags**: 8px.
-- **Round things**: people's initials, journey steps and the status dot. Sources get a square letter tile.
-- No blurred shadows except on floating layers. No gradients.
+- **Sections** sit straight on the page with a thin line between them. A card (`.card`, 8px corners and a thin line) is for a list or table that needs an edge.
+- **The blue band** (`.band`) holds a screen's key numbers: the Overview's four, and the top three on Channels. One on a screen.
+- **Buttons, inputs, menus and tooltips**: 6px corners. **Tags and rows**: 4px. Buttons are flat.
+- **Round things**: people's initials, journey steps and the status dot.
+- No shadows except on floating layers. No gradients.
 
 ### Otto
-Otto is a coral octopus with eight arms and three hearts. He waves on first screens and sign-in, cheers good news and looks worried when something needs fixing. On the Overview he speaks in a bubble (`.say`), always a fixed sentence with counted numbers. One Otto on a screen is plenty. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
+Otto is an octopus with eight arms and three hearts, drawn in thin ink lines with blue hearts. On the Overview only his face shows, 44px, beside one fixed sentence with counted numbers. He waves on first screens and sign-in, cheers good news and looks worried when something needs fixing. One Otto on a screen is plenty. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
 
 ### Icons
-The sidebar, the phone's tab bar and the Overview's number cards use small color drawings (`src/components/NavIcons.tsx`). Everything else is Lucide at a 2.5px stroke with round ends.
+Lucide at a 1.75px stroke, in the text's color. Traffic sources show their own logo (`src/components/SourceIcon.tsx`), served from `public/sources` so no other company learns who is looking. A source we have no logo for gets its first letter.
 
 ### Charts
-Thick round blue lines, round-topped blue bars with the current period in sun, and the previous period as a dotted sky line. MRR that came in is mint and MRR that went out is coral, with the exact numbers in the tooltip and the table. On the Overview, visitors are a mint line over blue new MRR bars, and the best period's bar is sun.
+Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel. The highest point has its number written on it. The period still going is a lighter bar, and the previous period is a dotted line. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.
 
 ---
 

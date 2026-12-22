@@ -180,15 +180,15 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
       </span>
       <span className="min-w-0 max-md:col-start-1 max-md:row-start-2">
         {f.kind === "signup" || f.kind === "cancel" ? (
-          <Link href={`/feed/${f.id}`} className="block rounded-xs text-[15px] leading-5 font-semibold wrap-anywhere text-ink hover:text-brand">
+          <Link href={`/feed/${f.id}`} className="block rounded-xs text-[15px] leading-5 font-medium wrap-anywhere text-ink hover:text-brand">
             {who}
           </Link>
         ) : (
-          <span className="block text-[15px] leading-5 font-semibold wrap-anywhere text-ink">{who}</span>
+          <span className="block text-[15px] leading-5 font-medium wrap-anywhere text-ink">{who}</span>
         )}
         {f.customer_name && f.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{f.customer_email}</span> : null}
       </span>
-      <span className="num text-right text-[15px] leading-5 font-black text-ink max-md:col-start-2 max-md:row-start-2">
+      <span className="num text-right text-[15px] leading-5 font-semibold text-ink max-md:col-start-2 max-md:row-start-2">
         {fmtMoneyExact(fromMinor(f.amount, code), code, { code: other })}
         {other ? <span className="block text-[13px] leading-[18px] text-muted">{fmtMoneyExact(fromMinor(f.original_amount, f.original_currency), f.original_currency.toUpperCase(), { code: true })}</span> : null}
       </span>

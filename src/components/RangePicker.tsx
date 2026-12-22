@@ -30,7 +30,7 @@ export function RangePicker({ range, now, onChange }: { range: Range; now: strin
         value={range.preset}
         options={PRESETS}
         onChange={(p) => (p === "custom" ? setOpen(true) : onChange(p))}
-        className="btn edge-line h-10 min-w-40 rounded-md border border-line bg-panel px-3 text-[15px] font-semibold text-brand hover:bg-paper"
+        className="btn h-10 rounded-md border border-line-strong bg-panel px-3 text-[14px] font-medium text-ink hover:bg-paper"
       />
       {range.preset === "custom" ? (
         <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Custom range ${rangeText(range)}`}>
@@ -106,7 +106,7 @@ function Calendar({ initial, now, onDone, onCancel }: { initial: { from: string;
                       onClick={() => pick(d)}
                       aria-pressed={end || inside}
                       aria-label={fmtDate(localDay(d))}
-                      className={`flex size-[36px] items-center justify-center rounded-md tabular-nums transition-colors duration-[var(--dur-hover)] disabled:pointer-events-none disabled:text-line-strong ${end ? "bg-brand text-white" : inside ? "bg-brand-soft text-brand" : "text-ink hover:bg-hover"} ${d === now && !end ? "font-semibold" : ""}`}
+                      className={`flex size-[36px] items-center justify-center rounded-md tabular-nums transition-colors duration-[var(--dur-hover)] disabled:pointer-events-none disabled:text-line-strong ${end ? "bg-brand text-white" : inside ? "bg-brand-soft text-brand" : "text-ink hover:bg-hover"} ${d === now && !end ? "font-medium" : ""}`}
                     >
                       {Number(d.slice(8))}
                     </button>
@@ -118,7 +118,7 @@ function Calendar({ initial, now, onDone, onCancel }: { initial: { from: string;
         </tbody>
       </table>
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
-        <p className="num mr-auto text-[13px] text-muted">{to ? rangeText({ from, to }) : fmtDate(localDay(from))}</p>
+        <p className="num basis-full text-[13px] text-muted">{to ? rangeText({ from, to }) : fmtDate(localDay(from))}</p>
         <Button variant="secondary" small onClick={onCancel}>
           Cancel
         </Button>

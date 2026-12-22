@@ -66,3 +66,7 @@ Country and network lookups use [IP geolocation by DB-IP](https://db-ip.com), un
 ## Natural Earth
 
 The map's shapes come from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
+
+## Logos of traffic sources
+
+The files in `public/sources` are the site icons of the companies they name (Google, ChatGPT and others), shown only next to that company's name as a traffic source. They belong to their owners and aren't covered by this repository's license.

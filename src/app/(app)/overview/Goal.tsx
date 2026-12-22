@@ -15,7 +15,7 @@ import { fmtPercent, fromMinor, parseMoney } from "@/lib/format";
 // New MRR the team wants to reach in any 30 days, whatever range the screen shows. Owners and admins set it; members
 // see it once there is one.
 
-export function GoalCard({ goal, currency, onChange }: { goal: Overview["goal"]; currency: string; onChange: () => void }) {
+export function Goal({ goal, currency, onChange }: { goal: Overview["goal"]; currency: string; onChange: () => void }) {
   const { workspace } = useShell();
   const [open, setOpen] = useState(false);
   const admin = isAdmin(workspace.role);
@@ -23,35 +23,28 @@ export function GoalCard({ goal, currency, onChange }: { goal: Overview["goal"];
   if (!p && !admin) return null;
   const money = (n: number) => wholeMoney(n, currency);
   return (
-    <section className="card min-w-0 px-5 py-5 md:px-6" aria-labelledby="goal">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 id="goal" className="min-w-0 flex-1 text-[20px] leading-7 font-black">
-          30-day goal
-        </h2>
-        {admin && p ? (
-          <Button variant="plain" small className="-mr-3" onClick={() => setOpen(true)}>
-            Edit
-          </Button>
-        ) : null}
-      </div>
+    <section className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] leading-6" aria-labelledby="goal">
+      <h2 id="goal" className="tracking-normal">
+        30-day goal
+      </h2>
       {p && goal.target ? (
         <>
-          <p className="num mt-0.5 text-[15px] leading-6 wrap-anywhere text-muted">
+          <p className="num wrap-anywhere text-muted">
             {money(goal.new_mrr)} of {money(goal.target)} new MRR
           </p>
-          <div className="goal mt-3" role="progressbar" aria-label="30-day goal" aria-valuenow={Math.round(p.part * 100)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={fmtPercent(p.part)}>
-            {p.part > 0 ? <span style={{ width: `max(20px, ${p.part * 100}%)` }} /> : null}
+          <div className="goal min-w-40 flex-1 max-sm:basis-full sm:max-w-[420px]" role="progressbar" aria-label="30-day goal" aria-valuenow={Math.round(p.part * 100)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={fmtPercent(p.part)}>
+            {p.part > 0 ? <span style={{ width: `max(6px, ${p.part * 100}%)` }} /> : null}
           </div>
-          <p className="num mt-2.5 text-[15px] leading-6 font-semibold text-ink">{p.left ? `${money(p.left)} to go` : "Goal reached"}</p>
+          <p className="num text-muted">{p.left ? `${money(p.left)} to go` : "Goal reached"}</p>
         </>
       ) : (
-        <>
-          <p className="num mt-0.5 mb-4 text-[15px] leading-6 wrap-anywhere text-muted">{money(goal.new_mrr)} new MRR in the last 30 days</p>
-          <Button variant="secondary" onClick={() => setOpen(true)}>
-            Set a goal
-          </Button>
-        </>
+        <p className="num wrap-anywhere text-muted">{money(goal.new_mrr)} new MRR in the last 30 days</p>
       )}
+      {admin ? (
+        <button type="button" className="rounded-xs font-medium text-brand hover:underline" onClick={() => setOpen(true)}>
+          {p ? "Edit" : "Set a goal"}
+        </button>
+      ) : null}
       {open ? <GoalDialog target={goal.target} currency={currency} onClose={() => setOpen(false)} onChange={onChange} /> : null}
     </section>
   );

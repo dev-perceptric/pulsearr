@@ -11,7 +11,7 @@ export function RecordHead({ visual, title, tag, sub, facts, children }: { visua
       {visual}
       <div className="min-w-0 flex-1">
         <div className="flex min-h-[30px] flex-wrap items-center gap-2">
-          <h2 className="font-display text-[26px] leading-8 font-black wrap-anywhere">{title}</h2>
+          <h2 className="font-display text-[26px] leading-8 font-semibold wrap-anywhere">{title}</h2>
           {tag}
         </div>
         {sub ? <p className="mt-1 text-[15px] wrap-anywhere text-muted">{sub}</p> : null}

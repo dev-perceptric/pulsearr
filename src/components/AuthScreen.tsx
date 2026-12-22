@@ -34,12 +34,12 @@ export function AuthFrame({ children }: { children?: React.ReactNode }) {
     <main className="flex min-h-dvh flex-col items-center justify-center bg-paper px-4 py-10">
       <div className="w-full max-w-[400px]">
         <div className="mb-6 flex justify-center">
-          <Lockup size={36} />
+          <Lockup size={32} />
         </div>
         {children ? (
           <>
-            <div className="relative z-10 -mb-2.5 flex justify-center">
-              <Otto size={132} />
+            <div className="mb-3 flex justify-center">
+              <Otto size={104} />
             </div>
             {children}
           </>
@@ -143,7 +143,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
       <AuthFrame>
         <div className="card space-y-6 p-8 max-sm:px-6">
           <div>
-            <h1 className="font-display text-[26px] leading-8 font-black">Check your email</h1>
+            <h1 className="font-display text-[26px] leading-8 font-semibold">Check your email</h1>
             <p className="mt-2 text-[15px] text-muted">
               We sent a code to <span className="font-medium wrap-anywhere text-ink">{sentTo}</span>.
             </p>
@@ -167,7 +167,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 aria-label="Code"
-                className="h-14 w-full rounded-md border border-line bg-panel px-3 text-center font-display text-[24px] font-black tracking-[0.3em] text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus:border-brand focus:shadow-focus"
+                className="h-14 w-full rounded-md border border-line bg-panel px-3 text-center font-display text-[24px] font-semibold tracking-[0.3em] text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus:border-brand focus:shadow-focus"
               />
             </Field>
             <Button type="submit" className="w-full" disabled={busy || code.length < 6}>
@@ -201,7 +201,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
   return (
     <AuthFrame>
       <div className="card space-y-6 p-8 max-sm:px-6">
-        <h1 className="font-display text-[26px] leading-8 font-black">{signup ? "Create your account" : "Sign in to PulseARR"}</h1>
+        <h1 className="font-display text-[26px] leading-8 font-semibold">{signup ? "Create your account" : "Sign in to PulseARR"}</h1>
         <form
           onSubmit={(e) => {
             e.preventDefault();

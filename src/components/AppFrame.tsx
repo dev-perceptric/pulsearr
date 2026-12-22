@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu } from "./Icons";
+import { Bell, Coin, House, Menu, Settings, Share, Users } from "./Icons";
 import { Lockup } from "./Logo";
-import { BellIcon, CoinIcon, CupIcon, GearIcon, HomeIcon, PeopleIcon } from "./NavIcons";
 import { Sheet } from "./Overlay";
 import type { NavId } from "./shellState";
 import { IconButton } from "./ui";
@@ -13,15 +12,15 @@ import { IconButton } from "./ui";
 // white work area. On phones the screens sit in a tab bar at the bottom, and the menu holds everything. The signed-in
 // app (AppShell.tsx) and the public demo (DemoShell.tsx) both stand in it.
 
-type NavItem = { id: NavId; href: string; label: string; icon: React.ReactNode };
+type NavItem = { id: NavId; href: string; label: string; Icon: typeof House };
 
 export const NAV: readonly NavItem[] = [
-  { id: "overview", href: "/overview", label: "Overview", icon: <HomeIcon /> },
-  { id: "revenue", href: "/revenue", label: "Revenue", icon: <CoinIcon /> },
-  { id: "visitors", href: "/visitors", label: "Visitors", icon: <PeopleIcon /> },
-  { id: "channels", href: "/channels", label: "Channels", icon: <CupIcon /> },
-  { id: "feed", href: "/feed", label: "Feed", icon: <BellIcon /> },
-  { id: "settings", href: "/settings/workspace", label: "Settings", icon: <GearIcon /> },
+  { id: "overview", href: "/overview", label: "Overview", Icon: House },
+  { id: "revenue", href: "/revenue", label: "Revenue", Icon: Coin },
+  { id: "visitors", href: "/visitors", label: "Visitors", Icon: Users },
+  { id: "channels", href: "/channels", label: "Channels", Icon: Share },
+  { id: "feed", href: "/feed", label: "Feed", Icon: Bell },
+  { id: "settings", href: "/settings/workspace", label: "Settings", Icon: Settings },
 ];
 
 export const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV.map((n) => [n.id, n.label]));
@@ -49,12 +48,12 @@ export function AppFrame({
   const home = `${base}/overview`;
   const side = (
     <div className="flex min-h-full flex-1 flex-col">
-      <div className="flex min-h-[72px] shrink-0 items-center px-6">
+      <div className="flex min-h-[72px] shrink-0 items-center px-5">
         <Link href={home} onClick={close} className="flex rounded-xs" aria-label="PulseARR home">
-          <Lockup size={28} />
+          <Lockup size={26} />
         </Link>
       </div>
-      <nav aria-label="Main" className="flex flex-col gap-1 px-3 py-2">
+      <nav aria-label="Main" className="flex flex-col gap-0.5 px-2.5 py-1">
         {items.map((n) => {
           const on = picked === n.id;
           return (
@@ -63,9 +62,9 @@ export function AppFrame({
               href={base + n.href}
               onClick={close}
               aria-current={on ? "page" : undefined}
-              className={`flex min-h-12 items-center gap-3.5 rounded-md border px-3 py-1.5 text-[16px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "border-sky bg-brand-soft text-brand" : "border-transparent text-muted hover:bg-hover hover:text-ink"}`}
+              className={`flex min-h-10 items-center gap-3 rounded-md px-2.5 py-1.5 text-[15px] font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "bg-brand-soft text-brand" : "text-muted hover:bg-hover hover:text-ink"}`}
             >
-              {n.icon}
+              <n.Icon size={18} />
               {n.label}
             </Link>
           );
@@ -81,7 +80,7 @@ export function AppFrame({
         <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-line bg-shell md:flex">{side}</aside>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-shell pr-2 pl-4 md:hidden">
           <Link href={home} className="flex rounded-xs" aria-label="PulseARR home">
-            <Lockup size={28} />
+            <Lockup size={26} />
           </Link>
           <IconButton label="Menu" align="end" onClick={() => setMenu(true)} aria-expanded={menu}>
             <Menu size={20} />
@@ -91,18 +90,18 @@ export function AppFrame({
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-shell">{side}</div>
         </Sheet>
         <main className="min-h-0 min-w-0 flex-1 bg-panel">{children}</main>
-        <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] md:hidden">
+        <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-1 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
           {items
             .filter((n) => n.id !== "settings")
             .map((n) => (
               <Link
                 key={n.id}
                 href={base + n.href}
-                aria-label={n.label}
                 aria-current={picked === n.id ? "page" : undefined}
-                className={`flex size-12 items-center justify-center rounded-md border ${picked === n.id ? "border-sky bg-brand-soft" : "border-transparent"}`}
+                className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md text-[12px] leading-4 font-medium ${picked === n.id ? "text-brand" : "text-muted"}`}
               >
-                {n.icon}
+                <n.Icon size={22} />
+                {n.label}
               </Link>
             ))}
         </nav>

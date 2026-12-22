@@ -208,7 +208,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
           <div className="flex h-full items-center justify-center p-6">
             <div role="alert" className="w-full max-w-md space-y-5 card p-6">
               <div>
-                <h1 className="font-display text-[26px] leading-8 font-black wrap-break-word">Couldn&apos;t open PulseARR</h1>
+                <h1 className="font-display text-[26px] leading-8 font-semibold wrap-break-word">Couldn&apos;t open PulseARR</h1>
                 <p className="mt-1 text-[15px] wrap-break-word text-muted">{bootError}</p>
               </div>
               <Button

@@ -38,7 +38,7 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 
 ## Rule: one brand style
 - Follow `docs/brand.md` for the app, the website, emails and decks, with the tokens in `src/app/globals.css`. Tokens only, never a hex.
-- The app is playful and chunky (`docs/brand.md`, "The app's look"): cards use `.card` (18px corners, a 2px line, a thicker bottom edge), buttons use `Button` or `buttonClass` and press down on a solid edge, inputs, menus and tooltips have 12px corners and tags 8px. Nunito for everything. White pages with one blue accent (`--pulse-blue`) for what people can press; coral, sun and mint only in icons, charts and drawings, never for text.
+- The app is clean and blue (`docs/brand.md`, "The app's look"): sections sit on white with thin lines between them, cards use `.card` (8px corners, a thin line), buttons use `Button` or `buttonClass`, inputs, menus and tooltips have 6px corners and tags 4px. Inter for everything. One blue accent (`--pulse-blue`, Perceptric's `#0943B0`). In charts and tables full blue is money and pale blue (`--visits`) is visitors.
 - Otto the octopus (`src/components/Otto.tsx`) is the mascot: first screens, sign-in and good news. He's decoration, so what he reacts to is always written too.
 - No blurred shadows on cards (only floating layers), no gradients, no emoji, sentence case labels. `tests/ui-rules.test.ts` enforces it.
 - The website (`site/`), emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.

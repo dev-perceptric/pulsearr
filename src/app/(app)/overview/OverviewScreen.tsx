@@ -5,30 +5,29 @@ import { Link } from "@/components/AppLink";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { Swatch, TrafficChart } from "@/components/Chart";
+import { TrafficChart } from "@/components/Chart";
 import { ConnectStripe } from "@/components/ConnectStripe";
 import { MomentCard } from "@/components/MomentCard";
-import { CoinIcon, PeopleIcon, StarIcon, TapIcon } from "@/components/NavIcons";
+import { HoverTip } from "@/components/Floating";
 import { Otto, type Mood } from "@/components/Otto";
 import { filterKey, filtersFromQuery, filterText, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
-import { bestPeriod, celebrate, insight, kpis, league, plainLine, wholeMoney, type Kpi, type Moment, type Overview } from "@/components/overviewState";
+import { bestPeriod, celebrate, insight, kpis, plainLine, type Kpi, type Moment, type Overview } from "@/components/overviewState";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { useSitePick } from "@/components/SitePicker";
 import { dashboardState, importProgress, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
-import { Avatar, Button, buttonClass, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
+import { Button, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
 import type { Site } from "@/components/visitorState";
 import { loadBreakdown, loadMoment, loadOverview, useSites } from "@/components/visitors";
-import { axisDate, periodLabel } from "@/lib/chart";
 import { fmtMoney, fromMinor } from "@/lib/format";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 import { Breakdowns } from "./Breakdowns";
-import { GoalCard } from "./GoalCard";
+import { Goal } from "./Goal";
 
-// The Overview (docs/m7-visitors.md section 8): what Otto noticed, four numbers, visitors over new MRR, the goal and
-// the sources that bring the most, then where visitors came from, where they are and what they use. Pressing a row there
+// The Overview (docs/m7-visitors.md section 8): what Otto noticed, four numbers on a blue band, the goal, visitors over
+// new MRR, then where visitors came from, where they are and what they use. Pressing a row there
 // counts only the visitors like it, everywhere but the goal; the picks stay in the address. The first look after
 // someone starts paying opens on them instead.
 
@@ -64,7 +63,7 @@ export function OverviewScreen() {
       toolbar={
         ready && !empty && picked.length
           ? picked.map(([by, value]) => (
-              <button key={by} type="button" onClick={() => pick(by, undefined)} className="btn edge-line inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-brand-soft px-3 py-1 text-left text-[14px] leading-5 font-semibold wrap-anywhere text-brand" aria-label={`Stop filtering by ${filterText(by, value)}`}>
+              <button key={by} type="button" onClick={() => pick(by, undefined)} className="btn inline-flex min-h-8 items-center gap-2 rounded-md bg-brand-soft px-3 py-1 text-left text-[14px] leading-5 font-medium wrap-anywhere text-brand" aria-label={`Stop filtering by ${filterText(by, value)}`}>
                 {filterText(by, value)}
                 <X size={16} className="shrink-0" />
               </button>
@@ -134,21 +133,16 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
     return s ? `?${s}` : "";
   };
   return (
-    <div className={`${WIDE} space-y-5`}>
+    <div className={`${WIDE} space-y-6`}>
       <Says sources={sources} sites={site ? sites.filter((s) => s.id === site) : sites} stripe={stripe} o={o} rows={filtered ? [] : data.sources} href={(source) => `/visitors${query({ source })}`} />
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+      <ul className="band on-dark grid grid-cols-2 gap-x-6 gap-y-4 px-5 py-5 md:px-8 md:py-6 lg:grid-cols-4" aria-label="Key numbers">
         {kpis(o, currency, stripe).map((k) => (
           <Number key={k.id} k={k} range={range} />
         ))}
-      </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Traffic o={o} range={range} currency={currency} every={every} />
-        <div className="grid gap-5">
-          {/* The goal counts everyone, on every website. */}
-          {stripe && !site && !filtered ? <GoalCard goal={o.goal} currency={currency} onChange={reload} /> : null}
-          <League rows={data.sources} currency={currency} href={`/channels${query({ by: "source" })}`} />
-        </div>
-      </div>
+      </ul>
+      {/* The goal counts everyone, on every website. */}
+      {stripe && !site && !filtered ? <Goal goal={o.goal} currency={currency} onChange={reload} /> : null}
+      <Traffic o={o} range={range} currency={currency} every={every} />
       <Breakdowns range={range} site={site} filters={filters} pick={pick} currency={currency} stripe={stripe} />
     </div>
   );
@@ -192,16 +186,13 @@ function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; si
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
   const link = (to: string, label: string) => (
-    <Link href={to} className={`${buttonClass("primary")} shrink-0`}>
+    <Link href={to} className="rounded-xs font-medium text-brand hover:underline">
       {label}
     </Link>
   );
   let mood: Mood = "wave";
   let text = "";
-  let short = "";
   let action: React.ReactNode = null;
-  // On a phone the insight stands alone, as the screen has little room.
-  let quiet = false;
 
   const broken = sources.filter((s) => s.status === "error");
   const busy = sources.filter((s) => s.status === "importing" || s.status === "connecting");
@@ -223,133 +214,66 @@ function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; si
     text = `Waiting for the first visit on ${sites.map((s) => s.domain).join(", ")}.`;
     action = admin ? link("/settings/website", "Get the code") : null;
   } else if (top) {
-    ({ text, short } = top);
+    text = top.text;
     action = link(href(top.source), `See ${top.source} visitors`);
-    quiet = true;
   } else text = plainLine(o.now, stripe);
 
   return (
-    <section className="flex items-center gap-4 md:gap-6" aria-label="What Otto noticed">
-      <Otto mood={mood} size={150} className="max-md:size-24" />
-      <div className="say flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 md:px-6 md:py-5">
-        <p className="num min-w-0 flex-1 basis-56 text-[16px] leading-6 font-semibold wrap-anywhere text-ink max-md:basis-32 md:text-[20px] md:leading-7">
-          {short ? (
-            <>
-              <span className="md:hidden">{short}</span>
-              <span className="max-md:hidden">{text}</span>
-            </>
-          ) : (
-            text
-          )}
-        </p>
-        {action ? <span className={quiet ? "max-md:hidden" : ""}>{action}</span> : null}
-      </div>
+    <section className="flex items-start gap-4 md:items-center" aria-label="What Otto noticed">
+      <Otto face mood={mood} size={44} />
+      <p className="num flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 text-[16px] leading-6 text-ink md:text-[17px]">
+        <span className="wrap-anywhere">{text}</span>
+        {action}
+      </p>
     </section>
   );
 }
 
-const KPI_ICON: Record<Kpi["id"], React.ReactNode> = { visitors: <PeopleIcon size={24} />, new_mrr: <CoinIcon size={24} />, rate: <StarIcon size={24} />, per_visitor: <TapIcon size={24} /> };
-
+/** One number on the blue band, its change beside it. What it's compared with shows on hover and focus. */
 function Number({ k, range }: { k: Kpi; range: Range }) {
+  const versus = `vs. ${compareLabel(range)}`;
   return (
-    <div className="card min-w-0 px-4 py-4 md:px-5">
-      <p className="flex items-center gap-2 text-[14px] leading-5 font-semibold wrap-break-word text-muted">
-        {KPI_ICON[k.id]}
-        <span className="min-w-0">{k.label}</span>
+    <li className="min-w-0">
+      <p className="text-[14px] leading-5 wrap-break-word text-on-blue">{k.label}</p>
+      <p className="mt-0.5 flex items-baseline gap-x-2.5 tabular-nums max-md:flex-col md:flex-wrap">
+        <span className="text-[26px] leading-9 font-medium tracking-[-0.025em] wrap-anywhere md:text-[32px] md:leading-10">{k.value}</span>
+        {k.change === "—" ? null : (
+          <span tabIndex={0} className="rounded-xs text-[14px] leading-5 text-on-blue">
+            {k.change}
+            <span className="sr-only"> {versus}</span>
+            <HoverTip text={versus} placement="top" />
+          </span>
+        )}
       </p>
-      <p className="mt-1.5 font-display text-[26px] leading-8 font-black wrap-anywhere text-ink tabular-nums md:text-[30px] md:leading-9">{k.value}</p>
-      <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${k.tone === "green" ? "text-success" : k.tone === "red" ? "text-danger" : "text-muted"}`}>{k.change === "—" ? "—" : `${k.change} vs. ${compareLabel(range)}`}</p>
-    </div>
+    </li>
   );
 }
 
 function Traffic({ o, range, currency, every }: { o: Overview; range: Range; currency: string; every: ReturnType<typeof defaultInterval> }) {
   const code = currency.toUpperCase();
-  const best = bestPeriod(o.series);
-  const top = o.series[best];
-  const money = (v: number | null) => fmtMoney(v, code);
-  const bestText = top ? `Best ${every}: ${every === "month" ? periodLabel(top.period, every) : axisDate(top.period, every)}, ${money(fromMinor(top.new_mrr, code))}` : "";
   return (
-    <section className="card min-w-0" aria-labelledby="traffic">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-5 md:px-6">
-        <h2 id="traffic" className="min-w-0 flex-1 max-sm:basis-full text-[20px] leading-7 font-black">
-          Traffic and money
-        </h2>
-        {top ? (
-          <p className="num flex items-center gap-2 text-[14px] leading-5 text-muted">
-            <Swatch className="bg-sun" />
-            {bestText}
-          </p>
-        ) : null}
-      </div>
-      <div className="px-4 py-5 md:px-6">
-        <TrafficChart
-          periods={o.series.map((p) => p.period)}
-          visitors={o.series.map((p) => p.visitors)}
-          money={o.series.map((p) => fromMinor(p.new_mrr, code) ?? 0)}
-          best={best}
-          interval={every}
-          format={money}
-          label={`Visitors and new MRR per ${every}, ${rangeText(range)}.${bestText ? ` ${bestText}.` : ""}`}
-        />
-      </div>
-    </section>
-  );
-}
-
-const MEDAL = ["bg-sun", "bg-silver", "bg-bronze"];
-
-function League({ rows, currency, href }: { rows: BreakdownRow[]; currency: string; href: string }) {
-  const top = league(rows);
-  return (
-    <section className="card min-w-0 px-5 py-5 md:px-6" aria-labelledby="league">
-      <h2 id="league" className="text-[20px] leading-7 font-black">
-        <Link href={href} className="rounded-xs hover:text-brand">
-          Channel league
-        </Link>
-      </h2>
-      {top.length ? (
-        <ol className="mt-3 space-y-3" aria-label="Most new MRR">
-          {top.map((r, i) => (
-            <li key={r.label} className="flex items-center gap-3">
-              <span className={`num flex size-8 shrink-0 items-center justify-center text-[15px] font-black ${MEDAL[i] ? `medal text-ink ${MEDAL[i]}` : "text-muted"}`}>{i + 1}</span>
-              <Avatar square label={r.label} size={36} />
-              <span className="min-w-0 flex-1 text-[15px] leading-5 font-semibold wrap-anywhere text-ink">{r.label}</span>
-              <span className="num text-[15px] font-black text-ink">{wholeMoney(r.new_mrr, currency)}</span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="mt-2 text-[15px] text-muted">No new MRR from a known source yet</p>
-      )}
-    </section>
+    <TrafficChart
+      periods={o.series.map((p) => p.period)}
+      visitors={o.series.map((p) => p.visitors)}
+      money={o.series.map((p) => fromMinor(p.new_mrr, code) ?? 0)}
+      best={bestPeriod(o.series)}
+      interval={every}
+      format={(v) => fmtMoney(v, code)}
+      label={`Visitors and new MRR per ${every}, ${rangeText(range)}`}
+    />
   );
 }
 
 function Skeleton() {
   return (
-    <div className={`${WIDE} space-y-5`} role="status" aria-label="Loading">
-      <div className="flex items-center gap-6">
-        <span className="bone block size-24 shrink-0 md:size-36" />
-        <span className="bone block h-20 flex-1" />
+    <div className={`${WIDE} space-y-6`} role="status" aria-label="Loading">
+      <div className="flex items-center gap-4">
+        <span className="bone tile-round block size-11 shrink-0" />
+        <span className="bone block h-4 w-2/3" />
       </div>
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="card space-y-3 px-5 py-4">
-            <span className="bone block h-3 w-24" />
-            <span className="bone block h-8 w-28" />
-            <span className="bone block h-3 w-32" />
-          </div>
-        ))}
-      </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="card p-6">
-          <span className="bone block h-[380px] w-full" />
-        </div>
-        <div className="card p-6">
-          <span className="bone block h-[220px] w-full" />
-        </div>
-      </div>
+      <span className="bone block h-[196px] w-full md:h-[104px]" />
+      <span className="bone block h-3 w-1/2" />
+      <span className="bone block h-[360px] w-full" />
     </div>
   );
 }

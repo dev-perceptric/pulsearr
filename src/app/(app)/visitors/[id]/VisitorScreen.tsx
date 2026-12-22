@@ -5,9 +5,8 @@ import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
 import { HoverTip } from "@/components/Floating";
-import { FileText, Flag, LogIn, Star, Trash, UserIcon, Warning, X } from "@/components/Icons";
+import { Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
-import { Otto } from "@/components/Otto";
 import { useSources } from "@/components/revenue";
 import { rpcWrite } from "@/components/rpcWrite";
 import { isAdmin } from "@/components/shellState";
@@ -18,8 +17,7 @@ import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
 import { countryName, fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
 // One visitor (docs/m7-visitors.md): who they are, where they first came from, their Stripe customer and how it was
-// matched, and everything they did as a winding path, newest first, with Stripe's
-// events in between.
+// matched, and everything they did newest first, with Stripe's events in between.
 
 export function VisitorScreen({ id }: { id: string }) {
   const { sb, workspace } = useShell();
@@ -76,7 +74,7 @@ export function VisitorScreen({ id }: { id: string }) {
             <Stat label="Page views" value={fmtNum(p.pageviews)} />
           </StatStrip>
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <Journey key={load.data.steps[0]?.id ?? ""} id={id} first={load.data.steps} happy={p.customers.some((c) => c.mrr > 0)} />
+            <Journey key={load.data.steps[0]?.id ?? ""} id={id} first={load.data.steps} />
             <Facts p={p} currency={currency} />
           </div>
         </div>
@@ -85,7 +83,7 @@ export function VisitorScreen({ id }: { id: string }) {
   );
 }
 
-function Journey({ id, first, happy }: { id: string; first: Step[]; happy: boolean }) {
+function Journey({ id, first }: { id: string; first: Step[] }) {
   const { sb, workspace } = useShell();
   const [steps, setSteps] = useState(first);
   const [more, setMore] = useState(first.length >= JOURNEY_PAGE);
@@ -106,20 +104,15 @@ function Journey({ id, first, happy }: { id: string; first: Step[]; happy: boole
   }
   return (
     <section className="min-w-0 card" aria-labelledby="journey">
-      <h2 id="journey" className="border-b border-line px-5 py-4 text-[16px] leading-6 font-black">
+      <h2 id="journey" className="border-b border-line px-5 py-4 text-[16px] leading-6 font-semibold">
         Journey
       </h2>
       {!steps.length ? (
         <p className="px-5 py-8 text-[15px] text-muted">No recent events</p>
       ) : (
-        <ol className={`path relative px-4 pt-6 pb-4 md:px-8 ${happy ? "xl:pr-44" : ""}`}>
-          {happy ? (
-            <li aria-hidden="true" className="absolute top-8 right-8 hidden xl:block">
-              <Otto mood="cheer" size={132} />
-            </li>
-          ) : null}
+        <ol className="px-5 py-5">
           {steps.map((s, i) => (
-            <JourneyStep key={s.id} s={s} at={i} last={i === steps.length - 1 && !more} />
+            <JourneyStep key={s.id} s={s} last={i === steps.length - 1 && !more} />
           ))}
         </ol>
       )}
@@ -135,42 +128,20 @@ function Journey({ id, first, happy }: { id: string; first: Step[]; happy: boole
   );
 }
 
-// The path sways: each step sits this many pixels from the left, over and over, times --sway (.path in globals.css).
-const SWAY = [0, 26, 40, 26];
-const REACH = 40;
-const NODE = 52;
+// Money coming in is a full blue dot, a problem takes its status color, and everything else is an open one.
+const DOT: Record<string, string> = { green: "border-brand bg-brand", red: "border-danger bg-danger", amber: "border-warning bg-warning" };
 
-/** The token for a step: a new visit, a page, a goal, who they are, or what Stripe says happened. */
-function nodeOf(s: Step): { look: string; edge: string; icon: React.ReactNode } {
-  if (s.tone === "green") return { look: "bg-sun text-sun-ink", edge: "var(--sun-deep)", icon: <Star size={24} className="fill-current" /> };
-  if (s.tone === "red") return { look: "bg-danger text-white", edge: "var(--down-deep)", icon: <X size={24} /> };
-  if (s.tone === "amber") return { look: "bg-bronze text-ink", edge: "var(--bronze-deep)", icon: <Warning size={24} /> };
-  if (s.source) return { look: "bg-mint text-white", edge: "var(--mint-deep)", icon: <LogIn size={24} /> };
-  if (s.label === "Identified") return { look: "bg-brand text-white", edge: "var(--pulse-blue-deep)", icon: <UserIcon size={24} /> };
-  if (s.tone === "brand") return { look: "bg-brand text-white", edge: "var(--pulse-blue-deep)", icon: <Flag size={24} /> };
-  return { look: "bg-brand-soft text-brand", edge: "var(--sky)", icon: <FileText size={22} /> };
-}
-
-function JourneyStep({ s, at, last }: { s: Step; at: number; last: boolean }) {
+function JourneyStep({ s, last }: { s: Step; last: boolean }) {
   const code = s.currency.toUpperCase();
-  const node = nodeOf(s);
-  const x = SWAY[at % SWAY.length]!;
-  const next = SWAY[(at + 1) % SWAY.length]!;
   const stripe = s.text === "Stripe";
   return (
-    <li className="relative flex min-h-[84px] items-start gap-4 pb-5">
-      {last ? null : (
-        <svg aria-hidden="true" className="absolute h-full" style={{ top: NODE / 2, left: NODE / 2, width: `calc(${REACH}px * var(--sway))` }} viewBox={`0 0 ${REACH} 100`} overflow="visible" preserveAspectRatio="none">
-          <line x1={x} y1="0" x2={next} y2="100" className="stroke-line" strokeWidth="9" strokeLinecap="round" strokeDasharray="0.1 17" vectorEffect="non-scaling-stroke" />
-        </svg>
-      )}
-      <span className={`token relative ${node.look}`} style={{ width: NODE, height: NODE - 4, marginLeft: `calc(${x}px * var(--sway))`, "--edge": node.edge } as React.CSSProperties}>
-        {node.icon}
-      </span>
-      <span className="min-w-0 flex-1 pt-0.5">
+    <li className="relative flex items-start gap-4 pb-5 last:pb-0">
+      {last ? null : <span aria-hidden="true" className="absolute top-5 -bottom-1.5 left-[5.5px] w-px bg-line-strong" />}
+      <span aria-hidden="true" className={`tile-round relative mt-1.5 size-3 shrink-0 border-2 ${DOT[s.tone ?? ""] ?? "border-sky bg-panel"}`} />
+      <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline gap-x-3">
-          <span className="min-w-0 text-[16px] leading-6 font-semibold wrap-anywhere text-ink">{stripe ? s.label : s.text}</span>
-          {s.amount != null ? <span className="num text-[16px] leading-6 font-black text-ink">{fmtMoneyExact(fromMinor(s.amount, code), code)}</span> : null}
+          <span className="min-w-0 text-[15px] leading-6 font-medium wrap-anywhere text-ink">{stripe ? s.label : s.text}</span>
+          {s.amount != null ? <span className="num text-[15px] leading-6 font-semibold text-ink">{fmtMoneyExact(fromMinor(s.amount, code), code)}</span> : null}
         </span>
         <span className="flex flex-wrap items-baseline gap-x-3 text-[14px] leading-5 text-muted">
           <span>{stripe ? "Stripe" : s.label}</span>
@@ -247,7 +218,7 @@ function Facts({ p, currency }: { p: Profile; currency: string }) {
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="card">
-      <h2 className="border-b border-line px-5 py-4 text-[16px] leading-6 font-black">{title}</h2>
+      <h2 className="border-b border-line px-5 py-4 text-[16px] leading-6 font-semibold">{title}</h2>
       <ul>{children}</ul>
     </section>
   );

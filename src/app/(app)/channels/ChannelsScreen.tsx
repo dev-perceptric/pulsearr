@@ -7,15 +7,15 @@ import { RangePicker } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
-import { Avatar, Button, ErrorNote, Loading, Page, Segmented, Td, Th, useLoad, WIDE } from "@/components/ui";
-import { Otto } from "@/components/Otto";
+import { Button, ErrorNote, Loading, Page, Segmented, Td, Th, useLoad, WIDE } from "@/components/ui";
+import { SourceIcon } from "@/components/SourceIcon";
 import { BYS, channelTotal, podium, type By, type ChannelRow } from "@/components/visitorState";
 import { loadChannels, useSites } from "@/components/visitors";
 import { fmtMoneyExact, fmtNum, fmtPercent, fromMinor } from "@/lib/format";
 
 // Revenue by where customers first came from (docs/m7-visitors.md). Every customer is in exactly one row, "Unknown"
 // when no visit before they became a customer was seen, so the MRR columns add up to Revenue's. With one website picked, only
-// customers first seen on it count. The three that bring the most MRR stand on a podium above the table.
+// customers first seen on it count. The three that bring the most MRR stand on a blue band above the table.
 
 export function ChannelsScreen() {
   const { sb, workspace } = useShell();
@@ -72,12 +72,12 @@ export function ChannelsScreen() {
           <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>No visitors or customers in this range</p>
         ) : (
           <div className={`${WIDE} space-y-6`}>
-          <Podium top={podium(rows)} money={money} />
+          <Podium top={podium(rows)} by={by} money={money} />
           <ul className="card md:hidden" aria-label={BYS.find((b) => b.value === by)!.label}>
             {[...rows.map((r) => ({ ...r, key: `${r.known}:${r.label}` })), { ...total, label: "Total", known: true, key: "total" }].map((r) => (
               <li key={r.key} className="space-y-1 border-b border-line px-4 py-3 last:border-b-0">
-                <p className="flex flex-wrap items-center gap-x-3 text-[15px] leading-6 font-semibold text-ink">
-                  {r.key === "total" ? null : <Avatar square label={r.label} size={28} />}
+                <p className="flex flex-wrap items-center gap-x-3 text-[15px] leading-6 font-medium text-ink">
+                  {r.key !== "total" && by === "source" ? <SourceIcon label={r.label} known={r.known} /> : null}
                   <span className={`min-w-0 flex-1 wrap-anywhere ${r.key === "total" ? "font-medium" : ""}`}>{r.label}</span>
                   <span className="num">{money(r.mrr)}</span>
                 </p>
@@ -106,8 +106,8 @@ export function ChannelsScreen() {
                   <tr key={`${r.known}:${r.label}`} className="row-hover">
                     <Td className={r.known && r.label !== "None" ? "text-ink" : "text-muted"}>
                       <span className="flex items-center gap-3">
-                        <Avatar square label={r.label} size={32} />
-                        <span className="min-w-0 text-[15px] font-semibold wrap-anywhere">{r.label}</span>
+                        {by === "source" ? <SourceIcon label={r.label} known={r.known} /> : null}
+                        <span className="min-w-0 text-[15px] font-medium wrap-anywhere">{r.label}</span>
                       </span>
                     </Td>
                     <Td className="num text-right">{r.known ? fmtNum(r.visitors) : "—"}</Td>
@@ -115,13 +115,13 @@ export function ChannelsScreen() {
                     <Td className="num text-right">{fmtNum(r.customers)}</Td>
                     <Td className="num text-right">{money(r.new_mrr)}</Td>
                     <Td className="num text-right">{money(r.churned_mrr)}</Td>
-                    <Td className="num text-right font-black text-ink">{money(r.mrr)}</Td>
+                    <Td className="num text-right font-semibold text-ink">{money(r.mrr)}</Td>
                     <Td className="num text-right text-muted">{fmtPercent(total.mrr ? r.mrr / total.mrr : null)}</Td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="font-black">
+                <tr className="font-semibold">
                   <Td>Total</Td>
                   <Td className="num text-right">{fmtNum(total.visitors)}</Td>
                   <Td className="num text-right">{fmtNum(total.people)}</Td>
@@ -140,29 +140,21 @@ export function ChannelsScreen() {
   );
 }
 
-// First in the middle, second on the left, third on the right.
-const STEPS = [
-  { place: 1, look: "bg-silver", edge: "var(--silver-deep)", height: 104 },
-  { place: 0, look: "bg-sun", edge: "var(--sun-deep)", height: 128 },
-  { place: 2, look: "bg-bronze", edge: "var(--bronze-deep)", height: 84 },
-];
-
-function Podium({ top, money }: { top: ChannelRow[]; money: (n: number) => string }) {
+/** The three that bring the most MRR, on the blue band. */
+function Podium({ top, by, money }: { top: ChannelRow[]; by: By; money: (n: number) => string }) {
   if (top.length < 3) return null;
   return (
-    <ol className="mx-auto flex max-w-2xl items-end gap-2 md:gap-4" aria-label="Most MRR">
-      {STEPS.map(({ place, look, edge, height }) => {
-        const r = top[place]!;
-        return (
-          <li key={place} className="flex min-w-0 flex-1 flex-col items-center text-center" style={{ order: place === 0 ? 1 : place === 1 ? 0 : 2 }}>
-            {place === 0 ? <Otto mood="cheer" size={112} className="relative z-10 -mb-2.5" /> : <span className="mb-2.5"><Avatar square label={r.label} size={48} /></span>}
-            <div className={`podium w-full px-2 pt-3 pb-4 text-ink ${look}`} style={{ minHeight: height, "--edge": edge } as React.CSSProperties}>
-              <p className="text-[15px] leading-5 font-semibold wrap-anywhere">{r.label}</p>
-              <p className="num text-[18px] leading-7 font-black wrap-anywhere md:text-[22px]">{money(r.mrr)}</p>
-            </div>
-          </li>
-        );
-      })}
+    <ol className="band grid gap-x-6 gap-y-4 px-5 py-5 sm:grid-cols-3 md:px-6" aria-label="Most MRR">
+      {top.map((r, i) => (
+        <li key={r.label} className="min-w-0">
+          <p className="flex items-center gap-2 text-[14px] leading-5 text-on-blue">
+            <span className="num">{i + 1}</span>
+            {by === "source" ? <span className="flex rounded-xs bg-panel p-0.5"><SourceIcon label={r.label} /></span> : null}
+            <span className="min-w-0 wrap-anywhere">{r.label}</span>
+          </p>
+          <p className="num mt-0.5 text-[26px] leading-9 font-medium tracking-[-0.025em] wrap-anywhere md:text-[30px]">{money(r.mrr)}</p>
+        </li>
+      ))}
     </ol>
   );
 }

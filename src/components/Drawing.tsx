@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { isLucide, LucideIcon } from "./AppIcon";
 import { OttoShape, type Mood } from "./Otto";
 
-// The drawing on an empty screen: Otto beside a big round token with the tool's sign on it. Each sign is drawn on a
+// The drawing on an empty screen: Otto beside a blue circle with the tool's sign on it. Each sign is drawn on a
 // 24-unit square with round ends. A stored Lucide icon name can stand in for the sign.
 
 export type DrawingKind =
@@ -63,23 +63,15 @@ const SIGNS: Record<DrawingKind, React.ReactNode> = {
   nomatch: <path d="M3 5h18l-7 8.5V20l-4-2v-4.5z" />,
 };
 
-// The token's face, edge and sign for each drawing; blue unless the subject has its own color in the sidebar.
-const BLUE = ["var(--pulse-blue)", "var(--pulse-blue-deep)", "var(--white)"];
-const SUN = ["var(--sun)", "var(--sun-deep)", "var(--sun-ink)"];
-const MINT = ["var(--mint)", "var(--mint-deep)", "var(--white)"];
-const FACE: Partial<Record<DrawingKind, string[]>> = { revenue: SUN, activity: MINT, connect: MINT, emails: SUN };
-
-export function Drawing({ kind = "pulse", icon, mood, size = 210 }: { kind?: DrawingKind; icon?: string | null; mood?: Mood; size?: number }) {
-  const [face, edge, ink] = FACE[kind] ?? BLUE;
+export function Drawing({ kind = "pulse", icon, mood, size = 180 }: { kind?: DrawingKind; icon?: string | null; mood?: Mood; size?: number }) {
   return (
     <svg width={size} height={(size * 200) / 260} viewBox="0 0 260 200" fill="none" aria-hidden="true" className="shrink-0">
       <OttoShape mood={mood ?? (kind === "nomatch" ? "worried" : "wave")} />
-      <circle cx="210" cy="156" r="36" fill={edge} />
-      <circle cx="210" cy="148" r="36" fill={face} />
-      <g transform="translate(189 127) scale(1.75)" stroke={ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="212" cy="148" r="32" fill="var(--pulse-blue)" />
+      <g transform="translate(193 129) scale(1.58)" stroke="var(--white)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         {isLucide(icon) ? (
           <Suspense fallback={null}>
-            <LucideIcon name={icon} width={24} height={24} strokeWidth={2.4} style={{ color: ink }} fallback={() => null} />
+            <LucideIcon name={icon} width={24} height={24} strokeWidth={2} style={{ color: "var(--white)" }} fallback={() => null} />
           </Suspense>
         ) : (
           SIGNS[kind]

@@ -94,7 +94,7 @@ export function DialogHost() {
         }}
       >
         <div className="flex flex-col gap-3">
-          <h2 className="text-[18px] leading-6 font-semibold wrap-break-word">{req.title}</h2>
+          <h2 className="text-[18px] leading-6 font-medium wrap-break-word">{req.title}</h2>
           {"body" in req && req.body ? <p className="whitespace-pre-line text-[15px] wrap-break-word text-muted">{req.body}</p> : null}
           {req.kind === "text" ? (
             <input

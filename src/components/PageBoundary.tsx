@@ -66,7 +66,7 @@ export class PageBoundary extends Component<Props, State> {
       <div className="flex h-full items-center justify-center p-6">
         <div role="alert" className="w-full max-w-md space-y-5 card p-6">
           <div>
-            <h2 className="font-display text-[26px] leading-8 font-black wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
+            <h2 className="font-display text-[26px] leading-8 font-semibold wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
             <p className="mt-1 text-[15px] text-muted">The rest of PulseARR still works.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

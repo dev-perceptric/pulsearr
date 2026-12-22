@@ -122,7 +122,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
         ) : (
           <>
             <div>
-              <p className="font-display text-[48px] leading-[52px] font-black wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
+              <p className="font-display text-[48px] leading-[52px] font-semibold wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
               {data.previous != null ? (
                 <p className={`mt-2 text-[14px] leading-5 wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
                   {fmtDelta(m, data.value, data.previous, currency!)} vs. {compareLabel(range)}
@@ -132,7 +132,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
             </div>
             <section className="card" aria-labelledby="metric-chart">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-                <h2 id="metric-chart" className="text-[16px] leading-6 font-black">
+                <h2 id="metric-chart" className="text-[16px] leading-6 font-semibold">
                   {m.label}
                 </h2>
                 <p className="fig num">{rangeText(range)}</p>
@@ -181,7 +181,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
   return (
     <section className="card" aria-labelledby="movers">
       <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-6 py-3">
-        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-6 font-black wrap-break-word">
+        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-6 font-semibold wrap-break-word">
           Customers behind the change {rows ? <span className="text-[14px] font-normal text-muted tabular-nums">{fmtNum(list.length)}</span> : null}
         </h2>
         {filter ? (

@@ -125,7 +125,7 @@ test("never hide text: no truncate, line clamps or ellipsis", () => {
 });
 
 // No pills (docs/brand.md, "The app's look"): buttons, inputs, menus and segments use rounded-md, tags rounded-xs. Round
-// faces and journey steps come from .tile-round and .token in globals.css. In a class list, only the 8px status dot is
+// faces and journey steps come from .tile-round in globals.css. In a class list, only the 8px status dot is
 // round, so `rounded-full` may only sit in the same class list as an 8px size (`size-2`,
 // or `h-2` with `w-2`). Every .ts and .tsx file in src.
 test("no pills: rounded-full only on the 8px status dot", () => {
@@ -139,13 +139,13 @@ test("no pills: rounded-full only on the 8px status dot", () => {
   assert.deepEqual(hits, [], "use rounded-md for controls and rounded-xs for tags; only the 8px status dot (size-2) is round");
 });
 
-// Cards and dialogs get their corners, line and edge from .card and .dialog; controls, menus and tooltips are rounded-md.
+// Cards and dialogs get their corners and line from .card and .dialog; controls, menus and tooltips are rounded-md.
 test("cards use .card: no rounded-lg, -xl, -2xl or -3xl", () => {
   const hits = scan(everything, (l) => /(?<![\w-])rounded(-[trblse]{1,2})?-(lg|xl|2xl|3xl)(?![\w-])/.test(l));
   assert.deepEqual(hits, [], "use the card class for cards; controls and menus use rounded-md");
 });
 
-// Depth comes from solid edges (.card, .btn, .token). Only floating layers cast a blurred shadow.
+// Only floating layers cast a shadow.
 test("no card shadows: only shadow-pop, shadow-modal and shadow-focus", () => {
   const old = scan(everything, (l) => /(?<![\w-])shadow-(card|chip|hover|picked|outline|primary|green|pill|input|float|stick)(?![\w-])/.test(l));
   assert.deepEqual(old, [], "use the card class, never a shadow");
@@ -160,7 +160,7 @@ test("no signal- tokens anywhere", () => {
   assert.deepEqual(hits, [], "use brand, brand-soft and the other PulseARR tokens");
 });
 
-// The look comes from tokens: a drawing or an icon colors itself with var(--coral) and friends, so one edit in globals.css
+// The look comes from tokens: a drawing or an icon colors itself with var(--pulse-blue) and friends, so one edit in globals.css
 // changes it everywhere. Other companies' logos keep their own colors.
 test("no hex colors outside globals.css and company logos", () => {
   const allowed = /(BrandLogo|\/Icons|layout)\.tsx$/;
@@ -180,4 +180,9 @@ test("screens link through AppLink, so the demo's links stay in the demo", () =>
   const screens = app.filter((f) => /src\/app\/\(app\)\/(?!settings\/|layout)|src\/components\/(MomentCard|SiteIntro)\.tsx$/.test(f));
   assert.ok(screens.length > 12);
   assert.deepEqual(scan(screens, (l) => /from "next\/link"|\buseRouter\b.*from "next\/navigation"|<a\b.*href=["{`]+\//.test(l)), []);
+});
+
+test("every source logo is in public/sources, and the other way around", () => {
+  const named = [...read("src/components/SourceIcon.tsx").matchAll(/^  "?[\w ]+"?: "([a-z-]+)",$/gm)].map((m) => `${m[1]}.png`);
+  assert.deepEqual(named.sort(), readdirSync("public/sources").sort());
 });

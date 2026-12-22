@@ -41,7 +41,7 @@ export function VisitorsScreen() {
           <>
             <Segmented label="Show" value={show} options={SHOWS} onChange={setShow} />
             {source ? (
-              <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-sky bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-semibold text-brand">
+              <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-line-strong bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-medium text-brand">
                 <span className="min-w-0 wrap-anywhere">First source {source}</span>
                 <IconButton
                   label="Show every source"
@@ -189,10 +189,10 @@ function Who({ r }: { r: VisitorRow }) {
   const tag = customerTag(r.customers ? [r] : []);
   return (
     <span className="flex items-center gap-3">
-      <Avatar label={r.person || r.customers ? name : "?"} size={36} />
+      <Avatar label={r.person || r.customers ? name : "?"} size={32} />
       <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={`min-w-0 text-[15px] leading-5 font-semibold wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
+        <span className={`min-w-0 text-[15px] leading-5 font-medium wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
         {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
       </span>
       {r.email && r.email !== name ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.email}</span> : null}
