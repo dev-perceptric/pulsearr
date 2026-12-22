@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MomentCard } from "@/components/MomentCard";
 import { Button, Empty, ErrorNote, Loading, Page, useLoad, WIDE } from "@/components/ui";

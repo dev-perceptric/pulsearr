@@ -33,7 +33,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M4 Pulse AI analyst | $63.90 | $639.05 | Briefs on Haiku ($0.0019 each), Ask on Sonnet ($0.0304 a question), alert reasons on Haiku. |
 | M5 Recover | $16.60 | $166.00 | Twilio SMS at $0.0083 a text, before carrier fees (check). |
 | M6 Cancel flow | $4.80 | $48.00 | Weekly cancel summaries on Sonnet. |
-| M7 Revenue by source | $0.97 | $9.68 | Backups of website visits on B2 ($0.52 and $5.18, check; `docs/m7-visitors.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
+| M7 Revenue by source | $0.97 | $9.69 | Backups of website visits on B2 ($0.52 and $5.18, check; `docs/m7-visitors.md`), of the public demo (under $0.01, `docs/demo.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |
 
@@ -42,7 +42,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | | Beta (50 teams) | Growth (500 teams) |
 |---|---|---|
 | Exact | $113.95 | $1,177.51 |
-| Each line rounded up (as in `docs/build-plan.md` section 7) | about $118 | about $1,181 |
+| Each line rounded up (as in `docs/build-plan.md` section 7) | about $119 | about $1,182 |
 
 At Growth, revenue is about $30,500 a month (an average of $61 a team) against $1,178 in running cost. Stripe's fees on PulseARR's own plans add about $1,035 (check).
 

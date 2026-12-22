@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "./AppLink";
 import { useShell } from "./AppShell";
 import type { DrawingKind } from "./Drawing";
 import { isAdmin } from "./shellState";

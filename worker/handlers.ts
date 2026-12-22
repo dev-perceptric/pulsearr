@@ -1,11 +1,12 @@
 // What the worker does for each kind of job: email.invite (M0); mrr.rebuild_customer (M1, worker/mrr.ts); the
 // Stripe jobs stripe.backfill, stripe.backfill_finish, stripe.sync_object, stripe.poll_events and stripe.check
-// (worker/stripe/); fx.load (worker/fx.ts); and visits.prune.
+// (worker/stripe/); fx.load (worker/fx.ts); visits.prune; and demo.refresh (worker/demo/).
 
 import { EmailError, inviteEmail, sendEmail, type Email, type SendResult } from "../src/lib/email.ts";
 import { appUrl } from "../src/lib/env.ts";
 import { JobError, type Handler } from "../src/lib/jobs.ts";
 import type { RetryOptions } from "../src/lib/retry.ts";
+import { refreshDemo } from "./demo/refresh.ts";
 import { loadRates } from "./fx.ts";
 import { rebuildCustomer } from "./mrr.ts";
 import type { Db } from "./pg.ts";
@@ -115,6 +116,12 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
         if (!n) break;
       }
       if (gone) log(`visits.prune: ${gone} rows`);
+    },
+
+    /** Rebuild the public demo's made-up company. No payload; key the part of the day and the story's version. */
+    "demo.refresh": async () => {
+      const out = await refreshDemo(deps.db, new Date(deps.now?.() ?? Date.now()));
+      log(`demo.refresh: ${out.visitors} visitors, ${out.events} events, ${out.customers} customers`);
     },
   };
 }

@@ -1,29 +1,25 @@
 "use client";
 
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { plainError } from "@/lib/plainError";
 import { retryResult } from "@/lib/retry";
 import { authUrl } from "@/lib/signin";
 import { browserClient } from "@/lib/supa";
+import { AppFrame, SCREEN_NAMES } from "./AppFrame";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
-import { ChevronsUpDown, LogOut, Menu, UserIcon } from "./Icons";
-import { Lockup } from "./Logo";
-import { BellIcon, CoinIcon, CupIcon, GearIcon, HomeIcon, PeopleIcon } from "./NavIcons";
-import { Sheet } from "./Overlay";
+import { ChevronsUpDown, LogOut, UserIcon } from "./Icons";
 import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
-import { forgetBoot, navOf, type NavId, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
+import { forgetBoot, navOf, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
 import { UndoHost } from "./Undo";
-import { AppCtx, Avatar, Button, clearScreens, IconButton, Loading, setTokenSource } from "./ui";
+import { AppCtx, Avatar, Button, clearScreens, Loading, setTokenSource } from "./ui";
 
-// The signed-in app around every page (docs/brand.md, "The app's look"): the white sidebar with the logo, the screens,
-// the workspace switcher and the account menu, and the white work area. On phones the screens sit in a tab bar at the
-// bottom, and the menu holds everything. One boot() call says who you are and
+// The signed-in app around every page: the frame (AppFrame.tsx) with the workspace switcher and the account menu. One
+// boot() call says who you are and
 // which workspaces you're in; the last answer is kept per person, so a reload draws the shell at once and the fresh
 // answer swaps in when it lands. Signed out, any page goes to /signin?next=<where you were>.
 
@@ -37,11 +33,13 @@ export type Shell = {
   /** Ask boot() again (after a rename, a delete or leaving). Throws when it still fails after retrying. */
   refreshBoot: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** The public demo (DemoShell.tsx): the made-up company, read-only, with every link under /demo. */
+  demo: boolean;
 };
 
-const ShellCtx = createContext<Shell | null>(null);
+export const ShellCtx = createContext<Shell | null>(null);
 
-/** The signed-in shell, for any page inside the app. */
+/** The shell around the page: the signed-in app's, or the public demo's. */
 export function useShell(): Shell {
   const s = useContext(ShellCtx);
   if (!s) throw new Error("useShell is only for pages inside AppShell");
@@ -65,17 +63,6 @@ const analytics = async (fn: (ph: (typeof import("posthog-js"))["default"]) => u
   } catch {}
 };
 
-const NAV = [
-  { id: "overview", href: "/overview", label: "Overview", icon: <HomeIcon /> },
-  { id: "revenue", href: "/revenue", label: "Revenue", icon: <CoinIcon /> },
-  { id: "visitors", href: "/visitors", label: "Visitors", icon: <PeopleIcon /> },
-  { id: "channels", href: "/channels", label: "Channels", icon: <CupIcon /> },
-  { id: "feed", href: "/feed", label: "Feed", icon: <BellIcon /> },
-  { id: "settings", href: "/settings/workspace", label: "Settings", icon: <GearIcon /> },
-] as const;
-
-const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV.map((n) => [n.id, n.label]));
-
 export function AppShell({ config, children }: { config: ClientConfig; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -84,7 +71,6 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
   const [boot, setBoot] = useState<Boot | null>(null);
   const [bootError, setBootError] = useState("");
   const [bootRun, setBootRun] = useState(0);
-  const [menu, setMenu] = useState(false);
   // Signing out on purpose goes to /signin without a ?next=.
   const [leaving, setLeaving] = useState(false);
 
@@ -197,7 +183,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
 
   const ready = session && boot?.workspace && boot.user.id === session.user.id ? boot : null;
   const shell = useMemo<Shell | null>(
-    () => (ready?.workspace ? { sb, user: ready.user, workspace: ready.workspace, workspaces: ready.workspaces, switchWorkspace, refreshBoot, signOut } : null),
+    () => (ready?.workspace ? { sb, user: ready.user, workspace: ready.workspace, workspaces: ready.workspaces, switchWorkspace, refreshBoot, signOut, demo: false } : null),
     [sb, ready, switchWorkspace, refreshBoot, signOut],
   );
   const appInfo = useMemo(
@@ -206,117 +192,64 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
   );
 
   const picked = navOf(pathname);
-  const side = <SideNav shell={shell} picked={picked} onPick={() => setMenu(false)} />;
 
   return (
     <>
-      <div className="flex h-dvh flex-col bg-panel md:flex-row">
-        <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-line bg-shell md:flex">{side}</aside>
-        <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-shell pr-2 pl-4 md:hidden">
-          <Link href="/overview" className="flex rounded-xs" aria-label="PulseARR home">
-            <Lockup size={28} />
-          </Link>
-          <IconButton label="Menu" align="end" onClick={() => setMenu(true)} aria-expanded={menu}>
-            <Menu size={20} />
-          </IconButton>
-        </header>
-        <Sheet open={menu} onClose={() => setMenu(false)} side="left" label="Menu" over>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-shell">{side}</div>
-        </Sheet>
-        <main className="min-h-0 min-w-0 flex-1 bg-panel">
-          {shell && appInfo ? (
-            <ShellCtx.Provider value={shell}>
-              <AppCtx.Provider value={appInfo}>
-                <PageBoundary name={SCREEN_NAMES[picked ?? ""] ?? "This page"} resetKey={`${shell.workspace.id}:${pathname}`}>
-                  {children}
-                </PageBoundary>
-              </AppCtx.Provider>
-            </ShellCtx.Provider>
-          ) : bootError ? (
-            <div className="flex h-full items-center justify-center p-6">
-              <div role="alert" className="w-full max-w-md space-y-5 card p-6">
-                <div>
-                  <h1 className="font-display text-[26px] leading-8 font-black wrap-break-word">Couldn&apos;t open PulseARR</h1>
-                  <p className="mt-1 text-[15px] wrap-break-word text-muted">{bootError}</p>
-                </div>
-                <Button
-                  onClick={() => {
-                    setBootError("");
-                    setBootRun((n) => n + 1);
-                  }}
-                >
-                  Retry
-                </Button>
+      <AppFrame picked={picked} foot={(close) => (shell ? <TeamFoot shell={shell} onPick={close} /> : null)}>
+        {shell && appInfo ? (
+          <ShellCtx.Provider value={shell}>
+            <AppCtx.Provider value={appInfo}>
+              <PageBoundary name={SCREEN_NAMES[picked ?? ""] ?? "This page"} resetKey={`${shell.workspace.id}:${pathname}`}>
+                {children}
+              </PageBoundary>
+            </AppCtx.Provider>
+          </ShellCtx.Provider>
+        ) : bootError ? (
+          <div className="flex h-full items-center justify-center p-6">
+            <div role="alert" className="w-full max-w-md space-y-5 card p-6">
+              <div>
+                <h1 className="font-display text-[26px] leading-8 font-black wrap-break-word">Couldn&apos;t open PulseARR</h1>
+                <p className="mt-1 text-[15px] wrap-break-word text-muted">{bootError}</p>
               </div>
+              <Button
+                onClick={() => {
+                  setBootError("");
+                  setBootRun((n) => n + 1);
+                }}
+              >
+                Retry
+              </Button>
             </div>
-          ) : (
-            <Loading />
-          )}
-        </main>
-        <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] md:hidden">
-          {NAV.filter((n) => n.id !== "settings").map((n) => (
-            <Link
-              key={n.id}
-              href={n.href}
-              aria-label={n.label}
-              aria-current={picked === n.id ? "page" : undefined}
-              className={`flex size-12 items-center justify-center rounded-md border ${picked === n.id ? "border-sky bg-brand-soft" : "border-transparent"}`}
-            >
-              {n.icon}
-            </Link>
-          ))}
-        </nav>
-      </div>
+          </div>
+        ) : (
+          <Loading />
+        )}
+      </AppFrame>
       <DialogHost />
       <UndoHost />
     </>
   );
 }
 
-function SideNav({ shell, picked, onPick }: { shell: Shell | null; picked: NavId | null; onPick: () => void }) {
+/** The workspace, or a picker when there's more than one, and the account menu. */
+function TeamFoot({ shell, onPick }: { shell: Shell; onPick: () => void }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <div className="flex min-h-[72px] shrink-0 items-center px-6">
-        <Link href="/overview" onClick={onPick} className="flex rounded-xs" aria-label="PulseARR home">
-          <Lockup size={28} />
-        </Link>
-      </div>
-      <nav aria-label="Main" className="flex flex-col gap-1 px-3 py-2">
-        {NAV.map((n) => {
-          const on = picked === n.id;
-          return (
-            <Link
-              key={n.id}
-              href={n.href}
-              onClick={onPick}
-              aria-current={on ? "page" : undefined}
-              className={`flex min-h-12 items-center gap-3.5 rounded-md border px-3 py-1.5 text-[16px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "border-sky bg-brand-soft text-brand" : "border-transparent text-muted hover:bg-hover hover:text-ink"}`}
-            >
-              {n.icon}
-              {n.label}
-            </Link>
-          );
-        })}
-      </nav>
-      {shell ? (
-        <div className="mt-auto space-y-2 border-t border-line p-3">
-          {shell.workspaces.length > 1 ? (
-            <Select
-              ariaLabel="Workspace"
-              value={shell.workspace.id}
-              options={shell.workspaces.map((w) => ({ value: w.id, label: w.name }))}
-              onChange={(id) => {
-                onPick();
-                shell.switchWorkspace(id);
-              }}
-              className="min-h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
-            />
-          ) : (
-            <p className="px-2 pt-1 text-[14px] leading-5 wrap-anywhere text-muted">{shell.workspace.name}</p>
-          )}
-          <AccountMenu shell={shell} onPick={onPick} />
-        </div>
-      ) : null}
+    <div className="mt-auto space-y-2 border-t border-line p-3">
+      {shell.workspaces.length > 1 ? (
+        <Select
+          ariaLabel="Workspace"
+          value={shell.workspace.id}
+          options={shell.workspaces.map((w) => ({ value: w.id, label: w.name }))}
+          onChange={(id) => {
+            onPick();
+            shell.switchWorkspace(id);
+          }}
+          className="min-h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
+        />
+      ) : (
+        <p className="px-2 pt-1 text-[14px] leading-5 wrap-anywhere text-muted">{shell.workspace.name}</p>
+      )}
+      <AccountMenu shell={shell} onPick={onPick} />
     </div>
   );
 }

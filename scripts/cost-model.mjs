@@ -45,6 +45,7 @@ export const USAGE = {
   // or 13 months for the one visitor in ten who is identified (4 months on average); visitors stay 13 months, and so
   // do the days they came (measured on 194,905 rows; a visitor comes on 1.3 days a month). B2 holds 90 nightly dumps.
   visits: { pageviews: 30000, visitors: 10000, eventBytes: 364, visitorBytes: 763, eventDump: 54, visitorDump: 64, days: 13000, dayBytes: 163, dayDump: 26, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
+  demoDumpGB: 0.0074, // the public demo's rows in one nightly dump, measured December 22, 2026 (docs/demo.md)
   backupGB: { beta: 1, growth: 20 }, // B2: 90 days of nightly dumps
 };
 
@@ -126,6 +127,7 @@ export const MILESTONES = [
   { name: "M7 Revenue by source", lines: [
     ["Claude: matching help on Haiku", claude(u.matchingHelp), true],
     ["Backups of website visits on Backblaze B2", (t) => visitsGB(t).dump * u.visits.dumps * PRICES.b2PerGB.price, true],
+    ["Backups of the public demo on Backblaze B2", () => u.demoDumpGB * u.visits.dumps * PRICES.b2PerGB.price, true],
   ] },
   { name: "M8 More billing sources", lines: [] },
   { name: "M9 Forecast and Benchmarks", lines: [["Claude: forecast notes on Sonnet", claude(u.forecastNotes), false]] },

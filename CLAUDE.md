@@ -54,6 +54,7 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 
 ## Rule: no sample data
 - New workspaces start empty. Empty screens use `ToolIntro` and `Empty`.
+- The one exception is the public demo at `/demo` (`docs/demo.md`): a made-up company, always labelled "Sample data", that no real workspace ever sees. A change to a database read the screens use goes into `demo_read` and `DEMO_READS` too.
 - Marketing pages that show example numbers say "sample data".
 
 ## Rule: migrations
