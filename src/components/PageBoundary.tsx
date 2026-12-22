@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
+import { Scene } from "./Otto";
 import { Button, CopyButton } from "./ui";
 
 // A crash in one screen stays in that screen. Open pages can stay loaded in the background, so without this a hidden
@@ -64,12 +65,13 @@ export class PageBoundary extends Component<Props, State> {
     if (tries === 0) return null;
     return (
       <div className="flex h-full items-center justify-center p-6">
-        <div role="alert" className="w-full max-w-md space-y-5 card p-6">
+        <div role="alert" className="flex w-full max-w-md flex-col items-center space-y-5 text-center">
+          <Scene kind="unplugged" size={280} />
           <div>
             <h2 className="font-display text-[26px] leading-8 font-semibold wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
             <p className="mt-1 text-[15px] text-muted">The rest of PulseARR still works.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <Button onClick={() => window.location.reload()}>Reload</Button>
             <Button variant="secondary" onClick={() => this.setState({ error: null, tries: 1 })}>
               Try again

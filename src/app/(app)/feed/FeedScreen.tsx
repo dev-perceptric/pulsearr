@@ -3,7 +3,6 @@
 import { Link } from "@/components/AppLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { ConnectStripe } from "@/components/ConnectStripe";
 import { HoverTip } from "@/components/Floating";
 import { Loader } from "@/components/Loader";
 import { useSources } from "@/components/revenue";
@@ -11,7 +10,7 @@ import { isAdmin } from "@/components/shellState";
 import { dashboardState, FEED_LABEL, feedTone, mergeFeed, olderCursor, parseFeed, type FeedItem } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
 import { notify } from "@/components/Undo";
-import { Badge, Button, Dot, ErrorNote, Loading, Page, WIDE } from "@/components/ui";
+import { Badge, Button, buttonClass, Dot, Empty, ErrorNote, Loading, Page, WIDE } from "@/components/ui";
 import { fmtAgo, fmtDateTime, fmtMoneyExact, fromMinor } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
@@ -51,10 +50,14 @@ export function FeedScreen() {
         )
       ) : state === "none" ? (
         <ToolIntro
-          drawing="activity"
+          scene="feed"
           title="Every new and canceled customer, as it happens"
           lead={isAdmin(workspace.role) ? "Connect Stripe to fill the feed." : "Ask an owner or admin to connect Stripe."}
-          action={isAdmin(workspace.role) ? <ConnectStripe /> : undefined}
+          action={isAdmin(workspace.role) ? (
+            <Link href="/setup/stripe" className={buttonClass()}>
+              Connect Stripe
+            </Link>
+          ) : undefined}
         />
       ) : (
         <Feed key={workspace.id} />
@@ -148,7 +151,7 @@ function Feed() {
       <Loading />
     );
 
-  if (!items.length) return <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>No events yet</p>;
+  if (!items.length) return <Empty scene="feed" title="No events yet">New, changed and canceled customers land here.</Empty>;
 
   return (
     <div className={WIDE}>

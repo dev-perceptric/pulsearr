@@ -127,6 +127,10 @@ export function podium(rows: ChannelRow[]): ChannelRow[] {
   return paid.length < 3 ? [] : paid.slice(0, 3);
 }
 
+/** The same script for a Next.js layout, where React would trip over the plain one's braces. */
+export const nextScript = (app: string, key: string) =>
+  `import Script from "next/script"\n\n<Script id="pulsearr">\n  {\`window.pulsearr=window.pulsearr||function(){(pulsearr.q=pulsearr.q||[]).push(arguments)}\`}\n</Script>\n<Script data-site="${key}" src="${app}/js/pulse.js" />`;
+
 /** The code a website needs, for its key and where PulseARR runs. */
 export const snippets = (app: string, key: string): { label: string; code: string }[] => [
   { label: "Every page, inside the head", code: `<script>window.pulsearr=window.pulsearr||function(){(pulsearr.q=pulsearr.q||[]).push(arguments)}</script>\n<script defer data-site="${key}" src="${app}/js/pulse.js"></script>` },

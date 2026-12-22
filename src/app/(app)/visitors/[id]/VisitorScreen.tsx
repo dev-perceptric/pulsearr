@@ -11,7 +11,7 @@ import { useSources } from "@/components/revenue";
 import { rpcWrite } from "@/components/rpcWrite";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
-import { announceChange, Badge, Button, ErrorNote, Loading, Page, Stat, StatStrip, useLoad, WIDE } from "@/components/ui";
+import { announceChange, Badge, Button, Empty, ErrorNote, Loading, Page, Stat, StatStrip, useLoad, WIDE } from "@/components/ui";
 import { customerTag, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
 import { countryName, fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
@@ -64,7 +64,7 @@ export function VisitorScreen({ id }: { id: string }) {
           <Loading />
         )
       ) : !p ? (
-        <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>This visitor was deleted</p>
+        <Empty scene="bye" title="This visitor was deleted" />
       ) : (
         <div className={`${WIDE} space-y-6`}>
           <StatStrip cols={4}>
@@ -108,7 +108,7 @@ function Journey({ id, first }: { id: string; first: Step[] }) {
         Journey
       </h2>
       {!steps.length ? (
-        <p className="px-5 py-8 text-[15px] text-muted">No recent events</p>
+        <Empty compact scene="quiet" title="No recent events" />
       ) : (
         <ol className="px-5 py-5">
           {steps.map((s, i) => (

@@ -3,7 +3,6 @@
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MrrChart, Sparkline } from "@/components/Chart";
-import { ConnectStripe } from "@/components/ConnectStripe";
 import { Loader } from "@/components/Loader";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadSeries, loadSummary, useRange, useSources } from "@/components/revenue";
@@ -36,18 +35,21 @@ export function RevenueScreen() {
         )
       ) : state === "none" ? (
         <ToolIntro
-          drawing="revenue"
+          scene="chart"
           title="Connect Stripe to see your MRR"
           lead={isAdmin(workspace.role) ? "Read-only access. First numbers in about 60 seconds." : "Ask an owner or admin to connect Stripe."}
-          action={isAdmin(workspace.role) ? <ConnectStripe /> : undefined}
+          action={isAdmin(workspace.role) ? (
+            <Link href="/setup/stripe" className={buttonClass()}>
+              Connect Stripe
+            </Link>
+          ) : undefined}
         />
       ) : state === "importing" ? (
         <Importing sources={src.data.sources} />
       ) : state === "error" ? (
         <Empty
-          drawing="revenue"
+          scene="unplugged"
           title="Stripe needs a look"
-          mood="worried"
           action={
             <Link href="/settings/sources" className={buttonClass("primary")}>
               Open Sources
@@ -81,7 +83,7 @@ function Importing({ sources }: { sources: Source[] }) {
     .filter(Boolean)
     .join(", ");
   return (
-    <Empty drawing="revenue" title="Importing from Stripe">
+    <Empty scene="coins" title="Importing from Stripe">
       <p className="num flex items-start justify-center gap-2" role="status">
         <Loader size={4} className="mt-1.5 text-brand" />
         <span className="min-w-0">{text || "Reading your Stripe account"}</span>

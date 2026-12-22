@@ -27,6 +27,7 @@
   --white: #ffffff;
   --on-blue: #d5e1fa; /* labels on a blue band */
   --scrim: rgba(11, 21, 51, 0.4);
+  --art: #8ea3cb; /* the edges of what stands around Otto */
 
   /* Status (numbers and states only) */
   --up: #0b7a4b;
@@ -295,6 +296,29 @@ tr.row-sel > td {
 /* Things arriving: a fade and a 4px rise. */
 .rise { animation: rise var(--dur-panel) var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+/* Otto and what stands around him (src/components/otto): thin lines on white plates, the same width at any size. Ink is
+   Otto, gray-blue is everything else, and blue marks the one thing that matters. */
+.la { display: block; overflow: visible; touch-action: pan-y; }
+.la :is(path, circle, ellipse) { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.la .la-ink { fill: var(--white); stroke: var(--ink); stroke-width: 1.75px; }
+.la .la-open { fill: none; }
+.la .la-edge { fill: var(--white); stroke: var(--art); stroke-width: 1.4px; transition: stroke var(--dur-panel) var(--ease); }
+.la .la-crease { stroke: var(--line-strong); stroke-width: 1px; }
+.la .la-dash { stroke: var(--art); stroke-width: 1.2px; stroke-dasharray: 1 5; }
+.la .la-ring { stroke: var(--visits); stroke-width: 1.3px; }
+.la .la-rule { stroke: var(--line-strong); stroke-width: 1.6px; }
+.la .la-wide { stroke: var(--art); stroke-width: 3px; }
+.la .la-row { stroke: var(--line-strong); stroke-width: 4px; }
+.la .la-sign { stroke: var(--art); stroke-width: 1.5px; }
+.la .la-cup { stroke: var(--art); stroke-width: 1px; }
+.la .la-face { stroke: var(--ink); stroke-width: 1.9px; }
+.la .la-eye { fill: var(--ink); }
+.la .la-shine { fill: var(--white); }
+.la .la-cheek { fill: var(--sky); }
+.la :is(.la-heart, .la-dot) { fill: var(--pulse-blue); }
+.la .la-flag { fill: var(--ice); stroke: var(--pulse-blue); }
+.la :is(.la-hi, .la-on .la-edge) { stroke: var(--pulse-blue); }
 
 /* A value that changed flashes ice for 0.6s. */
 .flash { animation: flash 600ms var(--ease); }

@@ -43,7 +43,14 @@ Inter for everything: 600 for titles and the money column, 500 for buttons, name
 - No shadows except on floating layers. No gradients.
 
 ### Otto
-Otto is an octopus with eight arms and three hearts, drawn in thin ink lines with blue hearts. On the Overview only his face shows, 44px, beside one fixed sentence with counted numbers. He waves on first screens and sign-in, cheers good news and looks worried when something needs fixing. One Otto on a screen is plenty. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
+Otto is an octopus with eight arms and three hearts, drawn in ink lines with blue hearts and a white body. His arms bend from the body to whatever they reach for, and his face turns with his head. `src/components/Otto.tsx` has two parts:
+
+- `Otto` is his face, 44px on the Overview, beside one fixed sentence with counted numbers.
+- `Scene` is Otto doing something on a small tilted platform: stacking a chart, watching people walk by, pulling channels in, plugging Stripe in. Each empty screen and each setup has the scene that fits it (`SceneKind` in `src/components/otto/scenes.ts`).
+
+The things around him are thin pale lines (`--art`) filled white, with one blue edge on the part that matters. Movement is slow and springy, and starts from a pose that already reads. He looks at the pointer and hops when pressed. With reduced motion set, he holds that pose. Drawings stop moving when they're off the screen.
+
+He cheers good news and looks worried when something needs fixing. One Otto on a screen: when a scene shows, his face steps aside. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
 
 ### Icons
 Lucide at a 1.75px stroke, in the text's color. Traffic sources show their own logo (`src/components/SourceIcon.tsx`), served from `public/sources` so no other company learns who is looking. A source we have no logo for gets its first letter.
@@ -536,8 +543,16 @@ At most four series in one chart. More than four: switch to a table or let the p
 - One short line at the bottom left with an action ("Couldn't sync Stripe. Retry"). Errors retry on their own before showing a notice.
 
 ### Empty states
-- First screen of a tool: one pulse-line drawing, a short title ("Connect Stripe to see your MRR"), one line and the one button.
-- Other empty lists: one line ("No cancels in this range") and nothing else.
+- Every empty screen shows Otto in the scene that fits, a short title ("Connect Stripe to see your MRR"), one line at most and the one button that fills it. `ToolIntro` for a tool's first screen, `Empty` for the rest, `Empty compact` inside a page.
+- An empty list with nothing to do about it has a title and no button ("No visitors in this range").
+- The scene says why it's empty: `waiting` before the first visit, `quiet` when nothing happened, `search` when the filters match nobody, `unplugged` when something broke.
+
+### Setup
+- Everything that takes more than one field has its own setup under `/setup`: naming the workspace, Stripe, a website, a goal, inviting people, and the read-only key as a fallback. `/setup` lists them with what's done.
+- One question on a page, on the left, with Otto on the right (above it on a phone). "Step 1 of 4" shows how far along it is. The main button says what happens next.
+- The step is in the address, so the browser's Back button, a reload and a shared link all work.
+- Otto's scene moves with what the person does, and cheers at the end. The last page offers the next setup that isn't done.
+- Only owners and admins can open a setup. Everyone else is told whom to ask.
 
 ### Pulse (the AI) in the app
 - Pulse's words appear in `--paper` blocks with the eyebrow "PULSE."

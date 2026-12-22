@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
 import { Loader } from "@/components/Loader";
@@ -40,9 +41,13 @@ export function Goal({ goal, currency, onChange }: { goal: Overview["goal"]; cur
       ) : (
         <p className="num wrap-anywhere text-muted">{money(goal.new_mrr)} new MRR in the last 30 days</p>
       )}
-      {admin ? (
+      {admin && !p ? (
+        <Link href="/setup/goal" className="rounded-xs font-medium text-brand hover:underline">
+          Set a goal
+        </Link>
+      ) : admin ? (
         <button type="button" className="rounded-xs font-medium text-brand hover:underline" onClick={() => setOpen(true)}>
-          {p ? "Edit" : "Set a goal"}
+          Edit
         </button>
       ) : null}
       {open ? <GoalDialog target={goal.target} currency={currency} onClose={() => setOpen(false)} onChange={onChange} /> : null}

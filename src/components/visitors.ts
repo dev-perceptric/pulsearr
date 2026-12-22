@@ -1,6 +1,7 @@
 "use client";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { useEffect } from "react";
 import type { Interval } from "@/lib/ranges";
 import { retryResult } from "@/lib/retry";
 import { parseBreakdown, type Dim, type Filters } from "./breakdownState";
@@ -18,8 +19,12 @@ async function rpc(sb: Sb, fn: string, args: Record<string, unknown>): Promise<u
   return r.data;
 }
 
-export const useSites = (sb: Sb, ws: string) =>
-  useLoad(
+const WAITING_MS = 5_000;
+
+/** The workspace's websites. While none has had a visit, or the one named by `watch` hasn't, they're read again every 5
+ *  seconds with the tab showing, so a first visit opens the screen by itself. */
+export function useSites(sb: Sb, ws: string, watch: string | null = null) {
+  const load = useLoad(
     async () => {
       const r = await retryResult(() => sb.from("sites").select(SITE_COLUMNS).eq("workspace_id", ws).order("created_at", { ascending: true }));
       if (r.error) throw new Error(r.error.message);
@@ -28,6 +33,15 @@ export const useSites = (sb: Sb, ws: string) =>
     ws,
     `sites:${ws}`,
   );
+  const waiting = watch ? load.data?.some((s) => s.id === watch && !s.last_event_at) : load.data?.length && !load.data.some((s) => s.last_event_at);
+  const { reload } = load;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => !document.hidden && reload(), WAITING_MS);
+    return () => clearInterval(t);
+  }, [waiting, reload]);
+  return load;
+}
 
 export const VISITORS_PAGE = 50;
 export const loadVisitors = async (sb: Sb, ws: string, show: Show, search: string, after?: VisitorRow, pick: { source?: string | null; site?: string | null } = {}) =>

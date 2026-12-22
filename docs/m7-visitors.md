@@ -111,7 +111,22 @@ Under the Overview's charts: Sources (source, channel, campaign), First pages, C
 
 Borrowed from Umami and FounderData, both MIT: see `THIRD_PARTY_NOTICES.md`.
 
-## 10. Not in this part
+## 10. Setup (`/setup`)
+Pages under `src/app/(app)/setup`, one frame (`src/components/Setup.tsx`), and what they decide in `src/components/setupState.ts`.
+
+| Page | Steps |
+| --- | --- |
+| `/setup` | The list: name, Stripe, website, goal, team, each with where it stands |
+| `/setup/workspace` | The name |
+| `/setup/stripe` | What is read, then Stripe's own approval page, then the import as it counts. Stripe sends the person back here, with `?error=` when it didn't work |
+| `/setup/website` | Address, script (with where to paste it for each website builder), first visit, names and customers |
+| `/setup/goal` | Three suggestions from the last 30 days, or any amount |
+| `/setup/team` | Emails and a role, then a look before the invites go out |
+| `/setup/key` | The fallback: a read-only key, with the permissions it needs by Stripe's names. The check tries each one, so a key that is short of one is told which |
+
+While a website waits for its first visit, `useSites` reads the list every 5 seconds with the tab showing, and stops when the visit lands. Nothing new is stored: the steps come from the sources, websites, goal, members and invites already there. Added running cost: $0 a month.
+
+## 11. Not in this part
 - Identify from the team's server, with a secret key.
 - Last-touch credit. The latest source is stored, so it can be added without new data.
 - Websites on two different domains as one visitor.

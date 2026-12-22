@@ -104,7 +104,7 @@ export function fmtNum(n: Num, digits?: number) {
 
 // ---------- Money ----------
 
-const minorDigits = (currency: string) => new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+export const minorDigits = (currency: string) => new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 const cur = (abs: number, currency: string, digits: number) => abs.toLocaleString("en-US", { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
 const withCode = (s: string, currency: string, code?: boolean) => (code ? `${s} ${currency.toUpperCase()}` : s);
 

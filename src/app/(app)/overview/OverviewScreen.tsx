@@ -6,19 +6,18 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { TrafficChart } from "@/components/Chart";
-import { ConnectStripe } from "@/components/ConnectStripe";
 import { MomentCard } from "@/components/MomentCard";
 import { HoverTip } from "@/components/Floating";
 import { Otto, type Mood } from "@/components/Otto";
 import { filterKey, filtersFromQuery, filterText, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
-import { bestPeriod, celebrate, insight, kpis, plainLine, type Kpi, type Moment, type Overview } from "@/components/overviewState";
+import { bestPeriod, celebrate, insight, kpis, plainLine, quietScene, type Kpi, type Moment, type Overview } from "@/components/overviewState";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { useSitePick } from "@/components/SitePicker";
 import { dashboardState, importProgress, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
-import { Button, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
+import { Button, buttonClass, Empty, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
 import type { Site } from "@/components/visitorState";
 import { loadBreakdown, loadMoment, loadOverview, useSites } from "@/components/visitors";
 import { fmtMoney, fromMinor } from "@/lib/format";
@@ -73,10 +72,16 @@ export function OverviewScreen() {
     >
       {empty ? (
         <ToolIntro
-          drawing="revenue"
+          scene="chart"
           title="See which visitors become customers"
-          lead={isAdmin(workspace.role) ? "Connect Stripe, then add your website." : "Ask an owner or admin to connect Stripe."}
-          action={isAdmin(workspace.role) ? <ConnectStripe /> : undefined}
+          lead={isAdmin(workspace.role) ? "Connect Stripe and add your website. It takes a few minutes." : "Ask an owner or admin to connect Stripe."}
+          action={
+            isAdmin(workspace.role) ? (
+              <Link href="/setup" className={buttonClass()}>
+                Start setup
+              </Link>
+            ) : undefined
+          }
         />
       ) : ready ? (
         <Numbers key={workspace.id} range={range} site={site} filters={filters} pick={pick} {...ready} />
@@ -123,6 +128,10 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
   if (!data.o) return <Retry message="Couldn't load the overview." onRetry={reload} />;
 
   const { o } = data;
+  const mine = site ? sites.filter((s) => s.id === site) : sites;
+  const gap = quietScene(mine, o.now, filtered);
+  // Two empty charts say nothing, so Otto takes their place too.
+  const flat = Boolean(gap) && o.series.every((p) => !p.visitors && !p.new_mrr);
   const stripe = dashboardState(sources) !== "none";
   const q = rangeQuery(range);
   const query = (extra: Record<string, string>) => {
@@ -134,7 +143,7 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
   };
   return (
     <div className={`${WIDE} space-y-6`}>
-      <Says sources={sources} sites={site ? sites.filter((s) => s.id === site) : sites} stripe={stripe} o={o} rows={filtered ? [] : data.sources} href={(source) => `/visitors${query({ source })}`} />
+      <Says face={!gap} sources={sources} stripe={stripe} o={o} rows={filtered ? [] : data.sources} href={(source) => `/visitors${query({ source })}`} />
       <ul className="band on-dark grid grid-cols-2 gap-x-6 gap-y-4 px-5 py-5 md:px-8 md:py-6 lg:grid-cols-4" aria-label="Key numbers">
         {kpis(o, currency, stripe).map((k) => (
           <Number key={k.id} k={k} range={range} />
@@ -142,10 +151,41 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
       </ul>
       {/* The goal counts everyone, on every website. */}
       {stripe && !site && !filtered ? <Goal goal={o.goal} currency={currency} onChange={reload} /> : null}
-      <Traffic o={o} range={range} currency={currency} every={every} />
-      <Breakdowns range={range} site={site} filters={filters} pick={pick} currency={currency} stripe={stripe} />
+      {flat ? null : <Traffic o={o} range={range} currency={currency} every={every} />}
+      {gap ? (
+        <div className="border-t border-line">
+          <Nothing gap={gap} sites={mine} />
+        </div>
+      ) : (
+        <Breakdowns range={range} site={site} filters={filters} pick={pick} currency={currency} stripe={stripe} />
+      )}
     </div>
   );
+}
+
+/** What stands where the breakdowns would, when there's nobody to break down: Otto, why, and what to do about it. */
+function Nothing({ gap, sites }: { gap: "site" | "waiting" | "quiet" | "search"; sites: Site[] }) {
+  const { workspace } = useShell();
+  const admin = isAdmin(workspace.role);
+  const go = (href: string, label: string) =>
+    admin ? (
+      <Link href={href} className={buttonClass()}>
+        {label}
+      </Link>
+    ) : undefined;
+  if (gap === "site")
+    return (
+      <Empty compact scene="people" title="See which visitors pay" action={go("/setup/website", "Add website")}>
+        {admin ? "Add your website to see who comes, and from where." : "Ask an owner or admin to add your website."}
+      </Empty>
+    );
+  if (gap === "waiting")
+    return (
+      <Empty compact scene="waiting" title="Waiting for the first visit" action={go(`/setup/website?step=visit&site=${sites[0]!.id}`, "Finish setup")}>
+        This page fills in when someone opens {sites.map((s) => s.domain).join(", ")}.
+      </Empty>
+    );
+  return <Empty compact scene={gap} title={gap === "search" ? "Nobody matches" : "No visitors in this range"} />;
 }
 
 /** The newest customer this browser hasn't celebrated yet, once. What it has seen is kept per workspace. The demo opens
@@ -181,8 +221,9 @@ function useCelebration(newest: Overview["newest"] | undefined): [Moment | null,
   return [moment, () => setMoment(null)];
 }
 
-/** Otto and his line: first whatever stands in the way of the numbers, then the one thing worth noticing. */
-function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; sites: Site[]; stripe: boolean; o: Overview; rows: BreakdownRow[]; href: (source: string) => string }) {
+/** Otto and his line: first whatever stands in the way of the numbers, then the one thing worth noticing. His face steps
+ *  aside when he stands further down the page. */
+function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources: Source[]; stripe: boolean; o: Overview; rows: BreakdownRow[]; href: (source: string) => string }) {
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
   const link = (to: string, label: string) => (
@@ -190,7 +231,7 @@ function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; si
       {label}
     </Link>
   );
-  let mood: Mood = "wave";
+  let mood: Mood = "calm";
   let text = "";
   let action: React.ReactNode = null;
 
@@ -203,16 +244,10 @@ function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; si
     action = link("/settings/sources", "Open Sources");
   } else if (!stripe) {
     text = admin ? "Connect Stripe to see which visitors pay." : "Ask an owner or admin to connect Stripe.";
-    action = admin ? <ConnectStripe /> : null;
+    action = admin ? link("/setup/stripe", "Connect Stripe") : null;
   } else if (busy.length) {
     const progress = busy.map((s) => importProgress(s.backfill).text).filter(Boolean).join(", ");
     text = progress ? `Importing from Stripe: ${progress}` : "Importing from Stripe";
-  } else if (!sites.length) {
-    text = admin ? "Add your website to see which visitors pay." : "Ask an owner or admin to add your website.";
-    action = admin ? link("/settings/website", "Add website") : null;
-  } else if (!sites.some((s) => s.last_event_at)) {
-    text = `Waiting for the first visit on ${sites.map((s) => s.domain).join(", ")}.`;
-    action = admin ? link("/settings/website", "Get the code") : null;
   } else if (top) {
     text = top.text;
     action = link(href(top.source), `See ${top.source} visitors`);
@@ -220,7 +255,7 @@ function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; si
 
   return (
     <section className="flex items-start gap-4 md:items-center" aria-label="What Otto noticed">
-      <Otto face mood={mood} size={44} />
+      {face ? <Otto mood={mood} size={44} /> : null}
       <p className="num flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 text-[16px] leading-6 text-ink md:text-[17px]">
         <span className="wrap-anywhere">{text}</span>
         {action}

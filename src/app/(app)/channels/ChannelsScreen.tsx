@@ -7,7 +7,7 @@ import { RangePicker } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
-import { Button, ErrorNote, Loading, Page, Segmented, Td, Th, useLoad, WIDE } from "@/components/ui";
+import { Button, Empty, ErrorNote, Loading, Page, Segmented, Td, Th, useLoad, WIDE } from "@/components/ui";
 import { SourceIcon } from "@/components/SourceIcon";
 import { BYS, channelTotal, podium, type By, type ChannelRow } from "@/components/visitorState";
 import { loadChannels, useSites } from "@/components/visitors";
@@ -20,7 +20,7 @@ import { fmtMoneyExact, fmtNum, fmtPercent, fromMinor } from "@/lib/format";
 export function ChannelsScreen() {
   const { sb, workspace } = useShell();
   const sites = useSites(sb, workspace.id);
-  const intro = useSiteIntro(sites, "revenue", "See which channels bring revenue");
+  const intro = useSiteIntro(sites, "channels", "See which channels bring revenue");
   const [site, picker] = useSitePick(sites);
   const currency = (useSources(sb, workspace.id).data?.currency ?? "usd").toUpperCase();
   const [range, setRange, now] = useRange();
@@ -69,7 +69,7 @@ export function ChannelsScreen() {
             <Loading />
           )
         ) : !rows.length ? (
-          <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>No visitors or customers in this range</p>
+          <Empty scene="quiet" title="No visitors or customers in this range" />
         ) : (
           <div className={`${WIDE} space-y-6`}>
           <Podium top={podium(rows)} by={by} money={money} />

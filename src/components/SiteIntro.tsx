@@ -2,7 +2,7 @@
 
 import { useRouter } from "./AppLink";
 import { useShell } from "./AppShell";
-import type { DrawingKind } from "./Drawing";
+import type { SceneKind } from "./Otto";
 import { isAdmin } from "./shellState";
 import { ToolIntro } from "./ToolIntro";
 import { Button, ErrorNote, Loading } from "./ui";
@@ -10,7 +10,7 @@ import type { useSites } from "./visitors";
 
 /** What a visitor screen shows before it can show visitors: loading, an error, no website yet, or no visit yet. Null
  *  once a website has sent something. */
-export function useSiteIntro(sites: ReturnType<typeof useSites>, drawing: DrawingKind, title: string): React.ReactNode | null {
+export function useSiteIntro(sites: ReturnType<typeof useSites>, scene: SceneKind, title: string): React.ReactNode | null {
   const { workspace } = useShell();
   const router = useRouter();
   const admin = isAdmin(workspace.role);
@@ -26,13 +26,13 @@ export function useSiteIntro(sites: ReturnType<typeof useSites>, drawing: Drawin
       <Loading />
     );
   if (sites.data.some((s) => s.last_event_at)) return null;
-  const added = sites.data.length > 0;
+  const added = sites.data[0];
   return (
     <ToolIntro
-      drawing={drawing}
+      scene={added ? "waiting" : scene}
       title={added ? "Waiting for the first visit" : title}
-      lead={admin ? (added ? undefined : "Add your website to start.") : added ? undefined : "Ask an owner or admin to add your website."}
-      action={admin ? <Button onClick={() => router.push("/settings/website")}>{added ? "Get the code" : "Add website"}</Button> : undefined}
+      lead={added ? `This page fills in when someone opens ${added.domain}.` : admin ? "Add your website to start." : "Ask an owner or admin to add your website."}
+      action={admin ? <Button onClick={() => router.push(added ? `/setup/website?step=visit&site=${added.id}` : "/setup/website")}>{added ? "Finish setup" : "Add website"}</Button> : undefined}
     />
   );
 }

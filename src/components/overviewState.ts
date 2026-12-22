@@ -96,6 +96,14 @@ export function plainLine(now: Side, stripe = true): string {
   return stripe ? `${many(now.visitors, "visitor")} came by. ${paid}` : `${many(now.visitors, "visitor")} came by.`;
 }
 
+/** Why there's nobody to break down, if there's nobody: no website, no first visit yet, nobody like the picks, or a range
+ *  without visitors. Null when there are some, or when only their money is left to show. */
+export function quietScene(sites: { last_event_at: string | null }[], now: { visitors: number | null; new_mrr: number | null }, filtered: boolean): "site" | "waiting" | "quiet" | "search" | null {
+  if (!sites.length) return "site";
+  if (!sites.some((s) => s.last_event_at)) return "waiting";
+  return now.visitors === 0 || (now.visitors == null && !now.new_mrr) ? (filtered ? "search" : "quiet") : null;
+}
+
 const named = <R extends Row>(rows: R[]) => rows.filter((r) => r.known && r.label !== "None" && r.new_mrr > 0).sort((a, b) => b.new_mrr - a.new_mrr || (a.label < b.label ? -1 : 1));
 
 /** The period with the most new MRR, the first one on a tie; -1 when there was none. */

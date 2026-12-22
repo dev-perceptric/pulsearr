@@ -10,7 +10,7 @@ import { GoogleButton } from "./GoogleButton";
 import { GoogleIcon } from "./Icons";
 import { Loader } from "./Loader";
 import { Lockup } from "./Logo";
-import { Otto } from "./Otto";
+import { Scene } from "./Otto";
 import { Button, ErrorNote, Field, Input } from "./ui";
 
 // The sign-in screen (docs/m0-plan.md section 3.1): a 6-digit code by email (no passwords), plus Google. One screen
@@ -38,8 +38,8 @@ export function AuthFrame({ children }: { children?: React.ReactNode }) {
         </div>
         {children ? (
           <>
-            <div className="mb-3 flex justify-center">
-              <Otto size={104} />
+            <div className="-mt-4 mb-1 flex justify-center">
+              <Scene kind="hello" size={220} />
             </div>
             {children}
           </>

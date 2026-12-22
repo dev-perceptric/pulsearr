@@ -9,7 +9,7 @@ import { X } from "@/components/Icons";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadMovements, loadSeries, setQuery, useRange, useSources } from "@/components/revenue";
 import { lastSynced } from "@/components/sourceState";
-import { Badge, Button, ErrorNote, IconButton, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
+import { Badge, Button, Empty, ErrorNote, IconButton, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
 import { localDay, periodLabel } from "@/lib/chart";
 import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 import { alignCompare, changeTone, fmtDelta, fmtPlotted, metricOf, MOVEMENT_LABEL, movementTone, plotValue, type MetricId, type MovementRow } from "@/lib/metrics";
@@ -209,7 +209,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           </div>
         )
       ) : !list.length ? (
-        <p className="px-6 py-8 text-[15px] text-muted">{filter ? "No customers moved in this period" : "No customers moved in this range"}</p>
+        <Empty compact scene="quiet" title={filter ? "No customers moved in this period" : "No customers moved in this range"} />
       ) : (
         <>
           <ul className="md:hidden" aria-label="Customers">

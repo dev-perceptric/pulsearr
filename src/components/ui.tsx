@@ -5,9 +5,8 @@ import { plainError } from "@/lib/plainError";
 import { fmtAgo, fmtDateTime, fmtParts } from "@/lib/format";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type SetStateAction } from "react";
 import { Check, Copy, SearchIcon } from "./Icons";
-import { Drawing, type DrawingKind } from "./Drawing";
+import { Scene, type SceneKind } from "./Otto";
 import { Tip, useTip } from "./Floating";
-import type { Mood } from "./Otto";
 import { asked, remember, screenGen, seenData } from "./screenCache";
 
 export { clearScreens, prefetch } from "./screenCache";
@@ -313,14 +312,14 @@ export function Fig({ children, className = "" }: { children: React.ReactNode; c
   return <p className={`fig ${className}`}>{children}</p>;
 }
 
-/** Nothing to show yet: one drawing in the middle, a short bold title, one line and the button that makes the first
- *  one. `compact` is for a section inside a page instead of the whole page. */
-export function Empty({ title, children, drawing = "pulse", icon, mood, action, compact = false }: { title: string; children?: React.ReactNode; drawing?: DrawingKind; mood?: Mood; icon?: string | null; action?: React.ReactNode; compact?: boolean }) {
+/** Nothing to show yet: Otto doing something in the middle, a short bold title, one line and the button that makes the
+ *  first one. `compact` is for a section inside a page instead of the whole page. */
+export function Empty({ title, children, scene, action, compact = false }: { title: string; children?: React.ReactNode; scene: SceneKind; action?: React.ReactNode; compact?: boolean }) {
   return (
-    <section className={`rise flex flex-col items-center justify-center px-6 text-center ${compact ? "py-12" : "min-h-[calc(100dvh-180px)] py-12"}`}>
-      <Drawing kind={drawing} icon={icon} mood={mood} size={compact ? 130 : 180} />
-      <h2 className={`mt-6 max-w-full font-display font-semibold wrap-break-word ${compact ? "text-[20px] leading-[26px]" : "text-[24px] leading-[30px]"}`}>{title}</h2>
-      {children ? <div className="mt-2 max-w-sm text-[15px] wrap-break-word text-muted">{children}</div> : null}
+    <section className={`rise flex flex-col items-center justify-center px-6 text-center ${compact ? "py-8" : "min-h-[calc(100dvh-180px)] py-8"}`}>
+      <Scene kind={scene} size={compact ? 210 : 320} />
+      <h2 className={`mt-4 max-w-full font-display font-semibold wrap-break-word ${compact ? "text-[20px] leading-[26px]" : "text-[24px] leading-[30px]"}`}>{title}</h2>
+      {children ? <div className="mt-2 max-w-sm text-[15px] text-balance wrap-break-word text-muted">{children}</div> : null}
       {action ? <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{action}</div> : null}
     </section>
   );
@@ -739,7 +738,7 @@ export function Checkbox({ checked, indeterminate = false, onChange, label, disa
 }
 
 /** Copies text, then shows a check for a moment. */
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+export function CopyButton({ text, label = "Copy", onCopy }: { text: string; label?: string; onCopy?: () => void }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -747,7 +746,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
     return () => clearTimeout(t);
   }, [done]);
   return (
-    <IconButton label={done ? "Copied" : label} onClick={() => void navigator.clipboard.writeText(text).then(() => setDone(true))}>
+    <IconButton label={done ? "Copied" : label} onClick={() => void navigator.clipboard.writeText(text).then(() => (setDone(true), onCopy?.()))}>
       {done ? <Check size={16} /> : <Copy size={16} />}
     </IconButton>
   );

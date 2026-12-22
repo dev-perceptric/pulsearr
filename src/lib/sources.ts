@@ -61,5 +61,5 @@ export function stateCookie(value: string, maxAgeS: number): string {
   return `${STATE_COOKIE}=${value}; Path=/api/stripe; Max-Age=${maxAgeS}; HttpOnly; SameSite=Lax${secure}`;
 }
 
-/** The ?error= codes /api/stripe/callback sends to /settings/sources. */
+/** The ?error= codes /api/stripe/callback sends to /setup/stripe. */
 export type CallbackError = "denied" | "state" | "code" | "setup" | "exchange" | "account" | "save";

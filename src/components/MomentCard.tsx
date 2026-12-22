@@ -2,7 +2,7 @@
 
 import { useRouter } from "./AppLink";
 import { fmtMoneySigned, fromMinor } from "@/lib/format";
-import { Otto } from "./Otto";
+import { Scene } from "./Otto";
 import { momentLine, type Moment } from "./overviewState";
 import { Button, buttonClass } from "./ui";
 
@@ -14,9 +14,9 @@ export function MomentCard({ m, back }: { m: Moment; back: { label: string; onCl
   const won = m.kind === "signup";
   const code = m.currency.toUpperCase();
   return (
-    <section className="card rise mx-auto flex max-w-3xl flex-col items-center px-6 py-10 text-center md:py-14" aria-labelledby="moment">
-      <Otto mood={won ? "cheer" : "worried"} size={150} />
-      <h2 id="moment" className="mt-5 text-[28px] leading-9 font-semibold">
+    <section className="card rise mx-auto flex max-w-3xl flex-col items-center px-6 pt-4 pb-10 text-center md:pt-6 md:pb-14" aria-labelledby="moment">
+      <Scene kind={won ? "won" : "bye"} size={280} />
+      <h2 id="moment" className="mt-3 text-[28px] leading-9 font-semibold">
         {won ? "New customer!" : "A customer canceled"}
       </h2>
       <p className="mt-2 max-w-lg text-[17px] leading-7 wrap-anywhere">{momentLine(m)}</p>

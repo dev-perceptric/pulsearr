@@ -1,5 +1,6 @@
 // The backup connect path: a read-only restricted key (rk_live_ / rk_test_) pasted under Settings → Sources
-// (docs/m1-plan.md section 1). checkRestrictedKey reads the account with it, then proves it can't write.
+// (docs/m1-plan.md section 1). checkRestrictedKey reads the account with it, proves it can't write, and tries every read
+// the import needs (reads.ts), so a key that is short of one is caught here and named.
 //
 // The write probe: POST to endpoints that create things, each with a body missing a required field, so nothing can
 // ever be created. On these five Stripe checks a restricted key's permissions before it reads the body (tested
@@ -13,6 +14,7 @@
 
 import type { RetryOptions } from "../retry.ts";
 import { StripeError, stripeClient, type StripeObject } from "./client.ts";
+import { askedFor, KEY_READS } from "./reads.ts";
 
 export const RESTRICTED_KEY = /^rk_(live|test)_[A-Za-z0-9]{10,250}$/;
 
@@ -25,7 +27,7 @@ export const WRITE_PROBES: { path: string; params: Record<string, string> }[] = 
   { path: "/v1/invoices", params: {} },
 ];
 
-export type KeyProblem = "format" | "invalid" | "account" | "can_write" | "unchecked";
+export type KeyProblem = "format" | "invalid" | "account" | "missing" | "can_write" | "unchecked";
 
 export class KeyCheckError extends Error {
   problem: KeyProblem;
@@ -52,14 +54,30 @@ export async function checkRestrictedKey(key: string, o: { fetch?: typeof fetch;
     account = await stripe.get("/v1/account");
   } catch (e) {
     if (e instanceof StripeError && e.status === 401) throw new KeyCheckError("invalid", "Stripe didn't accept this key.");
-    if (e instanceof StripeError && e.status === 403) throw new KeyCheckError("account", "This key can't read the account. Give it read access.");
+    if (e instanceof StripeError && e.status === 403) {
+      const ask = askedFor(e.message);
+      throw new KeyCheckError("account", ask ? `This key also needs ${ask}.` : "This key can't read the account. Give it read access.");
+    }
     throw new KeyCheckError("unchecked", "We couldn't check this key. Try again.");
   }
   const accountId = typeof account.id === "string" ? account.id : "";
   if (!/^acct_[A-Za-z0-9]+$/.test(accountId)) throw new KeyCheckError("unchecked", "We couldn't check this key. Try again.");
 
-  const results = await Promise.all(
-    WRITE_PROBES.map(async (p) => {
+  const missing: string[] = [];
+  const reads = KEY_READS.map(async (r) => {
+    try {
+      await stripe.get(r.path, { limit: 1 });
+      return "read" as const;
+    } catch (e) {
+      if (!(e instanceof StripeError) || (e.status !== 403 && e.status !== 401)) return "unknown" as const;
+      if (e.status === 401) return "invalid" as const;
+      missing.push(r.permission);
+      return "read" as const;
+    }
+  });
+  const results = await Promise.all([
+    ...reads,
+    ...WRITE_PROBES.map(async (p) => {
       try {
         await stripe.post(p.path, p.params);
         return "write" as const;
@@ -71,10 +89,11 @@ export async function checkRestrictedKey(key: string, o: { fetch?: typeof fetch;
         return "unknown" as const;
       }
     }),
-  );
-  if (results.includes("write")) throw new KeyCheckError("can_write", "This key can make changes. Use a read-only restricted key.");
+  ]);
+  if (results.includes("write")) throw new KeyCheckError("can_write", "This key can make changes. Use a read-only key.");
   if (results.includes("invalid")) throw new KeyCheckError("invalid", "Stripe didn't accept this key.");
   if (results.includes("unknown")) throw new KeyCheckError("unchecked", "We couldn't check this key. Try again.");
+  if (missing.length) throw new KeyCheckError("missing", `This key also needs ${KEY_READS.filter((r) => missing.includes(r.permission)).map((r) => r.permission).join(", ")}.`);
 
   const currency = typeof account.default_currency === "string" && /^[a-z]{3}$/i.test(account.default_currency) ? account.default_currency.toLowerCase() : null;
   return { accountId, accountName: accountName(account), livemode: key.startsWith("rk_live_"), currency };
