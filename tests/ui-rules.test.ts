@@ -175,3 +175,9 @@ test("no hex colors outside globals.css and company logos", () => {
 test("no uppercase labels", () => {
   assert.deepEqual(scan(app, (l) => /(?<![\w-])uppercase(?![\w-])/.test(l)), [], "write labels in sentence case");
 });
+
+test("screens link through AppLink, so the demo's links stay in the demo", () => {
+  const screens = app.filter((f) => /src\/app\/\(app\)\/(?!settings\/|layout)|src\/components\/(MomentCard|SiteIntro)\.tsx$/.test(f));
+  assert.ok(screens.length > 12);
+  assert.deepEqual(scan(screens, (l) => /from "next\/link"|\buseRouter\b.*from "next\/navigation"|<a\b.*href=["{`]+\//.test(l)), []);
+});

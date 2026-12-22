@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MrrChart, Sparkline } from "@/components/Chart";
 import { ConnectStripe } from "@/components/ConnectStripe";

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MetricChart } from "@/components/Chart";
 import { X } from "@/components/Icons";

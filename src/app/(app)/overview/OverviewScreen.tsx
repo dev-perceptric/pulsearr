@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/components/AppLink";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
@@ -154,14 +154,15 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
   );
 }
 
-/** The newest customer this browser hasn't celebrated yet, once. What it has seen is kept per workspace. */
+/** The newest customer this browser hasn't celebrated yet, once. What it has seen is kept per workspace. The demo opens
+ *  on the Overview instead, and its customers are celebrated from the feed. */
 function useCelebration(newest: Overview["newest"] | undefined): [Moment | null, () => void] {
-  const { sb, workspace } = useShell();
+  const { sb, workspace, demo } = useShell();
   const [moment, setMoment] = useState<Moment | null>(null);
   const ws = workspace.id;
   const [id, at] = [newest?.id, newest?.at];
   useEffect(() => {
-    if (newest === undefined) return;
+    if (newest === undefined || demo) return;
     let live = true;
     const key = `pulsearr:celebrated:${ws}`;
     try {
@@ -182,7 +183,7 @@ function useCelebration(newest: Overview["newest"] | undefined): [Moment | null,
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `newest` is a new object on every load; its id and time are what count
-  }, [sb, ws, id, at, newest === undefined]);
+  }, [sb, ws, demo, id, at, newest === undefined]);
   return [moment, () => setMoment(null)];
 }
 

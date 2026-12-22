@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "./AppLink";
 import { fmtMoneySigned, fromMinor } from "@/lib/format";
 import { CoinIcon } from "./NavIcons";
 import { Otto } from "./Otto";
