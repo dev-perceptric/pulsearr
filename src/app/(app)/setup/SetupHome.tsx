@@ -61,8 +61,8 @@ function Row({ i }: { i: SetupItem }) {
         <SetupIcon id={i.id} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-[15px] leading-5 font-medium ${i.state === "locked" ? "text-muted" : "text-ink"}`}>{i.label}</span>
-        <span className="num block text-[14px] leading-5 wrap-anywhere text-muted">{i.text}</span>
+        <span className={`block text-body font-medium ${i.state === "locked" ? "text-muted" : "text-ink"}`}>{i.label}</span>
+        <span className="num block text-body wrap-anywhere text-muted">{i.text}</span>
       </span>
       <span className="flex size-6 shrink-0 items-center justify-center text-muted">
         {i.state === "done" ? (
@@ -82,7 +82,7 @@ function Row({ i }: { i: SetupItem }) {
       </span>
     </>
   );
-  const row = "flex min-h-16 items-center gap-3 px-4 py-2.5";
+  const row = "flex min-h-16 items-center gap-3 px-4 py-2";
   return (
     <li className="border-b border-line last:border-b-0">
       {i.state === "locked" ? (

@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MINUS, fmtAgo, fmtChange, fmtChartDate, fmtDate, fmtMoney, fmtMoneyChange, fmtMoneyExact, fmtNum, fmtPercent, fromMinor } from "../src/lib/format.ts";
+import { fmtAgo, fmtChange, fmtChartDate, fmtDate, fmtMoney, fmtMoneyChange, fmtMoneyExact, fmtMoneySigned, fmtMoneyTick, fmtNum, fmtPercent, fromMinor, MINUS } from "../src/lib/format.ts";
 
 const m = (s: string) => s.replace(/-/g, MINUS); // write expected negatives with "-" for readability
 
@@ -15,35 +15,37 @@ test("the minus sign is the real one (U+2212), never a hyphen", () => {
   }
 });
 
-test("money under $10K is full with no cents", () => {
+test("money that was added up is whole, at any size", () => {
   assert.equal(fmtMoney(8420), "$8,420");
   assert.equal(fmtMoney(8420.49), "$8,420");
   assert.equal(fmtMoney(8420.5), "$8,421");
   assert.equal(fmtMoney(1), "$1");
-  assert.equal(fmtMoney(9999), "$9,999");
   assert.equal(fmtMoney(-640), m("-$640"));
+  assert.equal(fmtMoney(9_999.5), "$10,000");
+  assert.equal(fmtMoney(48_213), "$48,213");
+  assert.equal(fmtMoney(-48_213), m("-$48,213"));
+  assert.equal(fmtMoney(999_999.5), "$1,000,000");
+  assert.equal(fmtMoney(1_240_000), "$1,240,000");
 });
 
-test("money from $10K is one decimal and K; 9,999 vs 10,000 is the boundary", () => {
-  assert.equal(fmtMoney(10_000), "$10.0K");
-  assert.equal(fmtMoney(9_999.4), "$9,999");
-  // Rounds to 10,000 whole, so it reads in K rather than as "$10,000".
-  assert.equal(fmtMoney(9_999.5), "$10.0K");
-  assert.equal(fmtMoney(48_213), "$48.2K");
-  assert.equal(fmtMoney(48_250), "$48.3K");
-  assert.equal(fmtMoney(-48_213), m("-$48.2K"));
-  assert.equal(fmtMoney(999_949), "$999.9K");
+test("a gridline's money is whole too, and short from a million", () => {
+  assert.equal(fmtMoneyTick(0), "$0");
+  assert.equal(fmtMoneyTick(48_000), "$48,000");
+  assert.equal(fmtMoneyTick(999_999), "$999,999");
+  assert.equal(fmtMoneyTick(1_000_000), "$1M");
+  assert.equal(fmtMoneyTick(1_250_000), "$1.25M");
+  assert.equal(fmtMoneyTick(-2_500_000), m("-$2.50M"));
+  assert.equal(fmtMoneyTick(null), "—");
 });
 
-test("money from $1M is two decimals and M; 999,999 vs 1,000,000 is the boundary", () => {
-  // 999,999 would read "$1000.0K": it moves up to M instead.
-  assert.equal(fmtMoney(999_950), "$1.00M");
-  assert.equal(fmtMoney(999_999), "$1.00M");
-  assert.equal(fmtMoney(1_000_000), "$1.00M");
-  assert.equal(fmtMoney(1_240_000), "$1.24M");
-  assert.equal(fmtMoney(1_245_000), "$1.25M");
-  assert.equal(fmtMoney(-1_240_000), m("-$1.24M"));
-  assert.equal(fmtMoney(1_500_000_000), "$1,500.00M");
+test("one customer's change is signed and to the cent", () => {
+  assert.equal(fmtMoneySigned(99), "+$99.00");
+  assert.equal(fmtMoneySigned(-49.5), m("-$49.50"));
+  assert.equal(fmtMoneySigned(0), "$0.00");
+  assert.equal(fmtMoneySigned(0.004), "$0.00");
+  assert.equal(fmtMoneySigned(-0.004), "$0.00");
+  assert.equal(fmtMoneySigned(1_200, "JPY"), "+¥1,200");
+  assert.equal(fmtMoneySigned(null), "—");
 });
 
 test("money zero, empty and tiny amounts: never -$0, and a loss under a dollar still shows", () => {
@@ -60,7 +62,7 @@ test("money zero, empty and tiny amounts: never -$0, and a loss under a dollar s
   assert.equal(fmtMoney(Number.POSITIVE_INFINITY), "—");
 });
 
-test("money in tables and exports is full with cents", () => {
+test("one payment is to the cent", () => {
   assert.equal(fmtMoneyExact(48_213.5), "$48,213.50");
   assert.equal(fmtMoneyExact(-48_213.5), m("-$48,213.50"));
   assert.equal(fmtMoneyExact(1_240_000), "$1,240,000.00");
@@ -73,15 +75,15 @@ test("money in tables and exports is full with cents", () => {
   assert.equal(fmtMoneyExact(null), "—");
 });
 
-test("money changes are always signed: full under $1K, then K and M", () => {
-  assert.equal(fmtMoneyChange(1_200), "+$1.2K");
+test("money changes are always signed, in whole dollars", () => {
+  assert.equal(fmtMoneyChange(1_200), "+$1,200");
   assert.equal(fmtMoneyChange(-640), m("-$640"));
   assert.equal(fmtMoneyChange(640), "+$640");
   assert.equal(fmtMoneyChange(999), "+$999");
-  assert.equal(fmtMoneyChange(999.5), "+$1.0K");
-  assert.equal(fmtMoneyChange(1_000), "+$1.0K");
-  assert.equal(fmtMoneyChange(-48_213), m("-$48.2K"));
-  assert.equal(fmtMoneyChange(2_500_000), "+$2.50M");
+  assert.equal(fmtMoneyChange(999.5), "+$1,000");
+  assert.equal(fmtMoneyChange(1_000), "+$1,000");
+  assert.equal(fmtMoneyChange(-48_213), m("-$48,213"));
+  assert.equal(fmtMoneyChange(2_500_000), "+$2,500,000");
   assert.equal(fmtMoneyChange(0), "$0");
   assert.equal(fmtMoneyChange(-0.001), "$0");
   assert.equal(fmtMoneyChange(-0.4), m("-$0.40"));
@@ -91,10 +93,10 @@ test("money changes are always signed: full under $1K, then K and M", () => {
 test("other currencies, always in en-US, with the code when asked", () => {
   assert.equal(fmtMoney(4_200, "EUR"), "€4,200");
   assert.equal(fmtMoney(4_200, "EUR", { code: true }), "€4,200 EUR");
-  assert.equal(fmtMoney(48_213, "GBP"), "£48.2K");
-  assert.equal(fmtMoney(-1_240_000, "EUR"), m("-€1.24M"));
+  assert.equal(fmtMoney(48_213, "GBP"), "£48,213");
+  assert.equal(fmtMoney(-1_240_000, "EUR"), m("-€1,240,000"));
   assert.equal(fmtMoneyExact(48_213.5, "EUR", { code: true }), "€48,213.50 EUR");
-  assert.equal(fmtMoneyChange(1_200, "eur", { code: true }), "+€1.2K EUR");
+  assert.equal(fmtMoneyChange(1_200, "eur", { code: true }), "+€1,200 EUR");
   // Yen has no minor unit: exact amounts have no decimals, and nothing under one yen exists.
   assert.equal(fmtMoneyExact(4_200, "JPY"), "¥4,200");
   assert.equal(fmtMoney(-0.4, "JPY"), "¥0");

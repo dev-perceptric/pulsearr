@@ -106,7 +106,7 @@ export function Modal({ title, onClose, children, footer, wide = false, submit =
         className={`dialog w-full bg-panel shadow-modal outline-none ${wide ? "max-w-2xl" : "max-w-[480px]"}`}
       >
         <div className="flex min-h-14 items-center gap-2 border-b border-line py-3 pr-3 pl-6">
-          <h2 className="min-w-0 flex-1 text-[20px] leading-7 font-semibold wrap-anywhere">{title}</h2>
+          <h2 className="min-w-0 flex-1 text-lead wrap-anywhere">{title}</h2>
           <IconButton label="Close" align="end" disabled={locked} onClick={onClose}>
             <X size={15} />
           </IconButton>
@@ -148,7 +148,7 @@ export function Sheet({ open, onClose, side = "right", label, title, over = fals
       >
         {title ? (
           <div className="flex min-h-14 shrink-0 items-center gap-2 border-b border-line py-3 pr-3 pl-6">
-            <h2 className="min-w-0 flex-1 text-[16px] leading-6 font-semibold wrap-anywhere">{title}</h2>
+            <h2 className="min-w-0 flex-1 text-lead wrap-anywhere">{title}</h2>
             <IconButton label="Close" align="end" onClick={onClose}>
               <X size={15} />
             </IconButton>

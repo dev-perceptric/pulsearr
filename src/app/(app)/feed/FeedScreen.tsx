@@ -4,7 +4,7 @@ import { Link } from "@/components/AppLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { HoverTip } from "@/components/Floating";
-import { ChevronDown, Refresh, StripeIcon } from "@/components/Icons";
+import { Refresh, StripeIcon } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { EventIcon } from "@/components/Marks";
 import { useSources } from "@/components/revenue";
@@ -12,7 +12,7 @@ import { isAdmin } from "@/components/shellState";
 import { dashboardState, FEED_LABEL, feedTone, mergeFeed, olderCursor, parseFeed, type FeedItem } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
 import { notify } from "@/components/Undo";
-import { Badge, Button, buttonClass, Dot, Empty, ErrorNote, Loading, Page, WIDE } from "@/components/ui";
+import { Button, buttonClass, Dot, Email, Empty, ErrorNote, Loading, Page, WIDE } from "@/components/ui";
 import { fmtAgo, fmtDateTime, fmtMoneyExact, fromMinor } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
@@ -32,7 +32,7 @@ export function FeedScreen() {
       title="Feed"
       badge={
         state && state !== "none" ? (
-          <span className="flex items-center gap-1.5 text-[13px] leading-[18px] text-muted">
+          <span className="flex items-center gap-2 text-small text-muted">
             <Dot tone="green" />
             Live
           </span>
@@ -166,9 +166,9 @@ function Feed() {
         ))}
       </ul>
       {older ? (
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center pt-4">
           <Button variant="secondary" onClick={() => void loadOlder()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : <ChevronDown size={16} />}
+            {busy ? <Loader size={4} /> : null}
             Load older
           </Button>
         </div>
@@ -177,33 +177,34 @@ function Feed() {
   );
 }
 
+/** Plain words, and a color only for what went wrong. */
+const EVENT_COLOR = { gray: "text-muted", red: "text-danger", amber: "text-warning" } as const;
+
 function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
   const code = f.currency.toUpperCase();
   const other = f.original_currency.toLowerCase() !== f.currency.toLowerCase();
   const who = f.customer_name ?? f.customer_email ?? f.customer_id;
   return (
-    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-b-0 md:grid-cols-[9.5rem_minmax(0,1fr)_auto_7rem] md:px-6 ${fresh ? "flash" : ""}`}>
-      <span className="pt-px max-md:col-start-1 max-md:row-start-1">
-        <Badge tone={feedTone(f.kind)}>
-          <EventIcon kind={f.kind} />
-          {FEED_LABEL[f.kind]}
-        </Badge>
+    <li className={`grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 last:border-b-0 max-md:py-3 md:grid-cols-[10rem_minmax(0,1fr)_auto_7rem] md:px-5 md:py-1 ${fresh ? "flash" : ""}`}>
+      <span className={`flex items-center gap-2 max-md:col-start-1 max-md:row-start-1 ${EVENT_COLOR[feedTone(f.kind)]}`}>
+        <EventIcon kind={f.kind} />
+        {FEED_LABEL[f.kind]}
       </span>
       <span className="min-w-0 max-md:col-start-1 max-md:row-start-2">
         {f.kind === "signup" || f.kind === "cancel" ? (
-          <Link href={`/feed/${f.id}`} className="block rounded-xs text-[15px] leading-5 font-medium wrap-anywhere text-ink hover:text-brand">
+          <Link href={`/feed/${f.id}`} className="block rounded-xs text-body font-medium wrap-anywhere text-ink hover:text-brand">
             {who}
           </Link>
         ) : (
-          <span className="block text-[15px] leading-5 font-medium wrap-anywhere text-ink">{who}</span>
+          <span className="block text-body font-medium wrap-anywhere text-ink">{who}</span>
         )}
-        {f.customer_name && f.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{f.customer_email}</span> : null}
+        {f.customer_name && f.customer_email ? <span className="block text-small wrap-anywhere text-muted"><Email>{f.customer_email}</Email></span> : null}
       </span>
-      <span className="num text-right text-[15px] leading-5 font-semibold text-ink max-md:col-start-2 max-md:row-start-2">
+      <span className="num text-right text-body font-semibold text-ink max-md:col-start-2 max-md:row-start-2">
         {fmtMoneyExact(fromMinor(f.amount, code), code, { code: other })}
-        {other ? <span className="block text-[13px] leading-[18px] text-muted">{fmtMoneyExact(fromMinor(f.original_amount, f.original_currency), f.original_currency.toUpperCase(), { code: true })}</span> : null}
+        {other ? <span className="block text-small text-muted">{fmtMoneyExact(fromMinor(f.original_amount, f.original_currency), f.original_currency.toUpperCase(), { code: true })}</span> : null}
       </span>
-      <span tabIndex={0} className="num rounded-xs text-right text-[14px] leading-5 text-muted max-md:col-start-2 max-md:row-start-1">
+      <span tabIndex={0} className="num rounded-xs text-right text-body text-muted max-md:col-start-2 max-md:row-start-1">
         {fmtAgo(f.at)}
         <HoverTip text={fmtDateTime(f.at, { year: true })} placement="top-end" />
       </span>

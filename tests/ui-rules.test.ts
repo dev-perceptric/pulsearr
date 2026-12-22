@@ -181,3 +181,22 @@ test("screens link through AppLink, so the demo's links stay in the demo", () =>
   assert.ok(screens.length > 12);
   assert.deepEqual(scan(screens, (l) => /from "next\/link"|\buseRouter\b.*from "next\/navigation"|<a\b.*href=["{`]+\//.test(l)), []);
 });
+
+// Five sizes, each with its own line height, and one number style (docs/brand.md, "Type").
+test("text comes in the five sizes, and nothing else sets a line height", () => {
+  const size = scan(app, (l) => /(?<![\w-])text-(\[\d|xs|sm|base|lg|[2-9]?xl|heading|label|caption)(?![\w-])/.test(l));
+  assert.deepEqual(size, [], "use text-small, text-body, text-lead, text-title or text-big");
+  // The logo's word sets its own.
+  const lines = scan(app.filter((f) => !f.endsWith("/Logo.tsx")), (l) => /(?<![\w-])(leading|tracking)-(?!\[0\.3em\])/.test(l));
+  assert.deepEqual(lines, [], "the size brings its line height and spacing");
+});
+
+test("spacing and sizes are whole steps of 4px", () => {
+  const hits = scan(app, (l) => /(?<![\w-])-?(p|m|gap|space|top|left|right|bottom|inset|h|w|size|min-h|min-w)[trblxy]?(-[xy])?-\d+\.5(?![\w-])/.test(l));
+  assert.deepEqual(hits, [], "round to a whole step: gap-2, never gap-1.5");
+});
+
+test("money that was added up is whole, and only one payment shows cents", () => {
+  const exact = app.filter((f) => /fmtMoneyExact|fmtMoneySigned/.test(read(f))).map((f) => f.split("/").at(-1));
+  assert.deepEqual(exact.sort(), ["FeedScreen.tsx", "MetricScreen.tsx", "MomentCard.tsx", "VisitorScreen.tsx"], "use fmtMoney or wholeMoney for anything summed or averaged");
+});

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bestPeriod, celebrate, foundBy, goalProgress, insight, kpis, momentLine, parseMoment, parseOverview, plainLine, shareText, stayed, wholeMoney, type Side } from "../src/components/overviewState.ts";
 import { customerTag, type ChannelRow } from "../src/components/visitorState.ts";
-import { fmtMoneySigned, fmtPoints, fmtRate, parseMoney } from "../src/lib/format.ts";
+import { fmtPoints, fmtRate, parseMoney } from "../src/lib/format.ts";
 
 const side = (o: Partial<Side> = {}): Side => ({ visitors: 12480, new_mrr: 483600, customers: 62, tracked_mrr: 483600, tracked_customers: 62, ...o });
 const row = (label: string, new_mrr: number, visitors: number | null = 10, known = true): ChannelRow => ({ label, known, visitors, people: 0, customers: 0, new_mrr, churned_mrr: 0, mrr: 0 });
@@ -62,7 +62,7 @@ test("the best period and the goal", () => {
   assert.deepEqual(goalProgress({ target: 600000, new_mrr: 483600 }), { part: 0.806, left: 116400 });
   assert.deepEqual(goalProgress({ target: 100, new_mrr: 250 }), { part: 1, left: 0 });
   assert.equal(goalProgress({ target: null, new_mrr: 250 }), null);
-  assert.deepEqual([wholeMoney(600000, "usd"), wholeMoney(4950, "usd"), wholeMoney(4200, "jpy"), wholeMoney(10, "usd")], ["$6,000", "$49.50", "¥4,200", "$0.10"]);
+  assert.deepEqual([wholeMoney(600000, "usd"), wholeMoney(4950, "usd"), wholeMoney(4200, "jpy"), wholeMoney(10, "usd")], ["$6,000", "$50", "¥4,200", "$0.10"]);
 });
 
 test("a broken answer never draws a broken screen", () => {
@@ -114,10 +114,9 @@ test("only someone who paid and stopped is tagged canceled", () => {
   assert.equal(customerTag([{ mrr: 0, canceled: true }, { mrr: 900, canceled: false }])!.label, "Customer");
 });
 
-test("small rates, points, signed money and typed amounts", () => {
+test("small rates, points and typed amounts", () => {
   assert.deepEqual([fmtRate(0.004968), fmtRate(0), fmtRate(null), fmtRate(1)], ["0.50%", "0.00%", "—", "100.00%"]);
   assert.deepEqual([fmtPoints(0.0006), fmtPoints(-0.0123), fmtPoints(0.00001), fmtPoints(null)], ["+0.06 pts", "−1.23 pts", "0.00 pts", "—"]);
-  assert.deepEqual([fmtMoneySigned(99), fmtMoneySigned(-49.5), fmtMoneySigned(0), fmtMoneySigned(1200, "JPY")], ["+$99", "−$49.50", "$0", "+¥1,200"]);
   assert.deepEqual(["6,000", "$49.50", " 6000 ", "1,234,567", "€50", "6000 USD", "4200.4", "USD 6000", "CA$6000"].map((t) => parseMoney(t)), [600000, 4950, 600000, 123456700, 5000, 600000, 420040, 600000, null]);
   assert.equal(parseMoney("4200", "JPY"), 4200);
   assert.deepEqual(["", "0", "-5", "abc", "1.2.3", "6,00", "5k", "1e9", "99999999999999"].map((t) => parseMoney(t)), Array(9).fill(null));

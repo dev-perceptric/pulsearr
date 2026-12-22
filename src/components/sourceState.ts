@@ -158,8 +158,8 @@ export const FEED_LABEL: Record<FeedKind, string> = {
   failed_payment: "Failed payment",
   refund: "Refund",
 };
-export const feedTone = (k: FeedKind): "green" | "red" | "amber" | "gray" =>
-  k === "signup" || k === "upgrade" || k === "reactivation" ? "green" : k === "downgrade" || k === "cancel" ? "red" : k === "failed_payment" ? "amber" : "gray";
+/** A color is for something that needs a look: money lost in red, money at risk in amber. Everything else is plain. */
+export const feedTone = (k: FeedKind): "red" | "amber" | "gray" => (k === "cancel" ? "red" : k === "failed_payment" ? "amber" : "gray");
 
 const FEED_KINDS = new Set<string>(Object.keys(FEED_LABEL));
 

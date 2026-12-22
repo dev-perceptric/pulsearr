@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { ArrowRight, Code, Globe, Plus, Refresh, Shield, Trash, UserCheck } from "@/components/Icons";
-import { SiteIcon, StripeLogo } from "@/components/Marks";
+import { ArrowRight, Plus, Refresh, Trash } from "@/components/Icons";
+import { SiteIcon } from "@/components/Marks";
 import { rpcWrite } from "@/components/rpcWrite";
-import { SettingsSection } from "@/components/SettingsLayout";
+import { SettingsSection } from "@/components/SettingsSection";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { announceChange, Badge, Button, buttonClass, CopyButton, Empty, ErrorNote, IconButton, Loading } from "@/components/ui";
@@ -87,29 +87,25 @@ export function WebsiteSettings() {
   );
 }
 
-/** In the order of snippets(): the script, naming people, matching customers, asking first. */
-const SNIPPET_ICONS = [<Globe key="page" size={16} />, <UserCheck key="identify" size={16} />, <StripeLogo key="checkout" size={16} />, <Shield key="consent" size={16} />];
-
 function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: () => void }) {
   const [origin] = useState(() => (typeof window === "undefined" ? "" : window.location.origin));
   const [open, setOpen] = useState(false);
   const status = siteStatus(s);
   return (
     <li className="card">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 md:px-5">
         <SiteIcon domain={s.domain} size={20} />
-        <span className="min-w-0 text-[15px] leading-5 font-medium wrap-anywhere text-ink">{s.domain}</span>
+        <span className="min-w-0 text-body font-medium wrap-anywhere text-ink">{s.domain}</span>
         <Badge tone={status.tone}>{status.label}</Badge>
-        {s.last_event_at ? <span className="num text-[13px] leading-[18px] text-muted">{fmtAgo(s.last_event_at)}</span> : null}
+        {s.last_event_at ? <span className="num text-small text-muted">{fmtAgo(s.last_event_at)}</span> : null}
         <span className="ml-auto flex items-center gap-1">
           {admin && !s.last_event_at ? (
-            <Link href={`/setup/website?step=script&site=${s.id}`} className={buttonClass("primary", true)}>
+            <Link href={`/setup/website?step=script&site=${s.id}`} className={buttonClass()}>
               Finish setup
               <ArrowRight size={16} />
             </Link>
           ) : null}
-          <Button variant="secondary" small onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-            <Code size={16} />
+          <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             {open ? "Hide code" : "Show code"}
           </Button>
           {admin ? (
@@ -120,14 +116,13 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
         </span>
       </div>
       {open
-        ? snippets(origin, s.key).map((x, i) => (
-            <div key={x.label} className="border-t border-line px-6 py-4">
+        ? snippets(origin, s.key).map((x) => (
+            <div key={x.label} className="border-t border-line px-4 py-4 md:px-5">
               <div className="mb-2 flex items-center gap-2">
-                <span className="flex text-muted">{SNIPPET_ICONS[i]}</span>
-                <span className="min-w-0 flex-1 text-[14px] leading-5 text-ink">{x.label}</span>
+                <span className="min-w-0 flex-1 font-medium">{x.label}</span>
                 <CopyButton text={x.code} />
               </div>
-              <pre className="rounded-md bg-paper p-3 font-mono text-[13px] leading-5 whitespace-pre-wrap wrap-anywhere text-ink">{x.code}</pre>
+              <pre className="rounded-md bg-paper p-3 font-mono text-small whitespace-pre-wrap wrap-anywhere text-ink">{x.code}</pre>
             </div>
           ))
         : null}

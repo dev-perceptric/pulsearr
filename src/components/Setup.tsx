@@ -60,10 +60,10 @@ export function Setup({ title, lead, step, of, home = false, scene, level = null
             if (next && !next.busy && !next.disabled) next.run();
           }}
         >
-          <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-[14px] leading-5 text-muted">
+          <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 text-body text-muted">
             {home ? null : (
-              <Link href="/setup" className="flex items-center gap-1.5 rounded-xs font-medium hover:text-ink">
-                <ArrowLeft size={15} />
+              <Link href="/setup" className="flex items-center gap-2 rounded-xs font-medium hover:text-ink">
+                <ArrowLeft size={16} />
                 Setup
               </Link>
             )}
@@ -81,10 +81,10 @@ export function Setup({ title, lead, step, of, home = false, scene, level = null
             ) : null}
           </div>
           <div key={title} className="rise">
-            <h1 ref={head} tabIndex={-1} className="mt-3 text-[28px] leading-9 font-semibold tracking-[-0.02em] wrap-break-word outline-none md:text-[32px] md:leading-10">
+            <h1 ref={head} tabIndex={-1} className="mt-3 text-big wrap-break-word outline-none">
               {title}
             </h1>
-            {lead ? <div className="mt-2 text-[16px] leading-6 wrap-break-word text-muted">{lead}</div> : null}
+            {lead ? <div className="mt-2 text-lead wrap-break-word text-muted">{lead}</div> : null}
             {children ? <div className="mt-6">{children}</div> : null}
           </div>
           {next || more || onBack ? (

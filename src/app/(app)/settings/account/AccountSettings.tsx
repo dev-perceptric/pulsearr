@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { LogOut, Mail } from "@/components/Icons";
+import { LogOut } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
-import { SettingsSection } from "@/components/SettingsLayout";
+import { SettingsSection } from "@/components/SettingsSection";
 import { Button } from "@/components/ui";
 
 export function AccountSettings() {
@@ -13,10 +13,7 @@ export function AccountSettings() {
   return (
     <>
       <SettingsSection title="Email" sub="The address you sign in with">
-        <p className="flex items-center gap-2 text-[15px] text-ink">
-          <Mail size={16} className="text-muted" />
-          <span className="min-w-0 wrap-anywhere">{user.email}</span>
-        </p>
+        <p className="wrap-anywhere">{user.email}</p>
       </SettingsSection>
       <SettingsSection
         title="Sign out"

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
-import { Refresh, TrendingUp } from "@/components/Icons";
+import { Refresh } from "@/components/Icons";
 import { wholeMoney } from "@/components/overviewState";
 import { useSources } from "@/components/revenue";
 import { rpcWrite } from "@/components/rpcWrite";
@@ -42,7 +42,7 @@ export function GoalSetup() {
         </div>
       </Setup>
     ) : (
-      <Loading />
+      <Loading page />
     );
   if (dashboardState(src.data.sources) === "none") return <Setup title="Connect Stripe first" lead="A goal is new MRR, and that comes from Stripe." scene="goal" level={0} next={{ label: "Connect Stripe", run: () => router.push("/setup/stripe") }} />;
   const { currency } = src.data;
@@ -86,10 +86,9 @@ function Pick({ goal, currency, onSaved }: { goal: { target: number | null; new_
               }}
               className={`btn flex min-h-16 flex-col justify-center rounded-md border px-4 py-2 text-left ${on ? "border-brand bg-brand-soft text-brand" : "border-line-strong text-ink hover:bg-hover"}`}
             >
-              <span className="num text-[18px] leading-6 font-semibold wrap-anywhere">{wholeMoney(o, currency)}</span>
+              <span className="num text-lead font-semibold wrap-anywhere">{wholeMoney(o, currency)}</span>
               {over == null ? null : (
-                <span className={`num flex items-center gap-1 text-[13px] leading-[18px] ${on ? "text-brand" : "text-muted"}`}>
-                  <TrendingUp size={14} />
+                <span className={`num text-small ${on ? "text-brand" : "text-muted"}`}>
                   {fmtChange(over)}
                 </span>
               )}

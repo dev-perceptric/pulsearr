@@ -68,8 +68,8 @@ export class PageBoundary extends Component<Props, State> {
         <div role="alert" className="flex w-full max-w-md flex-col items-center space-y-5 text-center">
           <Scene kind="unplugged" size={280} />
           <div>
-            <h2 className="font-display text-[26px] leading-8 font-semibold wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
-            <p className="mt-1 text-[15px] text-muted">The rest of PulseARR still works.</p>
+            <h2 className="text-title wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
+            <p className="mt-1 text-body text-muted">The rest of PulseARR still works.</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button onClick={() => window.location.reload()}>Reload</Button>

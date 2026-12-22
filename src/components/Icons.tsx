@@ -1,24 +1,18 @@
 import {
-  Activity as LActivity,
   Bell as LBell,
   ArrowLeft as LArrowLeft,
   CalendarDays as LCalendarDays,
   Check as LCheck,
   CircleDollarSign as LCircleDollarSign,
-  ChevronDown as LChevronDown,
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
   ChevronsUpDown as LChevronsUpDown,
   Copy as LCopy,
   CreditCard as LCreditCard,
-  Ellipsis as LEllipsis,
   FileText as LFileText,
   Flag as LFlag,
   House as LHouse,
-  Info as LInfo,
   KeyRound as LKeyRound,
-  LayoutDashboard as LLayoutDashboard,
-  Link2 as LLink2,
   LogIn as LLogIn,
   LogOut as LLogOut,
   Mail as LMail,
@@ -30,7 +24,6 @@ import {
   Settings as LSettings,
   Share2 as LShare2,
   Globe as LGlobe,
-  Star as LStar,
   Trash as LTrash,
   TriangleAlert as LTriangleAlert,
   User as LUser,
@@ -38,37 +31,12 @@ import {
   X as LX,
   ArrowRight as LArrowRight,
   ArrowUpRight as LArrowUpRight,
-  BadgeDollarSign as LBadgeDollarSign,
   Building2 as LBuilding2,
-  CalendarRange as LCalendarRange,
-  ChartLine as LChartLine,
   CircleQuestionMark as LCircleQuestionMark,
-  CircleUser as LCircleUser,
-  CircleX as LCircleX,
-  Clock as LClock,
-  CodeXml as LCodeXml,
-  Crown as LCrown,
-  Gauge as LGauge,
-  Gem as LGem,
-  Handshake as LHandshake,
   Lock as LLock,
-  Megaphone as LMegaphone,
-  MessageCircle as LMessageCircle,
   Monitor as LMonitor,
   MousePointerClick as LMousePointerClick,
-  Package as LPackage,
-  Percent as LPercent,
-  ReceiptText as LReceiptText,
-  Repeat as LRepeat,
   RotateCcw as LRotateCcw,
-  Send as LSend,
-  Shield as LShield,
-  Smartphone as LSmartphone,
-  Sparkles as LSparkles,
-  Tablet as LTablet,
-  Tag as LTag,
-  Target as LTarget,
-  TicketPercent as LTicketPercent,
   TrendingDown as LTrendingDown,
   TrendingUp as LTrendingUp,
   Undo2 as LUndo2,
@@ -89,12 +57,10 @@ function line(I: LucideIcon, name: string) {
   return Icon;
 }
 
-export const Activity = line(LActivity, "Activity");
 export const ArrowLeft = line(LArrowLeft, "ArrowLeft");
 export const Bell = line(LBell, "Bell");
 export const CalendarDays = line(LCalendarDays, "CalendarDays");
 export const Check = line(LCheck, "Check");
-export const ChevronDown = line(LChevronDown, "ChevronDown");
 export const ChevronLeft = line(LChevronLeft, "ChevronLeft");
 export const ChevronRight = line(LChevronRight, "ChevronRight");
 export const ChevronsUpDown = line(LChevronsUpDown, "ChevronsUpDown");
@@ -102,14 +68,10 @@ export const Coin = line(LCircleDollarSign, "Coin");
 export const Copy = line(LCopy, "Copy");
 export const CreditCard = line(LCreditCard, "CreditCard");
 export const House = line(LHouse, "House");
-export const Info = line(LInfo, "Info");
 export const KeyRound = line(LKeyRound, "KeyRound");
-export const LayoutDashboard = line(LLayoutDashboard, "LayoutDashboard");
-export const LinkIcon = line(LLink2, "LinkIcon");
 export const LogOut = line(LLogOut, "LogOut");
 export const Mail = line(LMail, "Mail");
 export const Menu = line(LMenu, "Menu");
-export const MoreHorizontal = line(LEllipsis, "MoreHorizontal");
 export const Plug = line(LPlug, "Plug");
 export const Plus = line(LPlus, "Plus");
 export const Refresh = line(LRotateCw, "Refresh");
@@ -117,7 +79,6 @@ export const SearchIcon = line(LSearch, "SearchIcon");
 export const Settings = line(LSettings, "Settings");
 export const Share = line(LShare2, "Share");
 export const Globe = line(LGlobe, "Globe");
-export const Star = line(LStar, "Star");
 export const FileText = line(LFileText, "FileText");
 export const Flag = line(LFlag, "Flag");
 export const LogIn = line(LLogIn, "LogIn");
@@ -128,37 +89,12 @@ export const Users = line(LUsers, "Users");
 export const X = line(LX, "X");
 export const ArrowRight = line(LArrowRight, "ArrowRight");
 export const External = line(LArrowUpRight, "External");
-export const Paid = line(LBadgeDollarSign, "Paid");
 export const Building = line(LBuilding2, "Building");
-export const CalendarRange = line(LCalendarRange, "CalendarRange");
-export const ChartLine = line(LChartLine, "ChartLine");
 export const Question = line(LCircleQuestionMark, "Question");
-export const CircleUser = line(LCircleUser, "CircleUser");
-export const CircleX = line(LCircleX, "CircleX");
-export const Clock = line(LClock, "Clock");
-export const Code = line(LCodeXml, "Code");
-export const Crown = line(LCrown, "Crown");
-export const Gauge = line(LGauge, "Gauge");
-export const Gem = line(LGem, "Gem");
-export const Handshake = line(LHandshake, "Handshake");
 export const Lock = line(LLock, "Lock");
-export const Megaphone = line(LMegaphone, "Megaphone");
-export const Social = line(LMessageCircle, "Social");
 export const Monitor = line(LMonitor, "Monitor");
 export const Pointer = line(LMousePointerClick, "Pointer");
-export const Package = line(LPackage, "Package");
-export const Percent = line(LPercent, "Percent");
-export const Receipt = line(LReceiptText, "Receipt");
-export const Repeat = line(LRepeat, "Repeat");
 export const Again = line(LRotateCcw, "Again");
-export const Send = line(LSend, "Send");
-export const Shield = line(LShield, "Shield");
-export const Smartphone = line(LSmartphone, "Smartphone");
-export const Sparkles = line(LSparkles, "Sparkles");
-export const Tablet = line(LTablet, "Tablet");
-export const Tag = line(LTag, "Tag");
-export const Target = line(LTarget, "Target");
-export const Coupon = line(LTicketPercent, "Coupon");
 export const TrendingDown = line(LTrendingDown, "TrendingDown");
 export const TrendingUp = line(LTrendingUp, "TrendingUp");
 export const Undo = line(LUndo2, "Undo");

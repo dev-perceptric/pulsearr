@@ -246,12 +246,12 @@ test("the 17 metrics are exactly the ones metric_summary returns, in its order",
 test("money arrives in cents and prints in whole units of the workspace currency", () => {
   const mrr = metricOf("mrr")!;
   assert.equal(plotValue(mrr, 4_821_350, "usd"), 48_213.5);
-  assert.equal(fmtMetric(mrr, 4_821_350, "usd"), "$48.2K");
+  assert.equal(fmtMetric(mrr, 4_821_350, "usd"), "$48,214");
   assert.equal(fmtMetric(mrr, "842000", "usd"), "$8,420", "numeric can arrive as text");
   assert.equal(fmtMetric(mrr, 420_000, "eur"), "€4,200");
   assert.equal(fmtMetric(mrr, 4200, "jpy"), "¥4,200", "no minor units");
   assert.equal(fmtMetric(mrr, null, "usd"), "—");
-  assert.equal(fmtMetric(metricOf("arr")!, 148_800_000, "usd"), "$1.49M");
+  assert.equal(fmtMetric(metricOf("arr")!, 148_800_000, "usd"), "$1,488,000");
 });
 
 test("rates, counts and the quick ratio print their own way", () => {
@@ -266,7 +266,7 @@ test("a change is a percent of the previous value, or the plain difference from 
   const mrr = metricOf("mrr")!;
   assert.equal(fmtDelta(mrr, 110, 100, "usd"), "+10.0%");
   assert.equal(fmtDelta(mrr, 90, 100, "usd"), m("-10.0%"));
-  assert.equal(fmtDelta(mrr, 1200, 0, "usd"), "+$1.2K");
+  assert.equal(fmtDelta(mrr, 1200, 0, "usd"), "+$1,200");
   assert.equal(fmtDelta(mrr, 0, 0, "usd"), "$0");
   assert.equal(fmtDelta(metricOf("active_customers")!, 12, 0, "usd"), "+12");
   assert.equal(fmtDelta(metricOf("customer_churn_rate")!, 0.02, 0, "usd"), "+2.0%");

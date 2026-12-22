@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
-import { External, KeyRound } from "@/components/Icons";
-import { ReadIcon, StripeLogo } from "@/components/Marks";
+import { External } from "@/components/Icons";
+import { StripeLogo } from "@/components/Marks";
 import { postRetry } from "@/components/revenue";
 import { Setup, useStep } from "@/components/Setup";
 import { looksLikeKey } from "@/components/sourceState";
@@ -63,17 +63,16 @@ export function KeySetup() {
       >
         <ol className="card">
           {STEPS.map((s, i) => (
-            <li key={s} className="flex gap-3 border-b border-line px-4 py-3 text-[15px] leading-6 last:border-b-0">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-xs bg-brand-soft text-[13px] font-medium text-brand tabular-nums" aria-hidden="true">
+            <li key={s} className="flex gap-3 border-b border-line px-4 py-3 text-body last:border-b-0">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-xs bg-brand-soft text-small font-medium text-brand tabular-nums" aria-hidden="true">
                 {i + 1}
               </span>
               <div className="min-w-0 wrap-break-word">
                 {s}
                 {i === 1 ? (
-                  <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Permissions to set to Read">
+                  <ul className="mt-2 flex flex-wrap gap-2" aria-label="Permissions to set to Read">
                     {KEY_READS.map((r) => (
-                      <li key={r.permission} className="flex items-center gap-1.5 rounded-xs bg-paper px-1.5 font-mono text-[13px] leading-6">
-                        <ReadIcon name={r.path.slice(4)} size={14} />
+                      <li key={r.permission} className="rounded-xs bg-hover px-2 py-1 font-mono text-small">
                         {r.permission}
                       </li>
                     ))}
@@ -91,7 +90,6 @@ export function KeySetup() {
       <Field label="Read-only key" error={error}>
         <Input
           autoFocus
-          icon={<KeyRound size={16} />}
           value={key}
           onChange={(e) => {
             setKey(e.target.value);

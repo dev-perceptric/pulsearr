@@ -6,7 +6,6 @@ import { useShell } from "@/components/AppShell";
 import { ConnectStripe } from "@/components/ConnectStripe";
 import { Check, Refresh } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
-import { ReadIcon } from "@/components/Marks";
 import { useSources } from "@/components/revenue";
 import { Setup, SetupDone, useStep } from "@/components/Setup";
 import { importRows, stripeStep } from "@/components/setupState";
@@ -84,7 +83,7 @@ export function StripeSetup() {
       <div className="space-y-4">
         {code ? <ErrorNote message={connectError(code)} /> : null}
         {code === "setup" ? (
-          <p className="text-[15px]">
+          <p className="text-body">
             <Link href="/setup/key" className="rounded-xs font-medium text-brand hover:underline">
               Use a restricted key
             </Link>
@@ -92,13 +91,12 @@ export function StripeSetup() {
         ) : null}
         <ul className="card" aria-label="What PulseARR reads">
           {READ.map(([name, text]) => (
-            <li key={name} className="flex min-h-11 items-center gap-3 border-b border-line px-4 py-2 text-[15px] leading-5 last:border-b-0">
-              <ReadIcon name={name} size={18} className="text-brand" />
+            <li key={name} className="flex min-h-12 items-center border-b border-line px-4 py-2 last:border-b-0 md:px-5">
               {text}
             </li>
           ))}
         </ul>
-        {on.length ? <p className="text-[14px] leading-5 wrap-anywhere text-muted">Connected: {on.map((s) => s.account_name ?? s.account_id).join(", ")}</p> : null}
+        {on.length ? <p className="text-body wrap-anywhere text-muted">Connected: {on.map((s) => s.account_name ?? s.account_id).join(", ")}</p> : null}
       </div>
     </Setup>
   );
@@ -114,8 +112,7 @@ function Importing({ s }: { s: Source }) {
       </div>
       <ul className="card grid sm:grid-cols-2" aria-label="What was read">
         {rows.map((r) => (
-          <li key={r.key} className="-mb-px flex min-h-11 items-center gap-3 border-b border-line px-4 py-2 text-[15px] leading-5">
-            <ReadIcon name={r.key} />
+          <li key={r.key} className="-mb-px flex min-h-12 items-center gap-3 border-b border-line px-4 py-2 md:px-5">
             <span className="min-w-0 flex-1">{r.label}</span>
             <span className="num text-muted">{r.done || r.count ? fmtNum(r.count) : ""}</span>
             <span className="flex size-4 shrink-0 items-center justify-center">{r.done ? <Check size={16} className="text-brand" /> : <Loader size={4} className="text-visits" />}</span>

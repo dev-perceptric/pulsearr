@@ -6,14 +6,15 @@ import { useShell } from "@/components/AppShell";
 import { valueLabel } from "@/components/breakdownState";
 import { askConfirm } from "@/components/Dialogs";
 import { HoverTip } from "@/components/Floating";
-import { Activity, CalendarDays, ChevronDown, Clock, FileText, House, KeyRound, LinkIcon, Mail, Megaphone, Refresh, Send, Tag, Trash } from "@/components/Icons";
+import { Refresh, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
-import { DimIcon, EventIcon, MetricIcon, SiteIcon, SourceIcon, StripeLogo } from "@/components/Marks";
+import { DimIcon, EventIcon, SourceIcon, StripeLogo } from "@/components/Marks";
+import { wholeMoney } from "@/components/overviewState";
 import { useSources } from "@/components/revenue";
 import { rpcWrite } from "@/components/rpcWrite";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
-import { announceChange, Avatar, Badge, Button, Empty, ErrorNote, Loading, Page, Stat, StatStrip, useLoad, WIDE } from "@/components/ui";
+import { announceChange, Avatar, Badge, Button, CardHead, Email, Empty, ErrorNote, Loading, Page, Strip, StripNumber, useLoad, WIDE } from "@/components/ui";
 import { customerTag, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
@@ -42,10 +43,10 @@ export function VisitorScreen({ id }: { id: string }) {
 
   return (
     <Page
-      icon={p ? <Avatar label={p.person || p.customers.length ? name : "?"} size={36} /> : undefined}
+      icon={p ? <Avatar label={p.person || p.customers.length ? name : "?"} size={32} /> : undefined}
       title={name}
       crumbs={[{ label: "Visitors", onClick: () => router.push("/visitors") }]}
-      badge={p ? tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : p.person ? <Badge tone="brand">Identified</Badge> : <Badge>Anonymous</Badge> : undefined}
+      badge={p ? tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : p.person ? <Badge>Identified</Badge> : <Badge>Anonymous</Badge> : undefined}
       actions={
         p && isAdmin(workspace.role) ? (
           <Button variant="secondary" onClick={() => void remove()}>
@@ -70,14 +71,14 @@ export function VisitorScreen({ id }: { id: string }) {
       ) : !p ? (
         <Empty scene="bye" title="This visitor was deleted" />
       ) : (
-        <div className={`${WIDE} space-y-6`}>
-          <StatStrip cols={4}>
-            <Stat icon={<MetricIcon id="mrr" />} label="MRR" value={p.customers.length ? fmtMoneyExact(fromMinor(p.customers.reduce((a, c) => a + c.mrr, 0), currency), currency) : "—"} />
-            <Stat icon={<LinkIcon size={16} />} label="First source" value={<span className="flex items-center gap-2.5"><SourceIcon label={p.source} size={24} /><span className="min-w-0 wrap-anywhere">{p.source}</span></span>} sub={p.channel !== p.source ? p.channel : undefined} />
-            <Stat icon={<Activity size={16} />} label="Visits" value={fmtNum(p.sessions)} />
-            <Stat icon={<FileText size={16} />} label="Page views" value={fmtNum(p.pageviews)} />
-          </StatStrip>
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className={`${WIDE} card`}>
+          <Strip label="Key numbers">
+            <StripNumber label="MRR" value={p.customers.length ? wholeMoney(p.customers.reduce((a, c) => a + c.mrr, 0), currency) : "—"} />
+            <StripNumber label="Visits" value={fmtNum(p.sessions)} />
+            <StripNumber label="Page views" value={fmtNum(p.pageviews)} />
+            <StripNumber label="First seen" value={fmtDate(p.first_seen, { year: false })} />
+          </Strip>
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_360px]">
             <Journey key={load.data.steps[0]?.id ?? ""} id={id} first={load.data.steps} />
             <Facts p={p} currency={currency} />
           </div>
@@ -107,14 +108,12 @@ function Journey({ id, first }: { id: string; first: Step[] }) {
     setBusy(false);
   }
   return (
-    <section className="min-w-0 card" aria-labelledby="journey">
-      <h2 id="journey" className="border-b border-line px-5 py-4 text-[16px] leading-6 font-semibold">
-        Journey
-      </h2>
+    <section className="min-w-0" aria-labelledby="journey">
+      <CardHead id="journey" title="Journey" />
       {!steps.length ? (
         <Empty compact scene="quiet" title="No recent events" />
       ) : (
-        <ol className="px-5 py-5">
+        <ol className="px-4 py-5 md:px-5">
           {steps.map((s, i) => (
             <JourneyStep key={s.id} s={s} last={i === steps.length - 1 && !more} />
           ))}
@@ -122,8 +121,8 @@ function Journey({ id, first }: { id: string; first: Step[] }) {
       )}
       {more ? (
         <div className="flex justify-center border-t border-line p-3">
-          <Button variant="secondary" small onClick={() => void older()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : <ChevronDown size={16} />}
+          <Button variant="secondary" onClick={() => void older()} disabled={busy} aria-busy={busy}>
+            {busy ? <Loader size={4} /> : null}
             Load older
           </Button>
         </div>
@@ -132,41 +131,33 @@ function Journey({ id, first }: { id: string; first: Step[] }) {
   );
 }
 
-// Money coming in is a full blue tile, a problem takes its status color, something they did is ice, and a page is open.
-const TILE: Record<Step["tone"], string> = { green: "border-brand bg-brand text-white", red: "border-danger-soft bg-danger-soft text-danger", amber: "border-warning-soft bg-warning-soft text-warning", brand: "border-brand-soft bg-brand-soft text-brand", gray: "border-line-strong bg-panel text-muted" };
+// Someone starting to pay is the one blue tile. A problem takes its status color, and everything else is open.
+const TILE: Record<Step["tone"], string> = { red: "border-danger-soft bg-danger-soft text-danger", amber: "border-warning-soft bg-warning-soft text-warning", brand: "border-brand bg-brand text-white", gray: "border-line-strong bg-panel text-muted" };
 
 function JourneyStep({ s, last }: { s: Step; last: boolean }) {
   const code = s.currency.toUpperCase();
   const stripe = s.text === "Stripe";
   return (
-    <li className="relative flex items-start gap-4 pb-5 last:pb-0">
-      {last ? null : <span aria-hidden="true" className="absolute top-7 bottom-0 left-[13.5px] w-px bg-line-strong" />}
-      <span aria-hidden="true" className={`tile-round relative flex size-7 shrink-0 items-center justify-center border ${TILE[s.tone]}`}>
-        {s.kind === "pageview" && s.text === "/" ? <House size={14} /> : <EventIcon kind={s.kind} />}
+    <li className="relative flex items-start gap-3 pb-4 last:pb-0">
+      {last ? null : <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15.5px] w-px bg-line-strong" />}
+      <span aria-hidden="true" className={`tile-round relative flex size-8 shrink-0 items-center justify-center border ${TILE[s.tone]}`}>
+        <EventIcon kind={s.kind} />
       </span>
-      <span className="min-w-0 flex-1 pt-0.5">
+      <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline gap-x-3">
-          <span className="min-w-0 text-[15px] leading-6 font-medium wrap-anywhere text-ink">{stripe ? s.label : s.text}</span>
-          {s.amount != null ? <span className="num text-[15px] leading-6 font-semibold text-ink">{fmtMoneyExact(fromMinor(s.amount, code), code)}</span> : null}
+          <span className="min-w-0 font-medium wrap-anywhere text-ink">{stripe ? s.label : s.text}</span>
+          {s.amount != null ? <span className="num font-semibold text-ink">{fmtMoneyExact(fromMinor(s.amount, code), code)}</span> : null}
         </span>
-        <span className="flex flex-wrap items-baseline gap-x-3 text-[14px] leading-5 text-muted">
-          <span className="flex items-center gap-1.5 self-center">
-            {stripe ? <StripeLogo size={14} /> : null}
-            {stripe ? "Stripe" : s.label}
-          </span>
+        <span className="flex flex-wrap gap-x-3 text-small text-muted">
+          <span>{stripe ? "Stripe" : s.label}</span>
+          {s.source ? <span className="wrap-anywhere">New visit from {s.source}</span> : null}
           <span tabIndex={0} className="num rounded-xs">
             {fmtAgo(s.at)}
             <HoverTip text={fmtDateTime(s.at, { year: true })} placement="top" />
           </span>
         </span>
-        {s.source ? (
-          <span className="mt-0.5 flex items-center gap-1.5 text-[14px] leading-5 text-muted">
-            <SourceIcon label={s.source} size={14} />
-            <span className="min-w-0 wrap-anywhere">New visit from {s.source}</span>
-          </span>
-        ) : null}
         {s.props.map(([k, v]) => (
-          <span key={k} className="block text-[14px] leading-5 wrap-anywhere text-muted">
+          <span key={k} className="block text-small wrap-anywhere text-muted">
             {k}: {v}
           </span>
         ))}
@@ -176,79 +167,86 @@ function JourneyStep({ s, last }: { s: Step; last: boolean }) {
 }
 
 function Facts({ p, currency }: { p: Profile; currency: string }) {
-  const { demo } = useShell();
-  const facts: [string, React.ReactNode, React.ReactNode][] = [
-    ["Email", p.person?.email, <Mail key="i" size={16} />],
-    ["User ID", p.person?.user_id !== p.person?.email ? p.person?.user_id : null, <KeyRound key="i" size={16} />],
-    ...(p.person?.traits ?? []).map(([k, v]): [string, React.ReactNode, React.ReactNode] => [k, v, <Tag key="i" size={16} />]),
-    ["Website", p.domain, <SiteIcon key="i" domain={p.domain} demo={demo} size={16} />],
-    ["First seen", fmtDate(p.first_seen), <CalendarDays key="i" size={16} />],
-    ["First page", p.landing, p.landing === "/" ? <House key="i" size={16} /> : <FileText key="i" size={16} />],
-    ["Medium", p.medium, <Send key="i" size={16} />],
-    ["Campaign", p.campaign, <Megaphone key="i" size={16} />],
-    ["Latest source", p.last && p.last.source !== p.source ? p.last.source : null, p.last ? <SourceIcon key="i" label={p.last.source} size={16} /> : null],
-    ["Last seen", p.last ? fmtAgo(p.last.seen) : null, <Clock key="i" size={16} />],
+  const facts: [string, React.ReactNode][] = [
+    ["First source", <Source key="s" label={p.source} />],
+    ["Channel", p.channel !== p.source ? p.channel : null],
+    ["Medium", p.medium],
+    ["Campaign", p.campaign],
+    ["First page", p.landing],
+    ["Latest source", p.last && p.last.source !== p.source ? <Source key="s" label={p.last.source} /> : null],
+    ["Last seen", p.last ? fmtAgo(p.last.seen) : null],
+    ["Website", p.domain],
+    ["Email", p.person?.email ? <Email key="e">{p.person.email}</Email> : null],
+    ["User ID", p.person?.user_id !== p.person?.email ? p.person?.user_id : null],
+    ...(p.person?.traits ?? []),
   ];
   return (
-    <div className="min-w-0 space-y-6">
-      {p.customers.length ? (
-        <Panel title="Stripe customer" icon={<StripeLogo />}>
-          {p.customers.map((c) => (
-            <li key={c.customer_id} className="space-y-1 border-b border-line px-5 py-3 last:border-b-0">
-              <p className="flex flex-wrap items-baseline gap-x-3">
-                <span className="min-w-0 flex-1 text-[15px] leading-5 wrap-anywhere text-ink">{c.name ?? c.email ?? c.customer_id}</span>
-                <span className="num text-[14px] text-ink">{fmtMoneyExact(fromMinor(c.mrr, currency), currency)}</span>
-              </p>
-              <p className="font-mono text-[13px] leading-[18px] wrap-anywhere text-muted">{c.customer_id}</p>
-              <p className="flex flex-wrap gap-1.5">
-                <Badge>{MATCH_LABEL[c.method]}</Badge>
-                {!c.attributed ? <Badge tone="amber">Customer before first visit</Badge> : null}
-              </p>
-            </li>
-          ))}
-        </Panel>
-      ) : null}
-      <Panel title="Details">
+    <div className="min-w-0 border-line max-lg:border-t lg:border-l">
+      <CardHead title="Details" />
+      <dl className="space-y-3 px-4 py-4 md:px-5">
         {facts
           .filter(([, v]) => v)
-          .map(([k, v, icon]) => (
-            <li key={k} className="grid grid-cols-[1rem_5.5rem_minmax(0,1fr)] gap-2.5 border-b border-line px-5 py-2.5 text-[14px] leading-5 last:border-b-0">
-              <span className="flex h-5 items-center text-muted">{icon}</span>
-              <span className="wrap-anywhere text-muted">{k}</span>
-              <span className="wrap-anywhere text-ink">{v}</span>
+          .map(([k, v]) => (
+            <Fact key={k} name={k}>
+              {v}
+            </Fact>
+          ))}
+      </dl>
+      {p.customers.length ? (
+        <div className="border-t border-line">
+          <CardHead title="Stripe customer">
+            <StripeLogo />
+          </CardHead>
+          <ul className="space-y-4 px-4 py-4 md:px-5">
+            {p.customers.map((c) => (
+              <li key={c.customer_id} className="space-y-1">
+                <p className="flex flex-wrap items-baseline gap-x-3">
+                  <span className="min-w-0 flex-1 font-medium wrap-anywhere">{c.name ?? c.email ?? c.customer_id}</span>
+                  <span className="num font-semibold">{wholeMoney(c.mrr, currency)}</span>
+                </p>
+                <p className="font-mono text-small wrap-anywhere text-muted">{c.customer_id}</p>
+                <p className="text-small text-muted">{MATCH_LABEL[c.method]}</p>
+                {!c.attributed ? <Badge tone="amber">Customer before first visit</Badge> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <div className="border-t border-line">
+        <CardHead title={p.browsers.length > 1 ? "Browsers" : "Browser"} />
+        <ul className="space-y-4 px-4 py-4 md:px-5">
+          {p.browsers.map((b) => (
+            <li key={b.id} className="space-y-2">
+              <span className="grid grid-cols-2 gap-x-3 gap-y-2">
+                {(["browser", "os", "country", "device"] as const).map((by) =>
+                  b[by] ? (
+                    <span key={by} className="flex min-w-0 items-center gap-2">
+                      <DimIcon by={by} value={b[by]} size={16} />
+                      <span className="min-w-0 wrap-anywhere">{valueLabel(by, b[by])}</span>
+                    </span>
+                  ) : null,
+                )}
+                {b.browser || b.os || b.device || b.country ? null : "Unknown"}
+              </span>
+              {p.browsers.length > 1 ? <span className="num block text-small text-muted">Last seen {fmtAgo(b.last_seen)}</span> : null}
             </li>
           ))}
-      </Panel>
-      <Panel title={p.browsers.length > 1 ? "Browsers" : "Browser"}>
-        {p.browsers.map((b) => (
-          <li key={b.id} className="border-b border-line px-5 py-3 text-[14px] leading-5 last:border-b-0">
-            <span className="grid grid-cols-2 gap-x-3 gap-y-2 text-ink">
-              {(["browser", "os", "device", "country"] as const).map((by) =>
-                b[by] ? (
-                  <span key={by} className="flex min-w-0 items-center gap-2">
-                    <DimIcon by={by} value={b[by]} size={16} />
-                    <span className="min-w-0 wrap-anywhere">{valueLabel(by, b[by])}</span>
-                  </span>
-                ) : null,
-              )}
-              {b.browser || b.os || b.device || b.country ? null : "Unknown"}
-            </span>
-            {p.browsers.length > 1 ? <span className="num mt-2 block text-muted">Last seen {fmtAgo(b.last_seen)}</span> : null}
-          </li>
-        ))}
-      </Panel>
+        </ul>
+      </div>
     </div>
   );
 }
 
-function Panel({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <section className="card">
-      <h2 className="flex items-center gap-2.5 border-b border-line px-5 py-4 text-[16px] leading-6 font-semibold">
-        {icon}
-        {title}
-      </h2>
-      <ul>{children}</ul>
-    </section>
-  );
-}
+const Source = ({ label }: { label: string }) => (
+  <span className="flex items-center gap-2">
+    <SourceIcon label={label} size={16} />
+    <span className="min-w-0 wrap-anywhere">{label}</span>
+  </span>
+);
+
+const Fact = ({ name, children }: { name: string; children: React.ReactNode }) => (
+  <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3">
+    <dt className="wrap-anywhere text-muted">{name}</dt>
+    <dd className="wrap-anywhere text-ink">{children}</dd>
+  </div>
+);

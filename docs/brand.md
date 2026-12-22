@@ -13,7 +13,7 @@ Code tokens live in `docs/brand-tokens.css`. Use tokens everywhere. A raw hex co
 
 ## The app's look
 
-The app moved to a clean blue look in December 2026. **For the app, this section replaces sections 3 to 9, 12 and the chart colors in section 10.** The website, emails and decks still follow those sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
+The app moved to a clean blue look in December 2026. **For the app, this section replaces sections 3 to 9, 12, and the chart colors and number cards in section 10.** The website, emails and decks still follow those sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
 
 The idea: the numbers are the page. White space and thin lines do the sorting, and one blue, shared with Perceptric, marks what matters.
 
@@ -22,22 +22,40 @@ Every value lives in `src/app/globals.css`.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--pulse-blue` | `#0943B0` | Money in charts, what people can press, the picked item, the blue band |
+| `--pulse-blue` | `#0943B0` | Money in charts, what people can press, the picked item |
 | `--visits` | `#6B93E4` | Visitors in charts and on the map |
 | `--ice` | `#E9F0FD` | The bar behind a table row, the picked item's fill |
-| `--on-blue` | `#D5E1FA` | Labels on the blue band |
 | `--ink` | `#0B0D12` | Text and numbers |
 | `--muted` | `#566072` | Second-level text |
 | `--line`, `--line-strong` | `#E3E8F1`, `#C9D3E4` | Dividers, and the outline of buttons and inputs |
 
-**Full blue is money and pale blue is visitors**, on every chart, table and map. Pale blue never colors text, because it's too light to read on white. Good and bad numbers use `--up` and `--down`, and nothing else does.
+**Full blue is money and pale blue is visitors**, on every chart, table and map. Pale blue never colors text, because it's too light to read on white. Good and bad numbers use `--up` and `--down`.
+
+**Blue is for buttons, what's picked, and charts.** A colored label is for something to look at: a failed payment in amber, a canceled customer in red. Everything ordinary is gray or ink, so a screen with no color has no problem. A customer's tag is gray.
 
 ### Type
-Inter for everything: 600 for titles and the money column, 500 for buttons, names and big numbers, 400 for the rest. Titles and big numbers sit a little tighter. Labels are sentence case.
+Inter for everything, in five sizes. Each one brings its own line height, so nothing else sets one (`leading-*` is never used).
+
+| Class | Size and line | Weight | Use |
+| --- | --- | --- | --- |
+| `text-small` | 12 / 16px | 400 or 500 | Captions, tags, table headers, chart axes |
+| `text-body` | 14 / 20px | 400, 500 or 600 | Everything people read or press. The page's default |
+| `text-lead` | 16 / 24px | 400 or 600 | One sentence that matters, dialog and settings titles |
+| `text-title` | 20 / 28px | 600 | The page's title, an empty screen's title |
+| `text-big` | 28 / 36px | 600 | Key numbers, and the question on a setup page |
+
+Labels are sentence case. Digits line up (`.num`).
+
+### Layout
+- **Steps of 4px.** The page's base is 16px, so every Tailwind step is whole. No half steps (`gap-1.5`).
+- **The title stands in one place.** Every page is a `Page`: its title and its buttons share one 36px row, 24px from the top and 32px from the side (16px on a phone). Where the page sits reads before the title on the same line: "Visitors / Oren Petrossi". The logo is level with it, and the first screen in the sidebar is level with the first thing on the page.
+- **One height for controls**: 36px, and 44px on a phone (`CONTROL`). There's no small button.
+- **One height for rows**: 48px in every table and list, with a 40px header row.
+- **One edge.** Text in a card starts 20px in (16px on a phone): the header, the numbers, the chart's axis and the rows.
 
 ### Shape
-- **Sections** sit straight on the page with a thin line between them. A card (`.card`, 8px corners and a thin line) is for a list or table that needs an edge.
-- **The blue band** (`.band`) holds a screen's key numbers: the Overview's four, and the top three on Channels. One on a screen.
+- **Cards** (`.card`, 8px corners and a thin line) hold everything with an edge. A card's header is `CardHead`: 48px, the title in 600.
+- **The number strip** (`Strip` and `StripNumber`) holds a screen's key numbers. It's the top of a card and stands on the chart or the list it sums up, with thin lines between the numbers. The change sits beside the number, and what it's compared with shows on hover. When a number picks what the chart draws, the picked one has a blue line under it (`.pick`), like a tab. One strip on a screen.
 - **Buttons, inputs, menus and tooltips**: 6px corners. **Tags and rows**: 4px. Buttons are flat.
 - **Round things**: people's initials, journey steps and the status dot.
 - No shadows except on floating layers. No gradients.
@@ -45,7 +63,7 @@ Inter for everything: 600 for titles and the money column, 500 for buttons, name
 ### Otto
 Otto is an octopus with eight arms and three hearts, drawn in ink lines with blue hearts and a white body. His arms bend from the body to whatever they reach for, and his face turns with his head. `src/components/Otto.tsx` has two parts:
 
-- `Otto` is his face, 44px on the Overview, beside one fixed sentence with counted numbers.
+- `Otto` is his face, 40px on the Overview, beside one fixed sentence with counted numbers.
 - `Scene` is Otto doing something on a small tilted platform: stacking a chart, watching people walk by, pulling channels in, plugging Stripe in. Each empty screen and each setup has the scene that fits it (`SceneKind` in `src/components/otto/scenes.ts`).
 
 The things around him are thin pale lines (`--art`) filled white, with one blue edge on the part that matters. Movement is slow and springy, and starts from a pose that already reads. He looks at the pointer and hops when pressed. With reduced motion set, he holds that pose. Drawings stop moving when they're off the screen.
@@ -53,17 +71,17 @@ The things around him are thin pale lines (`--art`) filled white, with one blue 
 He cheers good news and looks worried when something needs fixing. One Otto on a screen: when a scene shows, his face steps aside. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
 
 ### Icons
-Anything with a name gets its picture beside it: a company's logo, a country's flag or one of our icons. The picture is decoration, so the name is always written next to it. All of them come from `src/components/Marks.tsx`.
+A picture is for something people know by its picture: a company's logo, a country's flag. The name is always written next to it. Everything else is words. Labels, tabs, details, channels, pages, campaigns and key numbers have no icon. All of the pictures come from `src/components/Marks.tsx`.
 
 - **Logos** keep their own colors: traffic sources, browsers, systems, website builders and Stripe. `src/components/logos.ts` says which file belongs to which name. The files are in `public/logos`, served by us, so no other company learns who is looking. A source we have no logo for gets its first letter.
 - **Flags** are round, by country code, in `public/flags`. A code without one gets a globe.
-- **Our icons** are Lucide at a 1.75px stroke, in the text's color: 16px beside text and in buttons, 18px in lists, 14px in tags. One thing keeps one icon everywhere: a new customer is the same in the feed, a journey and a metric's table.
+- **Our icons** are Lucide at a 1.75px stroke, 16px, in the text's color. They're in the sidebar and menus, in the setup list, on buttons, and beside what happened in the feed and a journey. One event keeps one icon everywhere.
 - **A team's own website** shows the icon it serves itself, asked for from that website only. In the demo it's a globe, since the website is made up.
 - **Stripe** is in its own colors beside an account and in the text's color on a button (`StripeIcon`).
 - Buttons that open, add, connect, retry or delete something carry an icon. Save, Back and Continue don't: they're where the eye already is.
 
 ### Charts
-Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel. The highest point has its number written on it. The period still going is a lighter bar, and the previous period is a dotted line. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.
+Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel, and their numbers start on the card's text edge. The highest point has its number written on it. The period still going is a lighter bar, and the previous period is a dotted line. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.
 
 ---
 
@@ -447,18 +465,18 @@ At most four series in one chart. More than four: switch to a table or let the p
 ### Number formatting
 | Kind | Format | Example |
 |---|---|---|
-| Money under $10K | Full, no cents | $8,420 |
-| Money $10K–$1M | One decimal and K | $48.2K |
-| Money over $1M | Two decimals and M | $1.24M |
-| Money in tables and exports | Full with cents | $48,213.50 |
+| Money that was added up or averaged | Whole, at any size | $8,420, $48,213 |
+| One payment, or one customer's change | To the cent | $49.00, +$99.00 |
+| Money beside a gridline, from a million | Two decimals and M | $1.25M |
 | Percent | One decimal | 3.4% |
 | Change | Sign and arrow-free | +12.3%, −2.1% |
-| Change in money | Sign and value | +$1.2K |
+| Change in money that was added up | Sign, whole | +$1,200 |
 | Counts | Commas | 1,284 customers |
 | Dates | Mon D, YYYY | Nov 10, 2026 |
 | Short dates in charts | Mon D or Mon 'YY | Nov 10, Nov '26 |
 | Time ago | Plain | 4 min ago, yesterday |
 
+- **One rule for cents:** a summary is whole, and a single payment is exact. MRR is a summary, even for one customer. A sum under one dollar still shows its cents, so a small loss is never "$0". New MRR per visitor keeps its cents, because it's a rate.
 - Use the real minus sign (−) for negatives.
 - Currency follows the team's setting. Show the code when more than one currency appears ("€4,200 EUR").
 - Never round in a way that changes a sign or hides a loss.
@@ -615,8 +633,8 @@ Also never: emoji, exclamation points in the app, negative words about customers
 - **Secondary button:** "See a live demo"
 - **Pricing line:** "Free up to $20K MRR."
 - **Recover headline:** "**Every failed card,** followed up for you."
-- **Morning brief:** "MRR is $48.2K, up $640 since yesterday. One expansion from Acme ($400) and two new Starter plans. Nothing needs you today."
-- **Alert:** "Failed payments hit $1.1K this week, 2.4x normal. Most are cards from one bank. Recover is following up."
+- **Morning brief:** "MRR is $48,213, up $640 since yesterday. One expansion from Acme ($400) and two new Starter plans. Nothing needs you today."
+- **Alert:** "Failed payments hit $1,140 this week, 2.4x normal. Most are cards from one bank. Recover is following up."
 - **Empty state:** "Connect Stripe to see your MRR."
 - **Error:** "Stripe didn't answer. Trying again."
 
@@ -679,7 +697,7 @@ Home, Pricing, Recover, Cancel Flow, Pulse, Revenue by Source, Open Pages, Integ
 - Width 600px. White body, `--navy-deep` header strip with the reverse logo.
 - Eyebrow, then one serif number, then 2–4 short lines, then one button.
 - Plain-text version always included.
-- Subject lines: number first, under 50 characters. "MRR $48.2K, up 1.3% this week."
+- Subject lines: number first, under 50 characters. "MRR $48,213, up 1.3% this week."
 - From: "Pulse at PulseARR <pulse@pulsearr.com>."
 
 ### Recover and cancel emails (sent for a team, to their customers)

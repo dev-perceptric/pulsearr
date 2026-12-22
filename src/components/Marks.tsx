@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { MetricId, MovementRow } from "@/lib/metrics";
+import type { MovementRow } from "@/lib/metrics";
 import type { Dim } from "./breakdownState";
-import { Activity, Again, Building, CalendarRange, ChartLine, CircleUser, CircleX, Coin, Coupon, CreditCard, FileText, Flag, Gauge, Gem, Globe, Handshake, House, LinkIcon, Mail, Megaphone, Monitor, Package, Paid, Percent, Pointer, Question, Receipt, Repeat, SearchIcon, Share, Shield, Smartphone, Social, Sparkles, Tablet, Tag, TrendingDown, TrendingUp, Undo, UserCheck, UserMinus, UserPlus, Users } from "./Icons";
+import { Again, Building, CreditCard, FileText, Flag, Globe, Monitor, Pointer, Question, TrendingDown, TrendingUp, Undo, UserCheck, UserMinus, UserPlus, Users } from "./Icons";
 import { flagOf, logoOf, type LogoOf } from "./logos";
-import type { KpiId } from "./overviewState";
 import type { SetupId } from "./setupState";
 import type { FeedKind } from "./sourceState";
 import { Avatar } from "./ui";
@@ -45,31 +44,23 @@ export const CountryFlag = ({ code, size = 18 }: { code: string | null } & Size)
 export const SiteIcon = ({ domain, demo = false, size = 18 }: { domain: string; demo?: boolean } & Size) => <MaybePicture src={demo ? null : `https://${domain}/favicon.ico`} size={size} none={<Globe size={size} className="text-muted" />} />;
 
 /** A traffic source: its logo, a pointer for people who came straight to the site, else its first letter. */
-export function SourceIcon({ label, known = true, size = 18 }: { label: string; known?: boolean } & Size) {
+export function SourceIcon({ label, size = 18 }: { label: string } & Size) {
   if (label === "Direct") return <Pointer size={size} className="text-muted" />;
-  return <Logo of="source" name={label} size={size} none={<Avatar square label={known ? label : "?"} size={size} />} />;
+  return <Logo of="source" name={label} size={size} none={<Avatar square label={label} size={size} />} />;
 }
 
-const CHANNELS: Record<string, Icon> = { Direct: Pointer, "AI search": Sparkles, "Organic search": SearchIcon, Social, Email: Mail, Paid, Affiliate: Handshake, Referral: LinkIcon, Campaign: Megaphone };
-const DEVICES: Record<string, Icon> = { Phone: Smartphone, Tablet, Computer: Monitor };
-const own = (list: Record<string, Icon>, name: string | null): Icon | null => (name != null && Object.hasOwn(list, name) ? list[name]! : null);
+/** The breakdowns whose rows have a picture of their own. Channels, pages, campaigns and devices are words only. */
+export const PICTURED: readonly Dim[] = ["source", "country", "browser", "os"];
 
-/** What stands beside a value of any breakdown. `value` is null for the visitors without one. */
-export function DimIcon({ by, value, known = true, size = 18, className = "text-muted" }: { by: Dim; value: string | null; known?: boolean; className?: string } & Size) {
-  if (by === "source" && value != null) return <SourceIcon label={value} known={known} size={size} />;
-  if (by === "country" && value != null) return <CountryFlag code={value} size={size} />;
-  const line = (I: Icon) => <I size={size} className={className} />;
-  if (value == null || !known) return line(Question);
-  if (by === "browser") return <Logo of="browser" name={value} size={size} none={line(Globe)} />;
-  if (by === "os") return <Logo of="os" name={value} size={size} none={line(Monitor)} />;
-  if (by === "channel") return line(own(CHANNELS, value) ?? LinkIcon);
-  if (by === "device") return line(own(DEVICES, value) ?? Monitor);
-  if (by === "campaign") return line(Megaphone);
-  return line(value === "/" ? House : FileText);
+/** The logo or flag beside a value, for a breakdown that has them. `value` is null for the visitors without one. */
+export function DimIcon({ by, value, known = true, size = 18 }: { by: Dim; value: string | null; known?: boolean } & Size) {
+  if (!PICTURED.includes(by)) return null;
+  if (value == null || !known) return <Question size={size} className="text-muted" />;
+  if (by === "source") return <SourceIcon label={value} size={size} />;
+  if (by === "country") return <CountryFlag code={value} size={size} />;
+  if (by === "browser") return <Logo of="browser" name={value} size={size} none={<Globe size={size} className="text-muted" />} />;
+  return <Logo of="os" name={value} size={size} none={<Monitor size={size} className="text-muted" />} />;
 }
-
-/** What a list can be grouped by. Channels keep the icon they have in the menu. */
-export const DIM_ICONS = { channel: Share, source: LinkIcon, campaign: Megaphone, landing: FileText } as const;
 
 const EVENTS: Record<FeedKind | MovementRow["kind"] | "pageview" | "goal" | "identify", Icon> = {
   signup: UserPlus,
@@ -88,42 +79,8 @@ const EVENTS: Record<FeedKind | MovementRow["kind"] | "pageview" | "goal" | "ide
   identify: UserCheck,
 };
 /** Something that happened: a customer's change in Stripe or a visitor's step. */
-export function EventIcon({ kind, size = 14 }: { kind: keyof typeof EVENTS } & Size) {
+export function EventIcon({ kind, size = 16, className }: { kind: keyof typeof EVENTS; className?: string } & Size) {
   const I = EVENTS[kind];
-  return <I size={size} />;
-}
-
-const METRICS: Record<MetricId | KpiId, Icon> = {
-  mrr: Repeat,
-  arr: CalendarRange,
-  net_new_mrr: ChartLine,
-  new_mrr: Coin,
-  expansion_mrr: TrendingUp,
-  reactivation_mrr: Again,
-  contraction_mrr: TrendingDown,
-  churned_mrr: CircleX,
-  active_customers: Users,
-  new_customers: UserPlus,
-  arpu: CircleUser,
-  customer_churn_rate: UserMinus,
-  revenue_churn_rate: TrendingDown,
-  nrr: Percent,
-  grr: Shield,
-  ltv: Gem,
-  quick_ratio: Gauge,
-  visitors: Users,
-  rate: Percent,
-  per_visitor: CircleUser,
-};
-export function MetricIcon({ id, size = 16, className = "" }: { id: MetricId | KpiId; className?: string } & Size) {
-  const I = METRICS[id];
-  return <I size={size} className={className} />;
-}
-
-const READS: Record<string, Icon> = { customers: Users, products: Package, prices: Tag, coupons: Coupon, subscriptions: Repeat, invoices: Receipt, charges: CreditCard, refunds: Undo, events: Activity };
-/** One kind of record PulseARR reads from Stripe. */
-export function ReadIcon({ name, size = 16, className = "text-muted" }: { name: string; className?: string } & Size) {
-  const I = READS[name] ?? FileText;
   return <I size={size} className={className} />;
 }
 

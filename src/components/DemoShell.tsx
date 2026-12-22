@@ -1,6 +1,5 @@
 "use client";
 
-import { Building } from "./Icons";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
@@ -52,17 +51,14 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
         picked={picked}
         top={
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-brand-soft px-4 py-2 md:px-6">
-            <p className="text-[14px] leading-6 font-medium text-ink">Sample data</p>
-            <a href={JOIN} className={buttonClass("primary", true)}>
+            <p className="text-body font-medium text-ink">Sample data</p>
+            <a href={JOIN} className={buttonClass()}>
               Join the beta
             </a>
           </div>
         }
         foot={() => (
-          <p className="mt-auto flex items-center gap-2 border-t border-line px-5 py-4 text-[14px] leading-5 text-muted">
-            <Building size={16} />
-            <span className="min-w-0 wrap-anywhere">{DEMO.name}</span>
-          </p>
+          <p className="mt-auto border-t border-line px-6 py-4 wrap-anywhere text-muted">{DEMO.name}</p>
         )}
       >
         {shell ? (
@@ -74,7 +70,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             </AppCtx.Provider>
           </ShellCtx.Provider>
         ) : (
-          <Loading />
+          <Loading page />
         )}
       </AppFrame>
       <DialogHost />

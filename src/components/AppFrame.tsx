@@ -6,7 +6,7 @@ import { Bell, Coin, House, Menu, Settings, Share, Users } from "./Icons";
 import { Lockup } from "./Logo";
 import { Sheet } from "./Overlay";
 import type { NavId } from "./shellState";
-import { IconButton } from "./ui";
+import { CONTROL, IconButton } from "./ui";
 
 // The frame around every page (docs/brand.md, "The app's look"): the white sidebar with the logo and the screens, and the
 // white work area. On phones the screens sit in a tab bar at the bottom, and the menu holds everything. The signed-in
@@ -48,12 +48,13 @@ export function AppFrame({
   const home = `${base}/overview`;
   const side = (
     <div className="flex min-h-full flex-1 flex-col">
-      <div className="flex min-h-[72px] shrink-0 items-center px-5">
+      {/* The logo stands level with a page's title, and the first screen with what's under it. */}
+      <div className="mt-4 flex h-9 shrink-0 items-center px-6 md:mt-6">
         <Link href={home} onClick={close} className="flex rounded-xs" aria-label="PulseARR home">
           <Lockup size={26} />
         </Link>
       </div>
-      <nav aria-label="Main" className="flex flex-col gap-0.5 px-2.5 py-1">
+      <nav aria-label="Main" className="mt-6 flex flex-col gap-1 px-3 pb-4">
         {items.map((n) => {
           const on = picked === n.id;
           return (
@@ -62,9 +63,9 @@ export function AppFrame({
               href={base + n.href}
               onClick={close}
               aria-current={on ? "page" : undefined}
-              className={`flex min-h-10 items-center gap-3 rounded-md px-2.5 py-1.5 text-[15px] font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "bg-brand-soft text-brand" : "text-muted hover:bg-hover hover:text-ink"}`}
+              className={`flex items-center gap-3 rounded-md px-3 py-1 font-medium transition-colors duration-[var(--dur-hover)] ${CONTROL} ${on ? "bg-brand-soft text-brand" : "text-muted hover:bg-hover hover:text-ink"}`}
             >
-              <n.Icon size={18} />
+              <n.Icon size={16} />
               {n.label}
             </Link>
           );
@@ -90,7 +91,7 @@ export function AppFrame({
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-shell">{side}</div>
         </Sheet>
         <main className="min-h-0 min-w-0 flex-1 bg-panel">{children}</main>
-        <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-1 pt-1.5 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
+        <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-1 pt-2 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
           {items
             .filter((n) => n.id !== "settings")
             .map((n) => (
@@ -98,9 +99,9 @@ export function AppFrame({
                 key={n.id}
                 href={base + n.href}
                 aria-current={picked === n.id ? "page" : undefined}
-                className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-0.5 rounded-md text-[12px] leading-4 font-medium ${picked === n.id ? "text-brand" : "text-muted"}`}
+                className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-md text-small font-medium ${picked === n.id ? "text-brand" : "text-muted"}`}
               >
-                <n.Icon size={22} />
+                <n.Icon size={20} />
                 {n.label}
               </Link>
             ))}

@@ -7,6 +7,7 @@ import { Globe } from "./Icons";
 import { SiteIcon } from "./Marks";
 import { setQuery } from "./revenue";
 import { Select } from "./Select";
+import { pickerClass } from "./ui";
 import type { useSites } from "./visitors";
 
 // Which website the Overview, Visitors and Channels count, for teams with more than one. The pick stays in the address
@@ -32,7 +33,7 @@ export function useSitePick(sites: ReturnType<typeof useSites>): [string | null,
           setPicked(next);
           setQuery("site", next);
         }}
-        className="btn h-10 rounded-md border border-line-strong bg-panel px-3 text-[14px] font-medium text-ink hover:bg-paper"
+        className={pickerClass}
       />
     ) : null,
   ];

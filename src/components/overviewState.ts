@@ -1,4 +1,4 @@
-import { fmtChange, fmtMoneyExact, fmtNum, fmtPoints, fmtRate, fromMinor } from "../lib/format.ts";
+import { fmtChange, fmtMoney, fmtMoneyExact, fmtNum, fmtPoints, fmtRate, fromMinor } from "../lib/format.ts";
 import { changeTone, fmtDelta, fmtPlotted, metricOf } from "../lib/metrics.ts";
 import type { ChannelRow } from "./visitorState.ts";
 
@@ -119,12 +119,8 @@ export function bestPeriod(series: { new_mrr: number }[]): number {
 /** How far along the goal is. `part` is 0 to 1, for the bar. */
 export const goalProgress = (g: Overview["goal"]) => (g.target ? { part: Math.min(1, Math.max(0, g.new_mrr / g.target)), left: Math.max(0, g.target - g.new_mrr) } : null);
 
-/** Money with cents only when there are any: "$6,000", "$49.50". */
-export function wholeMoney(minor: number, currency: string): string {
-  const n = fromMinor(minor, currency)!;
-  const text = fmtMoneyExact(n, currency.toUpperCase());
-  return Number.isInteger(n) ? text.replace(/\.0+$/, "") : text;
-}
+/** Money that was added up, from its minor units: "$6,000". */
+export const wholeMoney = (minor: number, currency: string): string => fmtMoney(fromMinor(minor, currency), currency.toUpperCase());
 
 // ---------- Big moments ----------
 

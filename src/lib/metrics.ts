@@ -3,7 +3,7 @@
 // functions in 009_mrr.sql: money in minor units (cents) of the workspace currency, rates as fractions. Pure, so it's
 // tested in Node.
 
-import { fmtChange, fmtMoney, fmtMoneyChange, fmtNum, fmtPercent, fromMinor, MINUS } from "./format.ts";
+import { fmtChange, fmtMoney, fmtMoneyChange, fmtMoneyTick, fmtNum, fmtPercent, fromMinor, MINUS } from "./format.ts";
 
 export type MetricId =
   | "mrr"
@@ -96,7 +96,7 @@ export function plotValue(m: Metric, raw: unknown, currency: string): number | n
   return m.unit === "money" ? fromMinor(n, currency) : n;
 }
 
-/** A plotted value as text: "$48.2K", "1,284", "3.4%", "2.4". */
+/** A plotted value as text: "$48,213", "1,284", "3.4%", "2.4". */
 export function fmtPlotted(m: Metric, v: number | null | undefined, currency: string): string {
   if (m.unit === "money") return fmtMoney(v, currency.toUpperCase());
   if (m.unit === "percent") return fmtPercent(v);
@@ -104,10 +104,13 @@ export function fmtPlotted(m: Metric, v: number | null | undefined, currency: st
   return fmtNum(v, 0);
 }
 
+/** A plotted value beside a gridline, where money from a million is short. */
+export const fmtTick = (m: Metric, v: number | null | undefined, currency: string): string => (m.unit === "money" ? fmtMoneyTick(v, currency.toUpperCase()) : fmtPlotted(m, v, currency));
+
 /** A raw value (cents, fraction or count) as text. */
 export const fmtMetric = (m: Metric, raw: unknown, currency: string) => fmtPlotted(m, plotValue(m, raw, currency), currency);
 
-/** A change between two plotted values, signed: "+12.3%" when the start isn't zero, else "+$1.2K" or "+12". */
+/** A change between two plotted values, signed: "+12.3%" when the start isn't zero, else "+$1,200" or "+12". */
 export function fmtDelta(m: Metric, value: number | null, previous: number | null, currency: string): string {
   if (value == null || previous == null) return "—";
   const change = value - previous;

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { Flag } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { Modal } from "@/components/Overlay";
 import { goalProgress, wholeMoney, type Overview } from "@/components/overviewState";
@@ -25,17 +24,14 @@ export function Goal({ goal, currency, onChange }: { goal: Overview["goal"]; cur
   if (!p && !admin) return null;
   const money = (n: number) => wholeMoney(n, currency);
   return (
-    <section className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] leading-6" aria-labelledby="goal">
-      <h2 id="goal" className="flex items-center gap-2 tracking-normal">
-        <Flag size={16} className="text-brand" />
-        30-day goal
-      </h2>
+    <section className="-mt-px flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 border-t border-line px-4 py-3 md:px-5" aria-labelledby="goal">
+      <h2 id="goal">30-day goal</h2>
       {p && goal.target ? (
         <>
           <p className="num wrap-anywhere text-muted">
             {money(goal.new_mrr)} of {money(goal.target)} new MRR
           </p>
-          <div className="goal min-w-40 flex-1 max-sm:basis-full sm:max-w-[420px]" role="progressbar" aria-label="30-day goal" aria-valuenow={Math.round(p.part * 100)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={fmtPercent(p.part)}>
+          <div className="goal min-w-40 flex-1 max-sm:basis-full" role="progressbar" aria-label="30-day goal" aria-valuenow={Math.round(p.part * 100)} aria-valuemin={0} aria-valuemax={100} aria-valuetext={fmtPercent(p.part)}>
             {p.part > 0 ? <span style={{ width: `max(6px, ${p.part * 100}%)` }} /> : null}
           </div>
           <p className="num text-muted">{p.left ? `${money(p.left)} to go` : "Goal reached"}</p>
@@ -48,7 +44,7 @@ export function Goal({ goal, currency, onChange }: { goal: Overview["goal"]; cur
           Set a goal
         </Link>
       ) : admin ? (
-        <button type="button" className="rounded-xs font-medium text-brand hover:underline" onClick={() => setOpen(true)}>
+        <button type="button" className="rounded-xs font-medium text-brand hover:underline max-sm:ml-auto" onClick={() => setOpen(true)}>
           Edit
         </button>
       ) : null}
