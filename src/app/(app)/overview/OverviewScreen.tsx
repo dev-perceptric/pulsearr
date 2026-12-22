@@ -1,6 +1,8 @@
 "use client";
 
+import { X } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { Swatch, TrafficChart } from "@/components/Chart";
@@ -8,25 +10,29 @@ import { ConnectStripe } from "@/components/ConnectStripe";
 import { MomentCard } from "@/components/MomentCard";
 import { CoinIcon, PeopleIcon, StarIcon, TapIcon } from "@/components/NavIcons";
 import { Otto, type Mood } from "@/components/Otto";
+import { filterKey, filtersFromQuery, filterText, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
 import { bestPeriod, celebrate, insight, kpis, league, plainLine, wholeMoney, type Kpi, type Moment, type Overview } from "@/components/overviewState";
 import { RangePicker, rangeText } from "@/components/RangePicker";
-import { useRange, useSources } from "@/components/revenue";
+import { setQuery, useRange, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { useSitePick } from "@/components/SitePicker";
 import { dashboardState, importProgress, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
 import { Avatar, Button, buttonClass, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
-import type { ChannelRow, Site } from "@/components/visitorState";
-import { loadChannels, loadMoment, loadOverview, useSites } from "@/components/visitors";
+import type { Site } from "@/components/visitorState";
+import { loadBreakdown, loadMoment, loadOverview, useSites } from "@/components/visitors";
 import { axisDate, periodLabel } from "@/lib/chart";
 import { fmtMoney, fromMinor } from "@/lib/format";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
+import { Breakdowns } from "./Breakdowns";
 import { GoalCard } from "./GoalCard";
 
 // The Overview (docs/m7-visitors.md section 8): what Otto noticed, four numbers, visitors over new MRR, the goal and
-// the sources that bring the most. The first look after someone starts paying opens on them instead.
+// the sources that bring the most, then where visitors came from, where they are and what they use. Pressing a row there
+// counts only the visitors like it, everywhere but the goal; the picks stay in the address. The first look after
+// someone starts paying opens on them instead.
 
-type Board = { o: Overview | null; sources: ChannelRow[] };
+type Board = { o: Overview | null; sources: BreakdownRow[] };
 
 export function OverviewScreen() {
   const { sb, workspace } = useShell();
@@ -34,6 +40,13 @@ export function OverviewScreen() {
   const sites = useSites(sb, workspace.id);
   const [range, setRange, now] = useRange();
   const [site, picker] = useSitePick(sites);
+  const query = useSearchParams();
+  const [filters, setFilters] = useState<Filters>(() => filtersFromQuery(query.toString()));
+  const pick = (by: Dim, value: string | null | undefined) => {
+    setFilters((f) => withFilter(f, by, value));
+    setQuery(by, value === undefined ? null : (value ?? ""));
+  };
+  const picked = Object.entries(filters) as [Dim, string | null][];
   const ready = src.data && sites.data ? { sources: src.data.sources, currency: src.data.currency, sites: sites.data } : null;
   const empty = ready && dashboardState(ready.sources) === "none" && !ready.sites.length;
   const error = (!src.data && src.error) || (!sites.data && sites.error);
@@ -48,6 +61,16 @@ export function OverviewScreen() {
           </>
         ) : undefined
       }
+      toolbar={
+        ready && !empty && picked.length
+          ? picked.map(([by, value]) => (
+              <button key={by} type="button" onClick={() => pick(by, undefined)} className="btn edge-line inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-brand-soft px-3 py-1 text-left text-[14px] leading-5 font-semibold wrap-anywhere text-brand" aria-label={`Stop filtering by ${filterText(by, value)}`}>
+                {filterText(by, value)}
+                <X size={16} className="shrink-0" />
+              </button>
+            ))
+          : undefined
+      }
     >
       {empty ? (
         <ToolIntro
@@ -57,7 +80,7 @@ export function OverviewScreen() {
           action={isAdmin(workspace.role) ? <ConnectStripe /> : undefined}
         />
       ) : ready ? (
-        <Numbers key={workspace.id} range={range} site={site} {...ready} />
+        <Numbers key={workspace.id} range={range} site={site} filters={filters} pick={pick} {...ready} />
       ) : error ? (
         <Retry
           message={error}
@@ -82,13 +105,14 @@ const Retry = ({ message, onRetry }: { message: string; onRetry: () => void }) =
   </div>
 );
 
-function Numbers({ range, site, sources, sites, currency }: { range: Range; site: string | null; sources: Source[]; sites: Site[]; currency: string }) {
+function Numbers({ range, site, filters, pick, sources, sites, currency }: { range: Range; site: string | null; filters: Filters; pick: (by: Dim, value: string | null | undefined) => void; sources: Source[]; sites: Site[]; currency: string }) {
   const { sb, workspace } = useShell();
   const every = defaultInterval(range);
-  const key = `overview:${workspace.id}:${range.from}:${range.to}:${every}:${site ?? ""}`;
+  const key = `overview:${workspace.id}:${range.from}:${range.to}:${every}:${site ?? ""}:${filterKey(filters)}`;
+  const filtered = Object.keys(filters).length > 0;
   const { data, error, reload } = useLoad<Board>(
     async () => {
-      const [o, rows] = await Promise.all([loadOverview(sb, workspace.id, range, every, site), loadChannels(sb, workspace.id, "source", range, site)]);
+      const [o, rows] = await Promise.all([loadOverview(sb, workspace.id, range, every, site, filters), loadBreakdown(sb, workspace.id, "source", range, site, filters)]);
       return { o, sources: rows };
     },
     key,
@@ -111,7 +135,7 @@ function Numbers({ range, site, sources, sites, currency }: { range: Range; site
   };
   return (
     <div className={`${WIDE} space-y-5`}>
-      <Says sources={sources} sites={site ? sites.filter((s) => s.id === site) : sites} stripe={stripe} o={o} rows={data.sources} href={(source) => `/visitors${query({ source })}`} />
+      <Says sources={sources} sites={site ? sites.filter((s) => s.id === site) : sites} stripe={stripe} o={o} rows={filtered ? [] : data.sources} href={(source) => `/visitors${query({ source })}`} />
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {kpis(o, currency, stripe).map((k) => (
           <Number key={k.id} k={k} range={range} />
@@ -120,11 +144,12 @@ function Numbers({ range, site, sources, sites, currency }: { range: Range; site
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Traffic o={o} range={range} currency={currency} every={every} />
         <div className="grid gap-5">
-          {/* The goal counts every website. */}
-          {stripe && !site ? <GoalCard goal={o.goal} currency={currency} onChange={reload} /> : null}
+          {/* The goal counts everyone, on every website. */}
+          {stripe && !site && !filtered ? <GoalCard goal={o.goal} currency={currency} onChange={reload} /> : null}
           <League rows={data.sources} currency={currency} href={`/channels${query({ by: "source" })}`} />
         </div>
       </div>
+      <Breakdowns range={range} site={site} filters={filters} pick={pick} currency={currency} stripe={stripe} />
     </div>
   );
 }
@@ -162,7 +187,7 @@ function useCelebration(newest: Overview["newest"] | undefined): [Moment | null,
 }
 
 /** Otto and his line: first whatever stands in the way of the numbers, then the one thing worth noticing. */
-function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; sites: Site[]; stripe: boolean; o: Overview; rows: ChannelRow[]; href: (source: string) => string }) {
+function Says({ sources, sites, stripe, o, rows, href }: { sources: Source[]; sites: Site[]; stripe: boolean; o: Overview; rows: BreakdownRow[]; href: (source: string) => string }) {
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
   const link = (to: string, label: string) => (
@@ -273,7 +298,7 @@ function Traffic({ o, range, currency, every }: { o: Overview; range: Range; cur
 
 const MEDAL = ["bg-sun", "bg-silver", "bg-bronze"];
 
-function League({ rows, currency, href }: { rows: ChannelRow[]; currency: string; href: string }) {
+function League({ rows, currency, href }: { rows: BreakdownRow[]; currency: string; href: string }) {
   const top = league(rows);
   return (
     <section className="card min-w-0 px-5 py-5 md:px-6" aria-labelledby="league">

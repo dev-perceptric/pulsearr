@@ -38,12 +38,19 @@ const KNOWN: Known[] = [
   ["Bluesky", "Social", /^(go\.)?bsky\.app$/, ["bluesky", "bsky"]],
   ["Hacker News", "Social", /^news\.ycombinator\.com$/, ["hackernews", "hn"]],
   ["Product Hunt", "Referral", /^(www\.)?producthunt\.com$/, ["producthunt"]],
+  // From here on, and the ad networks, bots and in-app browsers below: from FounderData (THIRD_PARTY_NOTICES.md).
+  ["Messenger", "Social", /^((.+\.)?messenger\.com|m\.me)$/, ["messenger"]],
+  ["Mastodon", "Social", /^(.+\.)?mastodon\.(social|online)$/, ["mastodon"]],
+  ["GitHub", "Referral", /^(www\.)?github\.com$/, ["github"]],
+  ["Indie Hackers", "Referral", /^(www\.)?indiehackers\.com$/, ["indiehackers"]],
+  ["Dev.to", "Referral", /^dev\.to$/, ["devto"]],
+  ["Medium", "Referral", /^medium\.com$/, ["medium"]],
 ];
 
 // Pages people pass through on the way back (paying, signing in). They didn't bring anyone.
 const PASS_THROUGH = /^((checkout|billing|buy|invoice|pay|connect)\.stripe\.com|hooks\.stripe\.com|accounts\.google\.com|appleid\.apple\.com|login\.microsoftonline\.com|(.+\.)?paypal\.com)$/;
 const PAID = /^(cp[acmv]|ppc|paid.*|display|banner|retargeting|remarketing|ads?)$/;
-const CLICK_IDS: [string, string][] = [["gclid", "Google"], ["gbraid", "Google"], ["wbraid", "Google"], ["msclkid", "Bing"], ["ttclid", "TikTok"], ["twclid", "X"], ["li_fat_id", "LinkedIn"]];
+const CLICK_IDS: [string, string][] = [["gclid", "Google"], ["gbraid", "Google"], ["wbraid", "Google"], ["msclkid", "Bing"], ["ttclid", "TikTok"], ["twclid", "X"], ["li_fat_id", "LinkedIn"], ["rdt_cid", "Reddit"], ["ScCid", "Snapchat"], ["epik", "Pinterest"]];
 /** Address parameters the script keeps; every other one is dropped in the visitor's browser. */
 export const TAGS = ["utm_source", "utm_medium", "utm_campaign", "ref", "source", "via", ...CLICK_IDS.map(([k]) => k)];
 
@@ -106,7 +113,7 @@ export function touchOf(landing: URL, referrer: string | null | undefined): Touc
   return refHost ? { channel: "Referral", source: bare(refHost), ...base } : { channel: "Direct", source: "Direct", ...base };
 }
 
-const BOT = /bot\b|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|lighthouse|pingdom|uptime|monitor|preview|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http/i;
+const BOT = /bot\b|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|lighthouse|pingdom|uptime|monitor|preview|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|okhttp|httpclient|java\/|embedly|whatsapp|bytespider|meta-external|chatgpt-user|claude-user|perplexity-user|vercel-/i;
 export const isBot = (ua: string) => !ua || BOT.test(ua);
 
 /** Device, browser and system from a user agent, in plain names. Null when it isn't clear. */
@@ -114,7 +121,7 @@ export function deviceOf(ua: string): { device: string; browser: string | null; 
   const pick = (list: [RegExp, string][]) => list.find(([re]) => re.test(ua))?.[1] ?? null;
   return {
     device: /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? "Tablet" : /Mobi|iPhone/i.test(ua) ? "Phone" : "Computer",
-    browser: pick([[/Edg(e|A|iOS)?\//, "Edge"], [/OPR\/|Opera/, "Opera"], [/SamsungBrowser/, "Samsung Internet"], [/Firefox|FxiOS/, "Firefox"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]]),
+    browser: pick([[/Instagram/, "Instagram"], [/FBAN|FBAV|FB_IAB/, "Facebook"], [/Twitter/, "X"], [/LinkedInApp/, "LinkedIn"], [/musical_ly|Bytedance|TikTok/i, "TikTok"], [/Edg(e|A|iOS)?\//, "Edge"], [/OPR\/|Opera/, "Opera"], [/SamsungBrowser/, "Samsung Internet"], [/YaBrowser/, "Yandex"], [/Vivaldi/, "Vivaldi"], [/DuckDuckGo/, "DuckDuckGo"], [/Firefox|FxiOS/, "Firefox"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]]),
     os: pick([[/iPhone|iPad/, "iOS"], [/Android/, "Android"], [/Windows/, "Windows"], [/CrOS/, "ChromeOS"], [/Mac OS X|Macintosh/, "macOS"], [/Linux/, "Linux"]]),
   };
 }
@@ -150,8 +157,9 @@ export function cleanProps(props: Record<string, unknown> | null | undefined): R
 
 export type Collected = { key: string; host: string; event: Record<string, unknown> };
 
-/** One event as collect() takes it, or null when it isn't one of ours. `host` is the website it was sent from. */
-export function readEvent(body: unknown, origin: string | null, ua: string): Collected | null {
+/** One event as collect() takes it, or null when it isn't one of ours. `host` is the website it was sent from, `net`
+ *  what the address said (src/lib/network.ts). */
+export function readEvent(body: unknown, origin: string | null, ua: string, net: { country?: string | null; hosting?: boolean } = {}): Collected | null {
   const parsed = Body.safeParse(body);
   const from = url(origin);
   if (!parsed.success || !from || !/^https?:$/.test(from.protocol)) return null;
@@ -172,6 +180,8 @@ export function readEvent(body: unknown, origin: string | null, ua: string): Col
     props: cleanProps(b.props),
     ...deviceOf(ua),
   };
+  if (net.country) event.country = net.country;
+  if (net.hosting) event.hosting = true;
   if (b.kind === "goal") event.name = b.name;
   if (b.kind === "identify") {
     event.user_id = EMAIL.test(b.user_id!) ? b.user_id!.toLowerCase() : b.user_id;

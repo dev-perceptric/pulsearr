@@ -1,6 +1,7 @@
 /node_modules
 /.next/
 /out/
+/geo/
 /build
 .DS_Store
 *.pem

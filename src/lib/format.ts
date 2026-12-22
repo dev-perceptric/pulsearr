@@ -56,6 +56,15 @@ export function fmtDateTime(v: When, opts: { weekday?: boolean; year?: boolean }
   return fmt(v, { ...(opts.weekday === false ? {} : { weekday: "short" }), month: "short", day: "numeric", ...(opts.year ? { year: "numeric" } : {}), hour: "numeric", minute: "2-digit" });
 }
 
+/** A country in words from its two letters: "Germany". */
+export function countryName(code: string): string {
+  try {
+    return new Intl.DisplayNames("en-US", { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** Any other date shape, still in US English: fmtParts(d, { month: "long", year: "numeric" }) is "March 2025". */
 export const fmtParts = (v: When, o: Intl.DateTimeFormatOptions) => fmt(v, o);
 

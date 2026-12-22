@@ -2,6 +2,9 @@ import { fmtChange, fmtMoneyExact, fmtNum, fmtPoints, fmtRate, fromMinor } from 
 import { changeTone, fmtDelta, fmtPlotted, metricOf } from "../lib/metrics.ts";
 import type { ChannelRow } from "./visitorState.ts";
 
+/** A row that brought visitors and money, from channel_report or breakdown. */
+type Row = Pick<ChannelRow, "label" | "known" | "visitors" | "new_mrr">;
+
 // What the Overview and its big moments say, worked out from 012_overview.sql's answers. Everything here is a fixed
 // sentence filled with counted numbers. Money stays in minor units until it's written out.
 
@@ -78,7 +81,7 @@ export type Insight = { source: string; text: string; short: string };
 
 /** The one thing worth saying: the source, other than people who came straight to the site, that brought the most new
  *  MRR. Null when none brought any. */
-export function insight(sources: ChannelRow[], now: Side): Insight | null {
+export function insight(sources: Row[], now: Side): Insight | null {
   const top = named(sources).filter((r) => r.label !== "Direct")[0];
   if (!top || !now.new_mrr || now.new_mrr < top.new_mrr) return null;
   const brought = `brought ${shareText(top.new_mrr, now.new_mrr)} of your new MRR.`;
@@ -93,10 +96,10 @@ export function plainLine(now: Side, stripe = true): string {
   return stripe ? `${many(now.visitors, "visitor")} came by. ${paid}` : `${many(now.visitors, "visitor")} came by.`;
 }
 
-const named = (rows: ChannelRow[]) => rows.filter((r) => r.known && r.label !== "None" && r.new_mrr > 0).sort((a, b) => b.new_mrr - a.new_mrr || (a.label < b.label ? -1 : 1));
+const named = <R extends Row>(rows: R[]) => rows.filter((r) => r.known && r.label !== "None" && r.new_mrr > 0).sort((a, b) => b.new_mrr - a.new_mrr || (a.label < b.label ? -1 : 1));
 
 /** The sources that brought the most new MRR, best first. */
-export const league = (rows: ChannelRow[], n = 4) => named(rows).slice(0, n);
+export const league = <R extends Row>(rows: R[], n = 4) => named(rows).slice(0, n);
 
 /** The period with the most new MRR, the first one on a tie; -1 when there was none. */
 export function bestPeriod(series: { new_mrr: number }[]): number {
