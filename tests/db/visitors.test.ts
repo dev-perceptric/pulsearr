@@ -1,4 +1,4 @@
-// Website visitors and the Overview against a real database (011_visitors.sql, 012_overview.sql): events twice, out of order and at the same moment,
+// Website visitors and the Overview against a real database (011_visitors.sql to 013_breakdowns.sql): events twice, out of order and at the same moment,
 // identify on two browsers, matching to Stripe customers whichever side arrives first, and the channel report adding
 // up to the dashboard's own numbers.
 import assert from "node:assert/strict";
@@ -28,8 +28,8 @@ async function setup() {
   await q("insert into sources (id, workspace_id, kind, account_id, status) values ($1, $2, 'stripe_key', $3, 'live')", [src, ws, `acct_${n}`]);
   const site = await one<{ id: string; key: string }>("insert into sites (workspace_id, domain) values ($1, $2) returning id, key", [ws, domain]);
 
-  const send = async (o: Obj, host = domain) => {
-    const e = readEvent({ site: site.key, kind: "pageview", sid: o.vid, eid: randomUUID(), url: `https://${domain}/`, ...o }, `https://${host}`, UA)!;
+  const send = async (o: Obj, host = domain, net: { country?: string; hosting?: boolean } = {}) => {
+    const e = readEvent({ site: site.key, kind: "pageview", sid: o.vid, eid: randomUUID(), url: `https://${domain}/`, ...o }, `https://${host}`, (o.ua as string) ?? UA, net)!;
     assert.ok(e, "a good event");
     return (await one<{ r: string }>("select collect($1, $2, $3, $4::jsonb) as r", [e.key, e.host, "ip", JSON.stringify(e.event)])).r;
   };
@@ -545,4 +545,96 @@ test("a new customer and a canceled one, with the same address after the custome
   assert.equal((await overview(s, 6, 0)).newest, null, "too long ago to celebrate");
   await q("update feed_items set at = now() where source_id = $1 and kind = 'signup'", [s.src]);
   assert.equal((await overview(s, 6, 0)).newest!.id, first.find((f) => f[0] === "signup")![1]);
+});
+
+// ---------- Breakdowns and filters (013_breakdowns.sql) ----------
+
+const DIMS = ["channel", "source", "campaign", "landing", "country", "device", "browser", "os"];
+const PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
+type Part = { label: string | null; known: boolean; visitors: string | null; customers: string; new_mrr: string };
+const breakdown = (s: S, by: string, from = 6, to = 0, site: string | null = null, filters: Obj | null = null) =>
+  s.read<Part>("select * from breakdown($1, $2, (now() at time zone 'utc')::date - $3::int, (now() at time zone 'utc')::date - $4::int, $5, $6::jsonb)", [s.ws, by, from, to, site, filters && JSON.stringify(filters)]);
+const filtered = async (s: S, filters: Obj | null, site: string | null = null) => (await s.read<{ r: Report }>("select overview($1, $2, $3, 'day', $4, $5::jsonb) as r", [s.ws, await day(6), await day(0), site, filters && JSON.stringify(filters)]))[0]!.r;
+const sums = (rows: Part[]) => ["visitors", "customers", "new_mrr"].map((k) => rows.reduce((a, r) => a + Number(r[k as keyof Part]), 0));
+const lines = (rows: Part[]) => rows.map((r) => `${r.known ? r.label : "(no visit)"}:${r.visitors}:${r.customers}:${r.new_mrr}`);
+
+test("every breakdown adds up to the Overview, with any filter, and most money comes first", async () => {
+  const s = await setup();
+  const [a, b, c, d] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  await s.send({ vid: a, ref: "https://chatgpt.com" }, undefined, { country: "DE" });
+  await s.send({ vid: b, ref: "https://www.google.com", ua: PHONE }, undefined, { country: "DE" });
+  await s.send({ vid: c, ref: "https://www.google.com" }, undefined, { country: "US" });
+  await s.send({ vid: d, landing: `https://${s.domain}/pricing?utm_source=x&utm_campaign=launch` });
+  await s.send({ vid: a, sid: randomUUID() }, undefined, { country: "DE" }); // back the same day: still one visitor
+  await s.customer("cus_a", { vid: a, mrr: 1000 });
+  await s.customer("cus_b", { vid: b, mrr: 5000 });
+  await s.customer("cus_x", { mrr: 4000 });
+
+  assert.deepEqual(lines(await breakdown(s, "country")), ["DE:2:2:6000", "US:1:0:0", "null:1:0:0", "(no visit):0:1:4000"]);
+  assert.deepEqual(lines(await breakdown(s, "source")), ["Google:2:1:5000", "ChatGPT:1:1:1000", "X:1:0:0", "(no visit):0:1:4000"]);
+  const picks: (Obj | null)[] = [null, {}, { country: "DE" }, { country: null }, { campaign: null }, { campaign: "launch" }, { country: "DE", device: "Phone" }, { source: "Google", country: "US" }, { country: "FR" }];
+  for (const f of picks) {
+    const { now } = await filtered(s, f);
+    for (const by of DIMS) assert.deepEqual(sums(await breakdown(s, by, 6, 0, null, f)), [now.visitors, now.customers, now.new_mrr], `${by} with ${JSON.stringify(f)}`);
+  }
+  assert.deepEqual([(await filtered(s, { country: "DE" })).now.visitors, (await filtered(s, { country: "DE" })).now.new_mrr], [2, 6000]);
+  assert.deepEqual(lines(await breakdown(s, "source", 6, 0, null, { country: "DE" })), ["Google:1:1:5000", "ChatGPT:1:1:1000"]);
+  const phone = await filtered(s, { device: "Phone" });
+  assert.deepEqual([phone.series.reduce((x, p) => x + p.new_mrr, 0), phone.goal.new_mrr], [5000, 10000], "the goal still counts everyone");
+  // The channel report and the breakdown count the same visitors and money.
+  const report = await s.read<Part>("select label, known, visitors, customers, new_mrr from channel_report($1, 'source', (now() at time zone 'utc')::date - 6, (now() at time zone 'utc')::date)", [s.ws]);
+  assert.deepEqual(lines(report).sort(), lines(await breakdown(s, "source")).sort());
+});
+
+test("a breakdown of one website, and days before it", async () => {
+  const s = await setup();
+  const other = await one<{ id: string; key: string }>("insert into sites (workspace_id, domain) values ($1, $2) returning id, key", [s.ws, `other-${s.domain}`]);
+  const [a, b] = [randomUUID(), randomUUID()];
+  await s.send({ vid: a }, undefined, { country: "DE" });
+  await s.send({ vid: b, site: other.key, url: `https://other-${s.domain}/` }, `other-${s.domain}`, { country: "US" });
+  await s.customer("cus_b", { vid: b, mrr: 2000 });
+  await s.customer("cus_x", { mrr: 4000 });
+  assert.deepEqual(lines(await breakdown(s, "country", 6, 0, other.id)), ["US:1:1:2000"]);
+  assert.deepEqual(lines(await breakdown(s, "country", 6, 0, s.site.id, { country: "US" })), []);
+  await moveVisit(a, 3);
+  assert.deepEqual(lines(await breakdown(s, "country", 4, 2)), ["DE:1:0:0"]);
+});
+
+test("a filter nobody knows is refused rather than showing everyone", async () => {
+  const s = await setup();
+  for (const f of ['{"contry":"DE"}', '{"country":1}', '["DE"]', '"DE"']) {
+    await assert.rejects(s.read("select overview($1, current_date, current_date, 'day', null, $2::jsonb)", [s.ws, f]), /Unknown filter/);
+    await assert.rejects(s.read("select * from breakdown($1, 'country', current_date, current_date, null, $2::jsonb)", [s.ws, f]), /Unknown filter/);
+  }
+  await assert.rejects(s.read("select * from breakdown($1, 'email', current_date, current_date)", [s.ws]), /break down by/);
+});
+
+test("the country is the latest one known, and an event without one leaves it", async () => {
+  const s = await setup();
+  const vid = randomUUID();
+  await s.send({ vid });
+  assert.equal((await s.visitor(vid)).country, null);
+  await s.send({ vid }, undefined, { country: "DE" });
+  await s.send({ vid });
+  assert.equal((await s.visitor(vid)).country, "DE");
+  const eid = randomUUID();
+  await s.send({ vid, eid }, undefined, { country: "FR" });
+  await s.send({ vid }, undefined, { country: "US" });
+  assert.equal(await s.send({ vid, eid }, undefined, { country: "FR" }), "duplicate");
+  assert.equal((await s.visitor(vid)).country, "US", "an old event sent again changes nothing");
+});
+
+test("a browser on a rented server doesn't count until someone signs in there", async () => {
+  const s = await setup();
+  const [bot, person] = [randomUUID(), randomUUID()];
+  const server = { country: "US", hosting: true };
+  assert.equal(await s.send({ vid: bot }, undefined, server), "skipped");
+  assert.equal(await s.send({ vid: bot, kind: "goal", name: "signup" }, undefined, server), "skipped");
+  assert.equal(await s.visitor(bot), undefined);
+  assert.equal(await s.send({ vid: person, ref: "https://claude.ai" }, undefined, server), "skipped");
+  assert.equal(await s.send({ vid: person, ref: "https://claude.ai", kind: "identify", user_id: "u1", email: "ada@x.co" }, undefined, server), "ok");
+  assert.equal(await s.send({ vid: person, ref: "https://claude.ai" }, undefined, server), "ok");
+  const v = await s.visitor(person);
+  assert.deepEqual([v.first_source, v.pageviews, v.country], ["Claude", 1, "US"]);
+  assert.deepEqual(lines(await breakdown(s, "source")), ["Claude:1:0:0"]);
 });

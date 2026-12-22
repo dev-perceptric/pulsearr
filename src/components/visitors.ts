@@ -3,11 +3,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Interval } from "@/lib/ranges";
 import { retryResult } from "@/lib/retry";
+import { parseBreakdown, type Dim, type Filters } from "./breakdownState";
 import { parseMoment, parseOverview } from "./overviewState";
 import { useLoad } from "./ui";
 import { parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, SITE_COLUMNS, type By, type Show, type Step, type VisitorRow } from "./visitorState";
 
-// What the Overview, Visitors, Channels and Website screens read (011_visitors.sql, 012_overview.sql), with hiccups tried again.
+// What the Overview, Visitors, Channels and Website screens read (011_visitors.sql to 013_breakdowns.sql), with hiccups tried again.
 
 type Sb = Pick<SupabaseClient, "rpc" | "from">;
 
@@ -39,7 +40,10 @@ export const loadJourney = async (sb: Sb, ws: string, id: string, before?: Step)
 
 export const loadChannels = async (sb: Sb, ws: string, by: By, r: { from: string; to: string }, site: string | null = null) => parseChannels(await rpc(sb, "channel_report", { p_ws: ws, p_by: by, p_from: r.from, p_to: r.to, p_site: site }));
 
-export const loadOverview = async (sb: Sb, ws: string, r: { from: string; to: string }, every: Interval, site: string | null = null) =>
-  parseOverview(await rpc(sb, "overview", { p_ws: ws, p_from: r.from, p_to: r.to, p_interval: every, p_site: site }));
+export const loadOverview = async (sb: Sb, ws: string, r: { from: string; to: string }, every: Interval, site: string | null = null, filters: Filters = {}) =>
+  parseOverview(await rpc(sb, "overview", { p_ws: ws, p_from: r.from, p_to: r.to, p_interval: every, p_site: site, p_filters: filters }));
+
+export const loadBreakdown = async (sb: Sb, ws: string, by: Dim, r: { from: string; to: string }, site: string | null = null, filters: Filters = {}) =>
+  parseBreakdown(by, await rpc(sb, "breakdown", { p_ws: ws, p_by: by, p_from: r.from, p_to: r.to, p_site: site, p_filters: filters }));
 
 export const loadMoment = async (sb: Sb, ws: string, id: string) => parseMoment(await rpc(sb, "moment", { p_ws: ws, p_id: id }));

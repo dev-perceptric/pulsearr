@@ -25,7 +25,7 @@ Written December 22, 2026. This part of M7 shows who visits a team's website, gi
 
 - Paths without their query strings. Emails, ids and long tokens inside a path become `:email`, `:id` and `:token`. The referrer is cut to its website.
 - Campaign tags: `utm_source`, `utm_medium`, `utm_campaign`, `ref`, `source`, `via`. Ad click ids only mark a visit as Paid; their values aren't stored.
-- Never the visitor's address: only a salted hash, for the rate limit.
+- Never the visitor's address. It gives a two-letter country and whether it belongs to a rented server, looked up in files on our own server, and a salted hash of it counts for the rate limit.
 - Events 90 days for anonymous visitors and 13 months for identified ones. Anonymous visitors 13 months. Identified people, and anyone tied to a customer, stay with their first source until they're deleted. The worker clears the rest daily (`visits.prune`).
 - An owner or admin can delete a visitor, a person or a whole website, and the rows really go.
 
@@ -72,15 +72,15 @@ Members read their workspace's rows, and only the server writes. Limits: 300 eve
 
 ## 7. Running cost
 
-An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten identified. Sizes were measured on 57,102 events (364 bytes an event and 759 bytes a visitor on disk), and on 194,905 visitor days (163 bytes each). Put real traffic in `scripts/cost-model.mjs` once beta teams have the script.
+An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten identified. Sizes were measured on 57,102 events (364 bytes an event and 759 bytes a visitor on disk, plus 4 for the country), and on 194,905 visitor days (163 bytes each). Put real traffic in `scripts/cost-model.mjs` once beta teams have the script.
 
 | Item | Beta (50 teams) | Growth (500 teams) |
 |---|---|---|
 | Server (the one already counted) | $0 | $0 |
-| Backups of visits on Backblaze B2 | $0.40 (check) | $3.96 (check) |
+| Backups of visits on Backblaze B2 | $0.41 (check) | $3.99 (check) |
 | Backups of the days visitors came, for the Overview (section 8) | $0.11 (check) | $1.19 (check) |
 | Claude (nothing calls it here) | $0 | $0 |
-| **This part of M7 adds** | **$0.51 a month** | **$5.15 a month** |
+| **This part of M7 adds** | **$0.52 a month** | **$5.18 a month** |
 
 **Disk is the thing to watch.** Visits take about 8.5 GB in the database and 13 GB in local nightly dumps at Beta, on the shared server. At Growth it's about 85 GB and 133 GB, more than a KVM 4's 200 GB (check). Lowering the backup's `KEEP_DAYS` from 14 to 3 before Growth brings the dumps to about 29 GB. B2 still keeps 90 days.
 
@@ -98,10 +98,24 @@ An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten
 
 **"Visitors" means everyone who came in the range**, once each. A visit counts on the day it started (UTC). `site_visitor_days` keeps one small row per visitor and day for 13 months, and the Overview and Channels both count from it.
 
-## 9. Not in this part
+## 9. Breakdowns and filters (`013_breakdowns.sql`)
+
+Under the Overview's league: Sources (source, channel, campaign), First pages, Countries with a small map, and Devices (device, browser, system). Every row has its visitors and the new MRR they brought, most money first.
+
+- **The rows add up.** `breakdown()` puts each customer in one row, so a card's total is the Overview's own number, with or without filters. The tests check all eight against nine sets of filters. Customers no visit was seen for are their own row, "No visit seen".
+- **Pressing a row filters the whole Overview** to visitors like it. Filters add up, stay in the address (`?country=DE&device=Phone`) and show as buttons that take them off again. The 30-day goal counts everyone, so it hides while a filter is on.
+- **Sources, campaigns and first pages** are the first ones a visitor had, as on Channels. **Country and device** are the latest known.
+- **Countries** come from DB-IP Lite (`scripts/geo.mjs`, fetched with each image build; CC BY 4.0, so the card links to them). If the download fails, the build goes on and new visitors read "Unknown" until the next one. `geo` in `/api/health/setup` says whether the files are there. Visitors from before this part have no country until they come back.
+- **Rented servers:** a browser on Amazon, Google Cloud, Hetzner and the like (`HOSTING` in `src/lib/network.ts`) is almost always a bot, so it isn't counted, unless someone has signed in there. A person using a VPN that runs on one of these isn't counted either until they sign in.
+- **Speed**, with 130,000 visitors and 195,000 visitor days: 0.15 s for a filtered month and 0.3 s for a filtered year.
+- **Cost:** a few bytes a visitor, so about $0.01 a month more at Beta and $0.03 at Growth (section 7). The two files take 18 MB of memory.
+
+Borrowed from Umami and FounderData, both MIT: see `THIRD_PARTY_NOTICES.md`.
+
+## 10. Not in this part
 - Identify from the team's server, with a secret key.
 - Last-touch credit. The latest source is stored, so it can be added without new data.
 - Websites on two different domains as one visitor.
-- Countries, pages and devices on the Overview, with filters across the cards.
+- Cities and regions. The city file needs about 125 MB of memory, and the web container has 512 MB in all.
 - Funnels, session replay, a live visitor map and ad costs.
 - Matching to Omniscient, HubSpot, Claritia and Arrowsterr.

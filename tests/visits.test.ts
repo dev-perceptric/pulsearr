@@ -92,6 +92,15 @@ test("devices and bots", () => {
   assert.ok(isBot("Mozilla/5.0 (compatible; Googlebot/2.1)"));
   assert.ok(isBot(""));
   assert.ok(!isBot(UA));
+  // Bots, in-app browsers, ad networks and sources taken from FounderData.
+  for (const ua of ["Mozilla/5.0 (compatible; ChatGPT-User/1.0)", "WhatsApp/2.24", "meta-externalagent/1.1", "okhttp/4.12"]) assert.ok(isBot(ua), ua);
+  const phone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+  assert.equal(deviceOf(`${phone} Instagram 350.0`).browser, "Instagram");
+  assert.equal(deviceOf(`${phone} [FBAN/FBIOS;FBAV/480.0]`).browser, "Facebook");
+  assert.ok(!isBot(`${phone} Instagram 350.0`));
+  const from = (u: string, ref = "") => ((t) => [t.channel, t.source])(touchOf(new URL(`https://acme.com/${u}`), ref));
+  assert.deepEqual([from("?rdt_cid=1"), from("?ScCid=1"), from("?epik=1")], [["Paid", "Reddit"], ["Paid", "Snapchat"], ["Paid", "Pinterest"]]);
+  assert.deepEqual([from("", "https://github.com"), from("", "https://mastodon.social")], [["Referral", "GitHub"], ["Social", "Mastodon"]]);
 });
 
 const body = (o: Record<string, unknown> = {}) => ({ site: SITE, kind: "pageview", vid: V, sid: V, eid: V, url: "https://acme.com/pricing?token=secret", landing: "https://acme.com/?utm_source=x", ref: "", ...o });

@@ -1,5 +1,5 @@
 # The PulseARR app (app.pulsearr.com): build Next.js, then serve it on port 3000.
-# At runtime it only needs the build (.next), public/, next.config.ts and the packages. Nothing reads src/, worker/,
+# At runtime it only needs the build (.next), public/, geo/, next.config.ts and the packages. Nothing reads src/, worker/,
 # docs/ or supabase/ at runtime. The worker has its own image (Dockerfile.worker).
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
@@ -15,6 +15,8 @@ ARG GIT_SHA=""
 ENV GIT_SHA=$GIT_SHA
 # public/ is optional in the repo; make sure it exists so the copy below never fails.
 RUN mkdir -p public && npm run build
+# The country and network files, fresh with every build. The build goes on without them if the download is down.
+RUN npm run geo
 
 FROM node:22-bookworm-slim
 ARG GIT_SHA=""
@@ -27,6 +29,7 @@ RUN npm ci --omit=dev --ignore-scripts && rm -rf /root/.npm
 # This skips a chown of node_modules, which would copy it into a second layer and double the image.
 COPY --from=build --chown=web /app/.next ./.next
 COPY --from=build /app/public ./public
+COPY --from=build /app/geo ./geo
 COPY --from=build /app/next.config.ts ./
 # The newest deploy script, which the server copies out on every deploy (deploy/deploy.sh).
 COPY --from=build /app/deploy/deploy.sh ./deploy.sh

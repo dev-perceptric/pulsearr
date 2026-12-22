@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_BUILD: process.env.GIT_SHA?.slice(0, 12) || String(Date.now()) },
   // PostHog's events and script go through our own domain, so ad blockers don't drop them.
   skipTrailingSlashRedirect: true,
-  serverExternalPackages: ["pg"],
+  serverExternalPackages: ["pg", "maxmind"],
   experimental: { agentUpgrade: "security" },
   // The website script, cached an hour, so a fix reaches every customer's site the same day.
   async headers() {

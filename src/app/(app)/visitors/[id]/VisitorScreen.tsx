@@ -15,7 +15,7 @@ import { notify } from "@/components/Undo";
 import { announceChange, Badge, Button, ErrorNote, Loading, Page, Stat, StatStrip, useLoad, WIDE } from "@/components/ui";
 import { customerTag, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
-import { fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
+import { countryName, fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
 // One visitor (docs/m7-visitors.md): who they are, where they first came from, their Stripe customer and how it was
 // matched, and everything they did as a winding path, newest first, with Stripe's
@@ -235,7 +235,7 @@ function Facts({ p, currency }: { p: Profile; currency: string }) {
       <Panel title={p.browsers.length > 1 ? "Browsers" : "Browser"}>
         {p.browsers.map((b) => (
           <li key={b.id} className="flex flex-wrap items-baseline gap-x-3 border-b border-line px-5 py-2.5 text-[14px] leading-5 last:border-b-0">
-            <span className="min-w-0 flex-1 text-ink">{[b.browser, b.os, b.device].filter(Boolean).join(", ") || "Unknown"}</span>
+            <span className="min-w-0 flex-1 text-ink">{[b.browser, b.os, b.device, b.country && countryName(b.country)].filter(Boolean).join(", ") || "Unknown"}</span>
             <span className="num text-muted">{fmtAgo(b.last_seen)}</span>
           </li>
         ))}

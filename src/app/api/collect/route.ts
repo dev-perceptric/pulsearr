@@ -1,7 +1,9 @@
 // One event from the script on a customer's website (public/js/pulse.js): a page view, a goal or an identify. Public,
 // so it says nothing back beyond whether the event was taken, checks which website sent it (Origin against the site's
 // domain, in collect()), and is limited per address and per site. The body comes as text, so browsers send it without
-// asking first (no CORS preflight). The address is only ever used as a salted hash, for the limit.
+// asking first (no CORS preflight). The address is never kept: it gives the country and whether it's a rented server,
+// and a salted hash of it counts for the limit.
+import { networkOf } from "../../../lib/network.ts";
 import { clientIp, ipHash } from "../../../lib/rate.ts";
 import { retryResult } from "../../../lib/retry.ts";
 import { adminClient } from "../../../lib/serverAuth.ts";
@@ -26,11 +28,12 @@ export async function POST(request: Request) {
   try {
     body = JSON.parse(raw);
   } catch {}
-  const e = readEvent(body, request.headers.get("origin"), ua);
+  const ip = clientIp(request.headers);
+  const e = readEvent(body, request.headers.get("origin"), ua, await networkOf(ip));
   if (!e) return done(400);
   try {
     // Safe to try again: an event is stored once by its id.
-    const { data, error } = await retryResult(() => adminClient().rpc("collect", { p_key: e.key, p_host: e.host, p_ip_hash: ipHash(clientIp(request.headers)), p_event: e.event }), { tries: 3, baseMs: 100 });
+    const { data, error } = await retryResult(() => adminClient().rpc("collect", { p_key: e.key, p_host: e.host, p_ip_hash: ipHash(ip), p_event: e.event }), { tries: 3, baseMs: 100 });
     if (error) throw new Error(error.message);
     return done(data === "unknown" ? 404 : data === "busy" ? 429 : 204);
   } catch (err) {

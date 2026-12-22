@@ -17,7 +17,7 @@
   if (!s || (w.pulsearr && w.pulsearr.on)) return;
   var site = s.getAttribute("data-site");
   var api = s.getAttribute("data-api") || new URL("/api/collect", s.src).href;
-  var TAGS = ["utm_source", "utm_medium", "utm_campaign", "ref", "source", "via", "gclid", "gbraid", "wbraid", "msclkid", "ttclid", "twclid", "li_fat_id"];
+  var TAGS = ["utm_source", "utm_medium", "utm_campaign", "ref", "source", "via", "gclid", "gbraid", "wbraid", "msclkid", "ttclid", "twclid", "li_fat_id", "rdt_cid", "ScCid", "epik"];
   var VISITOR = "pulsearr_visitor_id", VISIT = "pulsearr_visit", PERSON = "pulsearr_person", CONSENT = "pulsearr_consent";
   var YEAR = 31536000, root = null, on = false, lastPath = null, told = null, arrived = false;
   var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

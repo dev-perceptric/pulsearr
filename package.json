@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.ts",
     "test:db": "bash scripts/test-db.sh",
     "worker": "node --experimental-strip-types worker/main.ts",
-    "costs": "node scripts/cost-model.mjs"
+    "costs": "node scripts/cost-model.mjs",
+    "geo": "node scripts/geo.mjs"
   },
   "engines": {
     "node": ">=22.6"
@@ -21,6 +22,7 @@
     "@anthropic-ai/sdk": "^0.131.0",
     "@supabase/supabase-js": "^2.117.3",
     "lucide-react": "^1.58.0",
+    "maxmind": "^5.1.1",
     "next": "^16.4.2",
     "pg": "^8.16.3",
     "posthog-js": "1.438.13",

@@ -55,7 +55,7 @@ export type Profile = {
   id: string; person: { user_id: string; email: string | null; name: string | null; traits: [string, string][] } | null; domain: string;
   first_seen: string; channel: string; source: string; medium: string | null; campaign: string | null; landing: string;
   last: { seen: string; channel: string; source: string } | null; sessions: number; pageviews: number;
-  browsers: { id: string; device: string | null; browser: string | null; os: string | null; last_seen: string }[];
+  browsers: { id: string; device: string | null; browser: string | null; os: string | null; country: string | null; last_seen: string }[];
   customers: { customer_id: string; name: string | null; email: string | null; method: "checkout" | "email"; attributed: boolean; mrr: number; canceled: boolean }[];
 };
 export function parseProfile(v: unknown): Profile | null {
@@ -68,7 +68,7 @@ export function parseProfile(v: unknown): Profile | null {
     domain: str(v.domain) ?? "", first_seen: when(v.first_seen)!, channel: str(v.channel) ?? "Direct", source: str(v.source) ?? "Direct", medium: str(v.medium), campaign: str(v.campaign), landing: str(v.landing) ?? "/",
     last: last ? { seen: when(last.seen)!, channel: str(last.channel) ?? "Direct", source: str(last.source) ?? "Direct" } : null,
     sessions: num(v.sessions), pageviews: num(v.pageviews),
-    browsers: (Array.isArray(v.browsers) ? v.browsers : []).filter(isObj).filter((b) => str(b.id) && when(b.last_seen)).map((b) => ({ id: str(b.id)!, device: str(b.device), browser: str(b.browser), os: str(b.os), last_seen: when(b.last_seen)! })),
+    browsers: (Array.isArray(v.browsers) ? v.browsers : []).filter(isObj).filter((b) => str(b.id) && when(b.last_seen)).map((b) => ({ id: str(b.id)!, device: str(b.device), browser: str(b.browser), os: str(b.os), country: str(b.country), last_seen: when(b.last_seen)! })),
     customers: (Array.isArray(v.customers) ? v.customers : []).filter(isObj).filter((c) => str(c.customer_id)).map((c) => ({ customer_id: str(c.customer_id)!, name: str(c.name), email: str(c.email), method: c.method === "checkout" ? "checkout" : "email", attributed: c.attributed === true, mrr: num(c.mrr), canceled: c.canceled === true })),
   };
 }
