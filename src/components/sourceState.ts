@@ -1,4 +1,4 @@
-// Connected Stripe accounts as the screens show them (Settings → Sources and the dashboard), and the live feed's rows.
+// Connected Stripe accounts as the screens show them (Settings → Sources, Overview and Revenue), and the live feed's rows.
 // Pure, so it's tested in Node (tests/screens.test.ts).
 
 import { fmtNum } from "../lib/format.ts";
@@ -81,7 +81,7 @@ export function importProgress(b: Backfill): { done: boolean; text: string; tota
   return { done: keys.length > 0 && keys.every((k) => b[k]?.done), text: counted.map((k) => words(k, b[k]!.count!)).join(", "), total };
 }
 
-/** What the dashboard shows: nothing connected, the first import, or the numbers. */
+/** What Revenue shows: nothing connected, the first import, or the numbers. */
 export function dashboardState(sources: Source[]): "none" | "importing" | "live" | "error" {
   const on = sources.filter((s) => s.status !== "disconnected");
   if (!on.length) return "none";
@@ -150,10 +150,10 @@ export type FeedItem = {
 };
 
 export const FEED_LABEL: Record<FeedKind, string> = {
-  signup: "Signup",
+  signup: "Started paying",
   upgrade: "Upgrade",
   downgrade: "Downgrade",
-  cancel: "Cancel",
+  cancel: "Canceled",
   reactivation: "Reactivation",
   failed_payment: "Failed payment",
   refund: "Refund",

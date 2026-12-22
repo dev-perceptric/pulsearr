@@ -1,7 +1,7 @@
 // Stripe sends the person here after installing the PulseARR Stripe App: GET ?code=ac_...&state=... (or ?error=...).
 // Checks the state (sealed, under 10 minutes old, started in this browser, by someone still an owner or admin),
 // trades the code for tokens, reads the account's name and default currency, saves the source with its tokens
-// sealed and starts the import, then sends the person to /dashboard. Anything that fails sends them to
+// sealed and starts the import, then sends the person to /overview. Anything that fails sends them to
 // /settings/sources?error=<code>: denied, state, code, setup, exchange, account or save.
 import { appUrl, stripeSecretKey } from "../../../../lib/env.ts";
 import { retryResult } from "../../../../lib/retry.ts";
@@ -78,5 +78,5 @@ export async function GET(request: Request) {
   } catch (e) {
     return fail("save", e);
   }
-  return go("/dashboard");
+  return go("/overview");
 }

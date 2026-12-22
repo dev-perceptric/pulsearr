@@ -3,14 +3,14 @@ import { test } from "node:test";
 import { friendlyError } from "../src/lib/friendlyError.ts";
 import { afterSignin, authUrl, HOME, isSignup } from "../src/lib/signin.ts";
 
-test("home is the dashboard", () => {
-  assert.equal(HOME, "/dashboard");
+test("home is the Overview", () => {
+  assert.equal(HOME, "/overview");
 });
 
 test("signed out, a deep link is kept in ?next=", () => {
   assert.equal(authUrl("/settings/team", "?tab=invites"), `/signin?next=${encodeURIComponent("/settings/team?tab=invites")}`);
   assert.equal(authUrl("/", "?utm_source=blog"), "/signin?utm_source=blog");
-  assert.equal(authUrl("/dashboard", ""), "/signin");
+  assert.equal(authUrl("/overview", ""), "/signin");
   assert.equal(authUrl("/signup", "?utm_source=x"), "/signup?utm_source=x");
 });
 

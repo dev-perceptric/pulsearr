@@ -43,13 +43,13 @@ Nunito for everything: 900 for titles, big numbers and buttons, 800 for names, 7
 - No blurred shadows except on floating layers. No gradients.
 
 ### Otto
-Otto is a coral octopus with eight arms and three hearts. He waves on first screens and sign-in, cheers good news and looks worried when something needs fixing. One Otto on a screen is plenty. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
+Otto is a coral octopus with eight arms and three hearts. He waves on first screens and sign-in, cheers good news and looks worried when something needs fixing. On the Overview he speaks in a bubble (`.say`), always a fixed sentence with counted numbers. One Otto on a screen is plenty. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
 
 ### Icons
-The sidebar has its own small color drawings (`src/components/NavIcons.tsx`). Everything else is Lucide at a 2.5px stroke with round ends.
+The sidebar, the phone's tab bar and the Overview's number cards use small color drawings (`src/components/NavIcons.tsx`). Everything else is Lucide at a 2.5px stroke with round ends.
 
 ### Charts
-Thick round blue lines, round-topped blue bars with the current period in sun, and the previous period as a dotted sky line. MRR that came in is mint and MRR that went out is coral, with the exact numbers in the tooltip and the table.
+Thick round blue lines, round-topped blue bars with the current period in sun, and the previous period as a dotted sky line. MRR that came in is mint and MRR that went out is coral, with the exact numbers in the tooltip and the table. On the Overview, visitors are a mint line over blue new MRR bars, and the best period's bar is sun.
 
 ---
 
@@ -485,7 +485,7 @@ At most four series in one chart. More than four: switch to a table or let the p
 ### Shell
 - Sidebar: `--navy-deep`, 240px, logo at top, nav items in white at 14px, picked item on `--slate` with a 2px `--sky` bar on the left.
 - Main area: white. Page header with a serif page title, one primary button on the right.
-- Pulse's morning brief sits at the top of the dashboard in a `--paper` block with an eyebrow "PULSE" and a timestamp.
+- Pulse's morning brief sits at the top of the Overview in a `--paper` block with an eyebrow "PULSE" and a timestamp.
 
 ### Buttons
 | Variant | Background | Text | Hover | Use |

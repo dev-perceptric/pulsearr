@@ -1,23 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { Loader } from "@/components/Loader";
-import { useSources } from "@/components/revenue";
+import { X } from "@/components/Icons";
+import { setQuery, useSources } from "@/components/revenue";
 import { useSiteIntro } from "@/components/SiteIntro";
+import { useSitePick } from "@/components/SitePicker";
 import { notify } from "@/components/Undo";
-import { Avatar, Badge, Button, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
-import { SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
+import { Avatar, Badge, Button, ErrorNote, IconButton, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { customerTag, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
 import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
 // Everyone who came to the team's website (docs/m7-visitors.md): one row per person, all their browsers together, and
-// one per browser nobody has named yet, latest first.
+// one per browser nobody has named yet, latest first. ?source= keeps one first source, as the Overview links to it.
 
 export function VisitorsScreen() {
   const { sb, workspace } = useShell();
-  const intro = useSiteIntro(useSites(sb, workspace.id), "people", "See who visits, and who pays");
+  const sites = useSites(sb, workspace.id);
+  const intro = useSiteIntro(sites, "people", "See who visits, and who pays");
+  const [site, picker] = useSitePick(sites);
+  const query = useSearchParams();
+  const [source, setSource] = useState(() => query.get("source") || null);
   const [show, setShow] = useState<Show>("all");
   const [typed, setTyped] = useState("");
   const [search, setSearch] = useState("");
@@ -28,10 +35,25 @@ export function VisitorsScreen() {
   return (
     <Page
       title="Visitors"
+      actions={intro ? undefined : picker}
       toolbar={
         intro ? undefined : (
           <>
             <Segmented label="Show" value={show} options={SHOWS} onChange={setShow} />
+            {source ? (
+              <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-sky bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-semibold text-brand">
+                <span className="min-w-0 wrap-anywhere">First source {source}</span>
+                <IconButton
+                  label="Show every source"
+                  onClick={() => {
+                    setSource(null);
+                    setQuery("source", null);
+                  }}
+                >
+                  <X size={15} />
+                </IconButton>
+              </span>
+            ) : null}
             <div className="ml-auto max-w-full">
               <Search value={typed} onChange={setTyped} placeholder="Name, email or user ID" />
             </div>
@@ -39,12 +61,12 @@ export function VisitorsScreen() {
         )
       }
     >
-      {intro ?? <List key={`${workspace.id}:${show}:${search}`} show={show} search={search} />}
+      {intro ?? <List key={`${workspace.id}:${show}:${search}:${source}:${site}`} show={show} search={search} source={source} site={site} />}
     </Page>
   );
 }
 
-function List({ show, search }: { show: Show; search: string }) {
+function List({ show, search, source, site }: { show: Show; search: string; source: string | null; site: string | null }) {
   const { sb, workspace } = useShell();
   const currency = (useSources(sb, workspace.id).data?.currency ?? "usd").toUpperCase();
   const [rows, setRows] = useState<VisitorRow[] | null>(null);
@@ -52,7 +74,7 @@ function List({ show, search }: { show: Show; search: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState(0);
-  const ask = useCallback((after?: VisitorRow) => loadVisitors(sb, workspace.id, show, search, after), [sb, workspace.id, show, search]);
+  const ask = useCallback((after?: VisitorRow) => loadVisitors(sb, workspace.id, show, search, after, { source, site }), [sb, workspace.id, show, search, source, site]);
 
   useEffect(() => {
     let live = true;
@@ -94,7 +116,7 @@ function List({ show, search }: { show: Show; search: string }) {
     ) : (
       <Loading />
     );
-  if (!rows.length) return <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>{search ? "Nobody matches" : show === "all" ? "No visitors yet" : show === "identified" ? "Nobody identified yet" : "No customers matched yet"}</p>;
+  if (!rows.length) return <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>{search || source ? "Nobody matches" : show === "all" ? "No visitors yet" : show === "identified" ? "Nobody identified yet" : "No customers matched yet"}</p>;
 
   const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
   return (
@@ -164,13 +186,14 @@ function List({ show, search }: { show: Show; search: string }) {
 
 function Who({ r }: { r: VisitorRow }) {
   const name = visitorName(r);
+  const tag = customerTag(r.customers ? [r] : []);
   return (
     <span className="flex items-center gap-3">
       <Avatar label={r.person || r.customers ? name : "?"} size={36} />
       <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className={`min-w-0 text-[15px] leading-5 font-semibold wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
-        {r.customers ? <Badge tone="green">Customer</Badge> : null}
+        {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
       </span>
       {r.email && r.email !== name ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.email}</span> : null}
       </span>

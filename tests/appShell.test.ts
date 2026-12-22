@@ -149,12 +149,12 @@ test("addresses: settings sections and the picked sidebar item", () => {
   assert.equal(sectionOf("/settings/account?x=1"), "account");
   assert.equal(sectionOf("/settings"), "workspace");
   assert.equal(sectionOf("/settings/nope"), "workspace");
-  assert.equal(navOf("/dashboard"), "dashboard");
+  assert.equal(navOf("/overview"), "overview");
   assert.equal(navOf("/settings/team"), "settings");
   assert.equal(navOf("/settingsx"), null);
   assert.equal(sectionOf("/settings/sources?error=access_denied"), "sources");
   assert.equal(navOf("/feed"), "feed");
-  assert.equal(navOf("/metrics/mrr"), "dashboard", "a metric page sits under the dashboard");
+  assert.equal(navOf("/metrics/mrr"), "revenue", "a metric page sits under Revenue");
   assert.equal(navOf("/metricsx"), null);
   assert.equal(navOf("/feedback"), null);
   assert.equal(navOf("/visitors/11111111-1111-4111-8111-111111111111"), "visitors");

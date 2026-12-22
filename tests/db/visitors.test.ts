@@ -1,8 +1,9 @@
-// Website visitors against a real database (011_visitors.sql): events twice, out of order and at the same moment,
+// Website visitors and the Overview against a real database (011_visitors.sql, 012_overview.sql): events twice, out of order and at the same moment,
 // identify on two browsers, matching to Stripe customers whichever side arrives first, and the channel report adding
 // up to the dashboard's own numbers.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
 import pg from "pg";
 import { readEvent } from "../../src/lib/visits.ts";
@@ -249,7 +250,7 @@ test("a profile and its journey, from the person or from one of their browsers, 
     const p = (await s.read<{ p: Obj }>("select visitor_profile($1, $2) as p", [s.ws, ref]))[0]!.p;
     assert.equal(p.id, id.person_id);
     assert.equal(p.source, "ChatGPT");
-    assert.deepEqual(p.customers, [{ customer_id: "cus_1", name: null, email: "ada@x.co", method: "email", attributed: true, mrr: 4900 }]);
+    assert.deepEqual(p.customers, [{ customer_id: "cus_1", name: null, email: "ada@x.co", method: "email", attributed: true, mrr: 4900, canceled: false }]);
     const j = await s.read("select * from visitor_journey($1, $2)", [s.ws, ref]);
     assert.deepEqual(j.map((r) => r.kind), ["signup", "identify", "goal", "pageview"]);
   }
@@ -308,4 +309,240 @@ test("over the daily limit the event is refused and the site says when", async (
   await q("insert into rate_buckets (bucket, window_start, used) values ('collect-site:' || $1, to_timestamp(floor(extract(epoch from now()) / 86400) * 86400), 50000)", [s.site.id]);
   assert.equal(await s.send({ vid: randomUUID() }), "busy");
   assert.ok((await one("select limited_at from sites where id = $1", [s.site.id])).limited_at);
+});
+
+// ---------- The Overview (012_overview.sql) ----------
+
+type Side = { visitors: number | null; new_mrr: number | null; customers: number | null; tracked_mrr: number | null; tracked_customers: number | null };
+type Report = { since: string | null; now: Side; before: Side; series: { period: string; visitors: number | null; new_mrr: number }[]; goal: { target: number | null; new_mrr: number }; newest: { id: string; at: string } | null };
+type S = Awaited<ReturnType<typeof setup>>;
+const day = async (back: number) => (await one<{ d: string }>("select ((now() at time zone 'utc')::date - $1::int)::text as d", [back])).d;
+const overview = async (s: S, from: number, to: number, every = "day", site: string | null = null) =>
+  (await s.read<{ r: Report }>("select overview($1, $2, $3, $4, $5) as r", [s.ws, await day(from), await day(to), every, site]))[0]!.r;
+/** Moves a visitor's visit of today to `back` days ago. */
+const moveVisit = (vid: string, back: number) => q("update site_visitor_days d set day = (now() at time zone 'utc')::date - $2::int from site_visitors v where v.id = d.visitor_id and v.vid = $1 and d.day = (now() at time zone 'utc')::date", [vid, back]);
+const daysOf = async (vid: string) => (await q("select d.day::text from site_visitor_days d join site_visitors v on v.id = d.visitor_id where v.vid = $1 order by 1", [vid])).map((r) => r.day);
+/** Moves a customer's first payment to `back` days ago. */
+async function movePaid(s: S, id: string, back: number) {
+  await q("update mrr_movements set day = (now() at time zone 'utc')::date - $3::int, at = now() - make_interval(days => $3::int) where source_id = $1 and customer_id = $2", [s.src, id, back]);
+  await q("update mrr_customer_days set from_day = (now() at time zone 'utc')::date - $3::int where source_id = $1 and customer_id = $2", [s.src, id, back]);
+  await q("select rebuild_mrr_daily($1)", [s.ws]);
+}
+
+test("a day per visitor, once: events twice, out of order and thirty at once", async () => {
+  const s = await setup();
+  const [vid, sid, first] = [randomUUID(), randomUUID(), randomUUID()];
+  await s.send({ vid, sid, kind: "identify", user_id: "u1" });
+  assert.deepEqual(await daysOf(vid), [], "naming someone isn't a visit");
+  await s.send({ vid, sid, eid: first });
+  assert.equal(await s.send({ vid, sid, eid: first }), "duplicate");
+  await s.send({ vid, sid: randomUUID() });
+  assert.deepEqual(await daysOf(vid), [await day(0)]);
+  const [busy, visit] = [randomUUID(), randomUUID()];
+  await Promise.all(Array.from({ length: 30 }, (_, i) => s.send({ vid: busy, sid: i % 2 ? visit : randomUUID() })));
+  assert.deepEqual(await daysOf(busy), [await day(0)]);
+  assert.equal((await overview(s, 0, 0)).now.visitors, 2);
+});
+
+test("days from before the migration are filled in from the events, and filling in twice changes nothing", async () => {
+  const s = await setup();
+  const [vid, sid, named] = [randomUUID(), randomUUID(), randomUUID()];
+  await s.send({ vid, sid });
+  await s.send({ vid, sid, kind: "goal", name: "demo" });
+  await s.send({ vid: named, kind: "identify", user_id: "u1" });
+  // The visit began before midnight and went on after it.
+  await q("update site_events set at = at - interval '3 days' where sid = $1 and kind = 'pageview'", [sid]);
+  await q("update site_events set at = at - interval '2 days' where sid = $1 and kind = 'goal'", [sid]);
+  const fill = /insert into public\.site_visitor_days[\s\S]*?do nothing;/.exec(readFileSync("supabase/migrations/012_overview.sql", "utf8"))![0];
+  await q("delete from site_visitor_days where site_id = $1", [s.site.id]);
+  for (let i = 0; i < 2; i++) {
+    await q(fill);
+    assert.deepEqual([await daysOf(vid), await daysOf(named)], [[await day(3)], []]);
+  }
+});
+
+test("a visit across midnight counts once, on the day it started; someone back on three days is one visitor", async () => {
+  const s = await setup();
+  const [vid, late, night] = [randomUUID(), randomUUID(), randomUUID()];
+  for (const back of [2, 1, 0]) {
+    await s.send({ vid, sid: randomUUID() });
+    await moveVisit(vid, back);
+  }
+  await s.send({ vid: late, sid: night });
+  await moveVisit(late, 2);
+  await s.send({ vid: late, sid: night }); // still the same visit after midnight
+  assert.deepEqual(await daysOf(late), [await day(2)]);
+  const r = await overview(s, 3, 0);
+  assert.equal(r.now.visitors, 2);
+  assert.deepEqual(r.series.map((p) => p.visitors), [null, 2, 1, 1], "days before the first visit have no count");
+  assert.equal(r.since, await day(2));
+  assert.equal((await overview(s, 1, 0)).now.visitors, 1);
+  assert.equal((await overview(s, 1, 1)).before.visitors, 2, "the window before is the first day");
+  assert.equal((await overview(s, 1, 0)).before.visitors, null, "and this one starts before it");
+  assert.equal((await overview(s, 0, 0)).before.visitors, 1);
+});
+
+test("the Overview's money is the Revenue page's, and its visitors are the Channels page's, whichever way they're cut", async () => {
+  const s = await setup();
+  for (const [i, ref] of ["https://chatgpt.com", "https://chatgpt.com", "https://t.co", ""].entries()) {
+    const vid = randomUUID();
+    await s.send({ vid, ref });
+    await moveVisit(vid, i * 2);
+    await s.send({ vid, sid: randomUUID() }); // and back today
+    await s.customer(`cus_${i}`, { vid, mrr: 1000 * (i + 1) + 1 });
+    await movePaid(s, `cus_${i}`, i * 2);
+  }
+  await s.customer("cus_unknown", { email: "who@x.co", mrr: 777 });
+  for (const [from, to] of [[0, 0], [6, 0], [6, 3], [29, 0], [400, 0]] as const) {
+    const every = from > 100 ? "month" : "day";
+    const r = await overview(s, from, to, every);
+    const [a, b] = [await day(from), await day(to)];
+    const want = await one("select metric_window($1, 'new_mrr', $2, $3) as mrr, metric_window($1, 'new_customers', $2, $3) as customers", [s.ws, a, b]);
+    assert.deepEqual([r.now.new_mrr, r.now.customers], [Number(want.mrr), Number(want.customers)], `${from}:${to}`);
+    assert.equal(r.series.reduce((x, p) => x + p.new_mrr, 0), Number(want.mrr), "the bars add up");
+    const line = (await s.read("select period::text, value from metric_series($1, 'new_mrr', $2, $3, $4)", [s.ws, a, b, every])).map((p) => [p.period, Number(p.value)]);
+    assert.deepEqual(r.series.map((p) => [p.period, p.new_mrr]), line, "each bar is the Revenue page's");
+    for (const by of ["channel", "source", "campaign", "landing"]) {
+      const rows = await s.read<Record<string, string>>("select * from channel_report($1, $2, $3, $4)", [s.ws, by, a, b]);
+      const sum = (k: string) => rows.reduce((x, p) => x + Number(p[k]), 0);
+      assert.deepEqual([sum("visitors"), sum("new_mrr"), sum("customers")], [r.now.visitors, r.now.new_mrr, r.now.customers], by);
+    }
+  }
+  const before = await overview(s, 2, 0);
+  const past = await one("select metric_window($1, 'new_mrr', $2, $3) as mrr", [s.ws, await day(5), await day(3)]);
+  assert.equal(before.before.new_mrr, Number(past.mrr));
+});
+
+test("rates leave out customers from before the first visit", async () => {
+  const s = await setup();
+  await s.customer("cus_old", { mrr: 5000 });
+  await movePaid(s, "cus_old", 10);
+  const vid = randomUUID();
+  const none = await overview(s, 29, 0);
+  assert.deepEqual([none.since, none.now.visitors, none.now.new_mrr, none.now.tracked_customers], [null, null, 5000, null]);
+  assert.ok(none.series.every((p) => p.visitors === null));
+  await s.send({ vid });
+  await moveVisit(vid, 3);
+  await s.customer("cus_new", { vid, mrr: 4900 });
+  const r = await overview(s, 29, 0);
+  assert.deepEqual(r.now, { visitors: 1, new_mrr: 9900, customers: 2, tracked_mrr: 4900, tracked_customers: 1 });
+  assert.deepEqual([r.before.visitors, r.before.tracked_mrr, r.before.new_mrr], [null, null, 0]);
+});
+
+test("one website of two: its own visitors, and only customers first seen on it", async () => {
+  const s = await setup();
+  const other = await one<{ id: string; key: string }>("insert into sites (workspace_id, domain) values ($1, $2) returning id, key", [s.ws, `other-${s.domain}`]);
+  const [a, b] = [randomUUID(), randomUUID()];
+  await s.send({ vid: a, ref: "https://chatgpt.com" });
+  await s.send({ vid: b, site: other.key, url: `https://other-${s.domain}/`, ref: "https://t.co" }, `other-${s.domain}`);
+  await s.customer("cus_a", { vid: a, mrr: 1000 });
+  await s.customer("cus_b", { vid: b, mrr: 2000 });
+  await s.customer("cus_x", { mrr: 4000 });
+  const pick = async (site: string | null) => {
+    const r = await overview(s, 6, 0, "day", site);
+    const rows = await s.read("select label, known, visitors, new_mrr, mrr from channel_report($1, 'source', current_date - 6, current_date, $2) order by 1", [s.ws, site]);
+    const people = await s.read("select id from visitor_list($1, 'all', null, null, null, 50, null, $2)", [s.ws, site]);
+    return [r.now.visitors, r.now.new_mrr, r.series.reduce((x, p) => x + p.new_mrr, 0), rows.map((x) => `${x.label}:${x.visitors}:${x.new_mrr}:${x.mrr}`), people.length];
+  };
+  assert.deepEqual(await pick(s.site.id), [1, 1000, 1000, ["ChatGPT:1:1000:1000"], 1]);
+  assert.deepEqual(await pick(other.id), [1, 2000, 2000, ["X:1:2000:2000"], 1]);
+  assert.deepEqual(await pick(null), [2, 7000, 7000, ["ChatGPT:1:1000:1000", "X:1:2000:2000", "null:0:4000:4000"], 2]);
+  assert.equal((await overview(s, 6, 0, "day", other.id)).before.new_mrr, null, "matched money has nothing to compare with before the first visit");
+});
+
+test("the list by first source: a person counts by their first browser", async () => {
+  const s = await setup();
+  const [phone, laptop, anon] = [randomUUID(), randomUUID(), randomUUID()];
+  await s.send({ vid: phone, ref: "https://chatgpt.com" });
+  await s.send({ vid: laptop, ref: "https://t.co" });
+  for (const vid of [phone, laptop]) await s.send({ vid, kind: "identify", user_id: "u1", email: "ada@x.co" });
+  await s.send({ vid: anon, ref: "https://t.co" });
+  const list = async (source: string | null) => (await s.read("select source, person from visitor_list(p_ws => $1, p_source => $2)", [s.ws, source])).map((r) => `${r.source}:${r.person}`).sort();
+  assert.deepEqual(await list("ChatGPT"), ["ChatGPT:true"]);
+  assert.deepEqual(await list("X"), ["X:false"]);
+  assert.deepEqual(await list("Nobody"), []);
+  assert.deepEqual(await list(null), ["ChatGPT:true", "X:false"]);
+  assert.deepEqual(await s.read("select distinct canceled from visitor_list($1)", [s.ws]), [{ canceled: false }]);
+});
+
+test("days go after 13 months, and a range past them has no visitor count", async () => {
+  const s = await setup();
+  const vid = randomUUID();
+  await s.send({ vid });
+  await moveVisit(vid, 430);
+  await s.send({ vid, sid: randomUUID() });
+  await q("update sites set created_at = now() - interval '2 years' where id = $1", [s.site.id]);
+  await q("select prune_visits(1000)");
+  assert.deepEqual(await daysOf(vid), [await day(0)]);
+  assert.equal((await overview(s, 500, 0, "month")).now.visitors, null);
+  assert.equal((await overview(s, 0, 0)).now.visitors, 1);
+});
+
+test("the goal: owners and admins set and remove it, and it counts the last 30 days whatever the range", async () => {
+  const s = await setup();
+  await s.customer("cus_1", { mrr: 5000 });
+  await movePaid(s, "cus_1", 29);
+  await s.customer("cus_2", { mrr: 7000 });
+  await movePaid(s, "cus_2", 30);
+  assert.deepEqual((await overview(s, 0, 0)).goal, { target: null, new_mrr: 5000 });
+  const c = await pool.connect();
+  const as = async (user: string, amount: number | null) => {
+    await c.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: user, role: "authenticated" })]);
+    await c.query("set role authenticated");
+    await c.query("select set_goal($1, $2)", [s.ws, amount]).finally(() => c.query("reset role"));
+  };
+  try {
+    const max = randomUUID();
+    await q("insert into auth.users (id, email) values ($1, 'max@o.co')", [max]);
+    await q("insert into workspace_members (workspace_id, user_id, role, email) values ($1, $2, 'member', 'max@o.co')", [s.ws, max]);
+    await as(USER, 600000);
+    assert.deepEqual((await overview(s, 0, 0)).goal, { target: 600000, new_mrr: 5000 });
+    await assert.rejects(as(max, 1), /Not allowed/);
+    await assert.rejects(as(randomUUID(), 1), /Not allowed/);
+    await assert.rejects(as(USER, 0), /above zero/);
+    await as(USER, null);
+    assert.equal((await overview(s, 0, 0)).goal.target, null);
+  } finally {
+    c.release();
+  }
+});
+
+test("a new customer and a canceled one, with the same address after the customer is counted again", async () => {
+  const s = await setup();
+  const vid = randomUUID();
+  await s.send({ vid, ref: "https://chatgpt.com" });
+  await s.send({ vid, kind: "identify", user_id: "u1", email: "ada@x.co", person: "Ada" });
+  await s.customer("cus_1", { email: "ada@x.co", created: "2025-01-01" });
+  const hours = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
+  const move = (kind: string, at: string, amount: number) => ({ day: at.slice(0, 10), at, kind, amount, mrr_before: amount > 0 ? 0 : -amount, mrr_after: amount > 0 ? amount : 0, currency: "usd", original_amount: amount, original_currency: "usd", rate: 1, cause_type: "event", cause_id: "e" });
+  const item = (kind: string, at: string, amount: number) => ({ key: `${kind}:cus_1:${at.slice(0, 10)}`, kind, at, amount, currency: "usd", original_amount: amount, original_currency: "usd", object_type: "event", object_id: "e" });
+  const [start, end] = [hours(24 * 200), hours(3)];
+  const build = () =>
+    q("select replace_customer_mrr($1, $2, 'cus_1', $3::jsonb, '[]', $4::jsonb)", [s.ws, s.src, JSON.stringify([move("new", start, 4900), move("churn", end, -4900)]), JSON.stringify([item("signup", start, 4900), item("cancel", end, -4900)])]);
+  await build();
+  const ids = async () => (await s.read("select id, kind from feed($1)", [s.ws])).map((r) => [r.kind, r.id]);
+  const first = await ids();
+  await build();
+  assert.deepEqual(await ids(), first, "the ids stay");
+
+  const state = async () => (await s.read("select canceled from visitor_list($1)", [s.ws])).map((r) => r.canceled);
+  assert.deepEqual(await state(), [true]);
+  const profile = (await s.read<{ v: { customers: Obj[] } }>("select visitor_profile($1, (select person_id from site_visitors where vid = $2)) as v", [s.ws, vid]))[0]!.v;
+  assert.equal(profile.customers[0]!.canceled, true);
+
+  const moment = async (kind: string, ws = s.ws) => (await s.read<{ m: Obj }>("select moment($1, $2) as m", [ws, first.find((f) => f[0] === kind)![1]]))[0]!.m;
+  const person = (await one("select person_id from site_visitors where vid = $1", [vid])).person_id;
+  const won = await moment("signup");
+  assert.deepEqual([won.name, won.email, won.amount, won.source, won.channel, won.visitor, won.feedback], ["Ada", "ada@x.co", 4900, null, null, person, null], "a customer from before their first visit gets no source");
+  await q("update site_customers set attributed = true where source_id = $1", [s.src]);
+  assert.equal((await moment("signup")).source, "ChatGPT");
+  const sub = (id: string, ended: string, details: Obj) => q("insert into stripe_subscriptions (source_id, workspace_id, id, customer_id, status, ended_at, raw) values ($1, $2, $3, 'cus_1', 'canceled', $4, $5)", [s.src, s.ws, id, ended, JSON.stringify({ cancellation_details: details })]);
+  await sub("sub_a", hours(24 * 90), { feedback: "unused", comment: null });
+  await sub("sub_b", end, { feedback: "too_expensive", comment: null });
+  const lost = await moment("cancel");
+  assert.deepEqual([lost.amount, lost.feedback, lost.comment, Date.parse(String(lost.since))], [-4900, "too_expensive", null, Date.parse(start)]);
+  assert.equal(await moment("cancel", randomUUID()), null);
+  assert.equal((await overview(s, 6, 0)).newest, null, "too long ago to celebrate");
+  await q("update feed_items set at = now() where source_id = $1 and kind = 'signup'", [s.src]);
+  assert.equal((await overview(s, 6, 0)).newest!.id, first.find((f) => f[0] === "signup")![1]);
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { ConnectStripe } from "@/components/ConnectStripe";
@@ -14,9 +15,9 @@ import { Badge, Button, Dot, ErrorNote, Loading, Page, WIDE } from "@/components
 import { fmtAgo, fmtDateTime, fmtMoneyExact, fromMinor } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
-// The live feed (docs/m1-plan.md section 5): every signup, upgrade, downgrade, cancel, reactivation, failed payment
+// The live feed (docs/m1-plan.md section 5): every new customer, upgrade, downgrade, cancel, reactivation, failed payment
 // and refund, newest first. The newest page is read again every 15 seconds and new rows flash ice once; older pages
-// load on "Load older".
+// load on "Load older". A new or canceled customer opens as a big moment of its own (feed/[id]).
 
 const LIMIT = 50;
 const EVERY = 15_000;
@@ -51,7 +52,7 @@ export function FeedScreen() {
       ) : state === "none" ? (
         <ToolIntro
           drawing="activity"
-          title="Every signup and cancel, as it happens"
+          title="Every new and canceled customer, as it happens"
           lead={isAdmin(workspace.role) ? "Connect Stripe to fill the feed." : "Ask an owner or admin to connect Stripe."}
           action={isAdmin(workspace.role) ? <ConnectStripe /> : undefined}
         />
@@ -178,7 +179,13 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
         <Badge tone={feedTone(f.kind)}>{FEED_LABEL[f.kind]}</Badge>
       </span>
       <span className="min-w-0 max-md:col-start-1 max-md:row-start-2">
-        <span className="block text-[15px] leading-5 font-semibold wrap-anywhere text-ink">{who}</span>
+        {f.kind === "signup" || f.kind === "cancel" ? (
+          <Link href={`/feed/${f.id}`} className="block rounded-xs text-[15px] leading-5 font-semibold wrap-anywhere text-ink hover:text-brand">
+            {who}
+          </Link>
+        ) : (
+          <span className="block text-[15px] leading-5 font-semibold wrap-anywhere text-ink">{who}</span>
+        )}
         {f.customer_name && f.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{f.customer_email}</span> : null}
       </span>
       <span className="num text-right text-[15px] leading-5 font-black text-ink max-md:col-start-2 max-md:row-start-2">

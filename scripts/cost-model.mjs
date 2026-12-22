@@ -42,9 +42,9 @@ export const USAGE = {
   posthogEvents: 4000, // once the metric screens exist (M1)
   // M7 website visitors, an estimate to replace with beta teams' real traffic. Bytes were measured on 57,102 events
   // and 19,034 visitors (December 22, 2026): on disk with indexes, and inside a compressed dump. Events stay 90 days,
-  // or 13 months for the one visitor in ten who is identified (4 months on average); visitors stay 13 months. B2 holds
-  // 90 nightly dumps.
-  visits: { pageviews: 30000, visitors: 10000, eventBytes: 364, visitorBytes: 759, eventDump: 54, visitorDump: 63, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
+  // or 13 months for the one visitor in ten who is identified (4 months on average); visitors stay 13 months, and so
+  // do the days they came (measured on 194,905 rows; a visitor comes on 1.3 days a month). B2 holds 90 nightly dumps.
+  visits: { pageviews: 30000, visitors: 10000, eventBytes: 364, visitorBytes: 759, eventDump: 54, visitorDump: 63, days: 13000, dayBytes: 163, dayDump: 26, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
   backupGB: { beta: 1, growth: 20 }, // B2: 90 days of nightly dumps
 };
 
@@ -87,7 +87,8 @@ export function visitsGB(teams) {
   const v = u.visits;
   const events = v.pageviews * v.eventMonths;
   const visitors = v.visitors * v.visitorMonths;
-  return { disk: (teams * (events * v.eventBytes + visitors * v.visitorBytes)) / 1e9, dump: (teams * (events * v.eventDump + visitors * v.visitorDump)) / 1e9 };
+  const days = v.days * v.visitorMonths;
+  return { disk: (teams * (events * v.eventBytes + visitors * v.visitorBytes + days * v.dayBytes)) / 1e9, dump: (teams * (events * v.eventDump + visitors * v.visitorDump + days * v.dayDump)) / 1e9 };
 }
 
 // Each milestone's lines: [label, (teams) => monthly dollars, check]. A line marked check uses a price marked check.

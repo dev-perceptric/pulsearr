@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { areaPath, axisDate, barGeometry, labelIndices, linePath, nearestIndex, niceTicks, periodLabel, scale, stack } from "@/lib/chart";
+import { fmtNum } from "@/lib/format";
 import type { Interval } from "@/lib/ranges";
 import { Floating } from "./Floating";
 
@@ -305,6 +306,57 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, label
             <TipRow key={m.key} swatch={<span aria-hidden="true" className={`inline-block size-3 shrink-0 rounded-[4px] ${m.good ? "bg-mint" : "bg-coral"}`} style={{ opacity: shadeOf(m.key) }} />} label={m.label} value={format(m.values[hover.i] ?? null)} />
           ))}
           <TipRow swatch={<span aria-hidden="true" className="inline-block h-[3px] w-3 shrink-0 rounded-[2px] bg-ink" />} label="Net" value={format(net[hover.i] ?? null)} tone={(net[hover.i] ?? 0) > 0 ? "green" : (net[hover.i] ?? 0) < 0 ? "red" : undefined} />
+        </ChartTip>
+      ) : null}
+    </div>
+  );
+}
+
+/** Visitors as a line over new MRR as bars, on the same days with one hover for both. The best period's bar is sun. */
+export function TrafficChart({ periods, visitors, money, best, interval, format, label }: { periods: string[]; visitors: (number | null)[]; money: number[]; best: number; interval: Interval; format: (v: number | null) => string; label: string }) {
+  const [box, width] = useWidth<HTMLDivElement>();
+  const xs = centers(periods.length, width);
+  const { hover, handlers, keys } = useHover(xs, 28);
+  const { bar } = barGeometry(Math.max(0, width - PAD.left - PAD.right), periods.length);
+  // Each half: its name, then its plot.
+  const [top1, end1, top2, end2] = [32, 144, 200, 320];
+  const height = end2 + PAD.bottom;
+  const seen = visitors.filter((v): v is number => v != null);
+  // With nothing to draw, only the zero line shows.
+  const ticks = (max: number) => (max > 0 ? niceTicks(0, max, 3) : [0]);
+  const t1 = ticks(Math.max(0, ...seen)).filter(Number.isInteger);
+  const y1 = scale(0, Math.max(1, t1[t1.length - 1]!, ...seen), end1, top1);
+  const t2 = ticks(Math.max(0, ...money));
+  const y2 = scale(0, t2[t2.length - 1]! || 1, end2, top2);
+  const ys = visitors.map((v) => (v == null ? null : y1(v)));
+  return (
+    <div ref={box} className="relative w-full" tabIndex={periods.length ? 0 : -1} onKeyDown={keys} role="group">
+      {width > 0 ? (
+        <svg width={width} height={height} role="img" aria-label={label} overflow="visible" className="block select-none" {...handlers}>
+          <g aria-hidden="true" className="fill-ink text-[14px] font-semibold">
+            <text x={0} y={13}>{`Visitors a ${interval}`}</text>
+            <text x={0} y={181}>{`New MRR a ${interval}`}</text>
+          </g>
+          <YAxis ticks={t1} y={y1} width={width} format={(v) => fmtNum(v, 0)} />
+          <YAxis ticks={t2} y={y2} width={width} format={(v) => format(v)} />
+          {hover ? <line x1={hover.x} x2={hover.x} y1={top1} y2={end2} className="stroke-line-strong" strokeWidth={2} aria-hidden="true" /> : null}
+          <g aria-hidden="true">
+            <path d={linePath(xs, ys)} className="fill-none stroke-mint" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
+            {/* A day with nothing tracked on either side has no line, so it gets a dot. */}
+            {ys.map((y, i) => (y != null && ((ys[i - 1] ?? null) == null) && ((ys[i + 1] ?? null) == null) ? <circle key={i} cx={xs[i]} cy={y} r={5} className="fill-mint" /> : null))}
+            {hover && ys[hover.i] != null ? <circle cx={hover.x} cy={ys[hover.i]!} r={6} className="fill-mint stroke-white" strokeWidth={2} /> : null}
+            {money.map((v, i) => (v > 0 ? <rect key={i} x={xs[i]! - bar / 2} width={bar} y={y2(v)} height={Math.max(1, end2 - y2(v))} rx={Math.min(5, bar / 3)} className={i === best ? "fill-sun" : "fill-brand"} /> : null))}
+          </g>
+          <XAxis periods={periods} xs={xs} width={width} height={height} interval={interval} />
+        </svg>
+      ) : (
+        <div style={{ height }} />
+      )}
+      {hover ? (
+        <ChartTip hover={hover}>
+          <p className="mb-1.5 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
+          <TipRow swatch={<Swatch className="bg-mint" />} label="Visitors" value={fmtNum(visitors[hover.i], 0)} />
+          <TipRow swatch={<Swatch className={hover.i === best ? "bg-sun" : "bg-brand"} />} label="New MRR" value={format(money[hover.i] ?? null)} />
         </ChartTip>
       ) : null}
     </div>

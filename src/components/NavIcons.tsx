@@ -1,5 +1,6 @@
-// The sidebar's icons: small flat drawings in the play colors (docs/brand.md, "The app's look"). The words beside them
-// name the screen. Line icons for everything else are in Icons.tsx.
+// The icons of the sidebar, the phone's tab bar and the number cards: small flat drawings in the play colors
+// (docs/brand.md, "The app's look"). The words beside them name what they stand for. Line icons for everything else
+// are in Icons.tsx.
 
 const icon = (name: string, art: React.ReactNode) => {
   const Icon = ({ size = 28 }: { size?: number }) => (
@@ -19,6 +20,19 @@ export const HomeIcon = icon(
     <path d="M12 28v-7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v7z" fill="var(--sun-ink)" />
   </>,
 );
+
+export const CoinIcon = icon(
+  "CoinIcon",
+  <>
+    <circle cx="16" cy="18" r="13" fill="var(--sun-deep)" />
+    <circle cx="16" cy="15" r="13" fill="var(--sun)" />
+    <path d="M16 7v16M20 11q-4-2.600-7 0t3 4 4 4-8 .600" stroke="var(--sun-ink)" strokeWidth="2.600" strokeLinecap="round" />
+  </>,
+);
+
+export const StarIcon = icon("StarIcon", <path d="M16 2l4.300 9 9.700 1.300-7.100 6.800 1.800 9.900L16 24.200 7.300 29l1.800-9.900L2 12.300 11.700 11z" fill="var(--sun)" />);
+
+export const TapIcon = icon("TapIcon", <path d="M6 3l20 12-9 2-4 9z" fill="var(--pulse-blue)" />);
 
 export const BellIcon = icon(
   "BellIcon",

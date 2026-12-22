@@ -48,7 +48,7 @@ export function WorkspaceSettings() {
     }
     clearScreens();
     await refreshBoot().catch(() => {});
-    router.push("/dashboard");
+    router.push("/overview");
     notify("Workspace deleted");
   }
 

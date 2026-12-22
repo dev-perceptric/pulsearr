@@ -1,10 +1,12 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { RangePicker } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { useSiteIntro } from "@/components/SiteIntro";
+import { useSitePick } from "@/components/SitePicker";
 import { Avatar, Button, ErrorNote, Loading, Page, Segmented, Td, Th, useLoad, WIDE } from "@/components/ui";
 import { Otto } from "@/components/Otto";
 import { BYS, channelTotal, podium, type By, type ChannelRow } from "@/components/visitorState";
@@ -12,27 +14,34 @@ import { loadChannels, useSites } from "@/components/visitors";
 import { fmtMoneyExact, fmtNum, fmtPercent, fromMinor } from "@/lib/format";
 
 // Revenue by where customers first came from (docs/m7-visitors.md). Every customer is in exactly one row, "Unknown"
-// when no visit before they became a customer was seen, so the MRR columns add up to the dashboard's. The three that
-// bring the most MRR stand on a podium above the table.
+// when no visit before they became a customer was seen, so the MRR columns add up to Revenue's. With one website picked, only
+// customers first seen on it count. The three that bring the most MRR stand on a podium above the table.
 
 export function ChannelsScreen() {
   const { sb, workspace } = useShell();
-  const intro = useSiteIntro(useSites(sb, workspace.id), "revenue", "See which channels bring revenue");
+  const sites = useSites(sb, workspace.id);
+  const intro = useSiteIntro(sites, "revenue", "See which channels bring revenue");
+  const [site, picker] = useSitePick(sites);
   const currency = (useSources(sb, workspace.id).data?.currency ?? "usd").toUpperCase();
   const [range, setRange, now] = useRange();
-  const [by, setBy] = useState<By>(() => {
-    const v = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("by");
-    return BYS.find((b) => b.value === v)?.value ?? "channel";
-  });
-  const key = `${by}:${range.from}:${range.to}`;
-  const load = useLoad(() => loadChannels(sb, workspace.id, by, range), `${workspace.id}:${key}`, `channels:${workspace.id}:${key}`);
+  const query = useSearchParams();
+  const [by, setBy] = useState<By>(() => BYS.find((b) => b.value === query.get("by"))?.value ?? "channel");
+  const key = `${by}:${range.from}:${range.to}:${site ?? ""}`;
+  const load = useLoad(() => loadChannels(sb, workspace.id, by, range, site), `${workspace.id}:${key}`, `channels:${workspace.id}:${key}`);
   const rows = load.data;
   const total = channelTotal(rows ?? []);
   const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
   return (
     <Page
       title="Channels"
-      actions={intro ? undefined : <RangePicker range={range} now={now} onChange={setRange} />}
+      actions={
+        intro ? undefined : (
+          <>
+            {picker}
+            <RangePicker range={range} now={now} onChange={setRange} />
+          </>
+        )
+      }
       toolbar={
         intro ? undefined : (
           <Segmented

@@ -6,7 +6,7 @@ import { afterSignin } from "@/lib/signin";
 import { browserClient } from "@/lib/supa";
 import { AuthFrame, AuthScreen } from "./AuthScreen";
 
-// /signin and /signup. Signed in already (or back from the email link or Google), it opens `next` or the dashboard.
+// /signin and /signup. Signed in already (or back from the email link or Google), it opens `next` or the Overview.
 // The page reads the settings on the server and passes them in (src/app/(auth)/*/page.tsx).
 
 export type ClientConfig = { url: string; key: string; googleClientId: string | null; googleEnabled: boolean };

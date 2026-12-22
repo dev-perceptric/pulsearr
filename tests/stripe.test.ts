@@ -446,12 +446,12 @@ test("callback: a tampered or foreign state never connects anything", async () =
   }
 });
 
-test("callback: trades the code, saves the source with sealed tokens and the account's currency, and opens the dashboard", async () => {
+test("callback: trades the code, saves the source with sealed tokens and the account's currency, and opens the Overview", async () => {
   const b = backend({ stripe: stripeForCallback });
   try {
     const res = await callback.GET(callbackRequest());
     assert.equal(res.status, 303);
-    assert.equal(res.headers.get("location"), "https://app.pulsearr.com/dashboard");
+    assert.equal(res.headers.get("location"), "https://app.pulsearr.com/overview");
     assert.match(res.headers.get("set-cookie")!, /Max-Age=0/, "the state cookie is cleared");
     const save = b.rpcs.find((r) => r.fn === "connect_source")!;
     assert.equal(save.args.p_ws, WS);

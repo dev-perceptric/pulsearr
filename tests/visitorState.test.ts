@@ -40,7 +40,7 @@ test("a journey mixes visits with Stripe's events and skips kinds it doesn't kno
     { id: "e1", at: AT, kind: "pageview", path: "/pricing", source: "ChatGPT", props: {} },
     { id: "e0", at: AT, kind: "something_new" },
   ]);
-  assert.deepEqual(j.map((s) => [s.label, s.text, s.amount]), [["Signup", "Stripe", 4900], ["Goal", "trial_started", null], ["Page", "/pricing", null]]);
+  assert.deepEqual(j.map((s) => [s.label, s.text, s.amount]), [["Started paying", "Stripe", 4900], ["Goal", "trial_started", null], ["Page", "/pricing", null]]);
   assert.equal(j[0]!.currency, "eur");
 });
 

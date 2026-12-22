@@ -3,7 +3,7 @@
 // and /signup open `next`, or the app's home. Pure, so it's tested without a browser.
 
 export const AUTH_PATHS = new Set(["/signin", "/signup"]);
-export const HOME = "/dashboard";
+export const HOME = "/overview";
 // Addresses that only mean "open the app": no need to come back to them after signing in.
 const HOME_PATHS = new Set(["", "/", HOME, "/signin", "/signup"]);
 

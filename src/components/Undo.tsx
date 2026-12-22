@@ -102,7 +102,7 @@ export function UndoHost() {
   const shown = last ? { label: last.label, action: { label: "Undo", run: undoLast } } : notice;
   if (!shown) return null;
   return (
-    <div role="status" className="on-dark rise fixed bottom-5 left-5 z-[95] flex max-w-[calc(100vw-40px)] items-center gap-4 rounded-md bg-navy-deep py-2 pr-2 pl-4 text-[15px] text-white shadow-pop">
+    <div role="status" className="on-dark rise fixed bottom-24 left-5 md:bottom-5 z-[95] flex max-w-[calc(100vw-40px)] items-center gap-4 rounded-md bg-navy-deep py-2 pr-2 pl-4 text-[15px] text-white shadow-pop">
       <span className="min-w-0 wrap-break-word">{shown.label}</span>
       {shown.action ? (
         <button
