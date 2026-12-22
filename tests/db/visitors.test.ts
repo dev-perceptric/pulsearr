@@ -2,6 +2,7 @@
 // identify on two browsers, matching to Stripe customers whichever side arrives first, and the channel report adding
 // up to the dashboard's own numbers.
 import assert from "node:assert/strict";
+import { aliasOf } from "../../src/components/critters.ts";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
@@ -235,6 +236,26 @@ test("the list pages through every row once, people and browsers together, even 
   assert.equal((await s.read("select * from visitor_list($1, 'identified', null, null, null, 200)", [s.ws])).length, 8);
   assert.equal((await s.read("select * from visitor_list($1, 'all', 'U3@')", [s.ws])).length, 1);
   assert.equal((await s.read("select * from visitor_list($1, 'all', '%')", [s.ws])).length, 0, "a percent sign is just text");
+});
+
+test("an anonymous visitor has the same made-up name in the database and on the screen, and search finds it", async () => {
+  for (const row of await q("select id::text as id, visitor_alias(id) as name from (select gen_random_uuid() as id from generate_series(1, 2000)) t")) assert.equal(row.name, aliasOf(String(row.id)).name);
+  for (const id of ["00000000-0000-0000-0000-000000000000", "ffffffff-ffff-ffff-ffff-ffffffffffff"]) assert.equal((await q("select visitor_alias($1) as name", [id]))[0]!.name, aliasOf(id).name);
+
+  const s = await setup();
+  const vid = randomUUID();
+  await s.send({ vid });
+  const [row] = await s.read("select * from visitor_list($1)", [s.ws]);
+  const name = aliasOf(String(row!.id)).name;
+  const find = async (text: string, show = "all") => (await s.read("select id from visitor_list($1, $2, $3)", [s.ws, show, text])).length;
+  assert.equal(await find(name), 1);
+  assert.equal(await find(`  ${name.toUpperCase()} `), 1);
+  assert.equal(await find(name, "identified"), 0);
+  assert.equal(await find("nobody here"), 0);
+  // Once they say who they are, the made-up name is gone from the screen and from search.
+  await s.send({ vid, kind: "identify", user_id: "u1", email: "ann@x.co" });
+  assert.equal(await find(name), 0);
+  assert.equal(await find("ann@"), 1);
 });
 
 test("a profile and its journey, from the person or from one of their browsers, with Stripe's events in it", async () => {

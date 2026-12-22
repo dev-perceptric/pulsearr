@@ -1,3 +1,4 @@
+import { aliasOf } from "./critters.ts";
 import { FEED_LABEL, feedTone, type FeedKind } from "./sourceState.ts";
 
 // The answers of the read functions in 011_visitors.sql, checked: anything malformed drops out rather than drawing a
@@ -48,8 +49,11 @@ export function parseVisitors(rows: unknown): VisitorRow[] {
   });
 }
 
-/** What to call someone: their name, email or id at the site, else "Visitor 3f9a". */
-export const visitorName = (v: { id: string; name?: string | null; email?: string | null; user_id?: string | null }) => v.name ?? v.email ?? v.user_id ?? `Visitor ${v.id.slice(0, 4)}`;
+type Named = { id: string; name?: string | null; email?: string | null; user_id?: string | null };
+/** Nobody told us who they are, so they go by a made-up name (`critters.ts`). */
+export const isAnonymous = (v: Named) => !v.name && !v.email && !v.user_id;
+/** What to call someone: their name, email or id at the site, else "Calm Otter". */
+export const visitorName = (v: Named) => v.name || v.email || v.user_id || aliasOf(v.id).name;
 
 export type Profile = {
   id: string; person: { user_id: string; email: string | null; name: string | null; traits: [string, string][] } | null; domain: string;

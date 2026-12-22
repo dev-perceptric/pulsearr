@@ -14,7 +14,9 @@ import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
 import { notify } from "@/components/Undo";
 import { Avatar, Badge, Button, buttonClass, Email, Empty, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
-import { customerTag, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
+import { Critter } from "@/components/Critter";
+import { aliasOf } from "@/components/critters";
+import { customerTag, isAnonymous, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
 import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtNum } from "@/lib/format";
 
@@ -227,10 +229,10 @@ function Who({ r }: { r: VisitorRow }) {
   const tag = customerTag(r.customers ? [r] : []);
   return (
     <span className="flex items-center gap-3">
-      <Avatar label={r.person || r.customers ? name : "?"} size={32} />
+      {isAnonymous(r) ? <Critter who={aliasOf(r.id)} /> : <Avatar label={name} size={32} />}
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`min-w-0 font-medium wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
+          <span className={`min-w-0 font-medium wrap-anywhere ${isAnonymous(r) ? "text-muted" : "text-ink"}`}>{name}</span>
           {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
         </span>
         {r.email && r.email !== name ? <span className="block text-small wrap-anywhere text-muted"><Email>{r.email}</Email></span> : null}

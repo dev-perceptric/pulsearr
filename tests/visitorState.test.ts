@@ -22,7 +22,7 @@ test("visitors: counts arrive as text, broken rows drop out, and everyone has a 
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0]!.sessions, rows[0]!.pageviews], [2, 7]);
   assert.equal(rows[0]!.last_seen, AT, "kept to the microsecond, for the next page");
-  assert.equal(visitorName(rows[0]!), "Visitor 3f9a");
+  assert.match(visitorName(rows[0]!), /^[A-Z][a-z]+ [A-Z][a-z]+$/, "a made-up name");
   assert.equal(visitorName({ id: ID, name: null, email: "a@b.co" }), "a@b.co");
 });
 
