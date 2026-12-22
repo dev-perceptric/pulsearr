@@ -1,6 +1,6 @@
 // What the worker does for each kind of job: email.invite (M0); mrr.rebuild_customer (M1, worker/mrr.ts); the
 // Stripe jobs stripe.backfill, stripe.backfill_finish, stripe.sync_object, stripe.poll_events and stripe.check
-// (worker/stripe/); and fx.load (worker/fx.ts).
+// (worker/stripe/); fx.load (worker/fx.ts); and visits.prune.
 
 import { EmailError, inviteEmail, sendEmail, type Email, type SendResult } from "../src/lib/email.ts";
 import { appUrl } from "../src/lib/env.ts";
@@ -103,6 +103,18 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
     /** The ECB's reference rates. No payload; key the day. */
     "fx.load": async (_job, signal) => {
       await loadRates({ db: deps.db, fetch: deps.fetch, retry: deps.retry, log }, signal);
+    },
+
+    /** Clear out old anonymous website visits, a batch at a time. No payload; key the day. */
+    "visits.prune": async (_job, signal) => {
+      let gone = 0;
+      for (let i = 0; i < 200 && !signal.aborted; i++) {
+        const { rows } = await deps.db.query<{ n: number }>("select public.prune_visits(5000) as n");
+        const n = Number(rows[0]?.n ?? 0);
+        gone += n;
+        if (!n) break;
+      }
+      if (gone) log(`visits.prune: ${gone} rows`);
     },
   };
 }

@@ -40,6 +40,11 @@ export const USAGE = {
   sms: 80, // per team with SMS on
   posthogEventsM0: 500, // sign-in, settings
   posthogEvents: 4000, // once the metric screens exist (M1)
+  // M7 website visitors, an estimate to replace with beta teams' real traffic. Bytes were measured on 57,102 events
+  // and 19,034 visitors (December 22, 2026): on disk with indexes, and inside a compressed dump. Events stay 90 days,
+  // or 13 months for the one visitor in ten who is identified (4 months on average); visitors stay 13 months. B2 holds
+  // 90 nightly dumps.
+  visits: { pageviews: 30000, visitors: 10000, eventBytes: 364, visitorBytes: 759, eventDump: 54, visitorDump: 63, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
   backupGB: { beta: 1, growth: 20 }, // B2: 90 days of nightly dumps
 };
 
@@ -77,6 +82,14 @@ export function resendMonthly(emails) {
 const claude = (job) => (teams) => teams * job.count * call(job);
 const u = USAGE;
 
+/** Website visits kept at once: GB in the database, and GB in one nightly dump. */
+export function visitsGB(teams) {
+  const v = u.visits;
+  const events = v.pageviews * v.eventMonths;
+  const visitors = v.visitors * v.visitorMonths;
+  return { disk: (teams * (events * v.eventBytes + visitors * v.visitorBytes)) / 1e9, dump: (teams * (events * v.eventDump + visitors * v.visitorDump)) / 1e9 };
+}
+
 // Each milestone's lines: [label, (teams) => monthly dollars, check]. A line marked check uses a price marked check.
 export const MILESTONES = [
   {
@@ -109,7 +122,10 @@ export const MILESTONES = [
   },
   { name: "M5 Recover", lines: [["Twilio SMS (half of teams, 80 texts each)", (t) => t * u.smsShare * u.sms * PRICES.twilioSms.price, true]] },
   { name: "M6 Cancel flow", lines: [["Claude: cancel summaries on Sonnet", claude(u.cancelSummaries), false]] },
-  { name: "M7 Revenue by source", lines: [["Claude: matching help on Haiku", claude(u.matchingHelp), true]] },
+  { name: "M7 Revenue by source", lines: [
+    ["Claude: matching help on Haiku", claude(u.matchingHelp), true],
+    ["Backups of website visits on Backblaze B2", (t) => visitsGB(t).dump * u.visits.dumps * PRICES.b2PerGB.price, true],
+  ] },
   { name: "M8 More billing sources", lines: [] },
   { name: "M9 Forecast and Benchmarks", lines: [["Claude: forecast notes on Sonnet", claude(u.forecastNotes), false]] },
 ];
@@ -154,6 +170,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [label, f, check] of all) row(label, usd(f(beta.teams)), usd(f(growth.teams)), check);
   row("Total", usd(runB), usd(runG));
   row("Total (lines rounded up)", whole(roundedUp(all, beta.teams)), whole(roundedUp(all, growth.teams)));
+
+  console.log("\nWebsite visits on the server (GB in the database, plus GB of local nightly dumps)");
+  for (const s of STAGES) {
+    const g = visitsGB(s.teams);
+    console.log(`  ${s.name.padEnd(60)} ${g.disk.toFixed(1)} + ${(g.dump * u.visits.localDumps).toFixed(1)}`);
+  }
 
   console.log("\nCost of each AI action");
   for (const [name, job] of Object.entries({ "Morning brief": u.briefs, "Ask question": u.ask, "Alert reason": u.alertReasons, "Cancel summary": u.cancelSummaries, "Matching help": u.matchingHelp, "Forecast note": u.forecastNotes })) {

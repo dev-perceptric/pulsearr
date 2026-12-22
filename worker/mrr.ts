@@ -164,5 +164,7 @@ export async function rebuildCustomer(db: Db, payload: Record<string, unknown>, 
       : "select public.replace_customer_mrr($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb, false)::text as changed",
     [ws, source, customer, JSON.stringify(args.movements), JSON.stringify(args.days), JSON.stringify(args.feed)],
   );
+  // Who this customer was on the team's website (011_visitors.sql). From scratch each time, so repeats can't drift.
+  await db.query("select public.link_customer($1, $2)", [source, customer]);
   return { skipped: false, changedFrom: rows[0]?.changed ?? null, movements: result.movements.length, mrr: result.mrr };
 }

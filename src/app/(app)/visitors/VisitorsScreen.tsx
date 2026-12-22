@@ -1,0 +1,176 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useShell } from "@/components/AppShell";
+import { Loader } from "@/components/Loader";
+import { useSources } from "@/components/revenue";
+import { useSiteIntro } from "@/components/SiteIntro";
+import { notify } from "@/components/Undo";
+import { Badge, Button, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
+import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
+import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
+
+// Everyone who came to the team's website (docs/m7-visitors.md): one row per person, all their browsers together, and
+// one per browser nobody has named yet, latest first.
+
+export function VisitorsScreen() {
+  const { sb, workspace } = useShell();
+  const intro = useSiteIntro(useSites(sb, workspace.id), "people", "See who visits, and who pays");
+  const [show, setShow] = useState<Show>("all");
+  const [typed, setTyped] = useState("");
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(typed.trim()), 250);
+    return () => clearTimeout(t);
+  }, [typed]);
+  return (
+    <Page
+      title="Visitors"
+      toolbar={
+        intro ? undefined : (
+          <>
+            <Segmented label="Show" value={show} options={SHOWS} onChange={setShow} />
+            <div className="ml-auto max-w-full">
+              <Search value={typed} onChange={setTyped} placeholder="Name, email or user ID" />
+            </div>
+          </>
+        )
+      }
+    >
+      {intro ?? <List key={`${workspace.id}:${show}:${search}`} show={show} search={search} />}
+    </Page>
+  );
+}
+
+function List({ show, search }: { show: Show; search: string }) {
+  const { sb, workspace } = useShell();
+  const currency = (useSources(sb, workspace.id).data?.currency ?? "usd").toUpperCase();
+  const [rows, setRows] = useState<VisitorRow[] | null>(null);
+  const [more, setMore] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [run, setRun] = useState(0);
+  const ask = useCallback((after?: VisitorRow) => loadVisitors(sb, workspace.id, show, search, after), [sb, workspace.id, show, search]);
+
+  useEffect(() => {
+    let live = true;
+    ask()
+      .then((page) => {
+        if (!live) return;
+        setRows(page);
+        setMore(page.length >= VISITORS_PAGE);
+        setError("");
+      })
+      .catch((e) => live && setError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      live = false;
+    };
+  }, [ask, run]);
+
+  async function loadMore() {
+    if (!rows?.length || busy) return;
+    setBusy(true);
+    try {
+      const page = await ask(rows.at(-1));
+      const have = new Set(rows.map((r) => r.id));
+      setRows([...rows, ...page.filter((r) => !have.has(r.id))]);
+      setMore(page.length >= VISITORS_PAGE);
+    } catch {
+      notify("Couldn't load more visitors.", { label: "Retry", run: () => void loadMore() });
+    }
+    setBusy(false);
+  }
+
+  if (!rows)
+    return error ? (
+      <div className={`${WIDE} space-y-3`}>
+        <ErrorNote message={error} />
+        <Button variant="secondary" onClick={() => setRun((n) => n + 1)}>
+          Retry
+        </Button>
+      </div>
+    ) : (
+      <Loading />
+    );
+  if (!rows.length) return <p className={`${WIDE} py-12 text-center text-[14px] text-muted`}>{search ? "Nobody matches" : show === "all" ? "No visitors yet" : show === "identified" ? "Nobody identified yet" : "No customers matched yet"}</p>;
+
+  const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
+  return (
+    <div className={WIDE}>
+      <ul className="border border-line md:hidden" aria-label="Visitors">
+        {rows.map((r) => (
+          <li key={r.id} className="border-b border-line last:border-b-0">
+            <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3">
+              <Who r={r} />
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] leading-4 text-muted">
+                <span className="min-w-0 wrap-anywhere">{r.source}</span>
+                <span className="num">{fmtAgo(r.last_seen)}</span>
+                {r.customers ? <span className="num ml-auto text-[13px] text-ink">{money(r.mrr)}</span> : null}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto border border-line md:block">
+        <table className="w-full min-w-[820px] border-collapse">
+          <thead>
+            <tr>
+              <Th>Visitor</Th>
+              <Th className="w-44">First source</Th>
+              <Th className="w-44">First page</Th>
+              <Th className="w-32">First seen</Th>
+              <Th className="w-32">Last seen</Th>
+              <Th className="w-20 text-right">Visits</Th>
+              <Th className="w-20 text-right">Pages</Th>
+              <Th className="w-28 text-right">MRR</Th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id} className="row-hover">
+                <Td>
+                  <Link href={`/visitors/${r.id}`} className="block rounded-xs">
+                    <Who r={r} />
+                  </Link>
+                </Td>
+                <Td>
+                  <span className="block wrap-anywhere text-ink">{r.source}</span>
+                  {r.channel !== r.source ? <span className="block text-[12px] leading-4 text-muted">{r.channel}</span> : null}
+                </Td>
+                <Td className="wrap-anywhere text-muted">{r.landing}</Td>
+                <Td className="num text-muted">{fmtDate(r.first_seen)}</Td>
+                <Td className="num text-muted">{fmtAgo(r.last_seen)}</Td>
+                <Td className="num text-right">{fmtNum(r.sessions)}</Td>
+                <Td className="num text-right">{fmtNum(r.pageviews)}</Td>
+                <Td className="num text-right">{r.customers ? money(r.mrr) : "—"}</Td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {more ? (
+        <div className="flex justify-center py-4">
+          <Button variant="secondary" onClick={() => void loadMore()} disabled={busy} aria-busy={busy}>
+            {busy ? <Loader size={4} /> : null}
+            Show more
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Who({ r }: { r: VisitorRow }) {
+  const name = visitorName(r);
+  return (
+    <span className="block">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className={`min-w-0 text-[14px] leading-5 wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
+        {r.customers ? <Badge tone="green">Customer</Badge> : null}
+      </span>
+      {r.email && r.email !== name ? <span className="block text-[12px] leading-4 wrap-anywhere text-muted">{r.email}</span> : null}
+    </span>
+  );
+}

@@ -11,7 +11,7 @@ import { browserClient } from "@/lib/supa";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
-import { Activity, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Settings, UserIcon } from "./Icons";
+import { Activity, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Settings, Split, UserIcon, Users } from "./Icons";
 import { Lockup } from "./Logo";
 import { Sheet } from "./Overlay";
 import { PageBoundary } from "./PageBoundary";
@@ -66,10 +66,12 @@ const analytics = async (fn: (ph: (typeof import("posthog-js"))["default"]) => u
 const NAV = [
   { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
   { id: "feed", href: "/feed", label: "Feed", icon: <Activity size={20} /> },
+  { id: "visitors", href: "/visitors", label: "Visitors", icon: <Users size={20} /> },
+  { id: "channels", href: "/channels", label: "Channels", icon: <Split size={20} /> },
   { id: "settings", href: "/settings/workspace", label: "Settings", icon: <Settings size={20} /> },
 ] as const;
 
-const SCREEN_NAMES: Record<string, string> = { dashboard: "Dashboard", feed: "Feed", settings: "Settings" };
+const SCREEN_NAMES: Record<string, string> = { dashboard: "Dashboard", feed: "Feed", visitors: "Visitors", channels: "Channels", settings: "Settings" };
 
 export function AppShell({ config, children }: { config: ClientConfig; children: React.ReactNode }) {
   const router = useRouter();

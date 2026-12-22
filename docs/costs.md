@@ -1,12 +1,12 @@
 # Running cost
 
-What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: November 11, 2026.
+What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 22, 2026.
 
 Stages: Beta is 50 teams, Growth is 500 teams. Every number is a monthly total. A price marked "check" couldn't be confirmed on the vendor's own page.
 
 ## Usage behind the numbers
 
-Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 cancel summaries, 20 matching checks, 4 forecast notes, 400 emails, and 80 texts for the half of teams that turn SMS on. PostHog: 500 events a team in M0, 4,000 once the metric screens ship. Backups: about 1 GB on B2 at Beta and 20 GB at Growth.
+Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 cancel summaries, 20 matching checks, 4 forecast notes, 400 emails, and 80 texts for the half of teams that turn SMS on. PostHog: 500 events a team in M0, 4,000 once the metric screens ship. Backups: about 1 GB on B2 at Beta and 20 GB at Growth. Website visits (M7): an estimated 30,000 page views and 10,000 visitors a team, one in ten identified.
 
 ## M0 Foundation
 
@@ -33,7 +33,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M4 Pulse AI analyst | $63.90 | $639.05 | Briefs on Haiku ($0.0019 each), Ask on Sonnet ($0.0304 a question), alert reasons on Haiku. |
 | M5 Recover | $16.60 | $166.00 | Twilio SMS at $0.0083 a text, before carrier fees (check). |
 | M6 Cancel flow | $4.80 | $48.00 | Weekly cancel summaries on Sonnet. |
-| M7 Revenue by source | $0.45 | $4.50 | Unsure matches checked on Haiku. |
+| M7 Revenue by source | $0.85 | $8.46 | Backups of website visits on B2 ($0.40 and $3.96, check; `docs/m7-visitors.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |
 
@@ -41,11 +41,12 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 
 | | Beta (50 teams) | Growth (500 teams) |
 |---|---|---|
-| Exact | $113.43 | $1,172.33 |
-| Each line rounded up (as in `docs/build-plan.md` section 7) | about $117 | about $1,175 |
+| Exact | $113.82 | $1,176.29 |
+| Each line rounded up (as in `docs/build-plan.md` section 7) | about $118 | about $1,179 |
 
-At Growth, revenue is about $30,500 a month (an average of $61 a team) against $1,172 in running cost. Stripe's fees on PulseARR's own plans add about $1,035 (check).
+At Growth, revenue is about $30,500 a month (an average of $61 a team) against $1,176 in running cost. Stripe's fees on PulseARR's own plans add about $1,035 (check).
 
 ## Open points
 - The M1 and M3 rows of the milestones table in `docs/build-plan.md` still say $0 / $0 and $20 / $90. The model puts PostHog and currency rates in M1 ($0 / $60) and Resend at Growth at $180, because 200,000 emails a month is past the Scale plan's 100,000.
 - The Growth server is one KVM 4 (`docs/m0-plan.md`). Check its memory again before Growth, once M1's backfills and M4's Ask run on it.
+- Website visits need disk: about 17 GB at Beta (7 in the database, 10 in local dumps) on the shared server, and about 174 GB at Growth on a KVM 4 with 200 GB (check). Lower the backup's `KEEP_DAYS` to 3 before Growth.

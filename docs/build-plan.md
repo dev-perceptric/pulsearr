@@ -125,7 +125,7 @@ Stripe, Braintree, Chargebee, Recurly, Paddle (beta), Rebill (beta), Apple App S
 
 ### 3.7 Revenue by source (our moat)
 - **CRM:** Omniscient and HubSpot. Match Stripe customers to CRM companies by email domain and Stripe metadata. Show MRR by rep, deal source and industry.
-- **Marketing:** Claritia, plus UTM tags saved at signup through a small script. Show MRR by campaign, channel and first page.
+- **Marketing:** Claritia, plus UTM tags saved at signup through a small script (built, with visitor identification: `docs/m7-visitors.md`). Show MRR by campaign, channel and first page.
 - **AI search:** Arrowsterr. Show signups and MRR from ChatGPT, Perplexity, Gemini and Google AI answers next to what those AIs say about the brand.
 - All matches show how sure we are. A match we're unsure about is shown as unsure, never guessed.
 
@@ -237,7 +237,7 @@ Each milestone states what it adds to the monthly bill. Full totals are in secti
 | M5 | Recover | Emails, SMS, banner and paywall, card page, expiry reminders, report | 3 weeks | $17 / $166 (Twilio SMS) |
 | M6 | Cancel flow | Survey, offers, follow-ups, report | 2 weeks | $3 / $30 (Claude summaries) |
 | **Launch** | Public launch | Product Hunt, Open pages, comparison pages | — | — |
-| M7 | Revenue by source | Omniscient, HubSpot, Claritia, Arrowsterr, UTM script | 3 weeks | $5 / $50 (Claude matching help) |
+| M7 | Revenue by source | Omniscient, HubSpot, Claritia, Arrowsterr, UTM script | 3 weeks | $1 / $9 (Claude matching help, visit backups) |
 | M8 | More billing sources | Paddle, Lemon Squeezy, Chargebee, App Store, Google Play | 4 weeks | $0 / $0 |
 | M9 | Forecast and Benchmarks | MRR forecast, scenarios, QuickBooks and Xero, opt-in benchmarks | 4 weeks | $5 / $50 (Claude) |
 
@@ -253,6 +253,7 @@ Assumptions per team per month: 30 morning briefs, 40 Ask questions, 4 alert rea
 |---|---|---|
 | Hostinger VPS (app, worker, Postgres): the shared KVM 2 at Beta (already paid), its own KVM 4 at Growth | $0 | $13 (check) |
 | Backups on Backblaze B2 (about 1 GB at Beta, 20 GB at Growth) | $1 (check) | $1 (check) |
+| Backups of website visits on Backblaze B2 (from M7) | $1 (check) | $4 (check) |
 | Domain pulsearr.com (Namecheap, about $20 a year at renewal) | $2 (check) | $2 (check) |
 | Resend (inside the other apps' plan in M0; from M3 its own Pro at Beta, Scale plus extra emails at Growth) | $20 (check) | $180 (check) |
 | Twilio SMS ($0.0083 per US text, 25 teams × 80 at Beta, 250 × 80 at Growth) | $17 (check) | $166 (check) |
@@ -261,11 +262,11 @@ Assumptions per team per month: 30 morning briefs, 40 Ask questions, 4 alert rea
 | Claude: cancel summaries, alert reasons, matching help, forecast notes | $13 (check) | $115 (check) |
 | PostHog (product analytics) | $0 | $50 (check) |
 | Currency rates API | $0 (free tier, check) | $10 (check) |
-| **Total** | **about $117 a month** | **about $1,175 a month** |
+| **Total** | **about $118 a month** | **about $1,179 a month** |
 
 Each line is rounded up to the next dollar. The model behind these numbers is `scripts/cost-model.mjs` (`npm run costs`); `docs/costs.md` has its latest output.
 
-**Margin at Growth:** about $30,400 in revenue against $1,175 in running cost, before people and payment fees. Stripe's own fees on our subscriptions are about 2.9% plus $0.30 a charge (check), about $1,030 a month at Growth.
+**Margin at Growth:** about $30,400 in revenue against $1,179 in running cost, before people and payment fees. Stripe's own fees on our subscriptions are about 2.9% plus $0.30 a charge (check), about $1,030 a month at Growth.
 
 Ask questions are capped per plan (section 4), so a heavy team can't run up the Claude bill.
 
