@@ -1,6 +1,7 @@
 // The Stripe client, webhook signature, connect state, restricted key check, event parsing and the Stripe API
 // routes, with fetch mocked: no real network. The database side (backfill, refresh, sync, poll) is in
 // tests/db/stripe_sync.test.ts.
+import { KEY_READS } from "../src/lib/stripe/reads.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { json, stubFetch } from "./helpers/serverOnly.ts";
@@ -155,10 +156,10 @@ test("the connect state opens only unchanged, in time, and in the browser that a
 
 // ---------- restricted keys ----------
 
-function stripeAccount(probe: (path: string) => Response) {
+function stripeAccount(probe: (path: string) => Response, read: (path: string) => Response = () => json({ object: "list", data: [], has_more: false })) {
   return fakeFetch((u, init) => {
     if (u.pathname === "/v1/account" && (init.method ?? "GET") === "GET") return json({ id: "acct_key1", object: "account", default_currency: "EUR", business_profile: { name: "Key Co" } });
-    return probe(u.pathname);
+    return (init.method ?? "GET") === "GET" ? read(u.pathname) : probe(u.pathname);
   });
 }
 
@@ -169,6 +170,17 @@ test("a read-only restricted key is accepted, after probes that can't create any
   const posts = s.calls.filter((c) => c.init.method === "POST");
   assert.deepEqual(posts.map((c) => c.url.pathname).sort(), stripe.WRITE_PROBES.map((p) => p.path).sort());
   assert.ok(posts.every((c) => c.init.body === ""), "every probe leaves out the fields a create needs");
+});
+
+test("a restricted key that is short of a read is refused, and told which one", async () => {
+  const forbidden = () => stripeErr(403, "no permission");
+  const short = stripeAccount(forbidden, (path) => (path === "/v1/events" || path === "/v1/prices" ? forbidden() : json({ object: "list", data: [], has_more: false })));
+  await assert.rejects(stripe.checkRestrictedKey("rk_test_shortofreads1", { fetch: short.fetch, retry: FAST }), (e: unknown) => e instanceof stripe.KeyCheckError && e.problem === "missing" && e.message === "This key also needs plan_read, event_read.");
+  assert.deepEqual(short.calls.filter((c) => c.init.method !== "POST").map((c) => c.url.pathname).sort(), ["/v1/account", ...KEY_READS.map((r) => r.path)].sort());
+  const account = fakeFetch(() => stripeErr(403, "The provided key 'rk_test_*' does not have the required permissions for this endpoint. Having the 'rak_connected_account_read' permission would allow this request to continue."));
+  await assert.rejects(stripe.checkRestrictedKey("rk_test_shortofaccount", { fetch: account.fetch, retry: FAST }), /This key also needs connected_account_read\./);
+  const down = stripeAccount(forbidden, () => stripeErr(404, "Unrecognized request URL"));
+  await assert.rejects(stripe.checkRestrictedKey("rk_test_oddread123456", { fetch: down.fetch, retry: FAST }), (e: unknown) => e instanceof stripe.KeyCheckError && e.problem === "unchecked");
 });
 
 test("a restricted key that can write is refused", async () => {
@@ -429,10 +441,10 @@ test("callback: a tampered or foreign state never connects anything", async () =
     for (const req of [callbackRequest({ state: tampered }), callbackRequest({ state: good, nonce: "someone-else" }), callbackRequest({ state: "" })]) {
       const res = await callback.GET(req);
       assert.equal(res.status, 303);
-      assert.equal(res.headers.get("location"), "https://app.pulsearr.com/settings/sources?error=state");
+      assert.equal(res.headers.get("location"), "https://app.pulsearr.com/setup/stripe?error=state");
     }
     const denied = await callback.GET(callbackRequest({ error: "access_denied" }));
-    assert.equal(denied.headers.get("location"), "https://app.pulsearr.com/settings/sources?error=denied");
+    assert.equal(denied.headers.get("location"), "https://app.pulsearr.com/setup/stripe?error=denied");
     assert.equal(b.rpcs.length, 0);
     assert.ok(!b.calls.some((c) => c.url.hostname === "api.stripe.com"), "no code was traded");
   } finally {
@@ -440,18 +452,18 @@ test("callback: a tampered or foreign state never connects anything", async () =
   }
   const notAdmin = backend({ stripe: stripeForCallback, role: "member" });
   try {
-    assert.equal((await callback.GET(callbackRequest())).headers.get("location"), "https://app.pulsearr.com/settings/sources?error=state");
+    assert.equal((await callback.GET(callbackRequest())).headers.get("location"), "https://app.pulsearr.com/setup/stripe?error=state");
   } finally {
     notAdmin.restore();
   }
 });
 
-test("callback: trades the code, saves the source with sealed tokens and the account's currency, and opens the Overview", async () => {
+test("callback: trades the code, saves the source with sealed tokens and the account's currency, and opens the import", async () => {
   const b = backend({ stripe: stripeForCallback });
   try {
     const res = await callback.GET(callbackRequest());
     assert.equal(res.status, 303);
-    assert.equal(res.headers.get("location"), "https://app.pulsearr.com/overview");
+    assert.equal(res.headers.get("location"), "https://app.pulsearr.com/setup/stripe?step=import");
     assert.match(res.headers.get("set-cookie")!, /Max-Age=0/, "the state cookie is cleared");
     const save = b.rpcs.find((r) => r.fn === "connect_source")!;
     assert.equal(save.args.p_ws, WS);
@@ -471,7 +483,7 @@ test("callback: trades the code, saves the source with sealed tokens and the acc
   }
   const failing = backend({ stripe: (u) => (u.pathname === "/v1/oauth/token" ? json({ error: "invalid_grant", error_description: "expired code" }, 400) : json({}, 404)) });
   try {
-    assert.equal((await callback.GET(callbackRequest())).headers.get("location"), "https://app.pulsearr.com/settings/sources?error=exchange");
+    assert.equal((await callback.GET(callbackRequest())).headers.get("location"), "https://app.pulsearr.com/setup/stripe?error=exchange");
     assert.equal(failing.rpcs.length, 0);
   } finally {
     failing.restore();
@@ -484,12 +496,22 @@ test("restricted key route: a key that can write is refused; a read-only one is 
   try {
     const res = await keyRoute.POST(authed("/api/sources/key", { workspace_id: WS, key: "rk_live_writeable1234" }));
     assert.equal(res.status, 400);
-    assert.deepEqual(await res.json(), { error: "This key can make changes. Use a read-only restricted key." });
+    assert.deepEqual(await res.json(), { error: "This key can make changes. Use a read-only key." });
     assert.ok(!b.rpcs.some((r) => r.fn === "connect_source"));
   } finally {
     b.restore();
   }
-  b = backend({ stripe: (u, init) => account(u, init) ?? stripeErr(403, "no permission") });
+  const read = (u: URL, init: RequestInit) => (init.method !== "POST" && u.pathname !== "/v1/charges" ? json({ object: "list", data: [], has_more: false }) : null);
+  b = backend({ stripe: (u, init) => account(u, init) ?? read(u, init) ?? stripeErr(403, "no permission") });
+  try {
+    const res = await keyRoute.POST(authed("/api/sources/key", { workspace_id: WS, key: "rk_live_nocharges123" }));
+    assert.equal(res.status, 400);
+    assert.deepEqual(await res.json(), { error: "This key also needs charge_read." });
+    assert.ok(!b.rpcs.some((r) => r.fn === "connect_source"));
+  } finally {
+    b.restore();
+  }
+  b = backend({ stripe: (u, init) => account(u, init) ?? (init.method !== "POST" ? json({ object: "list", data: [], has_more: false }) : stripeErr(403, "no permission")) });
   try {
     const bad = await keyRoute.POST(authed("/api/sources/key", { workspace_id: WS, key: "sk_live_notrestricted1" }));
     assert.equal(bad.status, 400);

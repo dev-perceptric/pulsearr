@@ -1,34 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
-import { askConfirm, askText } from "@/components/Dialogs";
+import { askConfirm } from "@/components/Dialogs";
 import { Plus, Trash } from "@/components/Icons";
 import { rpcWrite } from "@/components/rpcWrite";
 import { SettingsSection } from "@/components/SettingsLayout";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
-import { announceChange, Badge, Button, CopyButton, ErrorNote, IconButton, Loading } from "@/components/ui";
+import { announceChange, Badge, Button, buttonClass, CopyButton, Empty, ErrorNote, IconButton, Loading } from "@/components/ui";
 import { siteStatus, snippets, type Site } from "@/components/visitorState";
 import { useSites } from "@/components/visitors";
 import { fmtAgo } from "@/lib/format";
 
 // Settings → Website: the websites whose visitors this workspace sees, whether each is sending, its code to copy, and
-// delete.
+// delete. Adding one has its own setup (/setup/website).
 
 export function WebsiteSettings() {
   const { sb, workspace } = useShell();
   const { data, error, reload } = useSites(sb, workspace.id);
   const admin = isAdmin(workspace.role);
-
-  async function add(domain?: string) {
-    const d = domain ?? (await askText("Add website", { placeholder: "example.com", ok: "Add" }));
-    if (!d?.trim()) return;
-    const r = await rpcWrite(sb, "create_site", { p_ws: workspace.id, p_domain: d });
-    if (!r.ok) return notify(r.hiccup ? "Couldn't add it." : r.message, { label: "Retry", run: () => void add(r.hiccup ? d : undefined) });
-    reload();
-    announceChange();
-  }
 
   async function remove(s: Site) {
     const ok = await askConfirm(`Delete ${s.domain}?`, { body: "Every visitor and visit from this website is deleted.", ok: "Delete", danger: true });
@@ -45,11 +37,11 @@ export function WebsiteSettings() {
       title="Website"
       sub="Where visitors are identified"
       action={
-        admin ? (
-          <Button onClick={() => void add()}>
+        admin && data?.length ? (
+          <Link href="/setup/website" className={buttonClass()}>
             <Plus size={16} />
             Add website
-          </Button>
+          </Link>
         ) : undefined
       }
     >
@@ -65,7 +57,22 @@ export function WebsiteSettings() {
           <Loading />
         )
       ) : !data.length ? (
-        <p className="card px-6 py-8 text-[15px] text-muted">{admin ? "No website added" : "No website added. Ask an owner or admin to add one."}</p>
+        <div className="card">
+          <Empty
+            compact
+            scene="site"
+            title="No website added"
+            action={
+              admin ? (
+                <Link href="/setup/website" className={buttonClass()}>
+                  Add website
+                </Link>
+              ) : undefined
+            }
+          >
+            {admin ? "Add yours to see who visits." : "Ask an owner or admin to add one."}
+          </Empty>
+        </div>
       ) : (
         <ul className="space-y-6">
           {data.map((s) => (
@@ -79,7 +86,7 @@ export function WebsiteSettings() {
 
 function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: () => void }) {
   const [origin] = useState(() => (typeof window === "undefined" ? "" : window.location.origin));
-  const [open, setOpen] = useState(!s.last_event_at);
+  const [open, setOpen] = useState(false);
   const status = siteStatus(s);
   return (
     <li className="card">
@@ -88,6 +95,11 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.last_event_at ? <span className="num text-[13px] leading-[18px] text-muted">{fmtAgo(s.last_event_at)}</span> : null}
         <span className="ml-auto flex items-center gap-1">
+          {admin && !s.last_event_at ? (
+            <Link href={`/setup/website?step=script&site=${s.id}`} className={buttonClass("primary", true)}>
+              Finish setup
+            </Link>
+          ) : null}
           <Button variant="secondary" small onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             {open ? "Hide code" : "Show code"}
           </Button>

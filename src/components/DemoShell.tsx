@@ -51,7 +51,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
         picked={picked}
         top={
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-brand-soft px-4 py-2 md:px-6">
-            <p className="text-[15px] leading-6 font-semibold text-ink">Sample data</p>
+            <p className="text-[14px] leading-6 font-medium text-ink">Sample data</p>
             <a href={JOIN} className={buttonClass("primary", true)}>
               Join the beta
             </a>

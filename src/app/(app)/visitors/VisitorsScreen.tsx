@@ -7,10 +7,11 @@ import { useShell } from "@/components/AppShell";
 import { Loader } from "@/components/Loader";
 import { X } from "@/components/Icons";
 import { setQuery, useSources } from "@/components/revenue";
+import { isAdmin } from "@/components/shellState";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
 import { notify } from "@/components/Undo";
-import { Avatar, Badge, Button, ErrorNote, IconButton, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { Avatar, Badge, Button, buttonClass, Empty, ErrorNote, IconButton, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
 import { customerTag, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
 import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
@@ -41,7 +42,7 @@ export function VisitorsScreen() {
           <>
             <Segmented label="Show" value={show} options={SHOWS} onChange={setShow} />
             {source ? (
-              <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-sky bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-semibold text-brand">
+              <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-line-strong bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-medium text-brand">
                 <span className="min-w-0 wrap-anywhere">First source {source}</span>
                 <IconButton
                   label="Show every source"
@@ -63,6 +64,30 @@ export function VisitorsScreen() {
     >
       {intro ?? <List key={`${workspace.id}:${show}:${search}:${source}:${site}`} show={show} search={search} source={source} site={site} />}
     </Page>
+  );
+}
+
+/** Why the list is empty, and what would fill it. */
+function Nobody({ show, filtered, site }: { show: Show; filtered: boolean; site: string | null }) {
+  const { sb, workspace } = useShell();
+  const sites = useSites(sb, workspace.id).data ?? [];
+  const on = sites.find((s) => s.id === site) ?? sites[0];
+  if (filtered) return <Empty scene="search" title="Nobody matches" />;
+  if (show === "all") return <Empty scene="waiting" title="No visitors yet" />;
+  return (
+    <Empty
+      scene="people"
+      title={show === "identified" ? "Nobody identified yet" : "No customers matched yet"}
+      action={
+        isAdmin(workspace.role) && on ? (
+          <Link href={`/setup/website?step=people&site=${on.id}`} className={buttonClass()}>
+            {show === "identified" ? "Identify people" : "Match customers"}
+          </Link>
+        ) : undefined
+      }
+    >
+      {show === "identified" ? "Your website says who someone is when they sign up." : "Visitors match when they pay with Stripe Checkout, or with the same email."}
+    </Empty>
   );
 }
 
@@ -116,7 +141,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
     ) : (
       <Loading />
     );
-  if (!rows.length) return <p className={`${WIDE} py-12 text-center text-[15px] text-muted`}>{search || source ? "Nobody matches" : show === "all" ? "No visitors yet" : show === "identified" ? "Nobody identified yet" : "No customers matched yet"}</p>;
+  if (!rows.length) return <Nobody show={show} filtered={Boolean(search || source)} site={site} />;
 
   const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
   return (
@@ -189,10 +214,10 @@ function Who({ r }: { r: VisitorRow }) {
   const tag = customerTag(r.customers ? [r] : []);
   return (
     <span className="flex items-center gap-3">
-      <Avatar label={r.person || r.customers ? name : "?"} size={36} />
+      <Avatar label={r.person || r.customers ? name : "?"} size={32} />
       <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={`min-w-0 text-[15px] leading-5 font-semibold wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
+        <span className={`min-w-0 text-[15px] leading-5 font-medium wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
         {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
       </span>
       {r.email && r.email !== name ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.email}</span> : null}

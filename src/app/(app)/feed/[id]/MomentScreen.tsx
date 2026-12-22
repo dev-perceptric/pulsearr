@@ -20,7 +20,7 @@ export function MomentScreen({ id }: { id: string }) {
       {m ? (
         <MomentCard m={m} back={back} />
       ) : load.data ? (
-        <Empty drawing="activity" title="This event is gone" action={<Button onClick={back.onClick}>{back.label}</Button>} />
+        <Empty scene="search" title="This event is gone" action={<Button onClick={back.onClick}>{back.label}</Button>} />
       ) : load.error ? (
         <div className={`${WIDE} space-y-3`}>
           <ErrorNote message={load.error} />

@@ -1,7 +1,7 @@
 import type { BreakdownRow } from "@/components/breakdownState";
 import { countryPoint, landDots, ROWS, STEP, TOP } from "@/lib/world";
 
-// Land as dots, and a bubble per country: bigger for more visitors, sun where someone started paying. The list below
+// Land as dots, and a bubble per country: bigger for more visitors, full blue where someone started paying. The list below
 // says the same in words and numbers, so the map is only a picture.
 
 const W = 360 / STEP;
@@ -21,9 +21,9 @@ export function WorldMap({ rows }: { rows: BreakdownRow[] }) {
     .sort((a, b) => b.size - a.size);
   return (
     <svg viewBox={`0 0 ${W} ${ROWS}`} className="mt-3 block h-auto w-full" aria-hidden="true">
-      <path d={LAND} fill="none" stroke="var(--line)" strokeWidth={0.78} strokeLinecap="round" />
+      <path d={LAND} fill="none" stroke="var(--line-strong)" strokeWidth={0.62} strokeLinecap="round" />
       {spots.map((s) => (
-        <circle key={s.code} cx={s.x} cy={s.y} r={s.size} fill={s.paid ? "var(--sun)" : "var(--pulse-blue)"} stroke="var(--white)" strokeWidth={0.5} />
+        <circle key={s.code} cx={s.x} cy={s.y} r={s.size} fill={s.paid ? "var(--pulse-blue)" : "var(--visits)"} stroke="var(--white)" strokeWidth={0.5} />
       ))}
     </svg>
   );

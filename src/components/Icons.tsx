@@ -1,8 +1,10 @@
 import {
   Activity as LActivity,
+  Bell as LBell,
   ArrowLeft as LArrowLeft,
   CalendarDays as LCalendarDays,
   Check as LCheck,
+  CircleDollarSign as LCircleDollarSign,
   ChevronDown as LChevronDown,
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
@@ -12,9 +14,11 @@ import {
   Ellipsis as LEllipsis,
   FileText as LFileText,
   Flag as LFlag,
+  House as LHouse,
   Info as LInfo,
   KeyRound as LKeyRound,
   LayoutDashboard as LLayoutDashboard,
+  Link2 as LLink2,
   LogIn as LLogIn,
   LogOut as LLogOut,
   Mail as LMail,
@@ -24,6 +28,7 @@ import {
   RotateCw as LRotateCw,
   Search as LSearch,
   Settings as LSettings,
+  Share2 as LShare2,
   Globe as LGlobe,
   Star as LStar,
   Trash as LTrash,
@@ -34,30 +39,34 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-// The app's icons: Lucide at 2.5px stroke with round caps. 16px in tables and buttons,
-// 20px in journey steps; the sidebar has its own drawings (NavIcons.tsx). Each takes a size and a className and takes the text color.
+// The app's icons: Lucide at a 1.75px stroke with round caps. 16px in tables and buttons,
+// 18px in the sidebar and 22px in the phone's tab bar. Each takes a size and a className and takes the text color.
 
 type P = { size?: number; className?: string };
 
 function line(I: LucideIcon, name: string) {
-  const Icon = ({ size = 16, className = "" }: P) => <I size={size} strokeWidth={2.5} className={`shrink-0 ${className}`} aria-hidden="true" />;
+  const Icon = ({ size = 16, className = "" }: P) => <I size={size} strokeWidth={1.75} className={`shrink-0 ${className}`} aria-hidden="true" />;
   Icon.displayName = name;
   return Icon;
 }
 
 export const Activity = line(LActivity, "Activity");
 export const ArrowLeft = line(LArrowLeft, "ArrowLeft");
+export const Bell = line(LBell, "Bell");
 export const CalendarDays = line(LCalendarDays, "CalendarDays");
 export const Check = line(LCheck, "Check");
 export const ChevronDown = line(LChevronDown, "ChevronDown");
 export const ChevronLeft = line(LChevronLeft, "ChevronLeft");
 export const ChevronRight = line(LChevronRight, "ChevronRight");
 export const ChevronsUpDown = line(LChevronsUpDown, "ChevronsUpDown");
+export const Coin = line(LCircleDollarSign, "Coin");
 export const Copy = line(LCopy, "Copy");
 export const CreditCard = line(LCreditCard, "CreditCard");
+export const House = line(LHouse, "House");
 export const Info = line(LInfo, "Info");
 export const KeyRound = line(LKeyRound, "KeyRound");
 export const LayoutDashboard = line(LLayoutDashboard, "LayoutDashboard");
+export const LinkIcon = line(LLink2, "LinkIcon");
 export const LogOut = line(LLogOut, "LogOut");
 export const Mail = line(LMail, "Mail");
 export const Menu = line(LMenu, "Menu");
@@ -67,6 +76,7 @@ export const Plus = line(LPlus, "Plus");
 export const Refresh = line(LRotateCw, "Refresh");
 export const SearchIcon = line(LSearch, "SearchIcon");
 export const Settings = line(LSettings, "Settings");
+export const Share = line(LShare2, "Share");
 export const Globe = line(LGlobe, "Globe");
 export const Star = line(LStar, "Star");
 export const FileText = line(LFileText, "FileText");

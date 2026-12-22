@@ -1,39 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
-import { ConnectStripe } from "@/components/ConnectStripe";
 import { askConfirm } from "@/components/Dialogs";
 import { KeyRound, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
-import { Modal } from "@/components/Overlay";
 import { postRetry, useSources } from "@/components/revenue";
 import { SettingsSection } from "@/components/SettingsLayout";
 import { isAdmin } from "@/components/shellState";
-import { connectError, importProgress, looksLikeKey, STATUS_LABEL, statusTone, type Source } from "@/components/sourceState";
+import { importProgress, STATUS_LABEL, statusTone, type Source } from "@/components/sourceState";
 import { notify } from "@/components/Undo";
-import { announceChange, Badge, Button, ErrorNote, Field, IconButton, Input, Loading, Td, Th } from "@/components/ui";
+import { announceChange, Badge, Button, buttonClass, Empty, ErrorNote, IconButton, Loading, Td, Th } from "@/components/ui";
 import { fmtAgo } from "@/lib/format";
 import { isHiccup } from "@/lib/retry";
 import { plainError } from "@/lib/plainError";
 
 // Settings → Sources: the Stripe accounts this workspace reads, each with its status, import progress and last sync,
-// Connect Stripe, the restricted-key fallback, and disconnect. Stripe's callback lands here, with ?error=<code> when
-// connecting didn't work; that shows as one short line.
+// and disconnect. Connecting has its own setup (/setup/stripe), with the restricted-key fallback in /setup/key.
 
 export function SourcesSettings() {
   const { sb, workspace } = useShell();
   const { data, error, reload } = useSources(sb, workspace.id);
   const admin = isAdmin(workspace.role);
-  // Read ?error= once, then take it out of the address so a reload doesn't show it again.
-  const [callbackError] = useState(() => (typeof window === "undefined" ? "" : connectError(new URLSearchParams(window.location.search).get("error"))));
-  const [keyOpen, setKeyOpen] = useState(false);
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    if (!url.searchParams.has("error")) return;
-    url.searchParams.delete("error");
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
-  }, []);
 
   async function disconnect(s: Source) {
     const name = s.account_name ?? s.account_id;
@@ -50,26 +38,29 @@ export function SourcesSettings() {
   }
 
   const live = data?.sources.filter((s) => s.status !== "disconnected") ?? [];
+  const connect = (
+    <Link href="/setup/stripe" className={buttonClass()}>
+      Connect Stripe
+    </Link>
+  );
 
   return (
-    <>
       <SettingsSection
         title="Stripe"
         sub="The Stripe accounts PulseARR reads"
         action={
           admin ? (
             <>
-              <Button variant="secondary" onClick={() => setKeyOpen(true)}>
+              <Link href="/setup/key" className={buttonClass("secondary")}>
                 <KeyRound size={16} />
-                Use a restricted key
-              </Button>
-              <ConnectStripe />
+                Use a read-only key
+              </Link>
+              {live.length ? connect : null}
             </>
           ) : undefined
         }
       >
         <div className="space-y-4">
-          {callbackError ? <ErrorNote message={callbackError} /> : null}
           {!data ? (
             error ? (
               <div className="space-y-3">
@@ -82,7 +73,11 @@ export function SourcesSettings() {
               <Loading />
             )
           ) : !live.length ? (
-            <p className="card px-6 py-8 text-[15px] text-muted">{admin ? "No Stripe account connected" : "No Stripe account connected. Ask an owner or admin to connect one."}</p>
+            <div className="card">
+              <Empty compact scene="plug" title="No Stripe account connected" action={admin ? connect : undefined}>
+                {admin ? "Read-only access. First numbers in about 60 seconds." : "Ask an owner or admin to connect one."}
+              </Empty>
+            </div>
           ) : (
             <>
             <ul className="card md:hidden" aria-label="Stripe accounts">
@@ -116,17 +111,6 @@ export function SourcesSettings() {
           )}
         </div>
       </SettingsSection>
-      {keyOpen ? (
-        <KeyDialog
-          onClose={() => setKeyOpen(false)}
-          onDone={() => {
-            setKeyOpen(false);
-            reload();
-            announceChange();
-          }}
-        />
-      ) : null}
-    </>
   );
 }
 
@@ -194,67 +178,5 @@ function SourceItem({ s, admin, onDisconnect }: { s: Source; admin: boolean; onD
         </IconButton>
       ) : null}
     </li>
-  );
-}
-
-/** The fallback when the Stripe App can't be used: one box for a restricted key. */
-function KeyDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const { workspace } = useShell();
-  const [key, setKey] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const value = key.trim();
-
-  async function save() {
-    if (!value || busy) return;
-    if (!looksLikeKey(value)) return setError("That doesn't look like a Stripe key. It starts with rk_live_ or rk_test_.");
-    setBusy(true);
-    setError("");
-    try {
-      const r = await postRetry<{ ok?: boolean; error?: string }>("/api/sources/key", { workspace_id: workspace.id, key: value });
-      if (r.error || r.ok === false) throw new Error(r.error ?? "Stripe didn't accept that key.");
-      notify("Stripe connected");
-      onDone();
-    } catch (e) {
-      setBusy(false);
-      if (isHiccup(e)) notify("Couldn't reach PulseARR.", { label: "Retry", run: () => void save() });
-      else setError(plainError(e, "Stripe didn't accept that key."));
-    }
-  }
-
-  return (
-    <Modal
-      title="Use a restricted key"
-      onClose={onClose}
-      submit
-      locked={busy}
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button onClick={() => void save()} disabled={!value || busy} aria-busy={busy}>
-            {busy ? <Loader size={4} className="text-white" /> : null}
-            Connect
-          </Button>
-        </>
-      }
-    >
-      <Field label="Restricted key" error={error}>
-        <Input
-          autoFocus
-          value={key}
-          onChange={(e) => {
-            setKey(e.target.value);
-            setError("");
-          }}
-          placeholder="rk_live_…"
-          autoComplete="off"
-          spellCheck={false}
-          aria-invalid={error ? true : undefined}
-          className="font-mono"
-        />
-      </Field>
-    </Modal>
   );
 }

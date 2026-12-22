@@ -47,7 +47,7 @@ export function labelIndices(n: number, max: number): number[] {
   const last = n - 1;
   // The last label goes in when it's far enough from the one before it, else it replaces it.
   if (out[out.length - 1] !== last) {
-    if (last - out[out.length - 1]! >= every / 2) out.push(last);
+    if (last - out[out.length - 1]! >= every * 0.8) out.push(last);
     else out[out.length - 1] = last;
   }
   return out;

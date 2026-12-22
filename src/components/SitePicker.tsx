@@ -28,7 +28,7 @@ export function useSitePick(sites: ReturnType<typeof useSites>): [string | null,
           setPicked(next);
           setQuery("site", next);
         }}
-        className="btn edge-line h-10 min-w-40 rounded-md border border-line bg-panel px-3 text-[15px] font-semibold text-brand hover:bg-paper"
+        className="btn h-10 rounded-md border border-line-strong bg-panel px-3 text-[14px] font-medium text-ink hover:bg-paper"
       />
     ) : null,
   ];

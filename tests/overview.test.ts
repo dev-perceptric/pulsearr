@@ -1,7 +1,7 @@
 // The Overview's words and numbers (src/components/overviewState.ts), and the formats made for it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestPeriod, celebrate, foundBy, goalProgress, insight, kpis, league, momentLine, parseMoment, parseOverview, plainLine, shareText, stayed, wholeMoney, type Side } from "../src/components/overviewState.ts";
+import { bestPeriod, celebrate, foundBy, goalProgress, insight, kpis, momentLine, parseMoment, parseOverview, plainLine, shareText, stayed, wholeMoney, type Side } from "../src/components/overviewState.ts";
 import { customerTag, type ChannelRow } from "../src/components/visitorState.ts";
 import { fmtMoneySigned, fmtPoints, fmtRate, parseMoney } from "../src/lib/format.ts";
 
@@ -38,7 +38,6 @@ test("the insight is the named source with the most new MRR", () => {
   const i = insight(rows, side())!;
   assert.equal(i.source, "ChatGPT");
   assert.equal(i.text, "ChatGPT sent 610 of your 12,480 visitors and brought 27% of your new MRR.");
-  assert.equal(i.short, "ChatGPT brought 27% of your new MRR.");
   assert.equal(insight([row("ChatGPT", 100, null)], side({ visitors: null }))!.text, "ChatGPT brought under 1% of your new MRR.");
   assert.equal(insight([row("ChatGPT", 100, 0)], side())!.text, "ChatGPT brought under 1% of your new MRR.", "someone who came before these days");
   assert.equal(insight([row("Direct", 100)], side()), null);
@@ -57,8 +56,7 @@ test("without a source to name, the plain numbers", () => {
   assert.equal(plainLine(side({ customers: 0 }), false), "12,480 visitors came by.");
 });
 
-test("the league, the best period and the goal", () => {
-  assert.deepEqual(league([row("b", 5), row("a", 5), row("c", 9), row("None", 50), row("x", 70, 0, false), row("d", 1), row("e", 0), row("f", 2)]).map((r) => r.label), ["c", "a", "b", "f"]);
+test("the best period and the goal", () => {
   assert.equal(bestPeriod([{ new_mrr: 0 }, { new_mrr: 5 }, { new_mrr: 9 }, { new_mrr: 9 }]), 2);
   assert.equal(bestPeriod([{ new_mrr: 0 }, { new_mrr: 0 }]), -1);
   assert.deepEqual(goalProgress({ target: 600000, new_mrr: 483600 }), { part: 0.806, left: 116400 });

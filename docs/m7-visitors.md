@@ -90,9 +90,8 @@ An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten
 
 - **Otto's line:** the source with the most new MRR in the range, leaving out Direct and Unknown. It's a fixed sentence filled with counted numbers, so no AI writes it. When something stands in the way (Stripe stopped, no website, no visit yet), he says that first.
 - **Four numbers:** visitors, new MRR, conversion rate (new customers over visitors) and new MRR per visitor. The two rates count from the first tracked day, so adding the script yesterday doesn't make them look huge. A change shows "—" when the window before wasn't fully tracked.
-- **Traffic and money:** visitors over new MRR on the same days, with the best day in yellow.
+- **Visitors and new MRR:** two charts on the same days, visitors as a pale line and new MRR as blue bars, with the highest day of each written on it.
 - **30-day goal:** new MRR across every website in the last 30 days. Owners and admins set, change and delete it.
-- **Channel league:** the four sources with the most new MRR.
 - **Website picker:** shows with two or more websites, here and on Visitors and Channels. With one picked, only customers first seen on it count.
 - **Big moments** (`/feed/[id]`): a new or canceled customer on its own, with where they came from or the reason they gave Stripe. The Overview opens on the newest new customer once per browser. Cancels never open by themselves.
 
@@ -100,7 +99,7 @@ An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten
 
 ## 9. Breakdowns and filters (`013_breakdowns.sql`)
 
-Under the Overview's league: Sources (source, channel, campaign), First pages, Countries with a small map, and Devices (device, browser, system). Every row has its visitors and the new MRR they brought, most money first.
+Under the Overview's charts: Sources (source, channel, campaign), First pages, Countries with a small map, and Devices (device, browser, system). Every row has its visitors and the new MRR they brought, most money first.
 
 - **The rows add up.** `breakdown()` puts each customer in one row, so a card's total is the Overview's own number, with or without filters. The tests check all eight against nine sets of filters. Customers no visit was seen for are their own row, "No visit seen".
 - **Pressing a row filters the whole Overview** to visitors like it. Filters add up, stay in the address (`?country=DE&device=Phone`) and show as buttons that take them off again. The 30-day goal counts everyone, so it hides while a filter is on.
@@ -112,7 +111,22 @@ Under the Overview's league: Sources (source, channel, campaign), First pages, C
 
 Borrowed from Umami and FounderData, both MIT: see `THIRD_PARTY_NOTICES.md`.
 
-## 10. Not in this part
+## 10. Setup (`/setup`)
+Pages under `src/app/(app)/setup`, one frame (`src/components/Setup.tsx`), and what they decide in `src/components/setupState.ts`.
+
+| Page | Steps |
+| --- | --- |
+| `/setup` | The list: name, Stripe, website, goal, team, each with where it stands |
+| `/setup/workspace` | The name |
+| `/setup/stripe` | What is read, then Stripe's own approval page, then the import as it counts. Stripe sends the person back here, with `?error=` when it didn't work |
+| `/setup/website` | Address, script (with where to paste it for each website builder), first visit, names and customers |
+| `/setup/goal` | Three suggestions from the last 30 days, or any amount |
+| `/setup/team` | Emails and a role, then a look before the invites go out |
+| `/setup/key` | The fallback: a read-only key, with the permissions it needs by Stripe's names. The check tries each one, so a key that is short of one is told which |
+
+While a website waits for its first visit, `useSites` reads the list every 5 seconds with the tab showing, and stops when the visit lands. Nothing new is stored: the steps come from the sources, websites, goal, members and invites already there. Added running cost: $0 a month.
+
+## 11. Not in this part
 - Identify from the team's server, with a secret key.
 - Last-touch credit. The latest source is stored, so it can be added without new data.
 - Websites on two different domains as one visitor.

@@ -1,124 +1,80 @@
 @import "tailwindcss";
 
 /*
- * PulseARR's look (docs/brand.md, "The app's look"): playful and chunky. White pages, cards with 18px corners, a 2px
- * line and a thicker bottom edge, buttons that sit on a solid darker edge and press down, bold rounded type (Nunito),
- * and Otto the octopus. Blue is for what you can press; coral, sun and mint add color to icons, charts and drawings.
- * No gradients, no blurred shadows on cards, no emoji.
+ * PulseARR's look (docs/brand.md, "The app's look"): clean and blue. White pages, thin lines, small corners, Inter, and
+ * one blue shared with Perceptric. Full blue is money and what you can press; pale blue is visitors. Otto the octopus is
+ * a small line drawing. No gradients, no shadows on cards, no emoji.
  *
- * The raw tokens keep their names from before (--navy-deep, --pulse-blue...), and the Tailwind names (ink, panel, line,
- * brand...) map onto them in @theme, so every screen reads the same tokens. Tailwind's own palette, corners and shadows
- * are cleared, so a class outside the brand draws nothing.
+ * The Tailwind names (ink, panel, line, brand...) map onto the raw tokens in @theme, so every screen reads the same ones.
+ * Tailwind's own palette, corners and shadows are cleared, so a class outside the brand draws nothing.
  */
 
 :root {
   /* Core palette */
-  --navy-deep: #1f2a52;
-  --navy: #25305a;
-  --ink: #25305a;
-  --pulse-blue: #1f5be0;
-  --pulse-blue-hover: #2a66ea;
-  --pulse-blue-deep: #1743a8; /* the edge under a blue button */
-  --sky: #8db6ff;
-  --ice: #e3eeff;
-  --paper: #f5f8ff;
-  --hover-gray: #eef2fa;
-  --line: #e2e6f1;
-  --line-strong: #c3cbdf;
-  --muted: #5b6485; /* secondary text on white */
-  --gray: #b9c3e0; /* secondary text on dark only: fails on white */
-  --slate: #3a4778;
-  --slate-fade: #3a477866;
+  --navy-deep: #0b1533; /* messages at the bottom of the screen */
+  --ink: #0b0d12;
+  --muted: #566072; /* secondary text on white */
+  --pulse-blue: #0943b0;
+  --pulse-blue-hover: #07358c;
+  --visits: #6b93e4; /* visitors in charts and on the map */
+  --sky: #9dbaf0; /* the period before, focus on dark */
+  --ice: #e9f0fd;
+  --paper: #f5f8fe;
+  --hover-gray: #f0f3f9;
+  --line: #e3e8f1;
+  --line-strong: #c9d3e4;
+  --slate: #24355f;
   --white: #ffffff;
-  --wash: rgba(31, 42, 82, 0.05);
-  --scrim: rgba(31, 42, 82, 0.45);
-
-  /* Play colors: icons, charts, tiles and Otto. Never for text. */
-  --coral: #ff7463;
-  --coral-deep: #e2503f;
-  --blush: #ffb3a8;
-  --sun: #ffc933;
-  --sun-deep: #e0a100;
-  --sun-ink: #7a5600; /* marks drawn on sun */
-  --mint: #12a67c;
-  --mint-deep: #0b7a5b;
-  --leaf: #a5e3cd;
-  --lilac: #cbb8ff;
-  --silver: #dce2f0;
-  --silver-deep: #b4bed6;
-  --bronze: #f6be94;
-  --bronze-deep: #db9360;
+  --on-blue: #d5e1fa; /* labels on a blue band */
+  --scrim: rgba(11, 21, 51, 0.4);
+  --art: #8ea3cb; /* the edges of what stands around Otto */
 
   /* Status (numbers and states only) */
-  --up: #0b7a58;
+  --up: #0b7a4b;
   --down: #c0301f;
-  --down-deep: #8f2115;
   --warn: #8a5a00;
-  --up-soft: #dff6ee;
-  --down-soft: #ffe8e4;
-  --warn-soft: #fff1c7;
-  --up-on-dark: #5fe0b3;
-  --down-on-dark: #ff9d90;
-  --warn-on-dark: #ffd666;
+  --up-soft: #e2f5ec;
+  --down-soft: #fdebe8;
+  --warn-soft: #fdf3d6;
 
   /* Floating layers and focus */
-  --shadow-float: 0 8px 24px rgba(31, 42, 82, 0.16);
+  --shadow-float: 0 8px 24px rgba(11, 21, 51, 0.14);
   --focus-light: 0 0 0 2px var(--white), 0 0 0 4px var(--pulse-blue);
-  --focus-dark: 0 0 0 2px var(--navy-deep), 0 0 0 4px var(--sky);
 
   /* Motion */
   --ease: cubic-bezier(0.3, 0.8, 0.3, 1);
   --dur-instant: 80ms;
   --dur-hover: 160ms;
   --dur-panel: 320ms;
-  --dur-reveal: 600ms;
-  --dur-number: 800ms;
 
   /* Layout */
-  --sidebar-width: 240px;
+  --sidebar-width: 220px;
   --rail-width: 320px;
 }
 
 @theme inline {
-  --font-sans: var(--font-nunito), "Nunito", Arial, sans-serif;
-  --font-display: var(--font-nunito), "Nunito", Arial, sans-serif;
+  --font-sans: var(--font-inter), "Inter", Arial, sans-serif;
+  --font-display: var(--font-inter), "Inter", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* Nunito reads light, so each step sits one heavier than usual. */
-  --font-weight-normal: 600;
-  --font-weight-medium: 700;
-  --font-weight-semibold: 800;
-  --font-weight-black: 900;
-
-  /* Every line is 2px. */
-  --default-border-width: 2px;
 
   /* Only the brand's colors exist. */
   --color-*: initial;
   --color-white: var(--white);
-  --color-black: #000000;
 
   /* Text */
   --color-ink: var(--ink);
-  --color-body: var(--ink);
   --color-muted: var(--muted);
-  /* Counts, placeholders and quiet icons on white. The brand's lighter gray fails on white, so it stays muted. */
   --color-faint: var(--muted);
-  --color-inverted: var(--white);
-  /* Secondary text on navy only */
-  --color-dim: var(--gray);
+  --color-on-blue: var(--on-blue);
 
   /* Surfaces */
   --color-panel: var(--white);
-  --color-canvas: var(--paper);
   --color-paper: var(--paper);
   --color-shell: var(--white);
   --color-navy-deep: var(--navy-deep);
-  --color-navy: var(--navy);
   --color-hover: var(--hover-gray);
-  --color-wash: var(--wash);
-  --color-pressed: var(--line);
   --color-scrim: var(--scrim);
+  --color-slate: var(--slate);
 
   /* Lines */
   --color-line: var(--line);
@@ -127,44 +83,24 @@
   /* The accent */
   --color-brand: var(--pulse-blue);
   --color-brand-hover: var(--pulse-blue-hover);
-  --color-brand-deep: var(--pulse-blue-deep);
   --color-brand-soft: var(--ice);
-  --color-ice: var(--ice);
+  --color-visits: var(--visits);
   --color-sky: var(--sky);
-  --color-slate: var(--slate);
-  --color-slate-fade: var(--slate-fade);
-
-  /* Play colors */
-  --color-coral: var(--coral);
-  --color-coral-deep: var(--coral-deep);
-  --color-blush: var(--blush);
-  --color-sun: var(--sun);
-  --color-sun-deep: var(--sun-deep);
-  --color-sun-ink: var(--sun-ink);
-  --color-mint: var(--mint);
-  --color-mint-deep: var(--mint-deep);
-  --color-leaf: var(--leaf);
-  --color-lilac: var(--lilac);
-  --color-silver: var(--silver);
-  --color-bronze: var(--bronze);
 
   /* Status: deep text on its soft fill */
   --color-success: var(--up);
   --color-success-soft: var(--up-soft);
-  --color-success-on-dark: var(--up-on-dark);
   --color-danger: var(--down);
   --color-danger-soft: var(--down-soft);
-  --color-danger-on-dark: var(--down-on-dark);
   --color-warning: var(--warn);
   --color-warning-soft: var(--warn-soft);
-  --color-warning-on-dark: var(--warn-on-dark);
 
-  /* Corners: buttons, inputs, menus and tooltips 12px (rounded-md), tags 8px (rounded-xs). Cards and dialogs get
+  /* Corners: buttons, inputs, menus and tooltips 6px (rounded-md), tags and rows 4px (rounded-xs). Cards and dialogs get
      theirs from .card and .dialog. */
   --radius-*: initial;
-  --radius-xs: 8px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-xs: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
 
   /* Shadows: floating layers only (menus and tooltips: pop; dialogs and sheets: modal), plus the focus ring. */
   --shadow-*: initial;
@@ -179,7 +115,6 @@ body {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
-  font-weight: 600;
   line-height: 22px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -192,7 +127,8 @@ body {
   h2,
   h3,
   h4 {
-    font-weight: 900;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     color: var(--ink);
     text-wrap: balance;
   }
@@ -201,7 +137,7 @@ body {
   }
   b,
   strong {
-    font-weight: 800;
+    font-weight: 600;
   }
   :focus-visible {
     outline: 2px solid var(--pulse-blue);
@@ -223,7 +159,7 @@ body {
   }
 }
 
-/* Focus on navy: the sky ring. */
+/* Focus on navy and on the blue band: the sky ring. */
 .on-dark :focus-visible {
   outline-color: var(--sky);
 }
@@ -237,7 +173,7 @@ body {
   /* The small label over a number or a group. */
   .eyebrow {
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 18px;
     color: var(--muted);
   }
@@ -249,122 +185,53 @@ body {
   }
 }
 
-/* A card: 18px corners, a 2px line and a thicker bottom edge. What's inside is clipped to the corners. */
 @layer components {
+  /* A card: 8px corners and a thin line. What's inside is clipped to the corners. */
   .card {
-    border: 2px solid var(--line);
-    border-bottom-width: 5px;
-    border-radius: 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
     background: var(--white);
     overflow: clip;
   }
   a.card,
   button.card {
-    transition: background-color var(--dur-hover), transform var(--dur-instant), border-width var(--dur-instant), margin var(--dur-instant);
+    transition: border-color var(--dur-hover), background-color var(--dur-hover);
   }
   a.card:hover,
   button.card:hover {
-    background: var(--paper);
-  }
-  a.card:active,
-  button.card:active {
-    border-bottom-width: 2px;
-    margin-bottom: 3px;
-    transform: translateY(3px);
+    border-color: var(--sky);
   }
   .dialog {
-    border-radius: 20px;
+    border-radius: 10px;
     overflow: clip;
   }
-
-  /* A button sits on a solid edge (--edge) and presses down onto it. */
   .btn {
-    box-shadow: 0 4px 0 var(--edge);
-    transition: background-color var(--dur-hover), transform var(--dur-instant), box-shadow var(--dur-instant);
+    transition: background-color var(--dur-hover), border-color var(--dur-hover), color var(--dur-hover);
   }
-  .btn:active {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--edge);
-  }
-  .btn-flat {
-    transition: background-color var(--dur-hover), color var(--dur-hover);
-  }
-  .edge-brand { --edge: var(--pulse-blue-deep); }
-  .edge-line { --edge: var(--line); }
-  .edge-soft { --edge: var(--sky); }
-  .edge-danger { --edge: var(--down); }
 
-  /* A round token with an edge: journey steps and medals. */
-  .token {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    box-shadow: 0 5px 0 var(--edge);
+  /* The blue band of key numbers: labels in --on-blue, numbers in white. */
+  .band {
+    border-radius: 6px;
+    background: var(--pulse-blue);
+    color: var(--white);
   }
-  /* The journey path: how far its steps sway, wider on wide screens. */
-  .path { --sway: 1; }
-  @media (min-width: 48rem) {
-    .path { --sway: 2.4; }
-  }
-  /* What Otto says: a box with a tail on its left. */
-  .say {
-    position: relative;
-    border: 2px solid var(--line);
-    border-radius: 20px;
-    background: var(--white);
-  }
-  .say::before {
-    content: "";
-    position: absolute;
-    top: calc(50% - 9px);
-    left: -11px;
-    width: 18px;
-    height: 18px;
-    transform: rotate(45deg);
-    border: 2px solid var(--line);
-    border-top: 0;
-    border-right: 0;
-    background: var(--white);
-  }
-  /* A chunky progress bar with a shine on its fill. */
+  /* A thin progress bar. */
   .goal {
-    height: 20px;
-    border-radius: 10px;
-    background: var(--line);
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ice);
+    box-shadow: inset 0 0 0 1px var(--line);
     overflow: hidden;
   }
   .goal > span {
-    position: relative;
     display: block;
     height: 100%;
-    border-radius: 10px;
-    background: var(--mint);
-  }
-  .goal > span::after {
-    content: "";
-    position: absolute;
-    top: 4px;
-    right: 8px;
-    left: 8px;
-    height: 5px;
     border-radius: 3px;
-    background: var(--white);
-    opacity: 0.4;
+    background: var(--pulse-blue);
   }
-  /* A place in the league: a coin with a darker lower edge. */
-  .medal {
-    border-radius: 50%;
-    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 17%, transparent);
-  }
-  .podium {
-    border-radius: 16px 16px 0 0;
-    box-shadow: inset 0 -8px 0 var(--edge);
-  }
-  /* A letter tile (people round, sources square). */
+  /* Round: people's initials and journey steps. Square: a source without a logo. */
   .tile-round { border-radius: 50%; }
-  .tile-square { border-radius: 30%; box-shadow: inset 0 -3px 0 rgba(31, 42, 82, 0.16); }
+  .tile-square { border-radius: 4px; }
 }
 
 /* The last row sits on the card's own edge. */
@@ -421,7 +288,7 @@ tr.row-sel > td {
 
 /* Skeleton blocks while a screen loads: plain hover-gray, still. */
 .bone {
-  border-radius: 8px;
+  border-radius: 4px;
   display: inline-block;
   background: var(--hover-gray);
 }
@@ -430,16 +297,32 @@ tr.row-sel > td {
 .rise { animation: rise var(--dur-panel) var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
 
+/* Otto and what stands around him (src/components/otto): thin lines on white plates, the same width at any size. Ink is
+   Otto, gray-blue is everything else, and blue marks the one thing that matters. */
+.la { display: block; overflow: visible; touch-action: pan-y; }
+.la :is(path, circle, ellipse) { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.la .la-ink { fill: var(--white); stroke: var(--ink); stroke-width: 1.75px; }
+.la .la-open { fill: none; }
+.la .la-edge { fill: var(--white); stroke: var(--art); stroke-width: 1.4px; transition: stroke var(--dur-panel) var(--ease); }
+.la .la-crease { stroke: var(--line-strong); stroke-width: 1px; }
+.la .la-dash { stroke: var(--art); stroke-width: 1.2px; stroke-dasharray: 1 5; }
+.la .la-ring { stroke: var(--visits); stroke-width: 1.3px; }
+.la .la-rule { stroke: var(--line-strong); stroke-width: 1.6px; }
+.la .la-wide { stroke: var(--art); stroke-width: 3px; }
+.la .la-row { stroke: var(--line-strong); stroke-width: 4px; }
+.la .la-sign { stroke: var(--art); stroke-width: 1.5px; }
+.la .la-cup { stroke: var(--art); stroke-width: 1px; }
+.la .la-face { stroke: var(--ink); stroke-width: 1.9px; }
+.la .la-eye { fill: var(--ink); }
+.la .la-shine { fill: var(--white); }
+.la .la-cheek { fill: var(--sky); }
+.la :is(.la-heart, .la-dot) { fill: var(--pulse-blue); }
+.la .la-flag { fill: var(--ice); stroke: var(--pulse-blue); }
+.la :is(.la-hi, .la-on .la-edge) { stroke: var(--pulse-blue); }
+
 /* A value that changed flashes ice for 0.6s. */
 .flash { animation: flash 600ms var(--ease); }
 @keyframes flash { from { background: var(--ice); } }
-
-/* Confetti behind a new customer: each bit drops into place once. */
-.confetti { position: absolute; border-radius: 3px; rotate: var(--r); animation: confetti 1.1s var(--ease) both; animation-delay: var(--d, 0ms); }
-@keyframes confetti { from { opacity: 0; transform: translateY(-160px) rotate(-200deg); } }
-
-/* Big moments only (something launched): bits of confetti burst out. */
-.burst-bit { position: fixed; border-radius: 3px; z-index: 120; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -447,14 +330,8 @@ tr.row-sel > td {
   *::after {
     transition: none !important;
   }
-  .btn:active,
-  a.card:active,
-  button.card:active {
-    transform: none;
-  }
   .loader > i,
   .rise,
-  .confetti,
   .flash {
     animation: none !important;
   }

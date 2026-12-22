@@ -77,7 +77,7 @@ export function shareText(part: number, whole: number): string {
   return p < 1 ? "under 1%" : p > 99 ? "over 99%" : `${p}%`;
 }
 
-export type Insight = { source: string; text: string; short: string };
+export type Insight = { source: string; text: string };
 
 /** The one thing worth saying: the source, other than people who came straight to the site, that brought the most new
  *  MRR. Null when none brought any. */
@@ -86,7 +86,7 @@ export function insight(sources: Row[], now: Side): Insight | null {
   if (!top || !now.new_mrr || now.new_mrr < top.new_mrr) return null;
   const brought = `brought ${shareText(top.new_mrr, now.new_mrr)} of your new MRR.`;
   const short = `${top.label} ${brought}`;
-  return { source: top.label, short, text: top.visitors && now.visitors ? `${top.label} sent ${fmtNum(top.visitors, 0)} of your ${many(now.visitors, "visitor")} and ${brought}` : short };
+  return { source: top.label, text: top.visitors && now.visitors ? `${top.label} sent ${fmtNum(top.visitors, 0)} of your ${many(now.visitors, "visitor")} and ${brought}` : short };
 }
 
 /** What Otto says when no source stands out. */
@@ -96,10 +96,15 @@ export function plainLine(now: Side, stripe = true): string {
   return stripe ? `${many(now.visitors, "visitor")} came by. ${paid}` : `${many(now.visitors, "visitor")} came by.`;
 }
 
-const named = <R extends Row>(rows: R[]) => rows.filter((r) => r.known && r.label !== "None" && r.new_mrr > 0).sort((a, b) => b.new_mrr - a.new_mrr || (a.label < b.label ? -1 : 1));
+/** Why there's nobody to break down, if there's nobody: no website, no first visit yet, nobody like the picks, or a range
+ *  without visitors. Null when there are some, or when only their money is left to show. */
+export function quietScene(sites: { last_event_at: string | null }[], now: { visitors: number | null; new_mrr: number | null }, filtered: boolean): "site" | "waiting" | "quiet" | "search" | null {
+  if (!sites.length) return "site";
+  if (!sites.some((s) => s.last_event_at)) return "waiting";
+  return now.visitors === 0 || (now.visitors == null && !now.new_mrr) ? (filtered ? "search" : "quiet") : null;
+}
 
-/** The sources that brought the most new MRR, best first. */
-export const league = <R extends Row>(rows: R[], n = 4) => named(rows).slice(0, n);
+const named = <R extends Row>(rows: R[]) => rows.filter((r) => r.known && r.label !== "None" && r.new_mrr > 0).sort((a, b) => b.new_mrr - a.new_mrr || (a.label < b.label ? -1 : 1));
 
 /** The period with the most new MRR, the first one on a tie; -1 when there was none. */
 export function bestPeriod(series: { new_mrr: number }[]): number {

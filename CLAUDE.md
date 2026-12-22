@@ -28,7 +28,8 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 
 ## Rule: minimal copy
 - Working screens hold labels, buttons and real errors only. No help text, cost notes or explanations.
-- A tool's first screen uses `ToolIntro` (`src/components/ToolIntro.tsx`); other empty lists use `Empty` from `src/components/ui.tsx`: one line, nothing else.
+- A tool's first screen uses `ToolIntro` (`src/components/ToolIntro.tsx`); other empty lists use `Empty` from `src/components/ui.tsx`. Both take the `scene` that fits (Otto doing something), a short title, one line at most and the button that fills the screen.
+- Anything that takes more than one field to set up gets a page under `/setup` built on `Setup` (`src/components/Setup.tsx`): one question a page, the step in the address.
 
 ## Rule: never hide text
 - No `truncate`, `line-clamp`, `text-ellipsis`, `text-overflow: ellipsis` or overflow hidden on text. Text wraps and the layout makes room (`min-w-0`, `flex-wrap`, `min-h-*`); long URLs, emails and ids use `wrap-anywhere`. `tests/ui-rules.test.ts` enforces it.
@@ -38,8 +39,8 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 
 ## Rule: one brand style
 - Follow `docs/brand.md` for the app, the website, emails and decks, with the tokens in `src/app/globals.css`. Tokens only, never a hex.
-- The app is playful and chunky (`docs/brand.md`, "The app's look"): cards use `.card` (18px corners, a 2px line, a thicker bottom edge), buttons use `Button` or `buttonClass` and press down on a solid edge, inputs, menus and tooltips have 12px corners and tags 8px. Nunito for everything. White pages with one blue accent (`--pulse-blue`) for what people can press; coral, sun and mint only in icons, charts and drawings, never for text.
-- Otto the octopus (`src/components/Otto.tsx`) is the mascot: first screens, sign-in and good news. He's decoration, so what he reacts to is always written too.
+- The app is clean and blue (`docs/brand.md`, "The app's look"): sections sit on white with thin lines between them, cards use `.card` (8px corners, a thin line), buttons use `Button` or `buttonClass`, inputs, menus and tooltips have 6px corners and tags 4px. Inter for everything. One blue accent (`--pulse-blue`, Perceptric's `#0943B0`). In charts and tables full blue is money and pale blue (`--visits`) is visitors.
+- Otto the octopus (`src/components/Otto.tsx`) is the mascot: `Scene` on empty screens, setups, sign-in and good news, `Otto` for his face. One on a screen. He's decoration, so what he reacts to is always written too.
 - No blurred shadows on cards (only floating layers), no gradients, no emoji, sentence case labels. `tests/ui-rules.test.ts` enforces it.
 - The website (`site/`), emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
 
@@ -47,7 +48,7 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 - Every date, money amount, percent and count on screen or in an email goes through `src/lib/format.ts` (en-US, the real minus sign, the formats in `docs/brand.md` section 10). No local `toLocaleString` or `Intl` calls.
 
 ## Rule: no technical setup for customers
-- Connecting anything is one click through the tool's own sign-in ("Connect Stripe"). Never ask customers to paste API keys, tokens or webhook addresses in the main flow. Pasted keys are only a fallback, under Settings.
+- Connecting anything is one click through the tool's own sign-in ("Connect Stripe"). Never ask customers to paste API keys, tokens or webhook addresses in the main flow. Pasted keys are only a fallback (`/setup/key`), linked from Settings and from a connect that failed.
 
 ## Rule: everything people create can be deleted
 - Every record, segment, goal, report, template, source and setting a person makes has a delete, confirmed with `askConfirm`. Lists also delete several at once. Deleting data or disconnecting a source really removes the rows.

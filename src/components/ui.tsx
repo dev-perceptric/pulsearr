@@ -5,15 +5,14 @@ import { plainError } from "@/lib/plainError";
 import { fmtAgo, fmtDateTime, fmtParts } from "@/lib/format";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type SetStateAction } from "react";
 import { Check, Copy, SearchIcon } from "./Icons";
-import { Drawing, type DrawingKind } from "./Drawing";
+import { Scene, type SceneKind } from "./Otto";
 import { Tip, useTip } from "./Floating";
-import type { Mood } from "./Otto";
 import { asked, remember, screenGen, seenData } from "./screenCache";
 
 export { clearScreens, prefetch } from "./screenCache";
 
-// PulseARR's shared parts (docs/brand.md, "The app's look"). Chunky cards (.card), buttons that press down onto a solid
-// edge (.btn), 12px inputs and menus, 8px tags, bold rounded titles and numbers, pulse blue for the one primary action.
+// PulseARR's shared parts (docs/brand.md, "The app's look"). Cards with a thin line (.card), 6px buttons,
+// inputs and menus, 4px tags, Inter for everything, pulse blue for the one primary action.
 // Screens use these and never a local copy.
 
 /** Goes up each time a kept page is shown again, so its data refreshes while what you typed stays. */
@@ -186,7 +185,7 @@ export function when(iso: string) {
 }
 
 /** A page in the app: the header with crumbs, a bold title and the one primary action, an optional toolbar, then the
- *  content. */
+ *  content, all lined up and scrolling together. `flush` keeps the header in place over content with its own scrolling. */
 export function Page({
   icon,
   title,
@@ -218,9 +217,8 @@ export function Page({
   children: React.ReactNode;
 }) {
   const trail = [...(back ? [back] : []), ...(crumbs ?? [])];
-  return (
-    <div className="flex h-full min-h-0 flex-col bg-panel">
-      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-4 md:px-6">
+  const head = (
+    <header className={flush ? "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-4 md:px-6" : `${WIDE} flex flex-wrap items-center gap-x-4 gap-y-2 pb-6`}>
         <div className="min-w-0 flex-1">
           {trail.length ? (
             <nav aria-label="Breadcrumb" className="mb-1 flex min-w-0 flex-wrap items-center gap-1">
@@ -239,7 +237,7 @@ export function Page({
             {onRename ? (
               <EditableTitle title={title} onRename={onRename} />
             ) : (
-              <h1 aria-current="page" className="min-w-0 font-display text-[28px] leading-9 font-black wrap-anywhere">
+              <h1 aria-current="page" className="min-w-0 font-display text-[26px] leading-9 font-semibold tracking-[-0.02em] wrap-anywhere">
                 {title}
               </h1>
             )}
@@ -249,9 +247,16 @@ export function Page({
         </div>
         {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
       </header>
-      {tabs ? <div className="shrink-0 border-b border-line bg-panel px-6">{tabs}</div> : null}
-      {toolbar ? <div className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-6 py-2">{toolbar}</div> : null}
-      <div className={`min-h-0 flex-1 overflow-auto bg-panel ${flush ? "" : "p-4 md:p-6"}`}>{children}</div>
+  );
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-panel">
+      {flush ? head : null}
+      <div className={`min-h-0 flex-1 overflow-auto ${flush ? "" : "px-4 py-5 md:px-8 md:py-7"}`}>
+        {flush ? null : head}
+        {tabs ? <div className={`${WIDE} mb-6 border-b border-line`}>{tabs}</div> : null}
+        {toolbar ? <div className={`${WIDE} flex flex-wrap items-center gap-2 pb-6`}>{toolbar}</div> : null}
+        {children}
+      </div>
     </div>
   );
 }
@@ -272,12 +277,12 @@ function EditableTitle({ title, onRename }: { title: string; onRename: (name: st
         onChange={(e) => setDraft(e.target.value)}
         onBlur={done}
         onKeyDown={(e) => (e.key === "Enter" ? done() : e.key === "Escape" ? setDraft(null) : null)}
-        className="h-11 w-[min(480px,60vw)] rounded-md border border-brand bg-panel px-2 font-display text-[24px] font-black outline-none focus:shadow-focus"
+        className="h-11 w-[min(480px,60vw)] rounded-md border border-brand bg-panel px-2 font-display text-[24px] font-semibold outline-none focus:shadow-focus"
       />
     );
   return (
     <h1 aria-current="page" className="min-w-0">
-      <button type="button" title="Rename" onClick={() => setDraft(title)} className="max-w-full rounded-md px-1 -mx-1 text-left font-display text-[28px] leading-9 font-black wrap-anywhere transition-colors duration-[var(--dur-hover)] hover:bg-hover">
+      <button type="button" title="Rename" onClick={() => setDraft(title)} className="max-w-full rounded-md px-1 -mx-1 text-left font-display text-[26px] leading-9 font-semibold tracking-[-0.02em] wrap-anywhere transition-colors duration-[var(--dur-hover)] hover:bg-hover">
         {title}
       </button>
     </h1>
@@ -294,7 +299,7 @@ export function CardHead({ label, count, children }: { label: string; count?: nu
   return (
     <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-6 py-3">
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="min-w-0 text-[16px] leading-6 font-black wrap-anywhere">{label}</span>
+        <span className="min-w-0 text-[16px] leading-6 font-semibold wrap-anywhere">{label}</span>
         {count != null ? <span className="text-[14px] text-muted tabular-nums">{count}</span> : null}
       </span>
       {children ? <div className="ml-auto flex flex-wrap items-center gap-1.5">{children}</div> : null}
@@ -307,14 +312,14 @@ export function Fig({ children, className = "" }: { children: React.ReactNode; c
   return <p className={`fig ${className}`}>{children}</p>;
 }
 
-/** Nothing to show yet: one drawing in the middle, a short bold title, one line and the button that makes the first
- *  one. `compact` is for a section inside a page instead of the whole page. */
-export function Empty({ title, children, drawing = "pulse", icon, mood, action, compact = false }: { title: string; children?: React.ReactNode; drawing?: DrawingKind; mood?: Mood; icon?: string | null; action?: React.ReactNode; compact?: boolean }) {
+/** Nothing to show yet: Otto doing something in the middle, a short bold title, one line and the button that makes the
+ *  first one. `compact` is for a section inside a page instead of the whole page. */
+export function Empty({ title, children, scene, action, compact = false }: { title: string; children?: React.ReactNode; scene: SceneKind; action?: React.ReactNode; compact?: boolean }) {
   return (
-    <section className={`rise flex flex-col items-center justify-center px-6 text-center ${compact ? "py-12" : "min-h-[calc(100dvh-180px)] py-12"}`}>
-      <Drawing kind={drawing} icon={icon} mood={mood} size={compact ? 150 : 210} />
-      <h2 className={`mt-6 max-w-full font-display font-black wrap-break-word ${compact ? "text-[20px] leading-[26px]" : "text-[24px] leading-[30px]"}`}>{title}</h2>
-      {children ? <div className="mt-2 max-w-sm text-[15px] wrap-break-word text-muted">{children}</div> : null}
+    <section className={`rise flex flex-col items-center justify-center px-6 text-center ${compact ? "py-8" : "min-h-[calc(100dvh-180px)] py-8"}`}>
+      <Scene kind={scene} size={compact ? 210 : 320} />
+      <h2 className={`mt-4 max-w-full font-display font-semibold wrap-break-word ${compact ? "text-[20px] leading-[26px]" : "text-[24px] leading-[30px]"}`}>{title}</h2>
+      {children ? <div className="mt-2 max-w-sm text-[15px] text-balance wrap-break-word text-muted">{children}</div> : null}
       {action ? <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{action}</div> : null}
     </section>
   );
@@ -326,7 +331,7 @@ export function Hint({ text, align = "center" }: { text: string; align?: "center
   const tip = useTip(0);
   return (
     <span ref={ref} {...tip.handlers} tabIndex={0} aria-label={text} className="relative inline-flex size-4 shrink-0 cursor-help items-center justify-center text-muted hover:text-ink focus-visible:text-ink">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         <path d="M12 11v5M12 8h.01" />
       </svg>
@@ -437,16 +442,16 @@ export function Loading({ shape = "rows" }: { shape?: "rows" | "table" | "record
 export type ButtonVariant = "primary" | "secondary" | "soft" | "plain" | "danger";
 
 const BUTTON_LOOK: Record<ButtonVariant, string> = {
-  primary: "btn edge-brand border-transparent bg-brand text-white hover:bg-brand-hover",
-  secondary: "btn edge-line border-line bg-panel text-brand hover:bg-paper",
-  soft: "btn edge-soft border-transparent bg-brand-soft text-brand hover:bg-paper",
-  plain: "btn-flat border-transparent bg-transparent text-ink hover:bg-hover",
-  danger: "btn edge-danger border-danger bg-panel text-danger hover:bg-danger-soft",
+  primary: "btn border-transparent bg-brand text-white hover:bg-brand-hover",
+  secondary: "btn border-line-strong bg-panel text-ink hover:bg-paper",
+  soft: "btn border-transparent bg-brand-soft text-brand hover:bg-hover",
+  plain: "btn border-transparent bg-transparent text-ink hover:bg-hover",
+  danger: "btn border-line-strong bg-panel text-danger hover:bg-danger-soft",
 };
 
 /**
- * A button: 40px tall (32px `small`), 12px corners, on a 4px solid edge it presses down onto. Primary is pulse blue, the
- * one main action on a screen; secondary is white with blue words; soft is ice for picked or in-place actions; danger is
+ * A button: 40px tall (32px `small`) with 6px corners. Primary is pulse blue, the
+ * one main action on a screen; secondary is white with a thin line; soft is ice for picked or in-place actions; danger is
  * for delete and disconnect, always with askConfirm. A Modal's Enter finds its primary by `data-variant`.
  */
 export function Button({ variant = "primary", small = false, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; small?: boolean }) {
@@ -455,7 +460,7 @@ export function Button({ variant = "primary", small = false, className = "", ...
 
 /** The button look, for a link that acts as a button (`<Link className={buttonClass("secondary")}>`). */
 export const buttonClass = (variant: ButtonVariant = "primary", small = false) =>
-  `inline-flex items-center justify-center gap-2 rounded-md border px-4 py-1 text-center text-[15px] leading-5 font-black disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${small ? "min-h-8" : "min-h-10"} ${BUTTON_LOOK[variant]}`;
+  `inline-flex items-center justify-center gap-2 rounded-md border px-4 py-1 text-center text-[15px] leading-5 font-medium disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${small ? "min-h-8" : "min-h-10"} ${BUTTON_LOOK[variant]}`;
 
 /** Tag tones: soft fill and deep text. Brand is the neutral tag (ice and pulse blue); the rest mean status only. */
 export type Tone = "gray" | "brand" | "green" | "amber" | "red";
@@ -467,9 +472,9 @@ const TONES: Record<Tone, { bg: string; dot: string }> = {
   red: { bg: "bg-danger-soft text-danger", dot: "bg-danger" },
 };
 
-/** A state: a tag with 8px corners, soft fill and deep text. */
+/** A state: a tag with 4px corners, soft fill and deep text. */
 export function Badge({ children, tone = "gray" }: { children: React.ReactNode; tone?: Tone }) {
-  return <span className={`inline-flex min-h-6 max-w-full items-center gap-1 rounded-xs px-2 py-0.5 text-[13px] leading-[18px] font-semibold wrap-anywhere ${TONES[tone].bg}`}>{children}</span>;
+  return <span className={`inline-flex min-h-6 max-w-full items-center gap-1 rounded-xs px-2 py-0.5 text-[13px] leading-[18px] font-medium wrap-anywhere ${TONES[tone].bg}`}>{children}</span>;
 }
 
 /** The 8px status dot. */
@@ -486,19 +491,11 @@ const initialsOf = (label: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
 
-// One tile color per name, always the same one; someone we can't name stays silver. Ink reads on all of them.
-const TILES = ["bg-sun", "bg-sky", "bg-blush", "bg-leaf", "bg-lilac", "bg-bronze"];
-const tileOf = (label: string) => {
-  let h = 2166136261;
-  for (const c of label) h = Math.imul(h ^ c.codePointAt(0)!, 16777619);
-  return label === "?" ? "bg-silver" : TILES[((h ^ (h >>> 15)) >>> 0) % TILES.length]!;
-};
-
-/** A letter tile with its own color: round with initials for people, or `square` with one letter for sources and pages. */
+/** Round with initials for people, or `square` with one letter for a source without a logo. */
 export function Avatar({ label, size = 24, square = false }: { label: string; size?: number; square?: boolean }) {
-  const letter = square ? (/[\p{L}\p{N}]/u.exec(label)?.[0]?.toUpperCase() ?? "/") : initialsOf(label);
+  const letter = square ? (/[\p{L}\p{N}]/u.exec(label)?.[0]?.toUpperCase() ?? (label === "?" ? "?" : "/")) : initialsOf(label);
   return (
-    <span className={`inline-flex shrink-0 items-center justify-center font-black text-ink ${square ? "tile-square" : "tile-round"} ${tileOf(label)}`} style={{ width: size, height: size, fontSize: Math.max(10, size * 0.42), lineHeight: 1 }} aria-hidden="true">
+    <span className={`inline-flex shrink-0 items-center justify-center font-medium ${square ? "tile-square" : "tile-round"} ${square ? "border border-line-strong bg-panel text-muted" : label === "?" ? "bg-hover text-muted" : "bg-brand-soft text-brand"}`} style={{ width: size, height: size, fontSize: Math.max(11, size * 0.42), lineHeight: 1 }} aria-hidden="true">
       {letter}
     </span>
   );
@@ -506,14 +503,14 @@ export function Avatar({ label, size = 24, square = false }: { label: string; si
 
 export function Search({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <label className="flex h-11 w-64 max-w-full items-center gap-2 rounded-md border border-line bg-panel px-3 text-muted transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus-within:border-brand focus-within:shadow-focus">
+    <label className="flex h-10 w-64 max-w-full items-center gap-2 rounded-md border border-line-strong bg-panel px-3 text-muted transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus-within:border-brand focus-within:shadow-focus">
       <SearchIcon size={16} />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" />
     </label>
   );
 }
 
-/** A page's tabs: words in muted, the picked one in ink with a 4px pulse-blue underline. Each tab is its own address
+/** A page's tabs: words in muted, the picked one in ink with a 2px pulse-blue underline. Each tab is its own address
  *  (useAddressTab). */
 export function TabNav<T extends string>({ value, tabs, onChange, label }: { value: T; tabs: { value: T; label: string; icon?: React.ReactNode; count?: number }[]; onChange: (v: T) => void; label: string }) {
   return (
@@ -526,7 +523,7 @@ export function TabNav<T extends string>({ value, tabs, onChange, label }: { val
             type="button"
             aria-current={on ? "page" : undefined}
             onClick={() => onChange(t.value)}
-            className={`relative inline-flex min-h-11 items-center gap-1.5 text-left text-[15px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-1 after:rounded-xs after:transition-colors after:duration-[var(--dur-hover)] [&_svg]:size-4 ${on ? "text-ink after:bg-brand" : "text-muted after:bg-transparent hover:text-ink"}`}
+            className={`relative inline-flex min-h-11 items-center gap-1.5 text-left text-[15px] font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:transition-colors after:duration-[var(--dur-hover)] [&_svg]:size-4 ${on ? "text-ink after:bg-brand" : "text-muted after:bg-transparent hover:text-ink"}`}
           >
             {t.icon}
             {t.label}
@@ -541,14 +538,14 @@ export function TabNav<T extends string>({ value, tabs, onChange, label }: { val
 /** A row of choices where one is picked (chart views, never page tabs), the picked one on ice. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string; icon?: React.ReactNode; count?: number }[]; onChange: (v: T) => void; label?: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex min-h-11 max-w-full flex-wrap items-stretch gap-0.5 rounded-md border border-line bg-panel p-0.5">
+    <div role="group" aria-label={label} className="inline-flex min-h-10 max-w-full flex-wrap items-stretch gap-0.5 rounded-md border border-line bg-panel p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={`inline-flex min-h-9 items-center gap-1.5 rounded-xs px-3 py-0.5 text-left text-[14px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] [&_svg]:size-4 ${value === o.value ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
+          className={`inline-flex min-h-8 items-center gap-1.5 rounded-xs px-3 py-0.5 text-left text-[14px] font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] [&_svg]:size-4 ${value === o.value ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
         >
           {o.icon}
           {o.label}
@@ -588,12 +585,12 @@ export function Stat({ label, value, sub, tone, onClick, picked }: { label: stri
   const body = (
     <>
       <p className="eyebrow wrap-break-word">{label}</p>
-      <div className="mt-1 font-display text-[28px] leading-9 font-black wrap-break-word text-ink tabular-nums">{value}</div>
+      <div className="mt-1 font-display text-[26px] leading-9 font-medium tracking-[-0.025em] wrap-break-word text-ink tabular-nums">{value}</div>
       {sub ? <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${color}`}>{sub}</p> : null}
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} aria-pressed={picked} className={`card min-w-0 px-5 py-4 text-left ${picked ? "border-sky bg-brand-soft" : ""}`}>
+    <button type="button" onClick={onClick} aria-pressed={picked} className={`card min-w-0 px-5 py-4 text-left ${picked ? "border-brand bg-brand-soft" : ""}`}>
       {body}
     </button>
   ) : (
@@ -617,8 +614,8 @@ export function DateTile({ at, past = false, size = "md" }: { at: string | numbe
   const sm = size === "sm";
   return (
     <span className={`flex shrink-0 flex-col overflow-clip rounded-xs border border-line bg-panel text-center ${sm ? "w-7" : "w-10"}`} aria-hidden="true">
-      <span className={`font-semibold ${sm ? "pt-px text-[8px] leading-[11px]" : "py-px text-[10px] leading-[14px]"} ${past ? "bg-hover text-muted" : "bg-brand-soft text-brand"}`}>{month}</span>
-      <span className={`font-display font-black text-ink tabular-nums ${sm ? "text-[14px] leading-[17px]" : "pt-0.5 pb-1 text-[18px] leading-[20px]"}`}>{fmtParts(d, { day: "numeric" })}</span>
+      <span className={`font-medium ${sm ? "pt-px text-[8px] leading-[11px]" : "py-px text-[10px] leading-[14px]"} ${past ? "bg-hover text-muted" : "bg-brand-soft text-brand"}`}>{month}</span>
+      <span className={`font-display font-semibold text-ink tabular-nums ${sm ? "text-[14px] leading-[17px]" : "pt-0.5 pb-1 text-[18px] leading-[20px]"}`}>{fmtParts(d, { day: "numeric" })}</span>
     </span>
   );
 }
@@ -635,7 +632,7 @@ export const SPLIT = "grid gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,3fr)_minmax(0
 
 export type IconButtonVariant = "primary" | "secondary" | "plain" | "dark";
 
-/** A button that is only an icon: a 36px square with 12px corners. The label shows as a tooltip on hover and keyboard
+/** A button that is only an icon: a 36px square with 6px corners. The label shows as a tooltip on hover and keyboard
  *  focus, and is read by screen readers. */
 export function IconButton({
   label,
@@ -681,12 +678,12 @@ export function IconButton({
   );
 }
 
-/** The one look for a text box: 44px, white, a 2px line, 12px corners, the pulse-blue ring on focus. Set
+/** The one look for a text box: 40px, white, a thin line, 6px corners, the pulse-blue ring on focus. Set
  *  `aria-invalid` for the error border. */
 export const inputClass =
-  "h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
+  "h-10 w-full rounded-md border border-line-strong bg-panel px-3 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
 export const areaClass =
-  "w-full rounded-md border border-line bg-panel px-3 py-2 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
+  "w-full rounded-md border border-line-strong bg-panel px-3 py-2 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
 
 export function Input({ className = "", ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${className}`} />;
@@ -703,7 +700,7 @@ export function Field({ label, aside, row = false, error, children }: { label: s
   if (row)
     return (
       <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[160px_1fr] sm:gap-4">
-        <span className="text-[14px] leading-5 font-semibold wrap-break-word text-ink">{label}</span>
+        <span className="text-[14px] leading-5 font-medium wrap-break-word text-ink">{label}</span>
         <div className="min-w-0">
           {children}
           {err}
@@ -713,7 +710,7 @@ export function Field({ label, aside, row = false, error, children }: { label: s
   return (
     <div>
       <div className="mb-1.5 flex flex-wrap items-center gap-x-2">
-        <span className="min-w-0 flex-1 text-[14px] leading-5 font-semibold wrap-break-word text-ink">{label}</span>
+        <span className="min-w-0 flex-1 text-[14px] leading-5 font-medium wrap-break-word text-ink">{label}</span>
         {aside}
       </div>
       {children}
@@ -722,11 +719,11 @@ export function Field({ label, aside, row = false, error, children }: { label: s
   );
 }
 
-/** An on/off switch: a chunky track, mint when on. */
+/** An on/off switch: blue when on. */
 export function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={`relative h-7 w-12 shrink-0 rounded-md transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-mint" : "bg-line-strong"}`}>
-      <span className={`absolute top-1 left-1 size-5 rounded-xs bg-white transition-transform duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "translate-x-5" : ""}`} />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={`relative h-6 w-11 shrink-0 rounded-md transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-brand" : "bg-line-strong"}`}>
+      <span className={`absolute top-0.5 left-0.5 size-5 rounded-xs bg-white transition-transform duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "translate-x-5" : ""}`} />
     </button>
   );
 }
@@ -741,7 +738,7 @@ export function Checkbox({ checked, indeterminate = false, onChange, label, disa
 }
 
 /** Copies text, then shows a check for a moment. */
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+export function CopyButton({ text, label = "Copy", onCopy }: { text: string; label?: string; onCopy?: () => void }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -749,7 +746,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
     return () => clearTimeout(t);
   }, [done]);
   return (
-    <IconButton label={done ? "Copied" : label} onClick={() => void navigator.clipboard.writeText(text).then(() => setDone(true))}>
+    <IconButton label={done ? "Copied" : label} onClick={() => void navigator.clipboard.writeText(text).then(() => (setDone(true), onCopy?.()))}>
       {done ? <Check size={16} /> : <Copy size={16} />}
     </IconButton>
   );

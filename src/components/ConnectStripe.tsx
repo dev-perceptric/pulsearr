@@ -8,8 +8,8 @@ import { postRetry } from "./revenue";
 import { notify } from "./Undo";
 import { Button, type ButtonVariant } from "./ui";
 
-// "Connect Stripe": asks our API for Stripe's approve page and goes there. Stripe sends the person back to
-// /settings/sources (with ?error=<code> when it didn't work).
+// The button on the Stripe setup (/setup/stripe): asks our API for Stripe's approve page and goes there. Stripe sends the
+// person back to the setup, with ?step=import, or ?error=<code> when it didn't work. Every other screen links to the setup.
 export function ConnectStripe({ variant = "primary", label = "Connect Stripe" }: { variant?: ButtonVariant; label?: string }) {
   const { workspace } = useShell();
   const [busy, setBusy] = useState(false);

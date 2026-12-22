@@ -1,17 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
 import { LogOut, Trash, X } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Select } from "@/components/Select";
 import { SettingsSection } from "@/components/SettingsLayout";
 import { canEditRole, canInvite, memberAction, parseTeam, type Member, type Role } from "@/components/shellState";
 import { notify } from "@/components/Undo";
-import { Badge, Button, clearScreens, ErrorNote, Field, IconButton, Input, Loading, Td, Th, useLoad } from "@/components/ui";
+import { Badge, Button, buttonClass, clearScreens, Empty, ErrorNote, IconButton, Loading, Td, Th, useLoad } from "@/components/ui";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
@@ -154,13 +153,19 @@ export function TeamSettings() {
       </SettingsSection>
 
       {admin ? (
-        <SettingsSection title="Invite" sub="They join when they sign in with this email">
-          <InviteForm
-            onSent={() => reload()}
-            invite={(email, role) => rpcWrite(sb, "invite_member", { p_ws: workspace.id, p_email: email, p_role: role })}
-          />
+        <SettingsSection
+          title="Invites"
+          sub="They join when they sign in with that email"
+          action={
+            data.invites.length || data.members.length > 1 ? (
+              <Link href="/setup/team" className={buttonClass()}>
+                Invite people
+              </Link>
+            ) : undefined
+          }
+        >
           {data.invites.length ? (
-            <ul className="mt-6 card" aria-label="Invites">
+            <ul className="card" aria-label="Invites">
               {data.invites.map((i) => (
                 <li key={i.id} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-1.5 pr-1.5 pl-3 last:border-b-0">
                   <span className="min-w-0 flex-1 text-[14px] wrap-anywhere">{i.email}</span>
@@ -178,72 +183,24 @@ export function TeamSettings() {
                 </li>
               ))}
             </ul>
-          ) : null}
+          ) : data.members.length > 1 ? null : (
+            <div className="card">
+              <Empty
+                compact
+                scene="team"
+                title="Only you so far"
+                action={
+                  <Link href="/setup/team" className={buttonClass()}>
+                    Invite people
+                  </Link>
+                }
+              >
+                Everyone you invite sees the same numbers.
+              </Empty>
+            </div>
+          )}
         </SettingsSection>
       ) : null}
     </>
-  );
-}
-
-function InviteForm({ invite, onSent }: { invite: (email: string, role: "admin" | "member") => ReturnType<typeof rpcWrite>; onSent: () => void }) {
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"admin" | "member">("member");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function send(to: string, as: "admin" | "member") {
-    setBusy(true);
-    setError("");
-    const r = await invite(to, as);
-    setBusy(false);
-    if (!r.ok) {
-      if (r.hiccup) notify("Couldn't send the invite.", { label: "Retry", run: () => void send(to, as) });
-      else setError(r.message);
-      return;
-    }
-    setEmail("");
-    onSent();
-    notify(`Invite sent to ${to.toLowerCase()}`);
-  }
-
-  return (
-    <form
-      className="flex flex-wrap items-start gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const to = email.trim();
-        if (to) void send(to, role);
-      }}
-    >
-      <div className="min-w-0 flex-1 basis-56">
-        <Field label="Email" error={error}>
-          <Input
-            type="email"
-            required
-            maxLength={254}
-            autoComplete="off"
-            value={email}
-            aria-invalid={error ? true : undefined}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setError("");
-            }}
-          />
-        </Field>
-      </div>
-      <div className="w-36">
-        <Field label="Role">
-          <Select ariaLabel="Role" value={role} options={ROLE_OPTIONS} onChange={setRole} />
-        </Field>
-      </div>
-      <div>
-              {/* Lines the button up with the box under its label. */}
-              <span aria-hidden="true" className="mb-1.5 block h-[18px]" />
-        <Button type="submit" disabled={busy || !email.trim()}>
-          {busy ? <Loader size={4} className="text-white" /> : null}
-          Invite
-        </Button>
-      </div>
-    </form>
   );
 }

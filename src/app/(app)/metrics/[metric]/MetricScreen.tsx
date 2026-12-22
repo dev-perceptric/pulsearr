@@ -9,7 +9,7 @@ import { X } from "@/components/Icons";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadMovements, loadSeries, setQuery, useRange, useSources } from "@/components/revenue";
 import { lastSynced } from "@/components/sourceState";
-import { Badge, Button, ErrorNote, IconButton, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
+import { Badge, Button, Empty, ErrorNote, IconButton, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
 import { localDay, periodLabel } from "@/lib/chart";
 import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 import { alignCompare, changeTone, fmtDelta, fmtPlotted, metricOf, MOVEMENT_LABEL, movementTone, plotValue, type MetricId, type MovementRow } from "@/lib/metrics";
@@ -122,7 +122,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
         ) : (
           <>
             <div>
-              <p className="font-display text-[48px] leading-[52px] font-black wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
+              <p className="font-display text-[48px] leading-[52px] font-semibold wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
               {data.previous != null ? (
                 <p className={`mt-2 text-[14px] leading-5 wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
                   {fmtDelta(m, data.value, data.previous, currency!)} vs. {compareLabel(range)}
@@ -132,7 +132,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
             </div>
             <section className="card" aria-labelledby="metric-chart">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-                <h2 id="metric-chart" className="text-[16px] leading-6 font-black">
+                <h2 id="metric-chart" className="text-[16px] leading-6 font-semibold">
                   {m.label}
                 </h2>
                 <p className="fig num">{rangeText(range)}</p>
@@ -181,7 +181,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
   return (
     <section className="card" aria-labelledby="movers">
       <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-6 py-3">
-        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-6 font-black wrap-break-word">
+        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-6 font-semibold wrap-break-word">
           Customers behind the change {rows ? <span className="text-[14px] font-normal text-muted tabular-nums">{fmtNum(list.length)}</span> : null}
         </h2>
         {filter ? (
@@ -209,7 +209,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           </div>
         )
       ) : !list.length ? (
-        <p className="px-6 py-8 text-[15px] text-muted">{filter ? "No customers moved in this period" : "No customers moved in this range"}</p>
+        <Empty compact scene="quiet" title={filter ? "No customers moved in this period" : "No customers moved in this range"} />
       ) : (
         <>
           <ul className="md:hidden" aria-label="Customers">

@@ -11,10 +11,11 @@ import { AppFrame, SCREEN_NAMES } from "./AppFrame";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
-import { ChevronsUpDown, LogOut, UserIcon } from "./Icons";
+import { ChevronsUpDown, Flag, LogOut, UserIcon } from "./Icons";
+import { Scene } from "./Otto";
 import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
-import { forgetBoot, navOf, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
+import { forgetBoot, isAdmin, navOf, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
 import { UndoHost } from "./Undo";
 import { AppCtx, Avatar, Button, clearScreens, Loading, setTokenSource } from "./ui";
 
@@ -206,9 +207,10 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
           </ShellCtx.Provider>
         ) : bootError ? (
           <div className="flex h-full items-center justify-center p-6">
-            <div role="alert" className="w-full max-w-md space-y-5 card p-6">
+            <div role="alert" className="flex w-full max-w-md flex-col items-center space-y-5 text-center">
+              <Scene kind="unplugged" size={280} />
               <div>
-                <h1 className="font-display text-[26px] leading-8 font-black wrap-break-word">Couldn&apos;t open PulseARR</h1>
+                <h1 className="font-display text-[26px] leading-8 font-semibold wrap-break-word">Couldn&apos;t open PulseARR</h1>
                 <p className="mt-1 text-[15px] wrap-break-word text-muted">{bootError}</p>
               </div>
               <Button
@@ -291,6 +293,21 @@ function AccountMenu({ shell, onPick }: { shell: Shell; onPick: () => void }) {
             <UserIcon size={16} className="text-muted" />
             Account
           </button>
+          {isAdmin(shell.workspace.role) ? (
+            <button
+              type="button"
+              role="menuitem"
+              className={item}
+              onClick={() => {
+                setOpen(false);
+                onPick();
+                router.push("/setup");
+              }}
+            >
+              <Flag size={16} className="text-muted" />
+              Setup
+            </button>
+          ) : null}
           <button
             type="button"
             role="menuitem"
