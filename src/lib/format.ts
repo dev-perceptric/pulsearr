@@ -143,6 +143,23 @@ export function fmtMoneyChange(n: Num, currency = "USD", o: MoneyOpts = {}) {
   return withCode(zero ? text : `${n < 0 ? MINUS : "+"}${text}`, currency, o.code);
 }
 
+/** A change in one customer's money, signed, with cents only when there are any: "+$99", "−$49.50". */
+export function fmtMoneySigned(n: Num, currency = "USD") {
+  if (bad(n)) return EMPTY;
+  const minor = minorDigits(currency);
+  const r = roundAbs(n, minor);
+  const text = cur(r, currency, Number.isInteger(r) ? 0 : minor);
+  return r === 0 ? text : `${n < 0 ? MINUS : "+"}${text}`;
+}
+
+/** Minor units from an amount someone typed ("6,000", "$49.50"), or null when it isn't an amount above zero. */
+export function parseMoney(text: string, currency = "USD"): number | null {
+  const t = text.trim().replace(/^(?:[a-z]{3}\s*)?\p{Sc}?\s*|\s*(?:\p{Sc}|\b[a-z]{3})?$/giu, "").replace(/,(?=\d{3}(\D|$))/g, "");
+  if (!/^\d+(\.\d*)?$|^\.\d+$/.test(t)) return null;
+  const n = Math.round(Number(t) * 10 ** minorDigits(currency.toUpperCase()));
+  return n > 0 && n <= 1e14 ? n : null;
+}
+
 // ---------- Percents ----------
 
 function pct(ratio: number, plus: boolean) {
@@ -158,3 +175,14 @@ export const fmtPercent = (ratio: Num) => (bad(ratio) ? EMPTY : pct(ratio, false
 
 /** A change, from a ratio, always signed: 0.123 is "+12.3%", −0.021 is "−2.1%", and no change is "0.0%". */
 export const fmtChange = (ratio: Num) => (bad(ratio) ? EMPTY : pct(ratio, true));
+
+/** A small rate, from a ratio, with two decimals: 0.00497 is "0.50%". */
+export const fmtRate = (ratio: Num) => (bad(ratio) ? EMPTY : `${roundAbs(ratio * 100, 2).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`);
+
+/** The change between two rates, in percentage points, signed: "+0.06 pts". */
+export function fmtPoints(change: Num) {
+  if (bad(change)) return EMPTY;
+  const r = roundAbs(change * 100, 2);
+  const text = `${r.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts`;
+  return r === 0 ? text : `${change < 0 ? MINUS : "+"}${text}`;
+}

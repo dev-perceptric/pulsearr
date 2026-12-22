@@ -13,7 +13,7 @@ import { rpcWrite } from "@/components/rpcWrite";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { announceChange, Badge, Button, ErrorNote, Loading, Page, Stat, StatStrip, useLoad, WIDE } from "@/components/ui";
-import { MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
+import { customerTag, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
@@ -28,6 +28,7 @@ export function VisitorScreen({ id }: { id: string }) {
   const load = useLoad(async () => ({ profile: await loadProfile(sb, workspace.id, id), steps: await loadJourney(sb, workspace.id, id) }), `${workspace.id}:${id}`, `visitor:${workspace.id}:${id}`);
   const p = load.data?.profile ?? null;
   const name = p ? visitorName({ id: p.id, ...(p.person ?? { name: p.customers[0]?.name, email: p.customers[0]?.email }) }) : "Visitor";
+  const tag = customerTag(p?.customers ?? []);
 
   async function remove() {
     const ok = await askConfirm(`Delete ${name}?`, { body: "Their visits are deleted from every browser. Stripe data stays.", ok: "Delete", danger: true });
@@ -43,7 +44,7 @@ export function VisitorScreen({ id }: { id: string }) {
     <Page
       title={name}
       crumbs={[{ label: "Visitors", onClick: () => router.push("/visitors") }]}
-      badge={p ? p.customers.length ? <Badge tone="green">Customer</Badge> : p.person ? <Badge tone="brand">Identified</Badge> : <Badge>Anonymous</Badge> : undefined}
+      badge={p ? tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : p.person ? <Badge tone="brand">Identified</Badge> : <Badge>Anonymous</Badge> : undefined}
       actions={
         p && isAdmin(workspace.role) ? (
           <Button variant="secondary" onClick={() => void remove()}>

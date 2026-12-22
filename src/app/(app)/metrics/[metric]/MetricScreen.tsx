@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { MetricChart } from "@/components/Chart";
@@ -28,10 +28,11 @@ export function MetricScreen({ id }: { id: MetricId }) {
   const src = useSources(sb, workspace.id);
   const currency = src.data?.currency ?? null;
   const [range, setRange, now] = useRange();
-  const [every, setEvery] = useState<Interval | null>(() => (typeof window === "undefined" ? null : intervalFromQuery(window.location.search, range)));
+  const query = useSearchParams();
+  const [every, setEvery] = useState<Interval | null>(() => intervalFromQuery(query.toString(), range));
   const allowed = intervalsFor(range);
   const interval: Interval = every && allowed.includes(every) ? every : defaultInterval(range);
-  const [compare, setCompare] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("compare") === "1");
+  const [compare, setCompare] = useState(() => query.get("compare") === "1");
   const [picked, setPicked] = useState<number | null>(null);
   const prev = previousRange(range);
 
@@ -68,7 +69,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
   return (
     <Page
       title={m.label}
-      crumbs={[{ label: "Dashboard", onClick: () => router.push(`/dashboard${q ? `?${q}` : ""}`) }]}
+      crumbs={[{ label: "Revenue", onClick: () => router.push(`/revenue${q ? `?${q}` : ""}`) }]}
       actions={<RangePicker range={range} now={now} onChange={pickRange} />}
       toolbar={
         <>

@@ -34,6 +34,8 @@ export const SHOWS: { value: Show; label: string }[] = [
 export type VisitorRow = {
   id: string; person: boolean; name: string | null; email: string | null; user_id: string | null; channel: string; source: string; landing: string;
   first_seen: string; last_seen: string; sessions: number; pageviews: number; customers: number; mrr: number;
+  /** Paid before, pays nothing now. */
+  canceled: boolean;
 };
 export function parseVisitors(rows: unknown): VisitorRow[] {
   if (!Array.isArray(rows)) return [];
@@ -41,7 +43,7 @@ export function parseVisitors(rows: unknown): VisitorRow[] {
     if (!isObj(r) || !str(r.id) || !when(r.first_seen) || !when(r.last_seen)) return [];
     return [{
       id: str(r.id)!, person: r.person === true, name: str(r.name), email: str(r.email), user_id: str(r.user_id), channel: str(r.channel) ?? "Direct", source: str(r.source) ?? "Direct", landing: str(r.landing) ?? "/",
-      first_seen: when(r.first_seen)!, last_seen: when(r.last_seen)!, sessions: num(r.sessions), pageviews: num(r.pageviews), customers: num(r.customers), mrr: num(r.mrr),
+      first_seen: when(r.first_seen)!, last_seen: when(r.last_seen)!, sessions: num(r.sessions), pageviews: num(r.pageviews), customers: num(r.customers), mrr: num(r.mrr), canceled: r.canceled === true,
     }];
   });
 }
@@ -54,7 +56,7 @@ export type Profile = {
   first_seen: string; channel: string; source: string; medium: string | null; campaign: string | null; landing: string;
   last: { seen: string; channel: string; source: string } | null; sessions: number; pageviews: number;
   browsers: { id: string; device: string | null; browser: string | null; os: string | null; last_seen: string }[];
-  customers: { customer_id: string; name: string | null; email: string | null; method: "checkout" | "email"; attributed: boolean; mrr: number }[];
+  customers: { customer_id: string; name: string | null; email: string | null; method: "checkout" | "email"; attributed: boolean; mrr: number; canceled: boolean }[];
 };
 export function parseProfile(v: unknown): Profile | null {
   if (!isObj(v) || !str(v.id) || !when(v.first_seen)) return null;
@@ -67,9 +69,13 @@ export function parseProfile(v: unknown): Profile | null {
     last: last ? { seen: when(last.seen)!, channel: str(last.channel) ?? "Direct", source: str(last.source) ?? "Direct" } : null,
     sessions: num(v.sessions), pageviews: num(v.pageviews),
     browsers: (Array.isArray(v.browsers) ? v.browsers : []).filter(isObj).filter((b) => str(b.id) && when(b.last_seen)).map((b) => ({ id: str(b.id)!, device: str(b.device), browser: str(b.browser), os: str(b.os), last_seen: when(b.last_seen)! })),
-    customers: (Array.isArray(v.customers) ? v.customers : []).filter(isObj).filter((c) => str(c.customer_id)).map((c) => ({ customer_id: str(c.customer_id)!, name: str(c.name), email: str(c.email), method: c.method === "checkout" ? "checkout" : "email", attributed: c.attributed === true, mrr: num(c.mrr) })),
+    customers: (Array.isArray(v.customers) ? v.customers : []).filter(isObj).filter((c) => str(c.customer_id)).map((c) => ({ customer_id: str(c.customer_id)!, name: str(c.name), email: str(c.email), method: c.method === "checkout" ? "checkout" : "email", attributed: c.attributed === true, mrr: num(c.mrr), canceled: c.canceled === true })),
   };
 }
+
+/** A customer's tag: still one, or gone. Someone on a trial or a free plan hasn't canceled. */
+export const customerTag = (customers: { mrr: number; canceled: boolean }[]): { label: string; tone: "green" | "red" } | null =>
+  !customers.length ? null : customers.some((c) => c.canceled) && !customers.some((c) => c.mrr > 0) ? { label: "Canceled", tone: "red" } : { label: "Customer", tone: "green" };
 
 /** How a Stripe customer was matched, in words. */
 export const MATCH_LABEL = { checkout: "Matched by checkout", email: "Matched by email" } as const;

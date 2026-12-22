@@ -16,18 +16,18 @@ import { changeTone, DASHBOARD_METRICS, fmtDelta, fmtPlotted, metricOf, MOVEMENT
 import { plainError } from "@/lib/plainError";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 
-// The dashboard (docs/m1-plan.md section 5): before Stripe is connected, the first screen with "Connect Stripe";
+// Revenue (docs/m1-plan.md section 5): before Stripe is connected, the first screen with "Connect Stripe";
 // during the first import, one progress line; after it, the key numbers with their change and trend, and the MRR line
 // over its five movement bars, for the range picked at the top.
 
-export function DashboardScreen() {
+export function RevenueScreen() {
   const { sb, workspace } = useShell();
   const src = useSources(sb, workspace.id);
   const [range, setRange, now] = useRange();
   const state = src.data ? dashboardState(src.data.sources) : null;
 
   return (
-    <Page title="Dashboard" actions={state === "live" ? <RangePicker range={range} now={now} onChange={setRange} /> : undefined}>
+    <Page title="Revenue" actions={state === "live" ? <RangePicker range={range} now={now} onChange={setRange} /> : undefined}>
       {!src.data ? (
         src.error ? (
           <Retry message={src.error} onRetry={src.reload} />
@@ -104,7 +104,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
       return { summary, series: Object.fromEntries(SERIES.map((id, i) => [id, lists[i]])) };
     },
     key,
-    `dashboard:${workspace.id}:${key}:${currency}`,
+    `revenue:${workspace.id}:${key}:${currency}`,
   );
   const broken = sources.filter((s) => s.status === "error");
   const synced = lastSynced(sources);

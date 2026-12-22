@@ -308,6 +308,56 @@ body {
   @media (min-width: 48rem) {
     .path { --sway: 2.4; }
   }
+  /* What Otto says: a box with a tail on its left. */
+  .say {
+    position: relative;
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    background: var(--white);
+  }
+  .say::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 9px);
+    left: -11px;
+    width: 18px;
+    height: 18px;
+    transform: rotate(45deg);
+    border: 2px solid var(--line);
+    border-top: 0;
+    border-right: 0;
+    background: var(--white);
+  }
+  /* A chunky progress bar with a shine on its fill. */
+  .goal {
+    height: 20px;
+    border-radius: 10px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .goal > span {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 10px;
+    background: var(--mint);
+  }
+  .goal > span::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    left: 8px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--white);
+    opacity: 0.4;
+  }
+  /* A place in the league: a coin with a darker lower edge. */
+  .medal {
+    border-radius: 50%;
+    box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ink) 17%, transparent);
+  }
   .podium {
     border-radius: 16px 16px 0 0;
     box-shadow: inset 0 -8px 0 var(--edge);
@@ -384,6 +434,10 @@ tr.row-sel > td {
 .flash { animation: flash 600ms var(--ease); }
 @keyframes flash { from { background: var(--ice); } }
 
+/* Confetti behind a new customer: each bit drops into place once. */
+.confetti { position: absolute; border-radius: 3px; rotate: var(--r); animation: confetti 1.1s var(--ease) both; animation-delay: var(--d, 0ms); }
+@keyframes confetti { from { opacity: 0; transform: translateY(-160px) rotate(-200deg); } }
+
 /* Big moments only (something launched): bits of confetti burst out. */
 .burst-bit { position: fixed; border-radius: 3px; z-index: 120; pointer-events: none; }
 
@@ -400,6 +454,7 @@ tr.row-sel > td {
   }
   .loader > i,
   .rise,
+  .confetti,
   .flash {
     animation: none !important;
   }

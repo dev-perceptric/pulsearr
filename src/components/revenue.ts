@@ -1,6 +1,7 @@
 "use client";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { metricOf, parseMovements, parseSeries, parseSummary, type MetricId, type MovementRow, type Point, type Summary } from "@/lib/metrics";
 import { rangeFor, rangeFromQuery, rangeQuery, today, type Interval, type Preset, type Range } from "@/lib/ranges";
@@ -65,11 +66,13 @@ export const postRetry = <T>(path: string, body: object) => withRetry(() => post
 
 /**
  * The date range in the address (?range=90d), so a card on the dashboard opens its metric over the same days and a
- * reload keeps them. Today is read once per page.
+ * reload keeps them. Today is read once per page. The address is read through useSearchParams:
+ * right after a link is followed, window.location still holds the page before.
  */
 export function useRange(): [Range, (preset: Preset, custom?: { from: string; to: string }) => void, string] {
   const [now] = useState(() => today());
-  const [range, setRange] = useState<Range>(() => (typeof window === "undefined" ? rangeFor("30d", now) : rangeFromQuery(window.location.search, now)));
+  const query = useSearchParams();
+  const [range, setRange] = useState<Range>(() => rangeFromQuery(query.toString(), now));
   const pick = useCallback(
     (preset: Preset, custom?: { from: string; to: string }) => {
       const r = rangeFor(preset, now, custom);

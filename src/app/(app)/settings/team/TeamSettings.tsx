@@ -57,7 +57,7 @@ export function TeamSettings() {
     if (!r.ok) return notify(r.hiccup ? "Couldn't leave the workspace." : r.message, r.hiccup ? { label: "Retry", run: () => void leave() } : undefined);
     clearScreens();
     await refreshBoot().catch(() => {});
-    router.push("/dashboard");
+    router.push("/overview");
     notify(`You left ${workspace.name}`);
   }
 

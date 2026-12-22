@@ -13,7 +13,7 @@ import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
 import { ChevronsUpDown, LogOut, Menu, UserIcon } from "./Icons";
 import { Lockup } from "./Logo";
-import { BellIcon, CupIcon, GearIcon, HomeIcon, PeopleIcon } from "./NavIcons";
+import { BellIcon, CoinIcon, CupIcon, GearIcon, HomeIcon, PeopleIcon } from "./NavIcons";
 import { Sheet } from "./Overlay";
 import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
@@ -21,8 +21,9 @@ import { forgetBoot, navOf, type NavId, parseBoot, readBoot, readPref, sameBoot,
 import { UndoHost } from "./Undo";
 import { AppCtx, Avatar, Button, clearScreens, IconButton, Loading, setTokenSource } from "./ui";
 
-// The signed-in app around every page (docs/brand.md, "The app's look"): the white sidebar with the logo, Dashboard,
-// Settings, the workspace switcher and the account menu, and the white work area. One boot() call says who you are and
+// The signed-in app around every page (docs/brand.md, "The app's look"): the white sidebar with the logo, the screens,
+// the workspace switcher and the account menu, and the white work area. On phones the screens sit in a tab bar at the
+// bottom, and the menu holds everything. One boot() call says who you are and
 // which workspaces you're in; the last answer is kept per person, so a reload draws the shell at once and the fresh
 // answer swaps in when it lands. Signed out, any page goes to /signin?next=<where you were>.
 
@@ -65,14 +66,15 @@ const analytics = async (fn: (ph: (typeof import("posthog-js"))["default"]) => u
 };
 
 const NAV = [
-  { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: <HomeIcon /> },
-  { id: "feed", href: "/feed", label: "Feed", icon: <BellIcon /> },
+  { id: "overview", href: "/overview", label: "Overview", icon: <HomeIcon /> },
+  { id: "revenue", href: "/revenue", label: "Revenue", icon: <CoinIcon /> },
   { id: "visitors", href: "/visitors", label: "Visitors", icon: <PeopleIcon /> },
   { id: "channels", href: "/channels", label: "Channels", icon: <CupIcon /> },
+  { id: "feed", href: "/feed", label: "Feed", icon: <BellIcon /> },
   { id: "settings", href: "/settings/workspace", label: "Settings", icon: <GearIcon /> },
 ] as const;
 
-const SCREEN_NAMES: Record<string, string> = { dashboard: "Dashboard", feed: "Feed", visitors: "Visitors", channels: "Channels", settings: "Settings" };
+const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV.map((n) => [n.id, n.label]));
 
 export function AppShell({ config, children }: { config: ClientConfig; children: React.ReactNode }) {
   const router = useRouter();
@@ -177,7 +179,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
         const w = b?.workspaces.find((x) => x.id === id);
         return b && w ? { ...b, workspace: w } : b;
       });
-      router.push("/dashboard");
+      router.push("/overview");
       setBootRun((n) => n + 1);
     },
     [router],
@@ -211,7 +213,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
       <div className="flex h-dvh flex-col bg-panel md:flex-row">
         <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-line bg-shell md:flex">{side}</aside>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-shell pr-2 pl-4 md:hidden">
-          <Link href="/dashboard" className="flex rounded-xs" aria-label="PulseARR home">
+          <Link href="/overview" className="flex rounded-xs" aria-label="PulseARR home">
             <Lockup size={28} />
           </Link>
           <IconButton label="Menu" align="end" onClick={() => setMenu(true)} aria-expanded={menu}>
@@ -251,6 +253,19 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
             <Loading />
           )}
         </main>
+        <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] md:hidden">
+          {NAV.filter((n) => n.id !== "settings").map((n) => (
+            <Link
+              key={n.id}
+              href={n.href}
+              aria-label={n.label}
+              aria-current={picked === n.id ? "page" : undefined}
+              className={`flex size-12 items-center justify-center rounded-md border ${picked === n.id ? "border-sky bg-brand-soft" : "border-transparent"}`}
+            >
+              {n.icon}
+            </Link>
+          ))}
+        </nav>
       </div>
       <DialogHost />
       <UndoHost />
@@ -262,7 +277,7 @@ function SideNav({ shell, picked, onPick }: { shell: Shell | null; picked: NavId
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <div className="flex min-h-[72px] shrink-0 items-center px-6">
-        <Link href="/dashboard" onClick={onPick} className="flex rounded-xs" aria-label="PulseARR home">
+        <Link href="/overview" onClick={onPick} className="flex rounded-xs" aria-label="PulseARR home">
           <Lockup size={28} />
         </Link>
       </div>

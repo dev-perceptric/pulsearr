@@ -50,39 +50,58 @@ The visitor's page says which one it was. Nothing is guessed from company domain
 | `site_people` | One per identified person |
 | `site_visitors` | One per browser: first and latest source, visits, page views, device |
 | `site_events` | Page views, goals and identifies, once each |
+| `site_visitor_days` | The days each visitor came (`012_overview.sql`) |
 | `site_customers` | Which visitor a Stripe customer was, how it was matched, and whether they came before the visit |
 
 Members read their workspace's rows, and only the server writes. Limits: 300 events a minute per address and 50,000 a day per website. A website over its limit says so in Settings, because the events after it weren't counted.
 
 ## 5. Screens
 
-- **Visitors** (`/visitors`): people and anonymous browsers, latest first; all, identified or customers; search by name, email or user ID.
+- **Visitors** (`/visitors`): people and anonymous browsers, latest first; all, identified or customers; search by name, email or user ID. `?source=` keeps one first source.
 - **A visitor** (`/visitors/[id]`): MRR, first source, the Stripe customer and how it was matched, details, browsers, and the journey with Stripe's events in it.
-- **Channels** (`/channels`): visitors, identified, new customers, new MRR, churned MRR and MRR by channel, source, campaign or first page. Every customer is in exactly one row, so the MRR columns add up to the dashboard's. Visitors shows "—" for ranges older than the visitors still kept.
+- **Channels** (`/channels`): visitors, identified, new customers, new MRR, churned MRR and MRR by channel, source, campaign or first page. Every customer is in exactly one row, so the MRR columns add up to Revenue's. Visitors shows "—" for ranges older than the days still kept.
 - **Settings → Website:** add, status, code, delete.
 
 ## 6. Tests
 
 - `tests/visits.test.ts`: sources, what's dropped for privacy, the route, and the script in a small fake browser (lost connection, second person, consent, a page left open).
-- `tests/db/visitors.test.ts`: events twice, out of order and fifty at once; matching whichever side arrives first; Channels against the dashboard's own numbers; paging; deleting; clearing old rows.
+- `tests/db/visitors.test.ts`: events twice, out of order and fifty at once; matching whichever side arrives first; Channels against Revenue's own numbers; paging; deleting; clearing old rows.
+- `tests/db/visitors.test.ts` also covers the Overview: days counted once, midnight, money equal to Revenue's, one website of two, the goal, and feed links that survive a rebuild.
+- `tests/overview.test.ts`: every sentence and number on the Overview and the big moments.
 - `tests/db/visitors_leaks.sql`: one workspace never reads or changes another's.
 
 ## 7. Running cost
 
-An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten identified. Sizes were measured on 57,102 events (364 bytes an event and 759 bytes a visitor on disk). Put real traffic in `scripts/cost-model.mjs` once beta teams have the script.
+An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten identified. Sizes were measured on 57,102 events (364 bytes an event and 759 bytes a visitor on disk), and on 194,905 visitor days (163 bytes each). Put real traffic in `scripts/cost-model.mjs` once beta teams have the script.
 
 | Item | Beta (50 teams) | Growth (500 teams) |
 |---|---|---|
 | Server (the one already counted) | $0 | $0 |
 | Backups of visits on Backblaze B2 | $0.40 (check) | $3.96 (check) |
+| Backups of the days visitors came, for the Overview (section 8) | $0.11 (check) | $1.19 (check) |
 | Claude (nothing calls it here) | $0 | $0 |
-| **This part of M7 adds** | **$0.40 a month** | **$3.96 a month** |
+| **This part of M7 adds** | **$0.51 a month** | **$5.15 a month** |
 
-**Disk is the thing to watch.** Visits take about 7 GB in the database and 10 GB in local nightly dumps at Beta, on the shared server. At Growth it's about 71 GB and 103 GB, close to all of a KVM 4's 200 GB (check). Lowering the backup's `KEEP_DAYS` from 14 to 3 before Growth brings the dumps to about 22 GB. B2 still keeps 90 days.
+**Disk is the thing to watch.** Visits take about 8.5 GB in the database and 13 GB in local nightly dumps at Beta, on the shared server. At Growth it's about 85 GB and 133 GB, more than a KVM 4's 200 GB (check). Lowering the backup's `KEEP_DAYS` from 14 to 3 before Growth brings the dumps to about 29 GB. B2 still keeps 90 days.
 
-## 8. Not in this part
+## 8. The Overview (`012_overview.sql`)
+
+`/overview` is the first screen after sign-in. The old dashboard is `/revenue`, and links to `/dashboard` still open it.
+
+- **Otto's line:** the source with the most new MRR in the range, leaving out Direct and Unknown. It's a fixed sentence filled with counted numbers, so no AI writes it. When something stands in the way (Stripe stopped, no website, no visit yet), he says that first.
+- **Four numbers:** visitors, new MRR, conversion rate (new customers over visitors) and new MRR per visitor. The two rates count from the first tracked day, so adding the script yesterday doesn't make them look huge. A change shows "—" when the window before wasn't fully tracked.
+- **Traffic and money:** visitors over new MRR on the same days, with the best day in yellow.
+- **30-day goal:** new MRR across every website in the last 30 days. Owners and admins set, change and delete it.
+- **Channel league:** the four sources with the most new MRR.
+- **Website picker:** shows with two or more websites, here and on Visitors and Channels. With one picked, only customers first seen on it count.
+- **Big moments** (`/feed/[id]`): a new or canceled customer on its own, with where they came from or the reason they gave Stripe. The Overview opens on the newest new customer once per browser. Cancels never open by themselves.
+
+**"Visitors" means everyone who came in the range**, once each. A visit counts on the day it started (UTC). `site_visitor_days` keeps one small row per visitor and day for 13 months, and the Overview and Channels both count from it.
+
+## 9. Not in this part
 - Identify from the team's server, with a secret key.
 - Last-touch credit. The latest source is stored, so it can be added without new data.
 - Websites on two different domains as one visitor.
+- Countries, pages and devices on the Overview, with filters across the cards.
 - Funnels, session replay, a live visitor map and ad costs.
 - Matching to Omniscient, HubSpot, Claritia and Arrowsterr.
