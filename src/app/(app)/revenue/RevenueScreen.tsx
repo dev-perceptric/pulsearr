@@ -157,7 +157,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <h2 className="text-body">{m.label}</h2>
               <p className="num text-muted">{rangeText(range)}</p>
-              <Link href={`/metrics/${shown}${q ? `?${q}` : ""}`} className="ml-auto rounded-xs font-medium text-brand hover:underline">
+              <Link href={`/metrics/${shown}${q ? `?${q}` : ""}`} className="ml-auto tap rounded-xs font-medium text-brand hover:underline">
                 See details<span className="sr-only">: {m.label}</span>
               </Link>
             </div>

@@ -49,7 +49,7 @@ Labels are sentence case. Digits line up (`.num`).
 ### Layout
 - **Steps of 4px.** The page's base is 16px, so every Tailwind step is whole. No half steps (`gap-1.5`).
 - **The title stands in one place.** Every page is a `Page`: its title and its buttons share one 36px row, 24px from the top and 32px from the side (16px on a phone). Where the page sits reads before the title on the same line: "Visitors / Oren Petrossi". The logo is level with it, and the first screen in the sidebar is level with the first thing on the page.
-- **One height for controls**: 36px, and 44px on a phone (`CONTROL`). There's no small button.
+- **One height for controls**: 36px, and 44px on a phone (`CONTROL`). There's no small button. A text link that stands alone takes `tap`, which gives it the same 44px on a phone.
 - **One height for rows**: 48px in every table and list, with a 40px header row.
 - **One edge.** Text in a card starts 20px in (16px on a phone): the header, the numbers, the chart's axis and the rows.
 

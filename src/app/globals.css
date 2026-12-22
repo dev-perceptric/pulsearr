@@ -198,6 +198,18 @@ body {
 }
 
 @layer components {
+  /* A text link is 20px tall. On a phone, 12px above and below it can be tapped too, which makes 44px. */
+  @media (width < 48rem) {
+    .tap {
+      position: relative;
+    }
+    .tap::after {
+      content: "";
+      position: absolute;
+      inset: -12px -8px;
+    }
+  }
+
   /* A card: 8px corners and a thin line. What's inside is clipped to the corners. */
   .card {
     border: 1px solid var(--line);

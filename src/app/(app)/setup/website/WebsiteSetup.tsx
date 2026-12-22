@@ -194,7 +194,7 @@ function People({ site, onBack, onNext }: { site: Site; onBack: () => void; onNe
         <Snippet {...identify!} />
         <Snippet {...checkout!} />
         <details className="text-body">
-          <summary className="cursor-pointer rounded-xs text-body font-medium text-brand hover:underline">{consent!.label}</summary>
+          <summary className="tap cursor-pointer rounded-xs text-body font-medium text-brand hover:underline">{consent!.label}</summary>
           <div className="mt-3">
             <Snippet label="In place of the script" code={consent!.code} />
           </div>

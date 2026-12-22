@@ -84,7 +84,7 @@ export function StripeSetup() {
         {code ? <ErrorNote message={connectError(code)} /> : null}
         {code === "setup" ? (
           <p className="text-body">
-            <Link href="/setup/key" className="rounded-xs font-medium text-brand hover:underline">
+            <Link href="/setup/key" className="tap rounded-xs font-medium text-brand hover:underline">
               Use a restricted key
             </Link>
           </p>

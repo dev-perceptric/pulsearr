@@ -40,11 +40,11 @@ export function Goal({ goal, currency, onChange }: { goal: Overview["goal"]; cur
         <p className="num wrap-anywhere text-muted">{money(goal.new_mrr)} new MRR in the last 30 days</p>
       )}
       {admin && !p ? (
-        <Link href="/setup/goal" className="rounded-xs font-medium text-brand hover:underline">
+        <Link href="/setup/goal" className="tap rounded-xs font-medium text-brand hover:underline">
           Set a goal
         </Link>
       ) : admin ? (
-        <button type="button" className="rounded-xs font-medium text-brand hover:underline max-sm:ml-auto" onClick={() => setOpen(true)}>
+        <button type="button" className="tap rounded-xs font-medium text-brand hover:underline max-sm:ml-auto" onClick={() => setOpen(true)}>
           Edit
         </button>
       ) : null}

@@ -81,7 +81,7 @@ function Block({ dims, range, site, filters, pick, currency, stripe }: { dims: D
         <p className="p-3 text-muted">No visitors in this range</p>
       )}
       {rows && rows.length > SHORT ? (
-        <button type="button" className="mt-auto self-start rounded-xs px-3 pt-3 pb-1 font-medium text-brand hover:underline" onClick={() => setAll(true)}>
+        <button type="button" className="mt-auto self-start rounded-xs px-3 pt-3 pb-1 font-medium max-md:pb-3 text-brand hover:underline" onClick={() => setAll(true)}>
           Show all {fmtNum(rows.length)}
         </button>
       ) : null}
@@ -104,7 +104,7 @@ function Block({ dims, range, site, filters, pick, currency, stripe }: { dims: D
             <WorldMap rows={rows ?? []} />
             {/* DB-IP's free file asks for this link wherever its results show. */}
             <p className="text-small text-muted">
-              <a href="https://db-ip.com" target="_blank" rel="noreferrer" className="rounded-xs underline hover:text-ink">
+              <a href="https://db-ip.com" target="_blank" rel="noreferrer" className="tap rounded-xs underline hover:text-ink">
                 IP geolocation by DB-IP
               </a>
             </p>

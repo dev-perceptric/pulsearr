@@ -217,7 +217,7 @@ export function Page({
             <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-x-2 max-md:basis-full">
               {crumbs.map((c) => (
                 <span key={c.label} className="contents">
-                  <button type="button" onClick={c.onClick} className="inline-flex items-center gap-1 rounded-xs text-title font-normal text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink max-md:text-body">
+                  <button type="button" onClick={c.onClick} className="tap inline-flex items-center gap-1 rounded-xs text-title font-normal text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink max-md:text-body">
                     <ChevronLeft size={16} className="md:hidden" />
                     {c.label}
                   </button>

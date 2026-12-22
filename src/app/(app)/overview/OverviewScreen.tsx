@@ -240,7 +240,7 @@ function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
   const link = (to: string, label: string) => (
-    <Link href={to} className="rounded-xs font-medium text-brand hover:underline">
+    <Link href={to} className="tap rounded-xs font-medium text-brand hover:underline">
       {label}
     </Link>
   );
