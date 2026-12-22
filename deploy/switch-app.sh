@@ -164,7 +164,7 @@ if [ -n "$STOPPED" ]; then
   # shellcheck disable=SC2086
   docker update --restart=no $STOPPED >/dev/null
   # shellcheck disable=SC2086
-  docker stop $STOPPED >/dev/null
+  docker stop -t 45 $STOPPED >/dev/null # time for its database to close properly
   echo "    Stopped $(echo "$STOPPED" | wc -w) containers. Their data stays on the server."
 else
   echo "    Not running."
