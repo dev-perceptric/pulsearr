@@ -11,7 +11,7 @@ import { AppFrame, SCREEN_NAMES } from "./AppFrame";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
-import { ChevronsUpDown, Flag, LogOut, UserIcon } from "./Icons";
+import { Building, ChevronsUpDown, Flag, LogOut, Refresh, UserIcon } from "./Icons";
 import { Scene } from "./Otto";
 import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
@@ -219,6 +219,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
                   setBootRun((n) => n + 1);
                 }}
               >
+                <Refresh size={16} />
                 Retry
               </Button>
             </div>
@@ -242,6 +243,7 @@ function TeamFoot({ shell, onPick }: { shell: Shell; onPick: () => void }) {
           ariaLabel="Workspace"
           value={shell.workspace.id}
           options={shell.workspaces.map((w) => ({ value: w.id, label: w.name }))}
+          icon={<Building size={16} />}
           onChange={(id) => {
             onPick();
             shell.switchWorkspace(id);
@@ -249,7 +251,10 @@ function TeamFoot({ shell, onPick }: { shell: Shell; onPick: () => void }) {
           className="min-h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
         />
       ) : (
-        <p className="px-2 pt-1 text-[14px] leading-5 wrap-anywhere text-muted">{shell.workspace.name}</p>
+        <p className="flex items-center gap-2 px-2 pt-1 text-[14px] leading-5 text-muted">
+          <Building size={16} />
+          <span className="min-w-0 wrap-anywhere">{shell.workspace.name}</span>
+        </p>
       )}
       <AccountMenu shell={shell} onPick={onPick} />
     </div>

@@ -1,11 +1,12 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ArrowRight, Globe, Plug, Refresh, StripeIcon, X } from "@/components/Icons";
 import { Link } from "@/components/AppLink";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { TrafficChart } from "@/components/Chart";
+import { DimIcon, MetricIcon, SourceIcon } from "@/components/Marks";
 import { MomentCard } from "@/components/MomentCard";
 import { HoverTip } from "@/components/Floating";
 import { Otto, type Mood } from "@/components/Otto";
@@ -63,6 +64,7 @@ export function OverviewScreen() {
         ready && !empty && picked.length
           ? picked.map(([by, value]) => (
               <button key={by} type="button" onClick={() => pick(by, undefined)} className="btn inline-flex min-h-8 items-center gap-2 rounded-md bg-brand-soft px-3 py-1 text-left text-[14px] leading-5 font-medium wrap-anywhere text-brand" aria-label={`Stop filtering by ${filterText(by, value)}`}>
+                <DimIcon by={by} value={value} size={16} className="" />
                 {filterText(by, value)}
                 <X size={16} className="shrink-0" />
               </button>
@@ -79,6 +81,7 @@ export function OverviewScreen() {
             isAdmin(workspace.role) ? (
               <Link href="/setup" className={buttonClass()}>
                 Start setup
+                <ArrowRight size={16} />
               </Link>
             ) : undefined
           }
@@ -104,6 +107,7 @@ const Retry = ({ message, onRetry }: { message: string; onRetry: () => void }) =
   <div className={`${WIDE} space-y-3`}>
     <ErrorNote message={message} />
     <Button variant="secondary" onClick={onRetry}>
+      <Refresh size={16} />
       Retry
     </Button>
   </div>
@@ -167,21 +171,22 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
 function Nothing({ gap, sites }: { gap: "site" | "waiting" | "quiet" | "search"; sites: Site[] }) {
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
-  const go = (href: string, label: string) =>
+  const go = (href: string, label: string, icon: React.ReactNode) =>
     admin ? (
       <Link href={href} className={buttonClass()}>
+        {icon}
         {label}
       </Link>
     ) : undefined;
   if (gap === "site")
     return (
-      <Empty compact scene="people" title="See which visitors pay" action={go("/setup/website", "Add website")}>
+      <Empty compact scene="people" title="See which visitors pay" action={go("/setup/website", "Add website", <Globe size={16} />)}>
         {admin ? "Add your website to see who comes, and from where." : "Ask an owner or admin to add your website."}
       </Empty>
     );
   if (gap === "waiting")
     return (
-      <Empty compact scene="waiting" title="Waiting for the first visit" action={go(`/setup/website?step=visit&site=${sites[0]!.id}`, "Finish setup")}>
+      <Empty compact scene="waiting" title="Waiting for the first visit" action={go(`/setup/website?step=visit&site=${sites[0]!.id}`, "Finish setup", <ArrowRight size={16} />)}>
         This page fills in when someone opens {sites.map((s) => s.domain).join(", ")}.
       </Empty>
     );
@@ -226,8 +231,9 @@ function useCelebration(newest: Overview["newest"] | undefined): [Moment | null,
 function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources: Source[]; stripe: boolean; o: Overview; rows: BreakdownRow[]; href: (source: string) => string }) {
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
-  const link = (to: string, label: string) => (
-    <Link href={to} className="rounded-xs font-medium text-brand hover:underline">
+  const link = (to: string, label: string, icon: React.ReactNode) => (
+    <Link href={to} className="inline-flex items-center gap-1.5 rounded-xs font-medium text-brand hover:underline">
+      {icon}
       {label}
     </Link>
   );
@@ -241,16 +247,16 @@ function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources
   if (broken.length) {
     mood = "worried";
     text = `${broken.map((s) => s.account_name ?? s.account_id).join(", ")} stopped syncing with Stripe.`;
-    action = link("/settings/sources", "Open Sources");
+    action = link("/settings/sources", "Open Sources", <Plug size={16} />);
   } else if (!stripe) {
     text = admin ? "Connect Stripe to see which visitors pay." : "Ask an owner or admin to connect Stripe.";
-    action = admin ? link("/setup/stripe", "Connect Stripe") : null;
+    action = admin ? link("/setup/stripe", "Connect Stripe", <StripeIcon size={16} />) : null;
   } else if (busy.length) {
     const progress = busy.map((s) => importProgress(s.backfill).text).filter(Boolean).join(", ");
     text = progress ? `Importing from Stripe: ${progress}` : "Importing from Stripe";
   } else if (top) {
     text = top.text;
-    action = link(href(top.source), `See ${top.source} visitors`);
+    action = link(href(top.source), `See ${top.source} visitors`, <SourceIcon label={top.source} size={16} />);
   } else text = plainLine(o.now, stripe);
 
   return (
@@ -269,7 +275,10 @@ function Number({ k, range }: { k: Kpi; range: Range }) {
   const versus = `vs. ${compareLabel(range)}`;
   return (
     <li className="min-w-0">
-      <p className="text-[14px] leading-5 wrap-break-word text-on-blue">{k.label}</p>
+      <p className="flex items-center gap-1.5 text-[14px] leading-5 text-on-blue">
+        <MetricIcon id={k.id} />
+        <span className="min-w-0 wrap-break-word">{k.label}</span>
+      </p>
       <p className="mt-0.5 flex items-baseline gap-x-2.5 tabular-nums max-md:flex-col md:flex-wrap">
         <span className="text-[26px] leading-9 font-medium tracking-[-0.025em] wrap-anywhere md:text-[32px] md:leading-10">{k.value}</span>
         {k.change === "—" ? null : (

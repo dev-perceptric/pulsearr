@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
+import { Flag } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { Modal } from "@/components/Overlay";
 import { goalProgress, wholeMoney, type Overview } from "@/components/overviewState";
@@ -25,7 +26,8 @@ export function Goal({ goal, currency, onChange }: { goal: Overview["goal"]; cur
   const money = (n: number) => wholeMoney(n, currency);
   return (
     <section className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] leading-6" aria-labelledby="goal">
-      <h2 id="goal" className="tracking-normal">
+      <h2 id="goal" className="flex items-center gap-2 tracking-normal">
+        <Flag size={16} className="text-brand" />
         30-day goal
       </h2>
       {p && goal.target ? (

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
+import { Building, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { rpcWrite } from "@/components/rpcWrite";
 import { SettingsSection } from "@/components/SettingsLayout";
@@ -66,6 +67,7 @@ export function WorkspaceSettings() {
             <div className="min-w-0 flex-1 basis-64">
               <Field label="Workspace name" error={error}>
                 <Input
+                  icon={<Building size={16} />}
                   value={name}
                   maxLength={80}
                   aria-invalid={error ? true : undefined}
@@ -106,6 +108,7 @@ export function WorkspaceSettings() {
                 if (ok) await remove();
               }}
             >
+              <Trash size={16} />
               Delete workspace
             </Button>
           }

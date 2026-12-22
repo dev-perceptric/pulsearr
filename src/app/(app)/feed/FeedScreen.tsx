@@ -4,7 +4,9 @@ import { Link } from "@/components/AppLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { HoverTip } from "@/components/Floating";
+import { ChevronDown, Refresh, StripeIcon } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
+import { EventIcon } from "@/components/Marks";
 import { useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { dashboardState, FEED_LABEL, feedTone, mergeFeed, olderCursor, parseFeed, type FeedItem } from "@/components/sourceState";
@@ -42,6 +44,7 @@ export function FeedScreen() {
           <div className={`${WIDE} space-y-3`}>
             <ErrorNote message={src.error} />
             <Button variant="secondary" onClick={src.reload}>
+              <Refresh size={16} />
               Retry
             </Button>
           </div>
@@ -55,6 +58,7 @@ export function FeedScreen() {
           lead={isAdmin(workspace.role) ? "Connect Stripe to fill the feed." : "Ask an owner or admin to connect Stripe."}
           action={isAdmin(workspace.role) ? (
             <Link href="/setup/stripe" className={buttonClass()}>
+              <StripeIcon />
               Connect Stripe
             </Link>
           ) : undefined}
@@ -144,6 +148,7 @@ function Feed() {
       <div className={`${WIDE} space-y-3`}>
         <ErrorNote message={error} />
         <Button variant="secondary" onClick={() => window.location.reload()}>
+          <Refresh size={16} />
           Retry
         </Button>
       </div>
@@ -163,7 +168,7 @@ function Feed() {
       {older ? (
         <div className="flex justify-center py-4">
           <Button variant="secondary" onClick={() => void loadOlder()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : null}
+            {busy ? <Loader size={4} /> : <ChevronDown size={16} />}
             Load older
           </Button>
         </div>
@@ -177,9 +182,12 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
   const other = f.original_currency.toLowerCase() !== f.currency.toLowerCase();
   const who = f.customer_name ?? f.customer_email ?? f.customer_id;
   return (
-    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-b-0 md:grid-cols-[8rem_minmax(0,1fr)_auto_7rem] md:px-6 ${fresh ? "flash" : ""}`}>
+    <li className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-1 border-b border-line px-4 py-3 last:border-b-0 md:grid-cols-[9.5rem_minmax(0,1fr)_auto_7rem] md:px-6 ${fresh ? "flash" : ""}`}>
       <span className="pt-px max-md:col-start-1 max-md:row-start-1">
-        <Badge tone={feedTone(f.kind)}>{FEED_LABEL[f.kind]}</Badge>
+        <Badge tone={feedTone(f.kind)}>
+          <EventIcon kind={f.kind} />
+          {FEED_LABEL[f.kind]}
+        </Badge>
       </span>
       <span className="min-w-0 max-md:col-start-1 max-md:row-start-2">
         {f.kind === "signup" || f.kind === "cancel" ? (

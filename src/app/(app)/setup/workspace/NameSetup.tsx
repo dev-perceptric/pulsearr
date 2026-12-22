@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
+import { Building } from "@/components/Icons";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Setup, SetupDone, useStep } from "@/components/Setup";
 import { UNNAMED } from "@/components/setupState";
@@ -33,6 +34,7 @@ export function NameSetup() {
       <Field label="Workspace name" error={error}>
         <Input
           autoFocus
+          icon={<Building size={16} />}
           maxLength={80}
           aria-label="Workspace name"
           aria-invalid={error ? true : undefined}

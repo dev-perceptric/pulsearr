@@ -29,12 +29,12 @@ export function RangePicker({ range, now, onChange }: { range: Range; now: strin
         ariaLabel="Date range"
         value={range.preset}
         options={PRESETS}
+        icon={<CalendarDays size={16} />}
         onChange={(p) => (p === "custom" ? setOpen(true) : onChange(p))}
         className="btn h-10 rounded-md border border-line-strong bg-panel px-3 text-[14px] font-medium text-ink hover:bg-paper"
       />
       {range.preset === "custom" ? (
         <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Custom range ${rangeText(range)}`}>
-          <CalendarDays size={16} />
           <span className="num">{rangeText(range)}</span>
         </Button>
       ) : null}

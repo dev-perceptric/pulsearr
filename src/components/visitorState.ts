@@ -80,18 +80,19 @@ export const customerTag = (customers: { mrr: number; canceled: boolean }[]): { 
 /** How a Stripe customer was matched, in words. */
 export const MATCH_LABEL = { checkout: "Matched by checkout", email: "Matched by email" } as const;
 
-export type Step = { id: string; at: string; label: string; tone: "green" | "red" | "amber" | "gray" | "brand"; text: string; source: string | null; props: [string, string][]; amount: number | null; currency: string };
+export type StepKind = FeedKind | "pageview" | "goal" | "identify";
+export type Step = { id: string; at: string; kind: StepKind; label: string; tone: "green" | "red" | "amber" | "gray" | "brand"; text: string; source: string | null; props: [string, string][]; amount: number | null; currency: string };
 export function parseJourney(rows: unknown): Step[] {
   if (!Array.isArray(rows)) return [];
   return rows.flatMap((r): Step[] => {
     if (!isObj(r) || !str(r.id) || !when(r.at)) return [];
     const kind = String(r.kind);
     const base = { id: str(r.id)!, at: when(r.at)!, source: str(r.source), props: isObj(r.props) ? Object.entries(r.props).filter((t): t is [string, string] => typeof t[1] === "string") : [], amount: null, currency: "usd" };
-    if (kind === "pageview") return [{ ...base, label: "Page", tone: "gray", text: str(r.path) ?? "/" }];
-    if (kind === "goal") return [{ ...base, label: "Goal", tone: "brand", text: str(r.name) ?? "" }];
-    if (kind === "identify") return [{ ...base, label: "Identified", tone: "brand", text: str(r.path) ?? "/" }];
+    if (kind === "pageview") return [{ ...base, kind, label: "Page", tone: "gray", text: str(r.path) ?? "/" }];
+    if (kind === "goal") return [{ ...base, kind, label: "Goal", tone: "brand", text: str(r.name) ?? "" }];
+    if (kind === "identify") return [{ ...base, kind, label: "Identified", tone: "brand", text: str(r.path) ?? "/" }];
     if (!(kind in FEED_LABEL)) return [];
-    return [{ ...base, label: FEED_LABEL[kind as FeedKind], tone: feedTone(kind as FeedKind), text: "Stripe", amount: num(r.amount), currency: str(r.currency) ?? "usd" }];
+    return [{ ...base, kind: kind as FeedKind, label: FEED_LABEL[kind as FeedKind], tone: feedTone(kind as FeedKind), text: "Stripe", amount: num(r.amount), currency: str(r.currency) ?? "usd" }];
   });
 }
 

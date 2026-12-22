@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
+import { Code, External, Globe, Refresh, Shield, UserCheck } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
+import { Logo, SiteIcon, StripeLogo } from "@/components/Marks";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Setup, SetupDone, useStep } from "@/components/Setup";
 import { looksLikeSite, PLACES, SITE_STEPS, siteStep } from "@/components/setupState";
 import { notify } from "@/components/Undo";
-import { announceChange, Button, buttonClass, CopyButton, ErrorNote, Field, Input, Loading, TabNav } from "@/components/ui";
+import { announceChange, Button, buttonClass, CopyButton, ErrorNote, Field, Input, Loading } from "@/components/ui";
 import { nextScript, snippets, type Site } from "@/components/visitorState";
 import { useSites } from "@/components/visitors";
 import { fmtAgo } from "@/lib/format";
@@ -26,6 +28,7 @@ export function WebsiteSetup() {
         <div className="space-y-3">
           <ErrorNote message={error} />
           <Button type="button" variant="secondary" onClick={reload}>
+            <Refresh size={16} />
             Retry
           </Button>
         </div>
@@ -72,6 +75,7 @@ function Address({ sites, onPick }: { sites: Site[]; onPick: (id: string, step: 
       <Field label="Website address" error={error}>
         <Input
           autoFocus
+          icon={<Globe size={16} />}
           inputMode="url"
           autoComplete="off"
           autoCapitalize="none"
@@ -91,6 +95,7 @@ function Address({ sites, onPick }: { sites: Site[]; onPick: (id: string, step: 
         <ul className="card mt-6" aria-label="Waiting for the first visit">
           {waiting.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2 last:border-b-0">
+              <SiteIcon domain={s.domain} />
               <span className="min-w-0 flex-1 text-[15px] leading-5 wrap-anywhere">
                 {s.domain}
                 <span className="block text-[14px] text-muted">Waiting for the first visit</span>
@@ -106,9 +111,10 @@ function Address({ sites, onPick }: { sites: Site[]; onPick: (id: string, step: 
   );
 }
 
-const Code = ({ label, code, onCopy }: { label: string; code: string; onCopy?: () => void }) => (
+const Snippet = ({ icon, label, code, onCopy }: { icon: React.ReactNode; label: string; code: string; onCopy?: () => void }) => (
   <div>
     <div className="mb-2 flex items-center gap-2">
+      <span className="flex text-muted">{icon}</span>
       <span className="min-w-0 flex-1 text-[14px] leading-5 font-medium">{label}</span>
       <CopyButton text={code} onCopy={onCopy} />
     </div>
@@ -123,9 +129,22 @@ function Script({ site, onBack, onNext }: { site: Site; onBack: () => void; onNe
   const script = snippets(origin, site.key)[0]!;
   return (
     <Setup title="Paste the script" lead={`It goes on every page of ${site.domain}.`} {...stepOf("script")} scene="site" level={copied ? 1 : 0.6} onBack={onBack} next={{ label: "It’s on my website", run: onNext }}>
-      <TabNav label="Built with" value={place} tabs={PLACES} onChange={setPlace} />
+      <div className="flex flex-wrap gap-2 sm:grid sm:grid-cols-3" role="group" aria-label="Built with">
+        {PLACES.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            aria-pressed={place === p.value}
+            onClick={() => setPlace(p.value)}
+            className={`btn flex min-h-11 min-w-0 grow items-center gap-2 rounded-md border px-2 text-left text-[14px] leading-5 font-medium sm:px-3 ${place === p.value ? "border-brand bg-brand-soft text-brand" : "border-line-strong text-ink hover:bg-hover"}`}
+          >
+            <Logo of="builder" name={p.value} size={18} />
+            <span className="min-w-0 wrap-break-word">{p.label}</span>
+          </button>
+        ))}
+      </div>
       <p className="mt-4 mb-5 min-h-12 text-[15px] leading-6 wrap-break-word">{PLACES.find((p) => p.value === place)!.text}</p>
-      <Code label="Script" code={place === "next" ? nextScript(origin, site.key) : script.code} onCopy={() => setCopied(true)} />
+      <Snippet icon={<Code size={16} />} label="Script" code={place === "next" ? nextScript(origin, site.key) : script.code} onCopy={() => setCopied(true)} />
     </Setup>
   );
 }
@@ -146,6 +165,7 @@ function FirstVisit({ site, onBack, onNext }: { site: Site; onBack: () => void; 
           <>
             <a href={`https://${site.domain}`} target="_blank" rel="noreferrer" className={buttonClass("primary")}>
               Open {site.domain}
+              <External size={16} />
             </a>
             <Button type="button" variant="secondary" onClick={onNext}>
               Skip
@@ -173,12 +193,12 @@ function People({ site, onBack, onNext }: { site: Site; onBack: () => void; onNe
   return (
     <Setup title="Put names to visitors" lead="Two short additions in your own code. You can come back for them later." {...stepOf("people")} scene="people" onBack={onBack} next={{ label: "Done", run: onNext }}>
       <div className="space-y-6">
-        <Code {...identify!} />
-        <Code {...checkout!} />
+        <Snippet icon={<UserCheck size={16} />} {...identify!} />
+        <Snippet icon={<StripeLogo size={16} />} {...checkout!} />
         <details className="text-[15px]">
           <summary className="cursor-pointer rounded-xs text-[14px] font-medium text-brand hover:underline">{consent!.label}</summary>
           <div className="mt-3">
-            <Code label="In place of the script" code={consent!.code} />
+            <Snippet icon={<Shield size={16} />} label="In place of the script" code={consent!.code} />
           </div>
         </details>
       </div>

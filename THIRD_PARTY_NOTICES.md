@@ -67,9 +67,41 @@ Country and network lookups use [IP geolocation by DB-IP](https://db-ip.com), un
 
 The map's shapes come from [Natural Earth](https://www.naturalearthdata.com), which is in the public domain.
 
-## Logos of traffic sources
+## Logos
 
-The files in `public/sources` are the site icons of the companies they name (Google, ChatGPT and others), shown only next to that company's name as a traffic source. They belong to their owners and aren't covered by this repository's license.
+The files in `public/logos` are the logos of the companies and products they name (Google, ChatGPT, Stripe, WordPress and others), shown only next to that name. They belong to their owners and aren't covered by this repository's license. The drawings come from these collections:
+
+- [svgl](https://github.com/pheralb/svgl), MIT License, Copyright (c) 2022 Pablo Hdez
+- [Browser Logos](https://github.com/alrra/browser-logos), MIT License, Copyright (c) Cătălin Mariș (Samsung Internet, Vivaldi and Yandex)
+- [Simple Icons](https://github.com/simple-icons/simple-icons), CC0 1.0 (Baidu, Ecosia, Hacker News, Indie Hackers, Medium and Perplexity)
+
+## Circle flags
+
+https://github.com/HatScripts/circle-flags
+
+Copied: the country flags in `public/flags`.
+
+MIT License, Copyright (c) 2026 HatScripts
+
+The MIT License of svgl, Browser Logos and Circle flags:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ## Hairline
 

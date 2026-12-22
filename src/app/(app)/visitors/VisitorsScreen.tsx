@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { Loader } from "@/components/Loader";
-import { X } from "@/components/Icons";
+import { ChevronDown, Coin, Refresh, UserCheck, Users, X } from "@/components/Icons";
+import { SourceIcon } from "@/components/Marks";
 import { setQuery, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { useSiteIntro } from "@/components/SiteIntro";
@@ -18,6 +19,8 @@ import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format"
 
 // Everyone who came to the team's website (docs/m7-visitors.md): one row per person, all their browsers together, and
 // one per browser nobody has named yet, latest first. ?source= keeps one first source, as the Overview links to it.
+
+const SHOW_ICONS: Record<Show, React.ReactNode> = { all: <Users size={16} />, identified: <UserCheck size={16} />, customers: <Coin size={16} /> };
 
 export function VisitorsScreen() {
   const { sb, workspace } = useShell();
@@ -40,10 +43,11 @@ export function VisitorsScreen() {
       toolbar={
         intro ? undefined : (
           <>
-            <Segmented label="Show" value={show} options={SHOWS} onChange={setShow} />
+            <Segmented label="Show" value={show} options={SHOWS.map((s) => ({ ...s, icon: SHOW_ICONS[s.value] }))} onChange={setShow} />
             {source ? (
               <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-line-strong bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-medium text-brand">
-                <span className="min-w-0 wrap-anywhere">First source {source}</span>
+                <SourceIcon label={source} size={16} />
+                <span className="ml-1 min-w-0 wrap-anywhere">First source {source}</span>
                 <IconButton
                   label="Show every source"
                   onClick={() => {
@@ -81,6 +85,7 @@ function Nobody({ show, filtered, site }: { show: Show; filtered: boolean; site:
       action={
         isAdmin(workspace.role) && on ? (
           <Link href={`/setup/website?step=people&site=${on.id}`} className={buttonClass()}>
+            <UserCheck size={16} />
             {show === "identified" ? "Identify people" : "Match customers"}
           </Link>
         ) : undefined
@@ -135,6 +140,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
       <div className={`${WIDE} space-y-3`}>
         <ErrorNote message={error} />
         <Button variant="secondary" onClick={() => setRun((n) => n + 1)}>
+          <Refresh size={16} />
           Retry
         </Button>
       </div>
@@ -152,7 +158,10 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
             <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3">
               <Who r={r} />
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-[18px] text-muted">
-                <span className="min-w-0 wrap-anywhere">{r.source}</span>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <SourceIcon label={r.source} size={16} />
+                  <span className="min-w-0 wrap-anywhere">{r.source}</span>
+                </span>
                 <span className="num">{fmtAgo(r.last_seen)}</span>
                 {r.customers ? <span className="num ml-auto text-[14px] text-ink">{money(r.mrr)}</span> : null}
               </span>
@@ -165,7 +174,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
           <thead>
             <tr>
               <Th>Visitor</Th>
-              <Th className="w-32">First source</Th>
+              <Th className="w-40">First source</Th>
               <Th className="w-44">First page</Th>
               <Th className="w-[124px]">First seen</Th>
               <Th className="w-[124px]">Last seen</Th>
@@ -183,8 +192,13 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
                   </Link>
                 </Td>
                 <Td>
-                  <span className="block wrap-anywhere text-ink">{r.source}</span>
-                  {r.channel !== r.source ? <span className="block text-[13px] leading-[18px] text-muted">{r.channel}</span> : null}
+                  <span className="flex items-center gap-2.5">
+                    <SourceIcon label={r.source} />
+                    <span className="min-w-0">
+                      <span className="block wrap-anywhere text-ink">{r.source}</span>
+                      {r.channel !== r.source ? <span className="block text-[13px] leading-[18px] text-muted">{r.channel}</span> : null}
+                    </span>
+                  </span>
                 </Td>
                 <Td className="wrap-anywhere text-muted">{r.landing}</Td>
                 <Td className="num text-muted">{fmtDate(r.first_seen)}</Td>
@@ -200,7 +214,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
       {more ? (
         <div className="flex justify-center py-4">
           <Button variant="secondary" onClick={() => void loadMore()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : null}
+            {busy ? <Loader size={4} /> : <ChevronDown size={16} />}
             Show more
           </Button>
         </div>

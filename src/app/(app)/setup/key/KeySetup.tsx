@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
+import { External, KeyRound } from "@/components/Icons";
+import { ReadIcon, StripeLogo } from "@/components/Marks";
 import { postRetry } from "@/components/revenue";
 import { Setup, useStep } from "@/components/Setup";
 import { looksLikeKey } from "@/components/sourceState";
@@ -53,7 +55,9 @@ export function KeySetup() {
         next={{ label: "I have the key", run: () => go("paste") }}
         more={
           <a href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noreferrer" className={buttonClass("secondary")}>
+            <StripeLogo size={16} />
             Open API keys in Stripe
+            <External size={16} />
           </a>
         }
       >
@@ -68,7 +72,8 @@ export function KeySetup() {
                 {i === 1 ? (
                   <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Permissions to set to Read">
                     {KEY_READS.map((r) => (
-                      <li key={r.permission} className="rounded-xs bg-paper px-1.5 font-mono text-[13px] leading-6">
+                      <li key={r.permission} className="flex items-center gap-1.5 rounded-xs bg-paper px-1.5 font-mono text-[13px] leading-6">
+                        <ReadIcon name={r.path.slice(4)} size={14} />
                         {r.permission}
                       </li>
                     ))}
@@ -86,6 +91,7 @@ export function KeySetup() {
       <Field label="Read-only key" error={error}>
         <Input
           autoFocus
+          icon={<KeyRound size={16} />}
           value={key}
           onChange={(e) => {
             setKey(e.target.value);

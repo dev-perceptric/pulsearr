@@ -46,7 +46,8 @@ export function parseOverview(v: unknown): Overview | null {
 
 const over = (a: number | null, b: number | null) => (a == null || !b ? null : a / b);
 
-export type Kpi = { id: "visitors" | "new_mrr" | "rate" | "per_visitor"; label: string; value: string; change: string; tone?: "green" | "red" };
+export type KpiId = "visitors" | "new_mrr" | "rate" | "per_visitor";
+export type Kpi = { id: KpiId; label: string; value: string; change: string; tone?: "green" | "red" };
 
 /** The four numbers at the top. A rate only counts from the first tracked day, so it never divides months of customers
  *  by a week of visitors. `stripe` is false before Stripe is connected: money isn't known then, rather than zero. */

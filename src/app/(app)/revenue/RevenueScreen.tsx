@@ -3,7 +3,9 @@
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MrrChart, Sparkline } from "@/components/Chart";
+import { Plug, Refresh, StripeIcon } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
+import { MetricIcon, StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadSeries, loadSummary, useRange, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
@@ -40,6 +42,7 @@ export function RevenueScreen() {
           lead={isAdmin(workspace.role) ? "Read-only access. First numbers in about 60 seconds." : "Ask an owner or admin to connect Stripe."}
           action={isAdmin(workspace.role) ? (
             <Link href="/setup/stripe" className={buttonClass()}>
+              <StripeIcon />
               Connect Stripe
             </Link>
           ) : undefined}
@@ -52,6 +55,7 @@ export function RevenueScreen() {
           title="Stripe needs a look"
           action={
             <Link href="/settings/sources" className={buttonClass("primary")}>
+              <Plug size={16} />
               Open Sources
             </Link>
           }
@@ -70,6 +74,7 @@ function Retry({ message, onRetry }: { message: string; onRetry: () => void }) {
     <div className={`${WIDE} space-y-3`}>
       <ErrorNote message={message} />
       <Button variant="secondary" onClick={onRetry}>
+        <Refresh size={16} />
         Retry
       </Button>
     </div>
@@ -122,6 +127,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
             <ErrorNote message={`${broken.map((s) => s.account_name ?? s.account_id).join(", ")} stopped syncing.`} />
           </div>
           <Link href="/settings/sources" className={buttonClass("secondary")}>
+            <Plug size={16} />
             Open Sources
           </Link>
         </div>
@@ -140,14 +146,18 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
             ))}
           </div>
           <section className="card" aria-labelledby="mrr-chart">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-6 py-4">
               <h2 id="mrr-chart" className="text-[16px] leading-6 font-semibold">
-                <Link href={`/metrics/mrr${q ? `?${q}` : ""}`} className="rounded-xs hover:text-brand">
+                <Link href={`/metrics/mrr${q ? `?${q}` : ""}`} className="flex items-center gap-2 rounded-xs hover:text-brand">
+                  <MetricIcon id="mrr" size={18} className="text-muted" />
                   MRR
                 </Link>
               </h2>
               <p className="fig num">{rangeText(range)}</p>
-              <p className="fig ml-auto">From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}</p>
+              <p className="fig ml-auto flex items-center gap-1.5">
+                <StripeLogo size={14} />
+                From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}
+              </p>
             </div>
             <div className="px-4 py-5 md:px-6">
               <MrrChart
@@ -192,7 +202,10 @@ function MetricCard({ id, board, currency, range, href }: { id: MetricId; board:
   const series = board.series[id] ?? [];
   return (
     <Link href={href} className="card flex min-w-0 flex-col px-4 pt-4 pb-3 md:px-5">
-      <p className="eyebrow wrap-break-word">{m.label}</p>
+      <p className="eyebrow flex items-center gap-1.5">
+        <MetricIcon id={id} />
+        <span className="min-w-0 wrap-break-word">{m.label}</span>
+      </p>
       <p className="mt-1 font-display text-[24px] leading-8 font-semibold wrap-break-word text-ink tabular-nums md:text-[28px] md:leading-9">{text}</p>
       <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
         {change === "—" ? "—" : `${change} vs. ${compareLabel(range)}`}

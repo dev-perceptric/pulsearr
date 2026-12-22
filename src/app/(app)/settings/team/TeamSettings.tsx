@@ -4,20 +4,20 @@ import { useRouter } from "next/navigation";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { LogOut, Trash, X } from "@/components/Icons";
+import { Crown, LogOut, Mail, Refresh, Shield, Trash, UserIcon, UserPlus, X } from "@/components/Icons";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Select } from "@/components/Select";
 import { SettingsSection } from "@/components/SettingsLayout";
 import { canEditRole, canInvite, memberAction, parseTeam, type Member, type Role } from "@/components/shellState";
 import { notify } from "@/components/Undo";
-import { Badge, Button, buttonClass, clearScreens, Empty, ErrorNote, IconButton, Loading, Td, Th, useLoad } from "@/components/ui";
+import { Avatar, Badge, Button, buttonClass, clearScreens, Empty, ErrorNote, IconButton, Loading, Td, Th, useLoad } from "@/components/ui";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
 const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member" };
-const ROLE_OPTIONS: { value: "admin" | "member"; label: string }[] = [
-  { value: "member", label: "Member" },
-  { value: "admin", label: "Admin" },
+const ROLE_OPTIONS: { value: "admin" | "member"; label: string; icon: React.ReactNode }[] = [
+  { value: "member", label: "Member", icon: <UserIcon size={16} className="max-sm:hidden" /> },
+  { value: "admin", label: "Admin", icon: <Shield size={16} className="max-sm:hidden" /> },
 ];
 
 export function TeamSettings() {
@@ -72,6 +72,7 @@ export function TeamSettings() {
       <div className="space-y-3">
         <ErrorNote message={error} />
         <Button variant="secondary" onClick={reload}>
+          <Refresh size={16} />
           Retry
         </Button>
       </div>
@@ -95,7 +96,7 @@ export function TeamSettings() {
             <thead>
               <tr>
                 <Th>Email</Th>
-                <Th className="w-36">Role</Th>
+                <Th className="w-36 sm:w-44">Role</Th>
                 <Th className="w-14">
                   <span className="sr-only">Actions</span>
                 </Th>
@@ -108,13 +109,19 @@ export function TeamSettings() {
                   <tr key={m.user_id} className="row-hover">
                     <Td>
                       <span className="flex min-w-0 flex-wrap items-center gap-2">
+                        <span className="max-sm:hidden">
+                          <Avatar label={m.email} size={28} />
+                        </span>
                         <span className="min-w-0 wrap-anywhere">{m.email}</span>
                         {m.user_id === user.id ? <Badge>You</Badge> : null}
                       </span>
                     </Td>
                     <Td>
                       {m.role === "owner" ? (
-                        <Badge tone="brand">Owner</Badge>
+                        <Badge tone="brand">
+                          <Crown size={14} />
+                          Owner
+                        </Badge>
                       ) : canEditRole(me, m) ? (
                         <Select ariaLabel={`Role for ${m.email}`} value={m.role as "admin" | "member"} options={ROLE_OPTIONS} onChange={(r) => void changeRole(m, r)} />
                       ) : (
@@ -159,6 +166,7 @@ export function TeamSettings() {
           action={
             data.invites.length || data.members.length > 1 ? (
               <Link href="/setup/team" className={buttonClass()}>
+                <UserPlus size={16} />
                 Invite people
               </Link>
             ) : undefined
@@ -168,6 +176,7 @@ export function TeamSettings() {
             <ul className="card" aria-label="Invites">
               {data.invites.map((i) => (
                 <li key={i.id} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-1.5 pr-1.5 pl-3 last:border-b-0">
+                  <Mail size={16} className="text-muted" />
                   <span className="min-w-0 flex-1 text-[14px] wrap-anywhere">{i.email}</span>
                   <Badge>{ROLE_LABEL[i.role]}</Badge>
                   <span className="text-[13px] text-muted tabular-nums">{fmtDate(i.created_at)}</span>
@@ -191,6 +200,7 @@ export function TeamSettings() {
                 title="Only you so far"
                 action={
                   <Link href="/setup/team" className={buttonClass()}>
+                    <UserPlus size={16} />
                     Invite people
                   </Link>
                 }

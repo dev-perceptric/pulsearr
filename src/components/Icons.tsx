@@ -36,6 +36,45 @@ import {
   User as LUser,
   Users as LUsers,
   X as LX,
+  ArrowRight as LArrowRight,
+  ArrowUpRight as LArrowUpRight,
+  BadgeDollarSign as LBadgeDollarSign,
+  Building2 as LBuilding2,
+  CalendarRange as LCalendarRange,
+  ChartLine as LChartLine,
+  CircleQuestionMark as LCircleQuestionMark,
+  CircleUser as LCircleUser,
+  CircleX as LCircleX,
+  Clock as LClock,
+  CodeXml as LCodeXml,
+  Crown as LCrown,
+  Gauge as LGauge,
+  Gem as LGem,
+  Handshake as LHandshake,
+  Lock as LLock,
+  Megaphone as LMegaphone,
+  MessageCircle as LMessageCircle,
+  Monitor as LMonitor,
+  MousePointerClick as LMousePointerClick,
+  Package as LPackage,
+  Percent as LPercent,
+  ReceiptText as LReceiptText,
+  Repeat as LRepeat,
+  RotateCcw as LRotateCcw,
+  Send as LSend,
+  Shield as LShield,
+  Smartphone as LSmartphone,
+  Sparkles as LSparkles,
+  Tablet as LTablet,
+  Tag as LTag,
+  Target as LTarget,
+  TicketPercent as LTicketPercent,
+  TrendingDown as LTrendingDown,
+  TrendingUp as LTrendingUp,
+  Undo2 as LUndo2,
+  UserCheck as LUserCheck,
+  UserMinus as LUserMinus,
+  UserPlus as LUserPlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -87,6 +126,55 @@ export const Trash = line(LTrash, "Trash");
 export const UserIcon = line(LUser, "UserIcon");
 export const Users = line(LUsers, "Users");
 export const X = line(LX, "X");
+export const ArrowRight = line(LArrowRight, "ArrowRight");
+export const External = line(LArrowUpRight, "External");
+export const Paid = line(LBadgeDollarSign, "Paid");
+export const Building = line(LBuilding2, "Building");
+export const CalendarRange = line(LCalendarRange, "CalendarRange");
+export const ChartLine = line(LChartLine, "ChartLine");
+export const Question = line(LCircleQuestionMark, "Question");
+export const CircleUser = line(LCircleUser, "CircleUser");
+export const CircleX = line(LCircleX, "CircleX");
+export const Clock = line(LClock, "Clock");
+export const Code = line(LCodeXml, "Code");
+export const Crown = line(LCrown, "Crown");
+export const Gauge = line(LGauge, "Gauge");
+export const Gem = line(LGem, "Gem");
+export const Handshake = line(LHandshake, "Handshake");
+export const Lock = line(LLock, "Lock");
+export const Megaphone = line(LMegaphone, "Megaphone");
+export const Social = line(LMessageCircle, "Social");
+export const Monitor = line(LMonitor, "Monitor");
+export const Pointer = line(LMousePointerClick, "Pointer");
+export const Package = line(LPackage, "Package");
+export const Percent = line(LPercent, "Percent");
+export const Receipt = line(LReceiptText, "Receipt");
+export const Repeat = line(LRepeat, "Repeat");
+export const Again = line(LRotateCcw, "Again");
+export const Send = line(LSend, "Send");
+export const Shield = line(LShield, "Shield");
+export const Smartphone = line(LSmartphone, "Smartphone");
+export const Sparkles = line(LSparkles, "Sparkles");
+export const Tablet = line(LTablet, "Tablet");
+export const Tag = line(LTag, "Tag");
+export const Target = line(LTarget, "Target");
+export const Coupon = line(LTicketPercent, "Coupon");
+export const TrendingDown = line(LTrendingDown, "TrendingDown");
+export const TrendingUp = line(LTrendingUp, "TrendingUp");
+export const Undo = line(LUndo2, "Undo");
+export const UserCheck = line(LUserCheck, "UserCheck");
+export const UserMinus = line(LUserMinus, "UserMinus");
+export const UserPlus = line(LUserPlus, "UserPlus");
+
+/** Stripe's mark in the text's color, for buttons that open or connect Stripe. Beside an account, its own colors come
+ *  from public/logos. */
+export function StripeIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path fill="currentColor" fillRule="evenodd" d="M5.5 1h13A4.5 4.5 0 0 1 23 5.5v13a4.5 4.5 0 0 1-4.5 4.5h-13A4.5 4.5 0 0 1 1 18.5v-13A4.5 4.5 0 0 1 5.5 1Zm.5 17 12-2.6V6L6 8.6z" />
+    </svg>
+  );
+}
 
 /** Google's "G", in its own colors, for sign-in buttons and the Google logo. */
 export function GoogleIcon({ size = 16 }: { size?: number }) {

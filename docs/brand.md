@@ -53,7 +53,14 @@ The things around him are thin pale lines (`--art`) filled white, with one blue 
 He cheers good news and looks worried when something needs fixing. One Otto on a screen: when a scene shows, his face steps aside. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
 
 ### Icons
-Lucide at a 1.75px stroke, in the text's color. Traffic sources show their own logo (`src/components/SourceIcon.tsx`), served from `public/sources` so no other company learns who is looking. A source we have no logo for gets its first letter.
+Anything with a name gets its picture beside it: a company's logo, a country's flag or one of our icons. The picture is decoration, so the name is always written next to it. All of them come from `src/components/Marks.tsx`.
+
+- **Logos** keep their own colors: traffic sources, browsers, systems, website builders and Stripe. `src/components/logos.ts` says which file belongs to which name. The files are in `public/logos`, served by us, so no other company learns who is looking. A source we have no logo for gets its first letter.
+- **Flags** are round, by country code, in `public/flags`. A code without one gets a globe.
+- **Our icons** are Lucide at a 1.75px stroke, in the text's color: 16px beside text and in buttons, 18px in lists, 14px in tags. One thing keeps one icon everywhere: a new customer is the same in the feed, a journey and a metric's table.
+- **A team's own website** shows the icon it serves itself, asked for from that website only. In the demo it's a globe, since the website is made up.
+- **Stripe** is in its own colors beside an account and in the text's color on a button (`StripeIcon`).
+- Buttons that open, add, connect, retry or delete something carry an icon. Save, Back and Continue don't: they're where the eye already is.
 
 ### Charts
 Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel. The highest point has its number written on it. The period still going is a lighter bar, and the previous period is a dotted line. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.

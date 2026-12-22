@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "./AppLink";
+import { ArrowLeft, UserIcon } from "./Icons";
 import { fmtMoneySigned, fromMinor } from "@/lib/format";
 import { Scene } from "./Otto";
 import { momentLine, type Moment } from "./overviewState";
@@ -28,10 +29,12 @@ export function MomentCard({ m, back }: { m: Moment; back: { label: string; onCl
       <div className="mt-7 flex w-full max-w-sm flex-col gap-3">
         {m.visitor ? (
           <Button className="wrap-anywhere" onClick={() => router.push(`/visitors/${m.visitor}`)}>
+            <UserIcon size={16} />
             {won ? `See ${m.who}’s journey` : "See what happened"}
           </Button>
         ) : null}
         <button type="button" onClick={back.onClick} className={buttonClass("secondary")}>
+          <ArrowLeft size={16} />
           {back.label}
         </button>
       </div>

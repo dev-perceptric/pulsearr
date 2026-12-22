@@ -3,8 +3,9 @@
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { KeyRound, Trash } from "@/components/Icons";
+import { KeyRound, Refresh, StripeIcon, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
+import { StripeLogo } from "@/components/Marks";
 import { postRetry, useSources } from "@/components/revenue";
 import { SettingsSection } from "@/components/SettingsLayout";
 import { isAdmin } from "@/components/shellState";
@@ -40,6 +41,7 @@ export function SourcesSettings() {
   const live = data?.sources.filter((s) => s.status !== "disconnected") ?? [];
   const connect = (
     <Link href="/setup/stripe" className={buttonClass()}>
+      <StripeIcon />
       Connect Stripe
     </Link>
   );
@@ -66,6 +68,7 @@ export function SourcesSettings() {
               <div className="space-y-3">
                 <ErrorNote message={error} />
                 <Button variant="secondary" onClick={reload}>
+                  <Refresh size={16} />
                   Retry
                 </Button>
               </div>
@@ -122,6 +125,7 @@ function SourceRow({ s, admin, onDisconnect }: { s: Source; admin: boolean; onDi
     <tr className="row-hover">
       <Td>
         <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <StripeLogo />
           <span className="min-w-0 wrap-anywhere text-ink">{name}</span>
           {!s.livemode ? <Badge tone="amber">Test mode</Badge> : null}
           {s.kind === "stripe_key" ? <Badge>Key</Badge> : null}
@@ -158,7 +162,10 @@ function SourceItem({ s, admin, onDisconnect }: { s: Source; admin: boolean; onD
   return (
     <li className="flex items-start gap-3 border-b border-line px-4 py-3 last:border-b-0">
       <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-[15px] leading-5 wrap-anywhere text-ink">{name}</p>
+        <p className="flex items-center gap-2 text-[15px] leading-5 text-ink">
+          <StripeLogo />
+          <span className="min-w-0 wrap-anywhere">{name}</span>
+        </p>
         {s.account_name ? <p className="font-mono text-[13px] leading-[18px] wrap-anywhere text-muted">{s.account_id}</p> : null}
         <p className="flex flex-wrap items-center gap-1.5">
           <Badge tone={statusTone(s.status)}>{STATUS_LABEL[s.status]}</Badge>
@@ -166,10 +173,12 @@ function SourceItem({ s, admin, onDisconnect }: { s: Source; admin: boolean; onD
           {s.kind === "stripe_key" ? <Badge>Key</Badge> : null}
         </p>
         {s.status === "error" && s.last_error ? <p className="text-[13px] leading-[18px] wrap-break-word text-danger">{plainError(s.last_error, "The sync stopped. Connect again.")}</p> : null}
-        <p className="num flex items-start gap-2 text-[14px] leading-5 text-muted">
-          {importing ? <Loader size={4} className="mt-1.5 text-brand" /> : null}
-          <span className="min-w-0 wrap-break-word">{p.text || (importing ? "Starting" : "—")}</span>
-        </p>
+        {p.text || importing ? (
+          <p className="num flex items-start gap-2 text-[14px] leading-5 text-muted">
+            {importing ? <Loader size={4} className="mt-1.5 text-brand" /> : null}
+            <span className="min-w-0 wrap-break-word">{p.text || "Starting"}</span>
+          </p>
+        ) : null}
         <p className="num text-[13px] leading-[18px] text-muted">{s.last_synced_at ? `Synced ${fmtAgo(s.last_synced_at)}` : "Not synced yet"}</p>
       </div>
       {admin ? (

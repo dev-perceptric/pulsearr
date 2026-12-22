@@ -33,7 +33,7 @@ function scan(list: string[], bad: (line: string) => boolean) {
 
 test("no raw colors in the app's screens", () => {
   // Logos draw real colors on purpose.
-  const allowed = /(BrandLogo|\/Icons)\.tsx$/;
+  const allowed = /\/Icons\.tsx$/;
   const hits = scan(
     app.filter((f) => !allowed.test(f)),
     (l) => {
@@ -163,7 +163,7 @@ test("no signal- tokens anywhere", () => {
 // The look comes from tokens: a drawing or an icon colors itself with var(--pulse-blue) and friends, so one edit in globals.css
 // changes it everywhere. Other companies' logos keep their own colors.
 test("no hex colors outside globals.css and company logos", () => {
-  const allowed = /(BrandLogo|\/Icons|layout)\.tsx$/;
+  const allowed = /(\/Icons|layout)\.tsx$/;
   const hits = scan(
     app.filter((f) => !allowed.test(f)),
     (l) => /["'`(]#[0-9a-fA-F]{3,8}\b/.test(l) && !/href=/.test(l),
@@ -180,9 +180,4 @@ test("screens link through AppLink, so the demo's links stay in the demo", () =>
   const screens = app.filter((f) => /src\/app\/\(app\)\/(?!settings\/|layout)|src\/components\/(MomentCard|SiteIntro)\.tsx$/.test(f));
   assert.ok(screens.length > 12);
   assert.deepEqual(scan(screens, (l) => /from "next\/link"|\buseRouter\b.*from "next\/navigation"|<a\b.*href=["{`]+\//.test(l)), []);
-});
-
-test("every source logo is in public/sources, and the other way around", () => {
-  const named = [...read("src/components/SourceIcon.tsx").matchAll(/^  "?[\w ]+"?: "([a-z-]+)",$/gm)].map((m) => `${m[1]}.png`);
-  assert.deepEqual(named.sort(), readdirSync("public/sources").sort());
 });

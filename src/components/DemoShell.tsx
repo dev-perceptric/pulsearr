@@ -1,5 +1,6 @@
 "use client";
 
+import { Building } from "./Icons";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useSyncExternalStore } from "react";
@@ -57,7 +58,12 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             </a>
           </div>
         }
-        foot={() => <p className="mt-auto border-t border-line px-5 py-4 text-[14px] leading-5 wrap-anywhere text-muted">{DEMO.name}</p>}
+        foot={() => (
+          <p className="mt-auto flex items-center gap-2 border-t border-line px-5 py-4 text-[14px] leading-5 text-muted">
+            <Building size={16} />
+            <span className="min-w-0 wrap-anywhere">{DEMO.name}</span>
+          </p>
+        )}
       >
         {shell ? (
           <ShellCtx.Provider value={shell}>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { Check, X } from "@/components/Icons";
+import { Check, Mail, Shield, UserIcon, X } from "@/components/Icons";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Setup, SetupDone, useStep, useTeam } from "@/components/Setup";
 import { parseEmails } from "@/components/setupState";
@@ -13,9 +13,9 @@ import { fmtNum } from "@/lib/format";
 // in the list with the reason.
 
 type Role = "member" | "admin";
-const ROLES: { value: Role; label: string; text: string }[] = [
-  { value: "member", label: "Member", text: "Sees every number. Can’t change the setup." },
-  { value: "admin", label: "Admin", text: "Can also connect Stripe, add websites and invite people." },
+const ROLES: { value: Role; label: string; icon: React.ReactNode; text: string }[] = [
+  { value: "member", label: "Member", icon: <UserIcon size={16} />, text: "Sees every number. Can’t change the setup." },
+  { value: "admin", label: "Admin", icon: <Shield size={16} />, text: "Can also connect Stripe, add websites and invite people." },
 ];
 const many = (n: number) => `${fmtNum(n)} ${n === 1 ? "invite" : "invites"}`;
 
@@ -78,6 +78,7 @@ export function TeamSetup() {
         <ul className="card" aria-label="To invite">
           {emails.map((e) => (
             <li key={e} className="flex min-h-11 items-center gap-3 border-b border-line py-1.5 pr-1.5 pl-4 last:border-b-0">
+              <Mail size={16} className="text-muted" />
               <span className="min-w-0 flex-1 text-[15px] leading-5 wrap-anywhere">
                 {e}
                 {failed[e] ? <span className="block text-[14px] text-danger">{failed[e]}</span> : null}

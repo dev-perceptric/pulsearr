@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { barOf, filterKey, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
+import { Refresh } from "@/components/Icons";
+import { DimIcon } from "@/components/Marks";
 import { Modal } from "@/components/Overlay";
 import { wholeMoney } from "@/components/overviewState";
 import { Button, ErrorNote, useLoad } from "@/components/ui";
-import { SourceIcon } from "@/components/SourceIcon";
 import { loadBreakdown } from "@/components/visitors";
 import { fmtNum } from "@/lib/format";
 import type { Range } from "@/lib/ranges";
@@ -77,6 +78,7 @@ function Block({ dims, range, site, filters, pick, currency, stripe }: { dims: D
           <div className="mt-3 space-y-3">
             <ErrorNote message={error} />
             <Button variant="secondary" onClick={reload}>
+              <Refresh size={16} />
               Retry
             </Button>
           </div>
@@ -132,11 +134,9 @@ function Rows({ by, rows, of, picked, currency, onPick }: { by: Dim; rows: Break
         const inside = (
           <>
             <span className="absolute inset-y-0 left-0 rounded-xs bg-brand-soft" style={{ width: `${barOf(r, of) * 100}%` }} aria-hidden="true" />
-            {by === "source" ? (
-              <span className="relative flex w-[18px] justify-center">
-                <SourceIcon label={r.label} known={r.known} />
-              </span>
-            ) : null}
+            <span className="relative flex w-[18px] justify-center">
+              <DimIcon by={by} value={r.value} known={r.known} />
+            </span>
             <span className={`relative min-w-0 flex-1 wrap-anywhere ${r.value == null ? "text-muted" : "text-ink"}`}>{r.label}</span>
             <span className="num relative w-16 text-right text-muted">
               <span className="sr-only">Visitors: </span>

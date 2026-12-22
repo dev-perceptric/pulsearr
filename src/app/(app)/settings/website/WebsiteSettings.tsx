@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { Plus, Trash } from "@/components/Icons";
+import { ArrowRight, Code, Globe, Plus, Refresh, Shield, Trash, UserCheck } from "@/components/Icons";
+import { SiteIcon, StripeLogo } from "@/components/Marks";
 import { rpcWrite } from "@/components/rpcWrite";
 import { SettingsSection } from "@/components/SettingsLayout";
 import { isAdmin } from "@/components/shellState";
@@ -50,6 +51,7 @@ export function WebsiteSettings() {
           <div className="space-y-3">
             <ErrorNote message={error} />
             <Button variant="secondary" onClick={reload}>
+              <Refresh size={16} />
               Retry
             </Button>
           </div>
@@ -65,6 +67,7 @@ export function WebsiteSettings() {
             action={
               admin ? (
                 <Link href="/setup/website" className={buttonClass()}>
+                  <Plus size={16} />
                   Add website
                 </Link>
               ) : undefined
@@ -84,6 +87,9 @@ export function WebsiteSettings() {
   );
 }
 
+/** In the order of snippets(): the script, naming people, matching customers, asking first. */
+const SNIPPET_ICONS = [<Globe key="page" size={16} />, <UserCheck key="identify" size={16} />, <StripeLogo key="checkout" size={16} />, <Shield key="consent" size={16} />];
+
 function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: () => void }) {
   const [origin] = useState(() => (typeof window === "undefined" ? "" : window.location.origin));
   const [open, setOpen] = useState(false);
@@ -91,6 +97,7 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
   return (
     <li className="card">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-4">
+        <SiteIcon domain={s.domain} size={20} />
         <span className="min-w-0 text-[15px] leading-5 font-medium wrap-anywhere text-ink">{s.domain}</span>
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.last_event_at ? <span className="num text-[13px] leading-[18px] text-muted">{fmtAgo(s.last_event_at)}</span> : null}
@@ -98,9 +105,11 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
           {admin && !s.last_event_at ? (
             <Link href={`/setup/website?step=script&site=${s.id}`} className={buttonClass("primary", true)}>
               Finish setup
+              <ArrowRight size={16} />
             </Link>
           ) : null}
           <Button variant="secondary" small onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+            <Code size={16} />
             {open ? "Hide code" : "Show code"}
           </Button>
           {admin ? (
@@ -111,9 +120,10 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
         </span>
       </div>
       {open
-        ? snippets(origin, s.key).map((x) => (
+        ? snippets(origin, s.key).map((x, i) => (
             <div key={x.label} className="border-t border-line px-6 py-4">
               <div className="mb-2 flex items-center gap-2">
+                <span className="flex text-muted">{SNIPPET_ICONS[i]}</span>
                 <span className="min-w-0 flex-1 text-[14px] leading-5 text-ink">{x.label}</span>
                 <CopyButton text={x.code} />
               </div>

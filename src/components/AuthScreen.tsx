@@ -7,7 +7,7 @@ import { fmtNum } from "@/lib/format";
 import { isSignup } from "@/lib/signin";
 import { track } from "@/lib/track";
 import { GoogleButton } from "./GoogleButton";
-import { GoogleIcon } from "./Icons";
+import { GoogleIcon, LogIn, Mail } from "./Icons";
 import { Loader } from "./Loader";
 import { Lockup } from "./Logo";
 import { Scene } from "./Otto";
@@ -171,7 +171,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
               />
             </Field>
             <Button type="submit" className="w-full" disabled={busy || code.length < 6}>
-              {busy ? <Loader size={4} className="text-white" /> : null}
+              {busy ? <Loader size={4} className="text-white" /> : <LogIn size={16} />}
               Sign in
             </Button>
           </form>
@@ -216,7 +216,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
             <Input type="email" autoComplete="email" autoFocus required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Work email" />
           </Field>
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? <Loader size={4} className="text-white" /> : null}
+            {busy ? <Loader size={4} className="text-white" /> : <Mail size={16} />}
             Continue with email
           </Button>
         </form>

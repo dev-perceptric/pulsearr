@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MetricChart } from "@/components/Chart";
-import { X } from "@/components/Icons";
+import { ChevronDown, Refresh, X } from "@/components/Icons";
+import { EventIcon, MetricIcon, StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadMovements, loadSeries, setQuery, useRange, useSources } from "@/components/revenue";
 import { lastSynced } from "@/components/sourceState";
@@ -69,6 +70,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
 
   return (
     <Page
+      icon={<MetricIcon id={id} size={20} />}
       title={m.label}
       crumbs={[{ label: "Revenue", onClick: () => router.push(`/revenue${q ? `?${q}` : ""}`) }]}
       actions={<RangePicker range={range} now={now} onChange={pickRange} />}
@@ -110,6 +112,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
                   chart.reload();
                 }}
               >
+                <Refresh size={16} />
                 Retry
               </Button>
             </div>
@@ -131,13 +134,16 @@ export function MetricScreen({ id }: { id: MetricId }) {
               ) : null}
             </div>
             <section className="card" aria-labelledby="metric-chart">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-6 py-4">
                 <h2 id="metric-chart" className="text-[16px] leading-6 font-semibold">
                   {m.label}
                 </h2>
                 <p className="fig num">{rangeText(range)}</p>
                 {compare ? <p className="fig num">Previous: {rangeText(prev)}</p> : null}
-                <p className="fig ml-auto">From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}</p>
+                <p className="fig ml-auto flex items-center gap-1.5">
+                  <StripeLogo size={14} />
+                  From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}
+                </p>
               </div>
               <div className="px-4 py-5 md:px-6">
                 <MetricChart
@@ -198,6 +204,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           <div className="space-y-3 p-6">
             <ErrorNote message={error} />
             <Button variant="secondary" onClick={onRetry}>
+              <Refresh size={16} />
               Retry
             </Button>
           </div>
@@ -219,7 +226,10 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
                 {r.customer_name && r.customer_email ? <p className="text-[13px] leading-[18px] wrap-anywhere text-muted">{r.customer_email}</p> : null}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
                   <span className="num text-[13px] leading-[18px] text-muted">{fmtDate(localDay(r.day))}</span>
-                  <Badge tone={movementTone(r.kind)}>{MOVEMENT_LABEL[r.kind]}</Badge>
+                  <Badge tone={movementTone(r.kind)}>
+                    <EventIcon kind={r.kind} />
+                    {MOVEMENT_LABEL[r.kind]}
+                  </Badge>
                   <span className={`num ml-auto text-[14px] leading-5 ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</span>
                 </div>
                 <p className="num text-right text-[13px] leading-[18px] text-muted">
@@ -242,13 +252,16 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
               <tbody>
                 {list.slice(0, shown).map((r, i) => (
                   <tr key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="row-hover">
-                    <Td className="num text-muted">{fmtDate(localDay(r.day))}</Td>
+                    <Td className="num whitespace-nowrap text-muted">{fmtDate(localDay(r.day))}</Td>
                     <Td>
                       <span className="block wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</span>
                       {r.customer_name && r.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.customer_email}</span> : null}
                     </Td>
                     <Td>
-                      <Badge tone={movementTone(r.kind)}>{MOVEMENT_LABEL[r.kind]}</Badge>
+                      <Badge tone={movementTone(r.kind)}>
+                        <EventIcon kind={r.kind} />
+                        {MOVEMENT_LABEL[r.kind]}
+                      </Badge>
                     </Td>
                     <Td className={`num text-right ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</Td>
                     <Td className="num text-right text-muted">
@@ -262,6 +275,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           {list.length > shown ? (
             <div className="flex justify-center border-t border-line p-3">
               <Button variant="secondary" small onClick={() => setShown((n) => n + PAGE)}>
+                <ChevronDown size={16} />
                 Show more
               </Button>
             </div>

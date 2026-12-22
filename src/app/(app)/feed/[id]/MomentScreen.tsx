@@ -2,6 +2,7 @@
 
 import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
+import { Refresh } from "@/components/Icons";
 import { MomentCard } from "@/components/MomentCard";
 import { Button, Empty, ErrorNote, Loading, Page, useLoad, WIDE } from "@/components/ui";
 import { loadMoment } from "@/components/visitors";
@@ -25,6 +26,7 @@ export function MomentScreen({ id }: { id: string }) {
         <div className={`${WIDE} space-y-3`}>
           <ErrorNote message={load.error} />
           <Button variant="secondary" onClick={load.reload}>
+            <Refresh size={16} />
             Retry
           </Button>
         </div>

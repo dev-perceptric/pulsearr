@@ -4,7 +4,7 @@ import { readStream } from "@/lib/streamed";
 import { plainError } from "@/lib/plainError";
 import { fmtAgo, fmtDateTime, fmtParts } from "@/lib/format";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type SetStateAction } from "react";
-import { Check, Copy, SearchIcon } from "./Icons";
+import { Check, Copy, SearchIcon, UserIcon, Warning } from "./Icons";
 import { Scene, type SceneKind } from "./Otto";
 import { Tip, useTip } from "./Floating";
 import { asked, remember, screenGen, seenData } from "./screenCache";
@@ -343,8 +343,9 @@ export function Hint({ text, align = "center" }: { text: string; align?: "center
 /** One short error line. A technical message (a database error, a code, a missing setup step) never shows as it is. */
 export function ErrorNote({ message }: { message: string }) {
   return message ? (
-    <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-[15px] wrap-break-word text-ink">
-      {plainError(message)}
+    <p role="alert" className="flex items-start gap-2.5 rounded-md bg-danger-soft px-4 py-3 text-[15px] text-ink">
+      <Warning size={18} className="mt-[3px] text-danger" />
+      <span className="min-w-0 wrap-break-word">{plainError(message)}</span>
     </p>
   ) : null;
 }
@@ -496,7 +497,7 @@ export function Avatar({ label, size = 24, square = false }: { label: string; si
   const letter = square ? (/[\p{L}\p{N}]/u.exec(label)?.[0]?.toUpperCase() ?? (label === "?" ? "?" : "/")) : initialsOf(label);
   return (
     <span className={`inline-flex shrink-0 items-center justify-center font-medium ${square ? "tile-square" : "tile-round"} ${square ? "border border-line-strong bg-panel text-muted" : label === "?" ? "bg-hover text-muted" : "bg-brand-soft text-brand"}`} style={{ width: size, height: size, fontSize: Math.max(11, size * 0.42), lineHeight: 1 }} aria-hidden="true">
-      {letter}
+      {label === "?" && !square ? <UserIcon size={Math.round(size * 0.5)} /> : letter}
     </span>
   );
 }
@@ -580,11 +581,14 @@ export function Td({ children, className = "", ...rest }: React.TdHTMLAttributes
 
 /** One number card: a label, the big number, and a change line under it in its status color. With `picked`, the
  *  number that filters the list now. */
-export function Stat({ label, value, sub, tone, onClick, picked }: { label: string; value: React.ReactNode; sub?: React.ReactNode; tone?: "red" | "green" | "amber"; onClick?: () => void; picked?: boolean }) {
+export function Stat({ icon, label, value, sub, tone, onClick, picked }: { icon?: React.ReactNode; label: string; value: React.ReactNode; sub?: React.ReactNode; tone?: "red" | "green" | "amber"; onClick?: () => void; picked?: boolean }) {
   const color = tone === "red" ? "text-danger" : tone === "green" ? "text-success" : tone === "amber" ? "text-warning" : "text-muted";
   const body = (
     <>
-      <p className="eyebrow wrap-break-word">{label}</p>
+      <p className="eyebrow flex items-center gap-1.5">
+        {icon ? <span className="flex shrink-0">{icon}</span> : null}
+        <span className="min-w-0 wrap-break-word">{label}</span>
+      </p>
       <div className="mt-1 font-display text-[26px] leading-9 font-medium tracking-[-0.025em] wrap-break-word text-ink tabular-nums">{value}</div>
       {sub ? <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${color}`}>{sub}</p> : null}
     </>
@@ -685,8 +689,15 @@ export const inputClass =
 export const areaClass =
   "w-full rounded-md border border-line-strong bg-panel px-3 py-2 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
 
-export function Input({ className = "", ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`${inputClass} ${className}`} />;
+/** `icon` stands inside the box on the left, saying what goes in it. */
+export function Input({ className = "", icon, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { icon?: React.ReactNode }) {
+  if (!icon) return <input {...props} className={`${inputClass} ${className}`} />;
+  return (
+    <span className="relative block">
+      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">{icon}</span>
+      <input {...props} className={`${inputClass} pl-9 ${className}`} />
+    </span>
+  );
 }
 
 export function TextArea({ className = "", ...props }: React.ComponentProps<"textarea">) {
