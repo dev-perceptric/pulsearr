@@ -150,6 +150,7 @@ function stripeDb(fx: StripeFixture, o: { sourceGone?: boolean; noRates?: boolea
       const table = /from public\.(\w+)/.exec(text)?.[1];
       let out: { rows: unknown[] };
       if (text.includes("replace_customer_mrr")) out = { rows: [{ changed: "2026-01-01" }] };
+      else if (text.includes("link_customer")) out = { rows: [] };
       else if (table === "workspaces") out = { rows: o.sourceGone ? [] : [{ currency: fx.currency }] };
       else if (table === "stripe_customers") out = raw([s.customer]);
       else if (table === "stripe_subscriptions") out = raw(s.subscriptions);
@@ -181,7 +182,7 @@ const mrrJob = (payload: Record<string, unknown>): Job => ({ id: "j2", workspace
 
 test("mrr.rebuild_customer builds the customer and replaces its rows in one call", async () => {
   const fx = fixture("seat_quantity_change");
-  const { db, replace } = stripeDb(fx);
+  const { db, calls, replace } = stripeDb(fx);
   await makeHandlers({ db, today: () => fx.asOf, log: () => undefined })["mrr.rebuild_customer"]!(mrrJob({ workspace_id: WS, source_id: SRC, customer_id: "cus_seats" }), signal);
   const call = replace()!;
   assert.equal(call.text, "select public.replace_customer_mrr($1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb)::text as changed");
@@ -198,6 +199,7 @@ test("mrr.rebuild_customer builds the customer and replaces its rows in one call
   });
   assert.deepEqual(JSON.parse(days).at(-1), { from_day: "2026-04-20", to_day: null, mrr: 6000, mrr_native: 6000, native_currency: "usd", rate: "1" });
   assert.equal((JSON.parse(feed) as unknown[]).length, fx.expected.feed.length);
+  assert.deepEqual([calls.at(-1)!.text, calls.at(-1)!.params], ["select public.link_customer($1, $2)", [SRC, "cus_seats"]], "then its website visitor is matched");
 });
 
 test("mrr.rebuild_customer loads rates only for another currency, from before the customer's first object", async () => {
@@ -273,4 +275,19 @@ test("mrr.rebuild_customer runs through the queue and finishes the job", async (
   const result = await runJob(pgRpc(queue), "w1", mrrJob({ workspace_id: WS, source_id: SRC, customer_id: "cus_seats" }), makeHandlers({ db: queue, today: () => fx.asOf })["mrr.rebuild_customer"], 300);
   assert.equal(result, "done");
   assert.ok(calls.some((c) => c.text.includes("replace_customer_mrr")));
+});
+
+// ---------- visits.prune ----------
+
+test("visits.prune clears batches until nothing is left, and stops when it loses its lease", async () => {
+  const left = [5000, 5000, 12, 0, 99];
+  let n = 0;
+  const db: Db = { query: async <R>() => ({ rows: [{ n: left[n++] }] as R[] }) };
+  const prune = makeHandlers({ db, log: () => undefined })["visits.prune"]!;
+  await prune({ ...job(), kind: "visits.prune" }, signal);
+  assert.equal(n, 4);
+  const lost = new AbortController();
+  lost.abort();
+  await prune({ ...job(), kind: "visits.prune" }, lost.signal);
+  assert.equal(n, 4);
 });

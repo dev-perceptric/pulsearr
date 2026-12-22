@@ -1,0 +1,38 @@
+"use client";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { retryResult } from "@/lib/retry";
+import { useLoad } from "./ui";
+import { parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, SITE_COLUMNS, type By, type Show, type Step, type VisitorRow } from "./visitorState";
+
+// What the Visitors, Channels and Website screens read (011_visitors.sql), with hiccups tried again.
+
+type Sb = Pick<SupabaseClient, "rpc" | "from">;
+
+async function rpc(sb: Sb, fn: string, args: Record<string, unknown>): Promise<unknown> {
+  const r = await retryResult(() => sb.rpc(fn, args));
+  if (r.error) throw new Error(r.error.message);
+  return r.data;
+}
+
+export const useSites = (sb: Sb, ws: string) =>
+  useLoad(
+    async () => {
+      const r = await retryResult(() => sb.from("sites").select(SITE_COLUMNS).eq("workspace_id", ws).order("created_at", { ascending: true }));
+      if (r.error) throw new Error(r.error.message);
+      return parseSites(r.data);
+    },
+    ws,
+    `sites:${ws}`,
+  );
+
+export const VISITORS_PAGE = 50;
+export const loadVisitors = async (sb: Sb, ws: string, show: Show, search: string, after?: VisitorRow) =>
+  parseVisitors(await rpc(sb, "visitor_list", { p_ws: ws, p_show: show, p_search: search || null, p_before: after?.last_seen ?? null, p_before_id: after?.id ?? null, p_limit: VISITORS_PAGE }));
+
+export const loadProfile = async (sb: Sb, ws: string, id: string) => parseProfile(await rpc(sb, "visitor_profile", { p_ws: ws, p_id: id }));
+
+export const JOURNEY_PAGE = 100;
+export const loadJourney = async (sb: Sb, ws: string, id: string, before?: Step) => parseJourney(await rpc(sb, "visitor_journey", { p_ws: ws, p_id: id, p_before: before?.at ?? null, p_limit: JOURNEY_PAGE }));
+
+export const loadChannels = async (sb: Sb, ws: string, by: By, r: { from: string; to: string }) => parseChannels(await rpc(sb, "channel_report", { p_ws: ws, p_by: by, p_from: r.from, p_to: r.to }));

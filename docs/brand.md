@@ -60,7 +60,7 @@ For SaaS founders and small finance and growth teams who run on Stripe, PulseARR
 | **Calm** | Plain words, lots of space, slow motion | Hype, alarms, exclamation points |
 | **Direct** | Says what moved and what to do | Long setups before the point |
 | **Warm** | Respects the founder's work and time | Jokes about churn or failed payments |
-| **Confident** | Short sentences, no hedging when the data is clear | Bragging and superlatives |
+| **Confident** | Clear sentences, no hedging when the data is clear | Bragging and superlatives |
 
 ### Brand story (use on the About page and in pitches)
 Every subscription founder opens Stripe each morning and does math in their head. Was that a good day? Why did churn jump? Where did last month's best customers come from? The tools built to answer this show charts and leave the thinking to you. PulseARR does the thinking with you. It counts revenue the same way every time, explains each change in plain English, and wins back the money that slips away through failed cards and quiet cancels.
@@ -522,7 +522,7 @@ We sound like a sharp finance friend: clear, exact and on your side. We say the 
 1. **Number first.** Lead with what changed and by how much.
 2. **Then why.** One sentence with the main cause.
 3. **Then what to do.** One link or button.
-4. **Short.** Sentences under 20 words. Paragraphs under 3 sentences in the app.
+4. **Clear and warm.** In the app, keep paragraphs under 3 sentences and most sentences under 20 words. In longer copy, mix sentence lengths and give each tip its reason.
 5. **Plain words.** Write for a busy reader at a 9th grade level.
 
 ### Words we use

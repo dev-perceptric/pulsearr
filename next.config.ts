@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   serverExternalPackages: ["pg"],
   experimental: { agentUpgrade: "security" },
+  // The website script, cached an hour, so a fix reaches every customer's site the same day.
+  async headers() {
+    return [{ source: "/js/pulse.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }, { key: "Access-Control-Allow-Origin", value: "*" }] }];
+  },
   async rewrites() {
     return [
       { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },

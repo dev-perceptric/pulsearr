@@ -2,12 +2,14 @@
 //   stripe.poll_events  each importing or live source not synced in 5 minutes (due_stripe_polls)
 //   stripe.check        each live source once a day, from 03:00 UTC (key `${source_id}:${day}`)
 //   fx.load             once a day, from 16:30 UTC, after the ECB publishes (key `${day}`)
+//   visits.prune        once a day, from 04:00 UTC, after the backup (key `${day}`)
 // ensureRates runs on worker start: when no rate is less than 5 days old (weekends and holidays have none), fx.load
 // runs now. enqueue_job_once keeps each daily job to one, however many workers tick.
 
 import type { Db } from "./pg.ts";
 
 export const CHECK_FROM_UTC_MIN = 3 * 60;
+export const PRUNE_FROM_UTC_MIN = 4 * 60;
 export const FX_FROM_UTC_MIN = 16 * 60 + 30;
 
 const once = (db: Db, ws: string | null, kind: string, key: string, payload: object) =>
@@ -26,6 +28,7 @@ export async function scheduleWork(db: Db, now = new Date()): Promise<{ polls: n
       checks++;
     }
   }
+  if (minute >= PRUNE_FROM_UTC_MIN) await once(db, null, "visits.prune", day, {});
   const fx = minute >= FX_FROM_UTC_MIN;
   if (fx) await once(db, null, "fx.load", day, {});
   return { polls, checks, fx };

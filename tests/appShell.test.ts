@@ -157,6 +157,10 @@ test("addresses: settings sections and the picked sidebar item", () => {
   assert.equal(navOf("/metrics/mrr"), "dashboard", "a metric page sits under the dashboard");
   assert.equal(navOf("/metricsx"), null);
   assert.equal(navOf("/feedback"), null);
+  assert.equal(navOf("/visitors/11111111-1111-4111-8111-111111111111"), "visitors");
+  assert.equal(navOf("/channels?by=source"), null, "navOf takes a path, without its query");
+  assert.equal(navOf("/channels"), "channels");
+  assert.equal(sectionOf("/settings/website"), "website");
 });
 
 // A fake Supabase client: each rpc call answers the next queued reply.

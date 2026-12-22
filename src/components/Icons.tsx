@@ -21,6 +21,8 @@ import {
   RotateCw as LRotateCw,
   Search as LSearch,
   Settings as LSettings,
+  Globe as LGlobe,
+  Split as LSplit,
   Trash as LTrash,
   User as LUser,
   Users as LUsers,
@@ -61,6 +63,8 @@ export const Plus = line(LPlus, "Plus");
 export const Refresh = line(LRotateCw, "Refresh");
 export const SearchIcon = line(LSearch, "SearchIcon");
 export const Settings = line(LSettings, "Settings");
+export const Globe = line(LGlobe, "Globe");
+export const Split = line(LSplit, "Split");
 export const Trash = line(LTrash, "Trash");
 export const UserIcon = line(LUser, "UserIcon");
 export const Users = line(LUsers, "Users");
