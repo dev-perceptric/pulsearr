@@ -11,8 +11,9 @@ import { browserClient } from "@/lib/supa";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
-import { Activity, ChevronsUpDown, LayoutDashboard, LogOut, Menu, Settings, Split, UserIcon, Users } from "./Icons";
+import { ChevronsUpDown, LogOut, Menu, UserIcon } from "./Icons";
 import { Lockup } from "./Logo";
+import { BellIcon, CupIcon, GearIcon, HomeIcon, PeopleIcon } from "./NavIcons";
 import { Sheet } from "./Overlay";
 import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
@@ -20,7 +21,7 @@ import { forgetBoot, navOf, type NavId, parseBoot, readBoot, readPref, sameBoot,
 import { UndoHost } from "./Undo";
 import { AppCtx, Avatar, Button, clearScreens, IconButton, Loading, setTokenSource } from "./ui";
 
-// The signed-in app around every page (docs/brand.md section 12, Shell): the navy sidebar with the logo, Dashboard,
+// The signed-in app around every page (docs/brand.md, "The app's look"): the white sidebar with the logo, Dashboard,
 // Settings, the workspace switcher and the account menu, and the white work area. One boot() call says who you are and
 // which workspaces you're in; the last answer is kept per person, so a reload draws the shell at once and the fresh
 // answer swaps in when it lands. Signed out, any page goes to /signin?next=<where you were>.
@@ -64,11 +65,11 @@ const analytics = async (fn: (ph: (typeof import("posthog-js"))["default"]) => u
 };
 
 const NAV = [
-  { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
-  { id: "feed", href: "/feed", label: "Feed", icon: <Activity size={20} /> },
-  { id: "visitors", href: "/visitors", label: "Visitors", icon: <Users size={20} /> },
-  { id: "channels", href: "/channels", label: "Channels", icon: <Split size={20} /> },
-  { id: "settings", href: "/settings/workspace", label: "Settings", icon: <Settings size={20} /> },
+  { id: "dashboard", href: "/dashboard", label: "Dashboard", icon: <HomeIcon /> },
+  { id: "feed", href: "/feed", label: "Feed", icon: <BellIcon /> },
+  { id: "visitors", href: "/visitors", label: "Visitors", icon: <PeopleIcon /> },
+  { id: "channels", href: "/channels", label: "Channels", icon: <CupIcon /> },
+  { id: "settings", href: "/settings/workspace", label: "Settings", icon: <GearIcon /> },
 ] as const;
 
 const SCREEN_NAMES: Record<string, string> = { dashboard: "Dashboard", feed: "Feed", visitors: "Visitors", channels: "Channels", settings: "Settings" };
@@ -208,17 +209,17 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
   return (
     <>
       <div className="flex h-dvh flex-col bg-panel md:flex-row">
-        <aside className="on-dark hidden w-[var(--sidebar-width)] shrink-0 flex-col bg-shell md:flex">{side}</aside>
-        <header className="on-dark flex min-h-14 shrink-0 items-center justify-between gap-3 bg-shell pr-2 pl-4 md:hidden">
-          <Link href="/dashboard" className="rounded-xs" aria-label="PulseARR home">
-            <Lockup size={24} tone="reverse" />
+        <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-line bg-shell md:flex">{side}</aside>
+        <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-shell pr-2 pl-4 md:hidden">
+          <Link href="/dashboard" className="flex rounded-xs" aria-label="PulseARR home">
+            <Lockup size={28} />
           </Link>
-          <IconButton label="Menu" variant="dark" align="end" onClick={() => setMenu(true)} aria-expanded={menu}>
+          <IconButton label="Menu" align="end" onClick={() => setMenu(true)} aria-expanded={menu}>
             <Menu size={20} />
           </IconButton>
         </header>
         <Sheet open={menu} onClose={() => setMenu(false)} side="left" label="Menu" over>
-          <div className="on-dark flex min-h-0 flex-1 flex-col overflow-y-auto bg-shell">{side}</div>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-shell">{side}</div>
         </Sheet>
         <main className="min-h-0 min-w-0 flex-1 bg-panel">
           {shell && appInfo ? (
@@ -231,10 +232,10 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
             </ShellCtx.Provider>
           ) : bootError ? (
             <div className="flex h-full items-center justify-center p-6">
-              <div role="alert" className="w-full max-w-md space-y-5 border border-line bg-panel p-6">
+              <div role="alert" className="w-full max-w-md space-y-5 card p-6">
                 <div>
-                  <h1 className="font-serif text-[24px] leading-[30px] font-medium wrap-break-word">Couldn&apos;t open PulseARR</h1>
-                  <p className="mt-1 text-[14px] wrap-break-word text-muted">{bootError}</p>
+                  <h1 className="font-display text-[26px] leading-8 font-black wrap-break-word">Couldn&apos;t open PulseARR</h1>
+                  <p className="mt-1 text-[15px] wrap-break-word text-muted">{bootError}</p>
                 </div>
                 <Button
                   onClick={() => {
@@ -260,12 +261,12 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
 function SideNav({ shell, picked, onPick }: { shell: Shell | null; picked: NavId | null; onPick: () => void }) {
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <div className="flex min-h-16 shrink-0 items-center px-5">
-        <Link href="/dashboard" onClick={onPick} className="rounded-xs" aria-label="PulseARR home">
-          <Lockup size={24} tone="reverse" />
+      <div className="flex min-h-[72px] shrink-0 items-center px-6">
+        <Link href="/dashboard" onClick={onPick} className="flex rounded-xs" aria-label="PulseARR home">
+          <Lockup size={28} />
         </Link>
       </div>
-      <nav aria-label="Main" className="flex flex-col py-2">
+      <nav aria-label="Main" className="flex flex-col gap-1 px-3 py-2">
         {NAV.map((n) => {
           const on = picked === n.id;
           return (
@@ -274,7 +275,7 @@ function SideNav({ shell, picked, onPick }: { shell: Shell | null; picked: NavId
               href={n.href}
               onClick={onPick}
               aria-current={on ? "page" : undefined}
-              className={`relative flex min-h-10 items-center gap-3 px-5 py-2 text-[14px] text-white transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "bg-slate before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-sky" : "hover:bg-slate-fade"}`}
+              className={`flex min-h-12 items-center gap-3.5 rounded-md border px-3 py-1.5 text-[16px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "border-sky bg-brand-soft text-brand" : "border-transparent text-muted hover:bg-hover hover:text-ink"}`}
             >
               {n.icon}
               {n.label}
@@ -283,7 +284,7 @@ function SideNav({ shell, picked, onPick }: { shell: Shell | null; picked: NavId
         })}
       </nav>
       {shell ? (
-        <div className="mt-auto space-y-2 border-t border-slate p-3">
+        <div className="mt-auto space-y-2 border-t border-line p-3">
           {shell.workspaces.length > 1 ? (
             <Select
               ariaLabel="Workspace"
@@ -293,10 +294,10 @@ function SideNav({ shell, picked, onPick }: { shell: Shell | null; picked: NavId
                 onPick();
                 shell.switchWorkspace(id);
               }}
-              className="min-h-10 w-full rounded-md border border-slate bg-transparent px-3 text-[14px] text-white transition-colors duration-[var(--dur-hover)] hover:bg-slate-fade"
+              className="min-h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
             />
           ) : (
-            <p className="px-2 pt-1 text-[13px] leading-[18px] wrap-anywhere text-dim">{shell.workspace.name}</p>
+            <p className="px-2 pt-1 text-[14px] leading-5 wrap-anywhere text-muted">{shell.workspace.name}</p>
           )}
           <AccountMenu shell={shell} onPick={onPick} />
         </div>
@@ -310,7 +311,7 @@ function AccountMenu({ shell, onPick }: { shell: Shell; onPick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const email = shell.user.email ?? "";
-  const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover";
+  const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover";
   return (
     <>
       <button
@@ -320,15 +321,15 @@ function AccountMenu({ shell, onPick }: { shell: Shell; onPick: () => void }) {
         aria-expanded={open}
         aria-label={`Account: ${email}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] leading-[18px] text-white transition-colors duration-[var(--dur-hover)] hover:bg-slate-fade"
+        className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] leading-5 text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
       >
-        <Avatar label={email || "?"} size={24} />
+        <Avatar label={email || "?"} size={32} />
         <span className="min-w-0 flex-1 wrap-anywhere">{email}</span>
-        <ChevronsUpDown size={14} className="text-dim" />
+        <ChevronsUpDown size={14} className="text-muted" />
       </button>
       {open ? (
         <Floating anchor={ref} placement="top-start" matchWidth={200} onClose={() => setOpen(false)} role="menu" aria-label="Account" className="rounded-md border border-line bg-panel p-1 shadow-pop">
-          <p className="px-2 py-1.5 text-[12px] leading-4 wrap-anywhere text-muted">{email}</p>
+          <p className="px-2 py-1.5 text-[13px] leading-[18px] wrap-anywhere text-muted">{email}</p>
           <button
             type="button"
             role="menuitem"

@@ -115,6 +115,12 @@ export const channelTotal = (rows: ChannelRow[]): ChannelTotal =>
     { visitors: 0, people: 0, customers: 0, new_mrr: 0, churned_mrr: 0, mrr: 0 },
   );
 
+/** The three known rows with the most MRR, or none when fewer than three bring any. */
+export function podium(rows: ChannelRow[]): ChannelRow[] {
+  const paid = rows.filter((r) => r.known && r.label !== "None" && r.mrr > 0).sort((a, b) => b.mrr - a.mrr);
+  return paid.length < 3 ? [] : paid.slice(0, 3);
+}
+
 /** The code a website needs, for its key and where PulseARR runs. */
 export const snippets = (app: string, key: string): { label: string; code: string }[] => [
   { label: "Every page, inside the head", code: `<script>window.pulsearr=window.pulsearr||function(){(pulsearr.q=pulsearr.q||[]).push(arguments)}</script>\n<script defer data-site="${key}" src="${app}/js/pulse.js"></script>` },

@@ -80,7 +80,7 @@ export function DialogHost() {
         role="dialog"
         aria-modal="true"
         aria-label={req.title}
-        className="flex w-full max-w-[440px] flex-col gap-5 rounded-md bg-panel p-6 shadow-modal"
+        className="flex w-full max-w-[440px] dialog flex-col gap-5 bg-panel p-6 shadow-modal"
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           // Enter answers from the box or the focused button; Cmd/Ctrl+Enter answers from anywhere in it.
@@ -95,7 +95,7 @@ export function DialogHost() {
       >
         <div className="flex flex-col gap-3">
           <h2 className="text-[18px] leading-6 font-semibold wrap-break-word">{req.title}</h2>
-          {"body" in req && req.body ? <p className="whitespace-pre-line text-[14px] wrap-break-word text-muted">{req.body}</p> : null}
+          {"body" in req && req.body ? <p className="whitespace-pre-line text-[15px] wrap-break-word text-muted">{req.body}</p> : null}
           {req.kind === "text" ? (
             <input
               autoFocus

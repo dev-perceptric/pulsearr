@@ -82,7 +82,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
               setQuery("every", v);
             }}
           />
-          <label className="ml-auto flex items-center gap-2 text-[13px] text-ink">
+          <label className="ml-auto flex items-center gap-2 text-[14px] text-ink">
             <Switch
               on={compare}
               label="Compare to previous period"
@@ -120,17 +120,17 @@ export function MetricScreen({ id }: { id: MetricId }) {
         ) : (
           <>
             <div>
-              <p className="font-serif text-[48px] leading-[52px] font-medium wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
+              <p className="font-display text-[48px] leading-[52px] font-black wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
               {data.previous != null ? (
-                <p className={`mt-2 text-[13px] leading-[18px] wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
+                <p className={`mt-2 text-[14px] leading-5 wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
                   {fmtDelta(m, data.value, data.previous, currency!)} vs. {compareLabel(range)}
                   <span className="text-muted"> ({fmt(data.previous)})</span>
                 </p>
               ) : null}
             </div>
-            <section className="border border-line bg-panel" aria-labelledby="metric-chart">
+            <section className="card" aria-labelledby="metric-chart">
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-                <h2 id="metric-chart" className="text-[16px] leading-[22px] font-semibold">
+                <h2 id="metric-chart" className="text-[16px] leading-6 font-black">
                   {m.label}
                 </h2>
                 <p className="fig num">{rangeText(range)}</p>
@@ -177,10 +177,10 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
   const money = (n: number) => fmtMoneyExact(fromMinor(n, code), code);
   const signed = (n: number) => `${n > 0 ? "+" : ""}${money(n)}`;
   return (
-    <section className="border border-line bg-panel" aria-labelledby="movers">
+    <section className="card" aria-labelledby="movers">
       <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-6 py-3">
-        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-[22px] font-semibold wrap-break-word">
-          Customers behind the change {rows ? <span className="text-[13px] font-normal text-muted tabular-nums">{fmtNum(list.length)}</span> : null}
+        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-6 font-black wrap-break-word">
+          Customers behind the change {rows ? <span className="text-[14px] font-normal text-muted tabular-nums">{fmtNum(list.length)}</span> : null}
         </h2>
         {filter ? (
           <span className="flex items-center gap-1">
@@ -207,20 +207,20 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           </div>
         )
       ) : !list.length ? (
-        <p className="px-6 py-8 text-[14px] text-muted">{filter ? "No customers moved in this period" : "No customers moved in this range"}</p>
+        <p className="px-6 py-8 text-[15px] text-muted">{filter ? "No customers moved in this period" : "No customers moved in this range"}</p>
       ) : (
         <>
           <ul className="md:hidden" aria-label="Customers">
             {list.slice(0, shown).map((r, i) => (
               <li key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="space-y-1 border-b border-line px-4 py-3 last:border-b-0">
-                <p className="text-[14px] leading-5 wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</p>
-                {r.customer_name && r.customer_email ? <p className="text-[12px] leading-4 wrap-anywhere text-muted">{r.customer_email}</p> : null}
+                <p className="text-[15px] leading-5 wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</p>
+                {r.customer_name && r.customer_email ? <p className="text-[13px] leading-[18px] wrap-anywhere text-muted">{r.customer_email}</p> : null}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
-                  <span className="num text-[12px] leading-4 text-muted">{fmtDate(localDay(r.day))}</span>
+                  <span className="num text-[13px] leading-[18px] text-muted">{fmtDate(localDay(r.day))}</span>
                   <Badge tone={movementTone(r.kind)}>{MOVEMENT_LABEL[r.kind]}</Badge>
-                  <span className={`num ml-auto text-[13px] leading-[18px] ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</span>
+                  <span className={`num ml-auto text-[14px] leading-5 ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</span>
                 </div>
-                <p className="num text-right text-[12px] leading-4 text-muted">
+                <p className="num text-right text-[13px] leading-[18px] text-muted">
                   {money(r.mrr_before)} → {money(r.mrr_after)}
                 </p>
               </li>
@@ -243,7 +243,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
                     <Td className="num text-muted">{fmtDate(localDay(r.day))}</Td>
                     <Td>
                       <span className="block wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</span>
-                      {r.customer_name && r.customer_email ? <span className="block text-[12px] leading-4 wrap-anywhere text-muted">{r.customer_email}</span> : null}
+                      {r.customer_name && r.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.customer_email}</span> : null}
                     </Td>
                     <Td>
                       <Badge tone={movementTone(r.kind)}>{MOVEMENT_LABEL[r.kind]}</Badge>

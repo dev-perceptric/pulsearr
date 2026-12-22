@@ -64,10 +64,10 @@ export class PageBoundary extends Component<Props, State> {
     if (tries === 0) return null;
     return (
       <div className="flex h-full items-center justify-center p-6">
-        <div role="alert" className="w-full max-w-md space-y-5 border border-line bg-panel p-6">
+        <div role="alert" className="w-full max-w-md space-y-5 card p-6">
           <div>
-            <h2 className="font-serif text-[24px] leading-[30px] font-medium wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
-            <p className="mt-1 text-[14px] text-muted">The rest of PulseARR still works.</p>
+            <h2 className="font-display text-[26px] leading-8 font-black wrap-break-word text-ink">{this.props.name} couldn&apos;t load</h2>
+            <p className="mt-1 text-[15px] text-muted">The rest of PulseARR still works.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => window.location.reload()}>Reload</Button>

@@ -7,13 +7,14 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Check, Copy, SearchIcon } from "./Icons";
 import { Drawing, type DrawingKind } from "./Drawing";
 import { Tip, useTip } from "./Floating";
+import type { Mood } from "./Otto";
 import { asked, remember, screenGen, seenData } from "./screenCache";
 
 export { clearScreens, prefetch } from "./screenCache";
 
-// PulseARR's shared parts (docs/brand.md section 12). Square cards and panels with a 1px line, 8px corners on
-// buttons, inputs, menus and dialogs, 2px tags, serif page titles and big numbers, pulse blue for the one primary
-// action. Screens use these and never a local copy.
+// PulseARR's shared parts (docs/brand.md, "The app's look"). Chunky cards (.card), buttons that press down onto a solid
+// edge (.btn), 12px inputs and menus, 8px tags, bold rounded titles and numbers, pulse blue for the one primary action.
+// Screens use these and never a local copy.
 
 /** Goes up each time a kept page is shown again, so its data refreshes while what you typed stays. */
 export const PageShown = createContext(0);
@@ -184,7 +185,7 @@ export function when(iso: string) {
   return fmtDateTime(iso);
 }
 
-/** A page in the app: the header with crumbs, a serif title and the one primary action, an optional toolbar, then the
+/** A page in the app: the header with crumbs, a bold title and the one primary action, an optional toolbar, then the
  *  content. */
 export function Page({
   icon,
@@ -219,16 +220,16 @@ export function Page({
   const trail = [...(back ? [back] : []), ...(crumbs ?? [])];
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-6 py-4">
+      <header className="flex min-h-16 shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-4 md:px-6">
         <div className="min-w-0 flex-1">
           {trail.length ? (
             <nav aria-label="Breadcrumb" className="mb-1 flex min-w-0 flex-wrap items-center gap-1">
               {trail.map((c, i) => (
                 <span key={`${i}:${c.label}`} className="contents">
-                  <button type="button" onClick={c.onClick} className="min-w-0 rounded-xs text-left text-[13px] wrap-anywhere text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink">
+                  <button type="button" onClick={c.onClick} className="min-w-0 rounded-xs text-left text-[14px] wrap-anywhere text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink">
                     {c.label}
                   </button>
-                  <span className="text-[13px] text-muted">/</span>
+                  <span className="text-[14px] text-muted">/</span>
                 </span>
               ))}
             </nav>
@@ -238,18 +239,18 @@ export function Page({
             {onRename ? (
               <EditableTitle title={title} onRename={onRename} />
             ) : (
-              <h1 aria-current="page" className="min-w-0 font-serif text-[24px] leading-[30px] font-medium wrap-anywhere">
+              <h1 aria-current="page" className="min-w-0 font-display text-[28px] leading-9 font-black wrap-anywhere">
                 {title}
               </h1>
             )}
-            {count != null ? <span className="text-[14px] text-muted tabular-nums">{count}</span> : null}
+            {count != null ? <span className="text-[15px] text-muted tabular-nums">{count}</span> : null}
             {badge ? <span className="flex flex-wrap items-center gap-1.5">{badge}</span> : null}
           </div>
         </div>
         {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
       </header>
       {tabs ? <div className="shrink-0 border-b border-line bg-panel px-6">{tabs}</div> : null}
-      {toolbar ? <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-6 py-2">{toolbar}</div> : null}
+      {toolbar ? <div className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel px-6 py-2">{toolbar}</div> : null}
       <div className={`min-h-0 flex-1 overflow-auto bg-panel ${flush ? "" : "p-4 md:p-6"}`}>{children}</div>
     </div>
   );
@@ -271,21 +272,21 @@ function EditableTitle({ title, onRename }: { title: string; onRename: (name: st
         onChange={(e) => setDraft(e.target.value)}
         onBlur={done}
         onKeyDown={(e) => (e.key === "Enter" ? done() : e.key === "Escape" ? setDraft(null) : null)}
-        className="h-9 w-[min(480px,60vw)] rounded-md border border-brand bg-panel px-2 font-serif text-[24px] font-medium outline-none focus:shadow-focus"
+        className="h-11 w-[min(480px,60vw)] rounded-md border border-brand bg-panel px-2 font-display text-[24px] font-black outline-none focus:shadow-focus"
       />
     );
   return (
     <h1 aria-current="page" className="min-w-0">
-      <button type="button" title="Rename" onClick={() => setDraft(title)} className="max-w-full rounded-md px-1 -mx-1 text-left font-serif text-[24px] leading-[30px] font-medium wrap-anywhere transition-colors duration-[var(--dur-hover)] hover:bg-hover">
+      <button type="button" title="Rename" onClick={() => setDraft(title)} className="max-w-full rounded-md px-1 -mx-1 text-left font-display text-[28px] leading-9 font-black wrap-anywhere transition-colors duration-[var(--dur-hover)] hover:bg-hover">
         {title}
       </button>
     </h1>
   );
 }
 
-/** A card: square, white with a 1px line (or `paper`: the paper fill and no line). No shadow. */
+/** A card (or `paper`: the paper fill and no line). */
 export function Panel({ children, className = "", paper = false }: { children: React.ReactNode; className?: string; paper?: boolean }) {
-  return <div className={`${paper ? "bg-paper" : "border border-line bg-panel"} ${className}`}>{children}</div>;
+  return <div className={`${paper ? "rounded-md bg-paper" : "card"} ${className}`}>{children}</div>;
 }
 
 /** A card's header row: its title, a count, and room for actions on the right. */
@@ -293,8 +294,8 @@ export function CardHead({ label, count, children }: { label: string; count?: nu
   return (
     <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-6 py-3">
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="min-w-0 text-[16px] leading-[22px] font-semibold wrap-anywhere">{label}</span>
-        {count != null ? <span className="text-[13px] text-muted tabular-nums">{count}</span> : null}
+        <span className="min-w-0 text-[16px] leading-6 font-black wrap-anywhere">{label}</span>
+        {count != null ? <span className="text-[14px] text-muted tabular-nums">{count}</span> : null}
       </span>
       {children ? <div className="ml-auto flex flex-wrap items-center gap-1.5">{children}</div> : null}
     </div>
@@ -306,14 +307,14 @@ export function Fig({ children, className = "" }: { children: React.ReactNode; c
   return <p className={`fig ${className}`}>{children}</p>;
 }
 
-/** Nothing to show yet: one drawing in the middle, a short serif title, one line and the button that makes the first
+/** Nothing to show yet: one drawing in the middle, a short bold title, one line and the button that makes the first
  *  one. `compact` is for a section inside a page instead of the whole page. */
-export function Empty({ title, children, drawing = "pulse", icon, action, compact = false }: { title: string; children?: React.ReactNode; drawing?: DrawingKind; icon?: string | null; action?: React.ReactNode; compact?: boolean }) {
+export function Empty({ title, children, drawing = "pulse", icon, mood, action, compact = false }: { title: string; children?: React.ReactNode; drawing?: DrawingKind; mood?: Mood; icon?: string | null; action?: React.ReactNode; compact?: boolean }) {
   return (
     <section className={`rise flex flex-col items-center justify-center px-6 text-center ${compact ? "py-12" : "min-h-[calc(100dvh-180px)] py-12"}`}>
-      <Drawing kind={drawing} icon={icon} size={compact ? 160 : 220} />
-      <h2 className={`mt-6 max-w-full font-serif font-medium wrap-break-word ${compact ? "text-[20px] leading-[26px]" : "text-[24px] leading-[30px]"}`}>{title}</h2>
-      {children ? <div className="mt-2 max-w-sm text-[14px] wrap-break-word text-muted">{children}</div> : null}
+      <Drawing kind={drawing} icon={icon} mood={mood} size={compact ? 150 : 210} />
+      <h2 className={`mt-6 max-w-full font-display font-black wrap-break-word ${compact ? "text-[20px] leading-[26px]" : "text-[24px] leading-[30px]"}`}>{title}</h2>
+      {children ? <div className="mt-2 max-w-sm text-[15px] wrap-break-word text-muted">{children}</div> : null}
       {action ? <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{action}</div> : null}
     </section>
   );
@@ -325,7 +326,7 @@ export function Hint({ text, align = "center" }: { text: string; align?: "center
   const tip = useTip(0);
   return (
     <span ref={ref} {...tip.handlers} tabIndex={0} aria-label={text} className="relative inline-flex size-4 shrink-0 cursor-help items-center justify-center text-muted hover:text-ink focus-visible:text-ink">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
         <path d="M12 11v5M12 8h.01" />
       </svg>
@@ -337,7 +338,7 @@ export function Hint({ text, align = "center" }: { text: string; align?: "center
 /** One short error line. A technical message (a database error, a code, a missing setup step) never shows as it is. */
 export function ErrorNote({ message }: { message: string }) {
   return message ? (
-    <p role="alert" className="border-l-2 border-danger bg-danger-soft px-3 py-2 text-[14px] wrap-break-word text-ink">
+    <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-[15px] wrap-break-word text-ink">
       {plainError(message)}
     </p>
   ) : null;
@@ -346,7 +347,7 @@ export function ErrorNote({ message }: { message: string }) {
 /** One short line that something worked. */
 export function Notice({ message }: { message: string }) {
   return message ? (
-    <p role="status" className="border-l-2 border-success bg-success-soft px-3 py-2 text-[14px] wrap-break-word text-ink">
+    <p role="status" className="rounded-md bg-success-soft px-4 py-3 text-[15px] wrap-break-word text-ink">
       {message}
     </p>
   ) : null;
@@ -355,7 +356,7 @@ export function Notice({ message }: { message: string }) {
 /**
  * The skeleton while a screen loads, in the shape of what's coming, so nothing jumps when the data lands: `rows` for
  * a short list, `table` for a list screen (a header row, then rows of cells), `record` for a record page (a header,
- * then fields beside the activity). Square hover-gray blocks, no motion.
+ * then fields beside the activity). Rounded hover-gray blocks, no motion.
  */
 export function Loading({ shape = "rows" }: { shape?: "rows" | "table" | "record" } = {}) {
   if (shape === "table")
@@ -373,7 +374,7 @@ export function Loading({ shape = "rows" }: { shape?: "rows" | "table" | "record
         {Array.from({ length: 12 }, (_, r) => (
           <div key={r} className="flex h-11 items-center gap-6 border-b border-line" style={{ opacity: 1 - r * 0.06 }}>
             <span className="flex items-center gap-2" style={{ width: "28%" }}>
-              <span className="bone size-5 shrink-0" />
+              <span className="bone tile-round size-5 shrink-0" />
               <span className="bone h-2.5" style={{ width: `${55 + ((r * 13) % 35)}%` }} />
             </span>
             {[16, 14, 12, 10].map((w, i) => (
@@ -387,7 +388,7 @@ export function Loading({ shape = "rows" }: { shape?: "rows" | "table" | "record
     return (
       <div className="p-6" role="status" aria-label="Loading">
         <div className="mb-6 flex items-center gap-3">
-          <span className="bone size-10 shrink-0" />
+          <span className="bone tile-round size-10 shrink-0" />
           <span className="space-y-2">
             <span className="bone block h-4 w-48" />
             <span className="bone block h-2.5 w-28" />
@@ -423,7 +424,7 @@ export function Loading({ shape = "rows" }: { shape?: "rows" | "table" | "record
     <div className="space-y-4 p-6" role="status" aria-label="Loading">
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} className="flex items-center gap-3" style={{ opacity: 1 - i * 0.14 }}>
-          <span className="bone size-7 shrink-0" />
+          <span className="bone tile-round size-7 shrink-0" />
           <span className="bone h-2.5" style={{ width: `${24 + ((i * 7) % 18)}%` }} />
           <span className="bone ml-[6%] h-2.5 w-[14%]" />
           <span className="bone ml-[4%] h-2.5 w-[10%]" />
@@ -436,17 +437,17 @@ export function Loading({ shape = "rows" }: { shape?: "rows" | "table" | "record
 export type ButtonVariant = "primary" | "secondary" | "soft" | "plain" | "danger";
 
 const BUTTON_LOOK: Record<ButtonVariant, string> = {
-  primary: "border-transparent bg-brand text-white hover:bg-brand-hover",
-  secondary: "border-line bg-panel text-ink hover:bg-hover",
-  soft: "border-transparent bg-brand-soft text-brand hover:bg-sky",
-  plain: "border-transparent bg-transparent text-ink hover:bg-hover",
-  danger: "border-danger bg-panel text-danger hover:bg-danger-soft",
+  primary: "btn edge-brand border-transparent bg-brand text-white hover:bg-brand-hover",
+  secondary: "btn edge-line border-line bg-panel text-brand hover:bg-paper",
+  soft: "btn edge-soft border-transparent bg-brand-soft text-brand hover:bg-paper",
+  plain: "btn-flat border-transparent bg-transparent text-ink hover:bg-hover",
+  danger: "btn edge-danger border-danger bg-panel text-danger hover:bg-danger-soft",
 };
 
 /**
- * A button (docs/brand.md section 12): 36px tall (32px `small`), 8px corners, Inter 14px at 500. Primary is pulse
- * blue, the one main action on a screen; secondary is white with a line; soft is ice for picked or in-place actions;
- * danger is for delete and disconnect, always with askConfirm. A Modal's Enter finds its primary by `data-variant`.
+ * A button: 40px tall (32px `small`), 12px corners, on a 4px solid edge it presses down onto. Primary is pulse blue, the
+ * one main action on a screen; secondary is white with blue words; soft is ice for picked or in-place actions; danger is
+ * for delete and disconnect, always with askConfirm. A Modal's Enter finds its primary by `data-variant`.
  */
 export function Button({ variant = "primary", small = false, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; small?: boolean }) {
   return <button {...props} data-variant={variant} className={`${buttonClass(variant, small)} ${className}`} />;
@@ -454,7 +455,7 @@ export function Button({ variant = "primary", small = false, className = "", ...
 
 /** The button look, for a link that acts as a button (`<Link className={buttonClass("secondary")}>`). */
 export const buttonClass = (variant: ButtonVariant = "primary", small = false) =>
-  `inline-flex items-center justify-center gap-2 rounded-md border px-4 py-1 text-center text-[14px] leading-5 font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${small ? "min-h-8" : "min-h-9"} ${BUTTON_LOOK[variant]}`;
+  `inline-flex items-center justify-center gap-2 rounded-md border px-4 py-1 text-center text-[15px] leading-5 font-black disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0 ${small ? "min-h-8" : "min-h-10"} ${BUTTON_LOOK[variant]}`;
 
 /** Tag tones: soft fill and deep text. Brand is the neutral tag (ice and pulse blue); the rest mean status only. */
 export type Tone = "gray" | "brand" | "green" | "amber" | "red";
@@ -466,12 +467,12 @@ const TONES: Record<Tone, { bg: string; dot: string }> = {
   red: { bg: "bg-danger-soft text-danger", dot: "bg-danger" },
 };
 
-/** A state: a 2px-corner tag, 20px tall, 12px text at 500, soft fill and deep text. */
+/** A state: a tag with 8px corners, soft fill and deep text. */
 export function Badge({ children, tone = "gray" }: { children: React.ReactNode; tone?: Tone }) {
-  return <span className={`inline-flex min-h-5 max-w-full items-center gap-1 rounded-xs px-2 py-0.5 text-[12px] leading-4 font-medium wrap-anywhere ${TONES[tone].bg}`}>{children}</span>;
+  return <span className={`inline-flex min-h-6 max-w-full items-center gap-1 rounded-xs px-2 py-0.5 text-[13px] leading-[18px] font-semibold wrap-anywhere ${TONES[tone].bg}`}>{children}</span>;
 }
 
-/** The 8px status dot, the one round thing in the app. */
+/** The 8px status dot. */
 export function Dot({ tone }: { tone: Tone }) {
   return <span className={`inline-block size-2 shrink-0 rounded-full ${TONES[tone].dot}`} />;
 }
@@ -485,25 +486,34 @@ const initialsOf = (label: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
 
-/** A square avatar with initials, in ice and pulse blue. */
-export function Avatar({ label, size = 24 }: { label: string; size?: number }) {
+// One tile color per name, always the same one; someone we can't name stays silver. Ink reads on all of them.
+const TILES = ["bg-sun", "bg-sky", "bg-blush", "bg-leaf", "bg-lilac", "bg-bronze"];
+const tileOf = (label: string) => {
+  let h = 2166136261;
+  for (const c of label) h = Math.imul(h ^ c.codePointAt(0)!, 16777619);
+  return label === "?" ? "bg-silver" : TILES[((h ^ (h >>> 15)) >>> 0) % TILES.length]!;
+};
+
+/** A letter tile with its own color: round with initials for people, or `square` with one letter for sources and pages. */
+export function Avatar({ label, size = 24, square = false }: { label: string; size?: number; square?: boolean }) {
+  const letter = square ? (/[\p{L}\p{N}]/u.exec(label)?.[0]?.toUpperCase() ?? "/") : initialsOf(label);
   return (
-    <span className="inline-flex shrink-0 items-center justify-center bg-brand-soft font-medium text-brand" style={{ width: size, height: size, fontSize: Math.max(9, size * 0.4) }} aria-hidden="true">
-      {initialsOf(label)}
+    <span className={`inline-flex shrink-0 items-center justify-center font-black text-ink ${square ? "tile-square" : "tile-round"} ${tileOf(label)}`} style={{ width: size, height: size, fontSize: Math.max(10, size * 0.42), lineHeight: 1 }} aria-hidden="true">
+      {letter}
     </span>
   );
 }
 
 export function Search({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <label className="flex h-9 w-64 max-w-full items-center gap-2 rounded-md border border-line bg-panel px-3 text-muted transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus-within:border-brand focus-within:shadow-focus">
+    <label className="flex h-11 w-64 max-w-full items-center gap-2 rounded-md border border-line bg-panel px-3 text-muted transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus-within:border-brand focus-within:shadow-focus">
       <SearchIcon size={16} />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-muted" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted" />
     </label>
   );
 }
 
-/** A page's tabs: words in muted, the picked one in ink with a 2px pulse-blue underline. Each tab is its own address
+/** A page's tabs: words in muted, the picked one in ink with a 4px pulse-blue underline. Each tab is its own address
  *  (useAddressTab). */
 export function TabNav<T extends string>({ value, tabs, onChange, label }: { value: T; tabs: { value: T; label: string; icon?: React.ReactNode; count?: number }[]; onChange: (v: T) => void; label: string }) {
   return (
@@ -516,11 +526,11 @@ export function TabNav<T extends string>({ value, tabs, onChange, label }: { val
             type="button"
             aria-current={on ? "page" : undefined}
             onClick={() => onChange(t.value)}
-            className={`relative inline-flex min-h-11 items-center gap-1.5 text-left text-[14px] font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:transition-colors after:duration-[var(--dur-hover)] [&_svg]:size-4 ${on ? "text-ink after:bg-brand" : "text-muted after:bg-transparent hover:text-ink"}`}
+            className={`relative inline-flex min-h-11 items-center gap-1.5 text-left text-[15px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-1 after:rounded-xs after:transition-colors after:duration-[var(--dur-hover)] [&_svg]:size-4 ${on ? "text-ink after:bg-brand" : "text-muted after:bg-transparent hover:text-ink"}`}
           >
             {t.icon}
             {t.label}
-            {t.count != null ? <span className="text-[12px] font-normal text-muted tabular-nums">{t.count}</span> : null}
+            {t.count != null ? <span className="text-[13px] font-normal text-muted tabular-nums">{t.count}</span> : null}
           </button>
         );
       })}
@@ -528,17 +538,17 @@ export function TabNav<T extends string>({ value, tabs, onChange, label }: { val
   );
 }
 
-/** A row of choices where one is picked (chart views, never page tabs): 8px corners, the picked one on ice. */
+/** A row of choices where one is picked (chart views, never page tabs), the picked one on ice. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string; icon?: React.ReactNode; count?: number }[]; onChange: (v: T) => void; label?: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex min-h-9 max-w-full flex-wrap items-stretch gap-0.5 rounded-md border border-line bg-panel p-0.5">
+    <div role="group" aria-label={label} className="inline-flex min-h-11 max-w-full flex-wrap items-stretch gap-0.5 rounded-md border border-line bg-panel p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-[6px] px-3 py-0.5 text-left text-[13px] font-medium transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] [&_svg]:size-4 ${value === o.value ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-xs px-3 py-0.5 text-left text-[14px] font-semibold transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] [&_svg]:size-4 ${value === o.value ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
         >
           {o.icon}
           {o.label}
@@ -549,10 +559,10 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
   );
 }
 
-/** A table header cell: 12px eyebrow-style label in muted, no fill, a line below. */
+/** A table header cell: a small label in muted, no fill, a line below. */
 export function Th({ icon, children, className = "", style }: { icon?: React.ReactNode; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <th style={style} className={`sticky top-0 z-10 h-10 border-b border-line bg-panel px-3 text-left align-middle text-[12px] leading-4 font-medium tracking-[0.06em] wrap-break-word text-muted uppercase [&.text-right>span]:justify-end ${className}`}>
+    <th style={style} className={`sticky top-0 z-10 h-11 border-b border-line bg-panel px-3 first:pl-5 last:pr-5 text-left align-middle text-[13px] leading-[18px] font-medium wrap-break-word text-muted [&.text-right>span]:justify-end ${className}`}>
       {/* A flex row, so every header's words sit on the same line whether or not it has an icon. */}
       <span className="flex min-h-4 items-center gap-1.5">
         {icon ? <span className="[&_svg]:size-4">{icon}</span> : null}
@@ -562,39 +572,39 @@ export function Th({ icon, children, className = "", style }: { icon?: React.Rea
   );
 }
 
-/** A table cell: rows at least 44px, a line between rows, 13px text. Numbers go right-aligned (`text-right num`). */
+/** A table cell: rows at least 48px, a line between rows, 14px text. Numbers go right-aligned (`text-right num`). */
 export function Td({ children, className = "", ...rest }: React.TdHTMLAttributes<HTMLTableCellElement> & { children: React.ReactNode; className?: string }) {
   return (
-    <td {...rest} className={`h-11 border-b border-line px-3 py-2 text-[13px] leading-[18px] wrap-break-word ${className}`}>
+    <td {...rest} className={`h-12 border-b border-line px-3 py-2 first:pl-5 last:pr-5 text-[14px] leading-5 wrap-break-word ${className}`}>
       {children}
     </td>
   );
 }
 
-/** One number card: an eyebrow, the serif number, and a change line under it in its status color. With `picked`, the
+/** One number card: a label, the big number, and a change line under it in its status color. With `picked`, the
  *  number that filters the list now. */
 export function Stat({ label, value, sub, tone, onClick, picked }: { label: string; value: React.ReactNode; sub?: React.ReactNode; tone?: "red" | "green" | "amber"; onClick?: () => void; picked?: boolean }) {
   const color = tone === "red" ? "text-danger" : tone === "green" ? "text-success" : tone === "amber" ? "text-warning" : "text-muted";
   const body = (
     <>
       <p className="eyebrow wrap-break-word">{label}</p>
-      <div className="mt-2 font-serif text-[28px] leading-8 font-medium wrap-break-word text-ink tabular-nums">{value}</div>
-      {sub ? <p className={`mt-1 text-[12px] leading-4 wrap-break-word tabular-nums ${color}`}>{sub}</p> : null}
+      <div className="mt-1 font-display text-[28px] leading-9 font-black wrap-break-word text-ink tabular-nums">{value}</div>
+      {sub ? <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${color}`}>{sub}</p> : null}
     </>
   );
   return onClick ? (
-    <button type="button" onClick={onClick} aria-pressed={picked} className={`min-w-0 px-6 py-5 text-left transition-colors duration-[var(--dur-hover)] ${picked ? "bg-brand-soft" : "bg-panel hover:bg-paper"}`}>
+    <button type="button" onClick={onClick} aria-pressed={picked} className={`card min-w-0 px-5 py-4 text-left ${picked ? "border-sky bg-brand-soft" : ""}`}>
       {body}
     </button>
   ) : (
-    <div className="min-w-0 bg-panel px-6 py-5">{body}</div>
+    <div className="card min-w-0 px-5 py-4">{body}</div>
   );
 }
 
-/** A row of Stats with 1px lines between them, square. */
+/** A row of Stats. */
 export function StatStrip({ children, cols, className = "" }: { children: React.ReactNode; cols: 2 | 3 | 4 | 5 | 6; className?: string }) {
   const grid = { 2: "md:grid-cols-2", 3: "md:grid-cols-3", 4: "md:grid-cols-4", 5: "md:grid-cols-5", 6: "md:grid-cols-6" }[cols];
-  return <div className={`grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 ${grid} ${className}`}>{children}</div>;
+  return <div className={`grid grid-cols-2 gap-3 md:gap-4 ${grid} ${className}`}>{children}</div>;
 }
 
 /** The key numbers on a screen, all one size. */
@@ -603,18 +613,18 @@ export const StatCards = StatStrip;
 /** A day as a small calendar page: the month on an ice band over the day. Past days take gray. */
 export function DateTile({ at, past = false, size = "md" }: { at: string | number | Date; past?: boolean; size?: "sm" | "md" }) {
   const d = new Date(at);
-  const month = fmtParts(d, { month: "short" }).toUpperCase();
+  const month = fmtParts(d, { month: "short" });
   const sm = size === "sm";
   return (
-    <span className={`flex shrink-0 flex-col border border-line bg-panel text-center ${sm ? "w-7" : "w-10"}`} aria-hidden="true">
-      <span className={`font-medium tracking-[0.08em] ${sm ? "pt-px text-[8px] leading-[11px]" : "py-px text-[10px] leading-[14px]"} ${past ? "bg-hover text-muted" : "bg-brand-soft text-brand"}`}>{month}</span>
-      <span className={`font-serif font-medium text-ink tabular-nums ${sm ? "text-[13px] leading-[17px]" : "pt-0.5 pb-1 text-[18px] leading-[20px]"}`}>{fmtParts(d, { day: "numeric" })}</span>
+    <span className={`flex shrink-0 flex-col overflow-clip rounded-xs border border-line bg-panel text-center ${sm ? "w-7" : "w-10"}`} aria-hidden="true">
+      <span className={`font-semibold ${sm ? "pt-px text-[8px] leading-[11px]" : "py-px text-[10px] leading-[14px]"} ${past ? "bg-hover text-muted" : "bg-brand-soft text-brand"}`}>{month}</span>
+      <span className={`font-display font-black text-ink tabular-nums ${sm ? "text-[14px] leading-[17px]" : "pt-0.5 pb-1 text-[18px] leading-[20px]"}`}>{fmtParts(d, { day: "numeric" })}</span>
     </span>
   );
 }
 
 export function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-line bg-paper px-1 font-sans text-[11px] leading-none text-muted">{children}</kbd>;
+  return <kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-line bg-paper px-1 font-sans text-[12px] leading-none text-muted">{children}</kbd>;
 }
 
 /** Page content stays centered and no wider than this, so wide screens don't stretch one side. Body grids add their padding. */
@@ -625,7 +635,7 @@ export const SPLIT = "grid gap-6 p-4 md:p-6 lg:grid-cols-[minmax(0,3fr)_minmax(0
 
 export type IconButtonVariant = "primary" | "secondary" | "plain" | "dark";
 
-/** A button that is only an icon: a 32px square with 8px corners. The label shows as a tooltip on hover and keyboard
+/** A button that is only an icon: a 36px square with 12px corners. The label shows as a tooltip on hover and keyboard
  *  focus, and is read by screen readers. */
 export function IconButton({
   label,
@@ -663,7 +673,7 @@ export function IconButton({
       onFocus={on("onFocus")}
       onBlur={on("onBlur")}
       aria-label={label}
-      className={`relative inline-flex size-8 shrink-0 items-center justify-center rounded-md border transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 ${look} ${className}`}
+      className={`relative inline-flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 ${look} ${className}`}
     >
       {children}
       {hover.on && !props.disabled ? <Tip anchor={ref} text={label} placement={at} /> : null}
@@ -671,12 +681,12 @@ export function IconButton({
   );
 }
 
-/** The one look for a text box: 36px, white, a 1px line, 8px corners, the pulse-blue ring on focus. Set
+/** The one look for a text box: 44px, white, a 2px line, 12px corners, the pulse-blue ring on focus. Set
  *  `aria-invalid` for the error border. */
 export const inputClass =
-  "h-9 w-full rounded-md border border-line bg-panel px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
+  "h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
 export const areaClass =
-  "w-full rounded-md border border-line bg-panel px-3 py-2 text-[14px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
+  "w-full rounded-md border border-line bg-panel px-3 py-2 text-[15px] text-ink outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] placeholder:text-muted focus:border-brand focus:shadow-focus aria-[invalid=true]:border-danger disabled:bg-paper disabled:text-muted";
 
 export function Input({ className = "", ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${className}`} />;
@@ -686,14 +696,14 @@ export function TextArea({ className = "", ...props }: React.ComponentProps<"tex
   return <textarea {...props} className={`${areaClass} ${className}`} />;
 }
 
-/** A 13px ink label over its control, and the error under it in red. `aside` sits on the right of the label; `row`
+/** A small ink label over its control, and the error under it in red. `aside` sits on the right of the label; `row`
  *  puts label and control side by side. */
 export function Field({ label, aside, row = false, error, children }: { label: string; aside?: React.ReactNode; row?: boolean; error?: string; children: React.ReactNode }) {
-  const err = error ? <p className="mt-1.5 text-[13px] wrap-break-word text-danger">{plainError(error)}</p> : null;
+  const err = error ? <p className="mt-1.5 text-[14px] wrap-break-word text-danger">{plainError(error)}</p> : null;
   if (row)
     return (
       <div className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[160px_1fr] sm:gap-4">
-        <span className="text-[13px] leading-[18px] wrap-break-word text-ink">{label}</span>
+        <span className="text-[14px] leading-5 font-semibold wrap-break-word text-ink">{label}</span>
         <div className="min-w-0">
           {children}
           {err}
@@ -703,7 +713,7 @@ export function Field({ label, aside, row = false, error, children }: { label: s
   return (
     <div>
       <div className="mb-1.5 flex flex-wrap items-center gap-x-2">
-        <span className="min-w-0 flex-1 text-[13px] leading-[18px] wrap-break-word text-ink">{label}</span>
+        <span className="min-w-0 flex-1 text-[14px] leading-5 font-semibold wrap-break-word text-ink">{label}</span>
         {aside}
       </div>
       {children}
@@ -712,11 +722,11 @@ export function Field({ label, aside, row = false, error, children }: { label: s
   );
 }
 
-/** An on/off switch: a square-cornered track, pulse blue when on. */
+/** An on/off switch: a chunky track, mint when on. */
 export function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={`relative h-5 w-9 shrink-0 rounded-xs transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-brand" : "bg-line-strong"}`}>
-      <span className={`absolute top-0.5 left-0.5 size-4 rounded-xs bg-white transition-transform duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "translate-x-4" : ""}`} />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={`relative h-7 w-12 shrink-0 rounded-md transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-mint" : "bg-line-strong"}`}>
+      <span className={`absolute top-1 left-1 size-5 rounded-xs bg-white transition-transform duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "translate-x-5" : ""}`} />
     </button>
   );
 }
@@ -727,7 +737,7 @@ export function Checkbox({ checked, indeterminate = false, onChange, label, disa
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = indeterminate && !checked;
   }, [indeterminate, checked]);
-  return <input ref={ref} type="checkbox" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} onClick={(e) => e.stopPropagation()} className={`size-4 shrink-0 cursor-pointer accent-[var(--pulse-blue)] disabled:cursor-not-allowed disabled:opacity-40 ${className}`} />;
+  return <input ref={ref} type="checkbox" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} onClick={(e) => e.stopPropagation()} className={`size-[18px] shrink-0 cursor-pointer accent-[var(--pulse-blue)] disabled:cursor-not-allowed disabled:opacity-40 ${className}`} />;
 }
 
 /** Copies text, then shows a check for a moment. */

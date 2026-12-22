@@ -5,7 +5,7 @@ import { dialogIn, fadeIn, sheetIn } from "@/lib/motion";
 import { X } from "./Icons";
 import { IconButton } from "./ui";
 
-// The app's one Modal and one Sheet (docs/brand.md section 12: dialogs 8px corners, max 480px; sheets square, 480px).
+// The app's one Modal and one Sheet (dialogs max 480px; sheets 480px).
 // Both close on Escape and the X, keep the keyboard inside while they cover the
 // page, and hand focus back to where it was when they close. Only the top one answers Escape, so a modal opened from
 // a sheet closes first. A Modal with `submit` runs its footer's primary button on Enter, and on Cmd/Ctrl+Enter from
@@ -103,17 +103,17 @@ export function Modal({ title, onClose, children, footer, wide = false, submit =
         aria-label={title}
         tabIndex={-1}
         onMouseDown={(e) => e.stopPropagation()}
-        className={`w-full rounded-md bg-panel shadow-modal outline-none ${wide ? "max-w-2xl" : "max-w-[480px]"}`}
+        className={`dialog w-full bg-panel shadow-modal outline-none ${wide ? "max-w-2xl" : "max-w-[480px]"}`}
       >
         <div className="flex min-h-14 items-center gap-2 border-b border-line py-3 pr-3 pl-6">
-          <h2 className="min-w-0 flex-1 text-[18px] leading-6 font-semibold wrap-anywhere">{title}</h2>
+          <h2 className="min-w-0 flex-1 text-[20px] leading-7 font-black wrap-anywhere">{title}</h2>
           <IconButton label="Close" align="end" disabled={locked} onClick={onClose}>
             <X size={15} />
           </IconButton>
         </div>
         <div className="space-y-4 px-6 py-5">{children}</div>
         {footer ? (
-          <div ref={foot} className="flex flex-wrap justify-end gap-2 rounded-b-md border-t border-line bg-paper px-6 py-4">
+          <div ref={foot} className="flex flex-wrap justify-end gap-2 border-t border-line bg-paper px-6 py-4">
             {footer}
           </div>
         ) : null}
@@ -148,7 +148,7 @@ export function Sheet({ open, onClose, side = "right", label, title, over = fals
       >
         {title ? (
           <div className="flex min-h-14 shrink-0 items-center gap-2 border-b border-line py-3 pr-3 pl-6">
-            <h2 className="min-w-0 flex-1 text-[16px] leading-[22px] font-semibold wrap-anywhere">{title}</h2>
+            <h2 className="min-w-0 flex-1 text-[16px] leading-6 font-black wrap-anywhere">{title}</h2>
             <IconButton label="Close" align="end" onClick={onClose}>
               <X size={15} />
             </IconButton>

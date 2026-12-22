@@ -86,12 +86,12 @@ export function TeamSettings() {
       <SettingsSection
         title={
           <>
-            Members <span className="text-[13px] font-normal text-muted tabular-nums">{fmtNum(data.members.length)}</span>
+            Members <span className="text-[14px] font-normal text-muted tabular-nums">{fmtNum(data.members.length)}</span>
           </>
         }
         sub="Who can open this workspace"
       >
-        <div className="border border-line">
+        <div className="card">
           <table className="w-full table-fixed border-collapse">
             <thead>
               <tr>
@@ -160,12 +160,12 @@ export function TeamSettings() {
             invite={(email, role) => rpcWrite(sb, "invite_member", { p_ws: workspace.id, p_email: email, p_role: role })}
           />
           {data.invites.length ? (
-            <ul className="mt-6 border border-line" aria-label="Invites">
+            <ul className="mt-6 card" aria-label="Invites">
               {data.invites.map((i) => (
                 <li key={i.id} className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-1.5 pr-1.5 pl-3 last:border-b-0">
-                  <span className="min-w-0 flex-1 text-[13px] wrap-anywhere">{i.email}</span>
+                  <span className="min-w-0 flex-1 text-[14px] wrap-anywhere">{i.email}</span>
                   <Badge>{ROLE_LABEL[i.role]}</Badge>
-                  <span className="text-[12px] text-muted tabular-nums">{fmtDate(i.created_at)}</span>
+                  <span className="text-[13px] text-muted tabular-nums">{fmtDate(i.created_at)}</span>
                   <IconButton
                     label="Cancel invite"
                     align="end"

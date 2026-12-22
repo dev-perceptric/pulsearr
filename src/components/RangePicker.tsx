@@ -30,7 +30,7 @@ export function RangePicker({ range, now, onChange }: { range: Range; now: strin
         value={range.preset}
         options={PRESETS}
         onChange={(p) => (p === "custom" ? setOpen(true) : onChange(p))}
-        className="h-9 min-w-40 rounded-md border border-line bg-panel px-3 text-[14px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
+        className="btn edge-line h-10 min-w-40 rounded-md border border-line bg-panel px-3 text-[15px] font-semibold text-brand hover:bg-paper"
       />
       {range.preset === "custom" ? (
         <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Custom range ${rangeText(range)}`}>
@@ -73,18 +73,18 @@ function Calendar({ initial, now, onDone, onCancel }: { initial: { from: string;
         <IconButton label="Previous month" onClick={() => setMonth((x) => shiftMonth(x, -1))}>
           <ChevronLeft size={16} />
         </IconButton>
-        <p className="min-w-0 flex-1 text-center text-[14px] font-medium" aria-live="polite">
+        <p className="min-w-0 flex-1 text-center text-[15px] font-medium" aria-live="polite">
           {fmtParts(localDay(`${month}-01`), { month: "long", year: "numeric" })}
         </p>
         <IconButton label="Next month" disabled={month >= now.slice(0, 7)} onClick={() => setMonth((x) => shiftMonth(x, 1))}>
           <ChevronRight size={16} />
         </IconButton>
       </div>
-      <table className="w-full border-collapse text-[13px]">
+      <table className="w-full border-collapse text-[14px]">
         <thead>
           <tr>
             {WEEKDAYS.map((w) => (
-              <th key={w} className="h-7 text-center text-[11px] font-medium text-muted">
+              <th key={w} className="h-7 text-center text-[12px] font-medium text-muted">
                 {w.slice(0, 2)}
               </th>
             ))}
@@ -118,7 +118,7 @@ function Calendar({ initial, now, onDone, onCancel }: { initial: { from: string;
         </tbody>
       </table>
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
-        <p className="num mr-auto text-[12px] text-muted">{to ? rangeText({ from, to }) : fmtDate(localDay(from))}</p>
+        <p className="num mr-auto text-[13px] text-muted">{to ? rangeText({ from, to }) : fmtDate(localDay(from))}</p>
         <Button variant="secondary" small onClick={onCancel}>
           Cancel
         </Button>
