@@ -28,6 +28,22 @@ Setup, once:
    secrets `DEPLOY_SSH_KEY` (the private key file) and `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 149.56.19.140`).
    Then delete the private key from your computer.
 
+## Replacing the bookkeeping app
+
+`app.pulsearr.com` ran the Bigcapital bookkeeping app (`/docker/pulsearr-books`, branch `claude/bigcapital-base`) from December 5, 2026. `deploy/switch-app.sh` puts this app there instead. Run once, from your computer:
+
+```bash
+ssh ubuntu@149.56.19.140 'curl -fsSL https://raw.githubusercontent.com/dev-perceptric/pulsearr/main/deploy/switch-app.sh | sudo bash'
+```
+
+It checks the new app where visitors can't reach it, stops the old one, and starts the new one. The old app comes back by itself if that fails, and its data stays on the server either way.
+
+To go back to the bookkeeping app:
+
+```bash
+ssh ubuntu@149.56.19.140 'cd /docker/pulsearr-web && sudo docker compose stop && cd /docker/pulsearr-books && sudo docker compose up -d'
+```
+
 ## First setup (written for the Hostinger VPS)
 
 This is the runbook for step 7 of `docs/m0-plan.md`. It changes the shared production server that runs the other apps, so **get a yes before starting**. Every secret goes into a file on the server (chmod 600), never into the repo, chat or a ticket.
