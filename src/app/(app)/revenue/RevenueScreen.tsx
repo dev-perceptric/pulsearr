@@ -1,23 +1,26 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
-import { MrrChart, Sparkline } from "@/components/Chart";
-import { Loader } from "@/components/Loader";
+import { MetricChart, MrrChart } from "@/components/Chart";
+import { Plug, Refresh, StripeIcon } from "@/components/Icons";
+import { StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
-import { loadSeries, loadSummary, useRange, useSources } from "@/components/revenue";
+import { loadSeries, loadSummary, setQuery, useRange, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { dashboardState, importProgress, lastSynced, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
-import { buttonClass, Button, Empty, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
+import { buttonClass, Button, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useLoad, WIDE } from "@/components/ui";
 import { fmtAgo } from "@/lib/format";
-import { changeTone, DASHBOARD_METRICS, fmtDelta, fmtPlotted, metricOf, MOVEMENTS, plotValue, type MetricId, type Point, type Summary } from "@/lib/metrics";
+import { changeTone, DASHBOARD_METRICS, fmtDelta, fmtPlotted, fmtTick, metricOf, MOVEMENTS, plotValue, type Metric, type MetricId, type Point, type Summary } from "@/lib/metrics";
 import { plainError } from "@/lib/plainError";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 
 // Revenue (docs/m1-plan.md section 5): before Stripe is connected, the first screen with "Connect Stripe";
-// during the first import, one progress line; after it, the key numbers with their change and trend, and the MRR line
-// over its five movement bars, for the range picked at the top.
+// during the first import, one progress line; after it, one card: the eight key numbers with their change, and the
+// chart of the one picked (?show=). MRR comes first, with its five movements under it.
 
 export function RevenueScreen() {
   const { sb, workspace } = useShell();
@@ -31,7 +34,7 @@ export function RevenueScreen() {
         src.error ? (
           <Retry message={src.error} onRetry={src.reload} />
         ) : (
-          <CardsSkeleton />
+          <Skeleton />
         )
       ) : state === "none" ? (
         <ToolIntro
@@ -40,6 +43,7 @@ export function RevenueScreen() {
           lead={isAdmin(workspace.role) ? "Read-only access. First numbers in about 60 seconds." : "Ask an owner or admin to connect Stripe."}
           action={isAdmin(workspace.role) ? (
             <Link href="/setup/stripe" className={buttonClass()}>
+              <StripeIcon />
               Connect Stripe
             </Link>
           ) : undefined}
@@ -52,6 +56,7 @@ export function RevenueScreen() {
           title="Stripe needs a look"
           action={
             <Link href="/settings/sources" className={buttonClass("primary")}>
+              <Plug size={16} />
               Open Sources
             </Link>
           }
@@ -70,6 +75,7 @@ function Retry({ message, onRetry }: { message: string; onRetry: () => void }) {
     <div className={`${WIDE} space-y-3`}>
       <ErrorNote message={message} />
       <Button variant="secondary" onClick={onRetry}>
+        <Refresh size={16} />
         Retry
       </Button>
     </div>
@@ -84,9 +90,8 @@ function Importing({ sources }: { sources: Source[] }) {
     .join(", ");
   return (
     <Empty scene="coins" title="Importing from Stripe">
-      <p className="num flex items-start justify-center gap-2" role="status">
-        <Loader size={4} className="mt-1.5 text-brand" />
-        <span className="min-w-0">{text || "Reading your Stripe account"}</span>
+      <p className="num" role="status">
+        {text || "Reading your Stripe account"}
       </p>
     </Empty>
   );
@@ -98,6 +103,8 @@ const SERIES: MetricId[] = [...new Set<MetricId>([...DASHBOARD_METRICS, ...MOVEM
 
 function Live({ range, currency, sources }: { range: Range; currency: string; sources: Source[] }) {
   const { sb, workspace } = useShell();
+  const query = useSearchParams();
+  const [shown, setShown] = useState<MetricId>(() => DASHBOARD_METRICS.find((id) => id === query.get("show")) ?? "mrr");
   const interval = defaultInterval(range);
   const key = `${range.from}:${range.to}:${interval}`;
   const { data, error, reload } = useLoad<Board>(
@@ -111,8 +118,14 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
   const broken = sources.filter((s) => s.status === "error");
   const synced = lastSynced(sources);
   const q = rangeQuery(range);
-  const mrr = metricOf("mrr")!;
-  const money = (v: number | null) => fmtPlotted(mrr, v, currency);
+  const m = metricOf(shown)!;
+  const pick = (id: MetricId) => {
+    setShown(id);
+    setQuery("show", id === "mrr" ? null : id);
+  };
+  const fmt = (v: number | null) => fmtPlotted(m, v, currency);
+  const tick = (v: number) => fmtTick(m, v, currency);
+  const line = data?.series[shown] ?? [];
 
   return (
     <div className={`${WIDE} space-y-6`}>
@@ -122,6 +135,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
             <ErrorNote message={`${broken.map((s) => s.account_name ?? s.account_id).join(", ")} stopped syncing.`} />
           </div>
           <Link href="/settings/sources" className={buttonClass("secondary")}>
+            <Plug size={16} />
             Open Sources
           </Link>
         </div>
@@ -130,97 +144,70 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
         error ? (
           <Retry message={error} onRetry={reload} />
         ) : (
-          <CardsSkeleton bare />
+          <Skeleton />
         )
       ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        <section className="card" aria-label="Key numbers">
+          <Strip label="Key numbers">
             {DASHBOARD_METRICS.map((id) => (
-              <MetricCard key={id} id={id} board={data} currency={currency} range={range} href={`/metrics/${id}${q ? `?${q}` : ""}`} />
+              <MetricNumber key={id} id={id} board={data} currency={currency} range={range} picked={id === shown} onPick={() => pick(id)} />
             ))}
-          </div>
-          <section className="card" aria-labelledby="mrr-chart">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-              <h2 id="mrr-chart" className="text-[16px] leading-6 font-semibold">
-                <Link href={`/metrics/mrr${q ? `?${q}` : ""}`} className="rounded-xs hover:text-brand">
-                  MRR
-                </Link>
-              </h2>
-              <p className="fig num">{rangeText(range)}</p>
-              <p className="fig ml-auto">From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}</p>
+          </Strip>
+          <div className="space-y-4 px-4 py-5 md:px-5">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <h2 className="text-body">{m.label}</h2>
+              <p className="num text-muted">{rangeText(range)}</p>
+              <Link href={`/metrics/${shown}${q ? `?${q}` : ""}`} className="ml-auto tap rounded-xs font-medium text-brand hover:underline">
+                See details<span className="sr-only">: {m.label}</span>
+              </Link>
             </div>
-            <div className="px-4 py-5 md:px-6">
+            {shown === "mrr" ? (
               <MrrChart
-                periods={(data.series.mrr ?? []).map((p) => p.period)}
-                mrr={(data.series.mrr ?? []).map((p) => p.value)}
-                movements={MOVEMENTS.map((m) => ({
-                  key: m.kind,
-                  label: m.label,
-                  good: m.good,
+                periods={line.map((p) => p.period)}
+                mrr={line.map((p) => p.value)}
+                movements={MOVEMENTS.map((mv) => ({
+                  key: mv.kind,
+                  label: mv.label,
+                  good: mv.good,
                   // Contraction and churn come back as positive amounts lost; they draw below zero.
-                  values: (data.series[m.id] ?? []).map((p) => (p.value == null ? null : m.good ? p.value : -p.value)),
+                  values: (data.series[mv.id] ?? []).map((p) => (p.value == null ? null : mv.good ? p.value : -p.value)),
                 }))}
                 net={(data.series.net_new_mrr ?? []).map((p) => p.value)}
                 interval={interval}
-                format={money}
-                label={mrrSummary(data, currency, range)}
+                format={fmt}
+                tick={tick}
+                label={`${spoken(m, data, currency, range)}, with new, expansion, reactivation, contraction and churn per period.`}
               />
-            </div>
-          </section>
-        </>
+            ) : (
+              <MetricChart key={shown} periods={line.map((p) => p.period)} values={line.map((p) => p.value)} bars={m.flow} interval={interval} format={fmt} tick={tick} height={390} label={`${spoken(m, data, currency, range)}.`} />
+            )}
+          </div>
+          <p className="flex min-h-12 items-center gap-2 border-t border-line px-4 py-2 text-small text-muted md:px-5">
+            <StripeLogo size={16} />
+            From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}
+          </p>
+        </section>
       )}
     </div>
   );
 }
 
-function mrrSummary(b: Board, currency: string, range: Range) {
-  const m = metricOf("mrr")!;
-  const s = b.summary.mrr;
-  const v = plotValue(m, s?.value, currency);
-  const p = plotValue(m, s?.previous, currency);
-  return `MRR ${rangeText(range)}: ${fmtPlotted(m, v, currency)}, ${fmtDelta(m, v, p, currency)} vs. ${compareLabel(range)}, with new, expansion, reactivation, contraction and churn per period.`;
+const read = (m: Metric, b: Board, currency: string) => [plotValue(m, b.summary[m.id]?.value, currency), plotValue(m, b.summary[m.id]?.previous, currency)] as const;
+
+/** A chart in words, for a screen reader. */
+function spoken(m: Metric, b: Board, currency: string, range: Range) {
+  const [value, previous] = read(m, b, currency);
+  return `${m.label} ${rangeText(range)}: ${fmtPlotted(m, value, currency)}, ${fmtDelta(m, value, previous, currency)} vs. ${compareLabel(range)}`;
 }
 
-function MetricCard({ id, board, currency, range, href }: { id: MetricId; board: Board; currency: string; range: Range; href: string }) {
+function MetricNumber({ id, board, currency, range, picked, onPick }: { id: MetricId; board: Board; currency: string; range: Range; picked: boolean; onPick: () => void }) {
   const m = metricOf(id)!;
-  const s = board.summary[id];
-  const value = plotValue(m, s?.value, currency);
-  const previous = plotValue(m, s?.previous, currency);
-  const tone = changeTone(m, value, previous);
-  const text = fmtPlotted(m, value, currency);
-  const change = fmtDelta(m, value, previous, currency);
-  const series = board.series[id] ?? [];
-  return (
-    <Link href={href} className="card flex min-w-0 flex-col px-4 pt-4 pb-3 md:px-5">
-      <p className="eyebrow wrap-break-word">{m.label}</p>
-      <p className="mt-1 font-display text-[24px] leading-8 font-semibold wrap-break-word text-ink tabular-nums md:text-[28px] md:leading-9">{text}</p>
-      <p className={`mt-1 text-[13px] leading-[18px] wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
-        {change === "—" ? "—" : `${change} vs. ${compareLabel(range)}`}
-      </p>
-      <div className="mt-auto pt-3">
-        <Sparkline values={series.map((p) => p.value)} label={`${m.label} trend, ${rangeText(range)}`} />
-      </div>
-    </Link>
-  );
+  const [value, previous] = read(m, board, currency);
+  return <StripNumber label={m.label} value={fmtPlotted(m, value, currency)} change={fmtDelta(m, value, previous, currency)} tone={changeTone(m, value, previous)} versus={`vs. ${compareLabel(range)}`} picked={picked} onPick={onPick} />;
 }
 
-function CardsSkeleton({ bare = false }: { bare?: boolean }) {
-  const body = (
-    <div className="space-y-6" role="status" aria-label="Loading">
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="card space-y-3 px-5 py-4">
-            <span className="bone block h-2.5 w-20" />
-            <span className="bone block h-7 w-28" />
-            <span className="bone block h-2.5 w-32" />
-            <span className="bone block h-8 w-full" />
-          </div>
-        ))}
-      </div>
-      <div className="card p-6">
-        <span className="bone block h-[400px] w-full" />
-      </div>
-    </div>
-  );
-  return bare ? body : <div className={WIDE}>{body}</div>;
-}
+const Skeleton = () => (
+  <div className={WIDE} role="status" aria-label="Loading">
+    <StripSkeleton rows={2} height={430} />
+  </div>
+);

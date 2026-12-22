@@ -7,7 +7,7 @@ import { monthGrid, PRESETS, shiftMonth, type Preset, type Range } from "@/lib/r
 import { Floating } from "./Floating";
 import { CalendarDays, ChevronLeft, ChevronRight } from "./Icons";
 import { Select } from "./Select";
-import { Button, IconButton } from "./ui";
+import { Button, IconButton, pickerClass } from "./ui";
 
 // The date range control on the dashboard and metric pages: the app's own Select for the presets, and for Custom a
 // calendar on the floating layer (first click the start, second the end; days after today can't be picked).
@@ -29,12 +29,12 @@ export function RangePicker({ range, now, onChange }: { range: Range; now: strin
         ariaLabel="Date range"
         value={range.preset}
         options={PRESETS}
+        icon={<CalendarDays size={16} />}
         onChange={(p) => (p === "custom" ? setOpen(true) : onChange(p))}
-        className="btn h-10 rounded-md border border-line-strong bg-panel px-3 text-[14px] font-medium text-ink hover:bg-paper"
+        className={pickerClass}
       />
       {range.preset === "custom" ? (
         <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Custom range ${rangeText(range)}`}>
-          <CalendarDays size={16} />
           <span className="num">{rangeText(range)}</span>
         </Button>
       ) : null}
@@ -73,18 +73,18 @@ function Calendar({ initial, now, onDone, onCancel }: { initial: { from: string;
         <IconButton label="Previous month" onClick={() => setMonth((x) => shiftMonth(x, -1))}>
           <ChevronLeft size={16} />
         </IconButton>
-        <p className="min-w-0 flex-1 text-center text-[15px] font-medium" aria-live="polite">
+        <p className="min-w-0 flex-1 text-center text-body font-medium" aria-live="polite">
           {fmtParts(localDay(`${month}-01`), { month: "long", year: "numeric" })}
         </p>
         <IconButton label="Next month" disabled={month >= now.slice(0, 7)} onClick={() => setMonth((x) => shiftMonth(x, 1))}>
           <ChevronRight size={16} />
         </IconButton>
       </div>
-      <table className="w-full border-collapse text-[14px]">
+      <table className="w-full border-collapse text-body">
         <thead>
           <tr>
             {WEEKDAYS.map((w) => (
-              <th key={w} className="h-7 text-center text-[12px] font-medium text-muted">
+              <th key={w} className="h-7 text-center text-small font-medium text-muted">
                 {w.slice(0, 2)}
               </th>
             ))}
@@ -118,11 +118,11 @@ function Calendar({ initial, now, onDone, onCancel }: { initial: { from: string;
         </tbody>
       </table>
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
-        <p className="num basis-full text-[13px] text-muted">{to ? rangeText({ from, to }) : fmtDate(localDay(from))}</p>
-        <Button variant="secondary" small onClick={onCancel}>
+        <p className="num basis-full text-small text-muted">{to ? rangeText({ from, to }) : fmtDate(localDay(from))}</p>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
-        <Button small disabled={!to} onClick={() => to && onDone({ from, to })}>
+        <Button disabled={!to} onClick={() => to && onDone({ from, to })}>
           Apply
         </Button>
       </div>

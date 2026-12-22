@@ -5,16 +5,18 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { Loader } from "@/components/Loader";
-import { X } from "@/components/Icons";
+import { Refresh, UserCheck, X } from "@/components/Icons";
+import { SourceIcon } from "@/components/Marks";
+import { wholeMoney } from "@/components/overviewState";
 import { setQuery, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
 import { notify } from "@/components/Undo";
-import { Avatar, Badge, Button, buttonClass, Empty, ErrorNote, IconButton, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { Avatar, Badge, Button, buttonClass, Email, Empty, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
 import { customerTag, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
 import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
-import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
+import { fmtAgo, fmtDate, fmtNum } from "@/lib/format";
 
 // Everyone who came to the team's website (docs/m7-visitors.md): one row per person, all their browsers together, and
 // one per browser nobody has named yet, latest first. ?source= keeps one first source, as the Overview links to it.
@@ -42,20 +44,21 @@ export function VisitorsScreen() {
           <>
             <Segmented label="Show" value={show} options={SHOWS} onChange={setShow} />
             {source ? (
-              <span className="flex min-h-11 max-w-full items-center gap-1 rounded-md border border-line-strong bg-brand-soft py-1 pr-1 pl-3 text-[14px] font-medium text-brand">
-                <span className="min-w-0 wrap-anywhere">First source {source}</span>
-                <IconButton
-                  label="Show every source"
-                  onClick={() => {
-                    setSource(null);
-                    setQuery("source", null);
-                  }}
-                >
-                  <X size={15} />
-                </IconButton>
-              </span>
+              <button
+                type="button"
+                className={buttonClass("soft")}
+                aria-label={`First source ${source}: show every source`}
+                onClick={() => {
+                  setSource(null);
+                  setQuery("source", null);
+                }}
+              >
+                <SourceIcon label={source} size={16} />
+                <span className="min-w-0 wrap-anywhere">First source: {source}</span>
+                <X size={16} />
+              </button>
             ) : null}
-            <div className="ml-auto max-w-full">
+            <div className="max-lg:w-full lg:ml-auto">
               <Search value={typed} onChange={setTyped} placeholder="Name, email or user ID" />
             </div>
           </>
@@ -81,6 +84,7 @@ function Nobody({ show, filtered, site }: { show: Show; filtered: boolean; site:
       action={
         isAdmin(workspace.role) && on ? (
           <Link href={`/setup/website?step=people&site=${on.id}`} className={buttonClass()}>
+            <UserCheck size={16} />
             {show === "identified" ? "Identify people" : "Match customers"}
           </Link>
         ) : undefined
@@ -135,6 +139,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
       <div className={`${WIDE} space-y-3`}>
         <ErrorNote message={error} />
         <Button variant="secondary" onClick={() => setRun((n) => n + 1)}>
+          <Refresh size={16} />
           Retry
         </Button>
       </div>
@@ -143,35 +148,38 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
     );
   if (!rows.length) return <Nobody show={show} filtered={Boolean(search || source)} site={site} />;
 
-  const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
+  const money = (n: number) => wholeMoney(n, currency);
   return (
     <div className={WIDE}>
-      <ul className="card md:hidden" aria-label="Visitors">
+      <ul className="card xl:hidden" aria-label="Visitors">
         {rows.map((r) => (
           <li key={r.id} className="border-b border-line last:border-b-0">
-            <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3">
+            <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3 md:px-5">
               <Who r={r} />
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-[18px] text-muted">
-                <span className="min-w-0 wrap-anywhere">{r.source}</span>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 text-small text-muted">
+                <span className="flex min-w-0 items-center gap-2">
+                  <SourceIcon label={r.source} size={16} />
+                  <span className="min-w-0 wrap-anywhere">{r.source}</span>
+                </span>
                 <span className="num">{fmtAgo(r.last_seen)}</span>
-                {r.customers ? <span className="num ml-auto text-[14px] text-ink">{money(r.mrr)}</span> : null}
+                {r.customers ? <span className="num ml-auto text-body text-ink">{money(r.mrr)}</span> : null}
               </span>
             </Link>
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto card md:block">
-        <table className="w-full min-w-[1000px] border-collapse">
+      <div className="card hidden overflow-x-auto xl:block">
+        <table className="w-full min-w-[960px] border-collapse">
           <thead>
             <tr>
               <Th>Visitor</Th>
-              <Th className="w-32">First source</Th>
-              <Th className="w-44">First page</Th>
-              <Th className="w-[124px]">First seen</Th>
-              <Th className="w-[124px]">Last seen</Th>
+              <Th className="w-36">First source</Th>
+              <Th className="w-40">First page</Th>
+              <Th className="w-28">First seen</Th>
+              <Th className="w-28">Last seen</Th>
               <Th className="w-16 text-right">Visits</Th>
               <Th className="w-16 text-right">Pages</Th>
-              <Th className="w-24 text-right">MRR</Th>
+              <Th className="w-20 text-right">MRR</Th>
             </tr>
           </thead>
           <tbody>
@@ -183,12 +191,17 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
                   </Link>
                 </Td>
                 <Td>
-                  <span className="block wrap-anywhere text-ink">{r.source}</span>
-                  {r.channel !== r.source ? <span className="block text-[13px] leading-[18px] text-muted">{r.channel}</span> : null}
+                  <span className="flex items-center gap-2">
+                    <SourceIcon label={r.source} />
+                    <span className="min-w-0">
+                      <span className="block wrap-anywhere text-ink">{r.source}</span>
+                      {r.channel !== r.source ? <span className="block text-small text-muted">{r.channel}</span> : null}
+                    </span>
+                  </span>
                 </Td>
                 <Td className="wrap-anywhere text-muted">{r.landing}</Td>
-                <Td className="num text-muted">{fmtDate(r.first_seen)}</Td>
-                <Td className="num text-muted">{fmtAgo(r.last_seen)}</Td>
+                <Td className="num whitespace-nowrap text-muted">{fmtDate(r.first_seen)}</Td>
+                <Td className="num whitespace-nowrap text-muted">{fmtAgo(r.last_seen)}</Td>
                 <Td className="num text-right">{fmtNum(r.sessions)}</Td>
                 <Td className="num text-right">{fmtNum(r.pageviews)}</Td>
                 <Td className="num text-right">{r.customers ? money(r.mrr) : "—"}</Td>
@@ -198,7 +211,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
         </table>
       </div>
       {more ? (
-        <div className="flex justify-center py-4">
+        <div className="flex justify-center pt-4">
           <Button variant="secondary" onClick={() => void loadMore()} disabled={busy} aria-busy={busy}>
             {busy ? <Loader size={4} /> : null}
             Show more
@@ -216,11 +229,11 @@ function Who({ r }: { r: VisitorRow }) {
     <span className="flex items-center gap-3">
       <Avatar label={r.person || r.customers ? name : "?"} size={32} />
       <span className="min-w-0 flex-1">
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className={`min-w-0 text-[15px] leading-5 font-medium wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
-        {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
-      </span>
-      {r.email && r.email !== name ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.email}</span> : null}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={`min-w-0 font-medium wrap-anywhere ${r.person || r.customers ? "text-ink" : "text-muted"}`}>{name}</span>
+          {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
+        </span>
+        {r.email && r.email !== name ? <span className="block text-small wrap-anywhere text-muted"><Email>{r.email}</Email></span> : null}
       </span>
     </span>
   );

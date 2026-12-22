@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
+import { External, Refresh } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
+import { Logo, SiteIcon } from "@/components/Marks";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Setup, SetupDone, useStep } from "@/components/Setup";
 import { looksLikeSite, PLACES, SITE_STEPS, siteStep } from "@/components/setupState";
 import { notify } from "@/components/Undo";
-import { announceChange, Button, buttonClass, CopyButton, ErrorNote, Field, Input, Loading, TabNav } from "@/components/ui";
+import { announceChange, Button, buttonClass, CopyButton, ErrorNote, Field, Input, Loading } from "@/components/ui";
 import { nextScript, snippets, type Site } from "@/components/visitorState";
 import { useSites } from "@/components/visitors";
 import { fmtAgo } from "@/lib/format";
@@ -26,12 +28,13 @@ export function WebsiteSetup() {
         <div className="space-y-3">
           <ErrorNote message={error} />
           <Button type="button" variant="secondary" onClick={reload}>
+            <Refresh size={16} />
             Retry
           </Button>
         </div>
       </Setup>
     ) : (
-      <Loading />
+      <Loading page />
     );
   const to = (step: string) => go(step, { site: site!.id });
   if (at === "address" || !site) return <Address sites={data} onPick={(id, step) => go(step, { site: id })} />;
@@ -91,11 +94,12 @@ function Address({ sites, onPick }: { sites: Site[]; onPick: (id: string, step: 
         <ul className="card mt-6" aria-label="Waiting for the first visit">
           {waiting.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-4 py-2 last:border-b-0">
-              <span className="min-w-0 flex-1 text-[15px] leading-5 wrap-anywhere">
+              <SiteIcon domain={s.domain} />
+              <span className="min-w-0 flex-1 text-body wrap-anywhere">
                 {s.domain}
-                <span className="block text-[14px] text-muted">Waiting for the first visit</span>
+                <span className="block text-body text-muted">Waiting for the first visit</span>
               </span>
-              <Button type="button" variant="secondary" small onClick={() => onPick(s.id, "script")}>
+              <Button type="button" variant="secondary" onClick={() => onPick(s.id, "script")}>
                 Carry on
               </Button>
             </li>
@@ -106,13 +110,13 @@ function Address({ sites, onPick }: { sites: Site[]; onPick: (id: string, step: 
   );
 }
 
-const Code = ({ label, code, onCopy }: { label: string; code: string; onCopy?: () => void }) => (
+const Snippet = ({ label, code, onCopy }: { label: string; code: string; onCopy?: () => void }) => (
   <div>
     <div className="mb-2 flex items-center gap-2">
-      <span className="min-w-0 flex-1 text-[14px] leading-5 font-medium">{label}</span>
+      <span className="min-w-0 flex-1 text-body font-medium">{label}</span>
       <CopyButton text={code} onCopy={onCopy} />
     </div>
-    <pre className="rounded-md bg-paper p-3 font-mono text-[13px] leading-5 whitespace-pre-wrap wrap-anywhere text-ink">{code}</pre>
+    <pre className="rounded-md bg-paper p-3 font-mono text-small whitespace-pre-wrap wrap-anywhere text-ink">{code}</pre>
   </div>
 );
 
@@ -123,9 +127,22 @@ function Script({ site, onBack, onNext }: { site: Site; onBack: () => void; onNe
   const script = snippets(origin, site.key)[0]!;
   return (
     <Setup title="Paste the script" lead={`It goes on every page of ${site.domain}.`} {...stepOf("script")} scene="site" level={copied ? 1 : 0.6} onBack={onBack} next={{ label: "It’s on my website", run: onNext }}>
-      <TabNav label="Built with" value={place} tabs={PLACES} onChange={setPlace} />
-      <p className="mt-4 mb-5 min-h-12 text-[15px] leading-6 wrap-break-word">{PLACES.find((p) => p.value === place)!.text}</p>
-      <Code label="Script" code={place === "next" ? nextScript(origin, site.key) : script.code} onCopy={() => setCopied(true)} />
+      <div className="flex flex-wrap gap-2 sm:grid sm:grid-cols-3" role="group" aria-label="Built with">
+        {PLACES.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            aria-pressed={place === p.value}
+            onClick={() => setPlace(p.value)}
+            className={`btn flex min-h-11 min-w-0 grow items-center gap-2 rounded-md border px-2 text-left text-body font-medium sm:px-3 ${place === p.value ? "border-brand bg-brand-soft text-brand" : "border-line-strong text-ink hover:bg-hover"}`}
+          >
+            <Logo of="builder" name={p.value} size={18} />
+            <span className="min-w-0 wrap-break-word">{p.label}</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-4 mb-5 min-h-12 text-body wrap-break-word">{PLACES.find((p) => p.value === place)!.text}</p>
+      <Snippet label="Script" code={place === "next" ? nextScript(origin, site.key) : script.code} onCopy={() => setCopied(true)} />
     </Setup>
   );
 }
@@ -146,6 +163,7 @@ function FirstVisit({ site, onBack, onNext }: { site: Site; onBack: () => void; 
           <>
             <a href={`https://${site.domain}`} target="_blank" rel="noreferrer" className={buttonClass("primary")}>
               Open {site.domain}
+              <External size={16} />
             </a>
             <Button type="button" variant="secondary" onClick={onNext}>
               Skip
@@ -156,11 +174,11 @@ function FirstVisit({ site, onBack, onNext }: { site: Site; onBack: () => void; 
     >
       {here ? null : (
         <div className="space-y-3">
-          <p className="flex items-center gap-2.5 text-[15px] leading-6" role="status">
+          <p className="flex items-center gap-2 text-body" role="status">
             <Loader size={4} className="text-brand" />
             Listening for {site.domain}
           </p>
-          <p className="text-[14px] leading-5 text-muted">An ad blocker can hide your own visit. A private window usually gets past it. Visits on localhost aren’t counted.</p>
+          <p className="text-body text-muted">An ad blocker can hide your own visit. A private window usually gets past it. Visits on localhost aren’t counted.</p>
         </div>
       )}
     </Setup>
@@ -173,12 +191,12 @@ function People({ site, onBack, onNext }: { site: Site; onBack: () => void; onNe
   return (
     <Setup title="Put names to visitors" lead="Two short additions in your own code. You can come back for them later." {...stepOf("people")} scene="people" onBack={onBack} next={{ label: "Done", run: onNext }}>
       <div className="space-y-6">
-        <Code {...identify!} />
-        <Code {...checkout!} />
-        <details className="text-[15px]">
-          <summary className="cursor-pointer rounded-xs text-[14px] font-medium text-brand hover:underline">{consent!.label}</summary>
+        <Snippet {...identify!} />
+        <Snippet {...checkout!} />
+        <details className="text-body">
+          <summary className="tap cursor-pointer rounded-xs text-body font-medium text-brand hover:underline">{consent!.label}</summary>
           <div className="mt-3">
-            <Code label="In place of the script" code={consent!.code} />
+            <Snippet label="In place of the script" code={consent!.code} />
           </div>
         </details>
       </div>

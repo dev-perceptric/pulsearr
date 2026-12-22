@@ -8,9 +8,13 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   serverExternalPackages: ["pg", "maxmind"],
   experimental: { agentUpgrade: "security" },
-  // The website script, cached an hour, so a fix reaches every customer's site the same day.
+  // The website script, cached an hour, so a fix reaches every customer's site the same day. Logos and flags hardly ever
+  // change, so a browser keeps them for a week.
   async headers() {
-    return [{ source: "/js/pulse.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }, { key: "Access-Control-Allow-Origin", value: "*" }] }];
+    return [
+      { source: "/:folder(logos|flags)/:file", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+      { source: "/js/pulse.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
+    ];
   },
   // The dashboard became Revenue; the Overview is home. Old links keep working, with their range.
   async redirects() {

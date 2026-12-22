@@ -108,17 +108,13 @@ export const minorDigits = (currency: string) => new Intl.NumberFormat("en-US", 
 const cur = (abs: number, currency: string, digits: number) => abs.toLocaleString("en-US", { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits });
 const withCode = (s: string, currency: string, code?: boolean) => (code ? `${s} ${currency.toUpperCase()}` : s);
 
-/** The unsigned text for |n|: full under `fullBelow`, then one decimal and K, then two decimals and M. */
-function compact(n: number, currency: string, fullBelow: number): { text: string; zero: boolean } {
+/** The unsigned text for |n| in whole units: "$48,213". */
+function whole(n: number, currency: string): { text: string; zero: boolean } {
   const minor = minorDigits(currency);
   if (roundAbs(n, minor) === 0) return { text: cur(0, currency, 0), zero: true };
   // Under one whole unit it would print "$0": show the cents so a small loss is still seen.
   if (roundAbs(n, 0) === 0) return { text: cur(roundAbs(n, minor), currency, minor), zero: false };
-  const whole = roundAbs(n, 0);
-  if (whole < fullBelow) return { text: cur(whole, currency, 0), zero: false };
-  const k = roundAbs(n / 1_000, 1);
-  if (k < 1_000) return { text: `${cur(k, currency, 1)}K`, zero: false };
-  return { text: `${cur(roundAbs(n / 1_000_000, 2), currency, 2)}M`, zero: false };
+  return { text: cur(roundAbs(n, 0), currency, 0), zero: false };
 }
 
 type MoneyOpts = { /** Add the currency code, for when more than one currency is on screen: "€4,200 EUR". */ code?: boolean };
@@ -129,14 +125,22 @@ export function fromMinor(n: Num, currency = "USD"): number | null {
   return n / 10 ** minorDigits(currency.toUpperCase());
 }
 
-/** Money on cards and in text: "$8,420" under $10K, "$48.2K" up to $1M, "$1.24M" above. Negatives "−$8,420". */
+/** Money that was added up or averaged, everywhere it shows: whole dollars, "$48,213", "−$48,213". */
 export function fmtMoney(n: Num, currency = "USD", o: MoneyOpts = {}) {
   if (bad(n)) return EMPTY;
-  const { text, zero } = compact(n, currency, 10_000);
+  const { text, zero } = whole(n, currency);
   return withCode(n < 0 && !zero ? `${MINUS}${text}` : text, currency, o.code);
 }
 
-/** Money in tables and exports: full, with cents: "$48,213.50", "−$48,213.50". */
+/** Money beside a chart's gridlines, where there's little room: "$48,000", and "$1.25M" from a million. */
+export function fmtMoneyTick(n: Num, currency = "USD") {
+  if (bad(n)) return EMPTY;
+  if (Math.abs(n) < 1_000_000) return fmtMoney(n, currency);
+  const m = roundAbs(n / 1_000_000, 2);
+  return `${n < 0 ? MINUS : ""}${cur(m, currency, Number.isInteger(m) ? 0 : 2)}M`;
+}
+
+/** One payment, or one customer's change: to the cent, "$48.50", "−$48.50". */
 export function fmtMoneyExact(n: Num, currency = "USD", o: MoneyOpts = {}) {
   if (bad(n)) return EMPTY;
   const minor = minorDigits(currency);
@@ -145,20 +149,18 @@ export function fmtMoneyExact(n: Num, currency = "USD", o: MoneyOpts = {}) {
   return withCode(n < 0 && r > 0 ? `${MINUS}${text}` : text, currency, o.code);
 }
 
-/** A change in money, always signed: "+$1.2K", "−$640", "+$1.24M". Full under $1K; "$0" when nothing changed. */
+/** A change in money that was added up, always signed: "+$1,200", "−$640"; "$0" when nothing changed. */
 export function fmtMoneyChange(n: Num, currency = "USD", o: MoneyOpts = {}) {
   if (bad(n)) return EMPTY;
-  const { text, zero } = compact(n, currency, 1_000);
+  const { text, zero } = whole(n, currency);
   return withCode(zero ? text : `${n < 0 ? MINUS : "+"}${text}`, currency, o.code);
 }
 
-/** A change in one customer's money, signed, with cents only when there are any: "+$99", "−$49.50". */
+/** One customer's change, signed and to the cent: "+$99.00", "−$49.50". */
 export function fmtMoneySigned(n: Num, currency = "USD") {
   if (bad(n)) return EMPTY;
-  const minor = minorDigits(currency);
-  const r = roundAbs(n, minor);
-  const text = cur(r, currency, Number.isInteger(r) ? 0 : minor);
-  return r === 0 ? text : `${n < 0 ? MINUS : "+"}${text}`;
+  const text = fmtMoneyExact(n, currency);
+  return n > 0 && roundAbs(n, minorDigits(currency)) > 0 ? `+${text}` : text;
 }
 
 /** Minor units from an amount someone typed ("6,000", "$49.50"), or null when it isn't an amount above zero. */

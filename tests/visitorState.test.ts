@@ -1,7 +1,7 @@
 // What the Visitors, Channels and Website screens make of the database's answers.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { channelTotal, parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, podium, siteStatus, snippets, visitorName } from "../src/components/visitorState.ts";
+import { channelTotal, parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, siteStatus, snippets, visitorName } from "../src/components/visitorState.ts";
 
 const ID = "3f9a1111-1111-4111-8111-111111111111";
 const AT = "2026-12-01T10:00:00.123456+00:00";
@@ -49,13 +49,6 @@ test("channels: customers nobody saw arrive are Unknown, a missing campaign is N
   assert.deepEqual(rows.map((r) => r.label), ["Launch", "None", "Unknown"]);
   assert.deepEqual([channelTotal(rows).mrr, channelTotal(rows).visitors], [150, 4]);
   assert.equal(channelTotal(parseChannels([{ label: "A", known: true, visitors: null, mrr: "1" }])).visitors, null, "unknown, never zero");
-});
-
-test("the podium takes the three known channels with the most MRR, or nobody", () => {
-  const row = (label: string | null, mrr: number, known = true) => ({ label, known, visitors: "1", mrr: String(mrr) });
-  const rows = parseChannels([row("Paid", 0), row("Email", 300), row(null, 900), row(null, 800, false), row("Search", 500), row("Social", 100), row("Direct", 200)]);
-  assert.deepEqual(podium(rows).map((r) => r.label), ["Search", "Email", "Direct"], "None and Unknown never stand on it");
-  assert.deepEqual(podium(parseChannels([row("Email", 300), row("Search", 500), row("Paid", 0)])), [], "two that bring money are no podium");
 });
 
 test("the code to copy names this website and this server", () => {

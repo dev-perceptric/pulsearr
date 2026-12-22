@@ -74,24 +74,25 @@ export function parseProfile(v: unknown): Profile | null {
 }
 
 /** A customer's tag: still one, or gone. Someone on a trial or a free plan hasn't canceled. */
-export const customerTag = (customers: { mrr: number; canceled: boolean }[]): { label: string; tone: "green" | "red" } | null =>
-  !customers.length ? null : customers.some((c) => c.canceled) && !customers.some((c) => c.mrr > 0) ? { label: "Canceled", tone: "red" } : { label: "Customer", tone: "green" };
+export const customerTag = (customers: { mrr: number; canceled: boolean }[]): { label: string; tone: "gray" | "red" } | null =>
+  !customers.length ? null : customers.some((c) => c.canceled) && !customers.some((c) => c.mrr > 0) ? { label: "Canceled", tone: "red" } : { label: "Customer", tone: "gray" };
 
 /** How a Stripe customer was matched, in words. */
 export const MATCH_LABEL = { checkout: "Matched by checkout", email: "Matched by email" } as const;
 
-export type Step = { id: string; at: string; label: string; tone: "green" | "red" | "amber" | "gray" | "brand"; text: string; source: string | null; props: [string, string][]; amount: number | null; currency: string };
+export type StepKind = FeedKind | "pageview" | "goal" | "identify";
+export type Step = { id: string; at: string; kind: StepKind; label: string; tone: "red" | "amber" | "gray" | "brand"; text: string; source: string | null; props: [string, string][]; amount: number | null; currency: string };
 export function parseJourney(rows: unknown): Step[] {
   if (!Array.isArray(rows)) return [];
   return rows.flatMap((r): Step[] => {
     if (!isObj(r) || !str(r.id) || !when(r.at)) return [];
     const kind = String(r.kind);
     const base = { id: str(r.id)!, at: when(r.at)!, source: str(r.source), props: isObj(r.props) ? Object.entries(r.props).filter((t): t is [string, string] => typeof t[1] === "string") : [], amount: null, currency: "usd" };
-    if (kind === "pageview") return [{ ...base, label: "Page", tone: "gray", text: str(r.path) ?? "/" }];
-    if (kind === "goal") return [{ ...base, label: "Goal", tone: "brand", text: str(r.name) ?? "" }];
-    if (kind === "identify") return [{ ...base, label: "Identified", tone: "brand", text: str(r.path) ?? "/" }];
+    if (kind === "pageview") return [{ ...base, kind, label: "Page", tone: "gray", text: str(r.path) ?? "/" }];
+    if (kind === "goal") return [{ ...base, kind, label: "Goal", tone: "gray", text: str(r.name) ?? "" }];
+    if (kind === "identify") return [{ ...base, kind, label: "Identified", tone: "gray", text: str(r.path) ?? "/" }];
     if (!(kind in FEED_LABEL)) return [];
-    return [{ ...base, label: FEED_LABEL[kind as FeedKind], tone: feedTone(kind as FeedKind), text: "Stripe", amount: num(r.amount), currency: str(r.currency) ?? "usd" }];
+    return [{ ...base, kind: kind as FeedKind, label: FEED_LABEL[kind as FeedKind], tone: kind === "signup" || kind === "reactivation" ? "brand" : feedTone(kind as FeedKind), text: "Stripe", amount: num(r.amount), currency: str(r.currency) ?? "usd" }];
   });
 }
 
@@ -120,12 +121,6 @@ export const channelTotal = (rows: ChannelRow[]): ChannelTotal =>
     }),
     { visitors: 0, people: 0, customers: 0, new_mrr: 0, churned_mrr: 0, mrr: 0 },
   );
-
-/** The three known rows with the most MRR, or none when fewer than three bring any. */
-export function podium(rows: ChannelRow[]): ChannelRow[] {
-  const paid = rows.filter((r) => r.known && r.label !== "None" && r.mrr > 0).sort((a, b) => b.mrr - a.mrr);
-  return paid.length < 3 ? [] : paid.slice(0, 3);
-}
 
 /** The same script for a Next.js layout, where React would trip over the plain one's braces. */
 export const nextScript = (app: string, key: string) =>

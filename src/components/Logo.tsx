@@ -23,7 +23,7 @@ export function LogoMark({ size = 24, tone = "primary", label }: { size?: number
 /** The wordmark on its own. */
 export function Wordmark({ size = 18, tone = "primary" }: { size?: number; tone?: Tone }) {
   return (
-    <span className={`inline-flex items-baseline font-display leading-none font-semibold tracking-[-0.02em] whitespace-nowrap ${TILE[tone].words}`} style={{ fontSize: size }}>
+    <span className={`inline-flex items-baseline leading-none font-semibold whitespace-nowrap ${TILE[tone].words}`} style={{ fontSize: size }}>
       PulseARR
     </span>
   );

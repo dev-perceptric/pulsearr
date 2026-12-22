@@ -26,7 +26,8 @@ function useWidth<T extends HTMLElement>() {
   return [ref, width] as const;
 }
 
-const PAD = { left: 60, right: 12, top: 12, bottom: 28 };
+/** Room for the gridlines' numbers on the left, which start on the card's own text edge. */
+const PAD = { left: 64, right: 0, top: 12, bottom: 28 };
 
 type Hover = { i: number; x: number; y: number } | null;
 
@@ -60,7 +61,7 @@ function ChartTip({ hover, children }: { hover: NonNullable<Hover>; children: Re
   return (
     <>
       <span ref={mark} aria-hidden="true" className="pointer-events-none absolute size-px" style={{ left: hover.x, top: hover.y }} />
-      <Floating anchor={mark} placement="top" gap={8} passive role="tooltip" track={`${hover.x}:${hover.y}`} className="min-w-44 rounded-md border border-line bg-panel px-3 py-2.5 text-[13px] leading-[18px] text-ink shadow-pop">
+      <Floating anchor={mark} placement="top" gap={8} passive role="tooltip" track={`${hover.x}:${hover.y}`} className="min-w-44 rounded-md border border-line bg-panel px-3 py-2 text-small text-ink shadow-pop">
         {children}
       </Floating>
     </>
@@ -70,7 +71,7 @@ function ChartTip({ hover, children }: { hover: NonNullable<Hover>; children: Re
 /** One row in a tooltip: a swatch, the name, the value on the right. */
 export function TipRow({ swatch, label, value, tone }: { swatch?: React.ReactNode; label: string; value: string; tone?: "green" | "red" }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 py-0.5">
+    <div className="flex min-w-0 items-center gap-2 py-1">
       {swatch ?? null}
       <span className="min-w-0 flex-1 wrap-break-word text-muted">{label}</span>
       <span className={`num font-medium ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-ink"}`}>{value}</span>
@@ -82,7 +83,7 @@ const DeltaRow = ({ d }: { d: { text: string; tone?: "green" | "red" } }) => <Ti
 
 /** A small tile in a series' color, for tooltips and legends. */
 export function Swatch({ className, dashed = false }: { className: string; dashed?: boolean }) {
-  return dashed ? <span aria-hidden="true" className={`inline-block h-0 w-3 shrink-0 border-t-2 border-dashed ${className}`} /> : <span aria-hidden="true" className={`inline-block size-2.5 shrink-0 rounded-[2px] ${className}`} />;
+  return dashed ? <span aria-hidden="true" className={`inline-block h-0 w-3 shrink-0 border-t-2 border-dashed ${className}`} /> : <span aria-hidden="true" className={`inline-block size-[10px] shrink-0 rounded-[2px] ${className}`} />;
 }
 
 function YAxis({ ticks, y, width, format }: { ticks: number[]; y: (v: number) => number; width: number; format: (v: number) => string }) {
@@ -91,7 +92,7 @@ function YAxis({ ticks, y, width, format }: { ticks: number[]; y: (v: number) =>
       {ticks.map((t, i) => (
         <g key={t}>
           <line x1={PAD.left} x2={width - PAD.right} y1={Math.round(y(t)) + 0.5} y2={Math.round(y(t)) + 0.5} className={t === 0 || i === 0 ? "stroke-line-strong" : "stroke-line"} strokeWidth={1} />
-          <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[12px] tabular-nums">
+          <text x={0} y={y(t)} dy="0.32em" className="fill-muted text-small tabular-nums">
             {format(t)}
           </text>
         </g>
@@ -106,7 +107,7 @@ function XAxis({ periods, xs, width, height, interval }: { periods: string[]; xs
   return (
     <g aria-hidden="true">
       {idx.map((i) => (
-        <text key={i} x={xs[i]} y={height - 8} textAnchor={idx.length > 1 && i === idx[idx.length - 1] && xs[i]! > width - 40 ? "end" : "middle"} className="fill-muted text-[12px] tabular-nums">
+        <text key={i} x={xs[i]} y={height - 8} textAnchor={idx.length > 1 && i === idx[idx.length - 1] && xs[i]! > width - 40 ? "end" : "middle"} className="fill-muted text-small tabular-nums">
           {axisDate(periods[i]!, interval)}
         </text>
       ))}
@@ -146,6 +147,8 @@ export type MetricChartProps = {
   bars: boolean;
   interval: Interval;
   format: (v: number | null) => string;
+  /** The same beside a gridline, where there's less room. */
+  tick?: (v: number) => string;
   /** The change from the previous period's value, for the tooltip. */
   delta?: (v: number | null, prev: number | null) => { text: string; tone?: "green" | "red" };
   /** The spoken summary. */
@@ -157,7 +160,7 @@ export type MetricChartProps = {
 };
 
 /** One metric over time: bars for a sum per period, a line for a level or a rate. */
-export function MetricChart({ periods, values, compare, comparePeriods, bars, interval, format, delta, label, height = 280, onPick, picked = null }: MetricChartProps) {
+export function MetricChart({ periods, values, compare, comparePeriods, bars, interval, format, tick = format, delta, label, height = 280, onPick, picked = null }: MetricChartProps) {
   const [box, width] = useWidth<HTMLDivElement>();
   const n = periods.length;
   const xs = centers(n, width);
@@ -176,7 +179,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
     <div ref={box} className="relative w-full" tabIndex={n ? 0 : -1} onKeyDown={keys} role="group">
       {width > 0 ? (
         <svg width={width} height={height} role="img" aria-label={label} overflow="visible" className={`block select-none ${onPick ? "cursor-pointer" : ""}`} {...handlers} onClick={(e) => onPick && n && onPick(nearestIndex(xs, e.clientX - e.currentTarget.getBoundingClientRect().left))}>
-          <YAxis ticks={ticks} y={y} width={width} format={(v) => format(v)} />
+          <YAxis ticks={ticks} y={y} width={width} format={tick} />
           {shown != null ? <line x1={xs[shown]} x2={xs[shown]} y1={PAD.top} y2={height - PAD.bottom} className="stroke-line-strong" strokeWidth={1} aria-hidden="true" /> : null}
           {bars ? (
             <g aria-hidden="true">
@@ -203,7 +206,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
       )}
       {hover ? (
         <ChartTip hover={hover}>
-          <p className="mb-1.5 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
+          <p className="mb-1 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
           <TipRow swatch={<Swatch className={bars && hover.i === current ? "bg-brand opacity-60" : "bg-brand"} />} label="This period" value={format(values[hover.i] ?? null)} />
           {compare ? (
             <>
@@ -224,7 +227,7 @@ const SHADE: Record<string, number> = { new: 1, expansion: 0.7, reactivation: 0.
 const shadeOf = (key: string) => SHADE[key] ?? 1;
 
 /** The MRR line over its five movement bars (in above zero, out below) and the net line in ink, one hover for both. */
-export function MrrChart({ periods, mrr, movements, net, interval, format, label }: { periods: string[]; mrr: (number | null)[]; movements: MovementSeries[]; net: (number | null)[]; interval: Interval; format: (v: number | null) => string; label: string }) {
+export function MrrChart({ periods, mrr, movements, net, interval, format, tick, label }: { periods: string[]; mrr: (number | null)[]; movements: MovementSeries[]; net: (number | null)[]; interval: Interval; format: (v: number | null) => string; tick: (v: number) => string; label: string }) {
   const [box, width] = useWidth<HTMLDivElement>();
   const n = periods.length;
   const xs = centers(n, width);
@@ -254,8 +257,8 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, label
     <div ref={box} className="relative w-full" tabIndex={n ? 0 : -1} onKeyDown={keys} role="group">
       {width > 0 ? (
         <svg width={width} height={height} role="img" aria-label={label} overflow="visible" className="block select-none" {...handlers}>
-          <YAxis ticks={t1} y={y1} width={width} format={(v) => format(v)} />
-          <YAxis ticks={t2} y={y2} width={width} format={(v) => format(v)} />
+          <YAxis ticks={t1} y={y1} width={width} format={tick} />
+          <YAxis ticks={t2} y={y2} width={width} format={tick} />
           {hover ? <line x1={hover.x} x2={hover.x} y1={PAD.top} y2={height - PAD.bottom} className="stroke-line-strong" strokeWidth={1} aria-hidden="true" /> : null}
           <g aria-hidden="true">
             <path d={areaPath(xs, ys, y1(t1[0]!))} className="fill-brand" opacity={0.1} />
@@ -285,30 +288,30 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, label
       ) : (
         <div style={{ height: topH + gap + barH }} />
       )}
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 pl-[60px] text-[13px] leading-[18px] text-muted max-sm:pl-0" aria-label="Legend">
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="inline-block h-0.5 w-3 shrink-0 bg-brand" />
+      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-small text-muted" aria-label="Legend">
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="inline-block h-[2px] w-3 shrink-0 bg-brand" />
           MRR
         </li>
         {movements.map((m) => (
-          <li key={m.key} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className={`inline-block size-2.5 shrink-0 rounded-[2px] ${m.good ? "bg-brand" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />
+          <li key={m.key} className="flex items-center gap-2">
+            <span aria-hidden="true" className={`inline-block size-[10px] shrink-0 rounded-[2px] ${m.good ? "bg-brand" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />
             {m.label}
           </li>
         ))}
-        <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="inline-block h-0.5 w-3 shrink-0 bg-ink" />
+        <li className="flex items-center gap-2">
+          <span aria-hidden="true" className="inline-block h-[2px] w-3 shrink-0 bg-ink" />
           Net
         </li>
       </ul>
       {hover ? (
         <ChartTip hover={hover}>
-          <p className="mb-1.5 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
-          <TipRow swatch={<span aria-hidden="true" className="inline-block h-0.5 w-3 shrink-0 bg-brand" />} label="MRR" value={format(mrr[hover.i] ?? null)} />
+          <p className="mb-1 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
+          <TipRow swatch={<span aria-hidden="true" className="inline-block h-[2px] w-3 shrink-0 bg-brand" />} label="MRR" value={format(mrr[hover.i] ?? null)} />
           {movements.map((m) => (
-            <TipRow key={m.key} swatch={<span aria-hidden="true" className={`inline-block size-2.5 shrink-0 rounded-[2px] ${m.good ? "bg-brand" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />} label={m.label} value={format(m.values[hover.i] ?? null)} />
+            <TipRow key={m.key} swatch={<span aria-hidden="true" className={`inline-block size-[10px] shrink-0 rounded-[2px] ${m.good ? "bg-brand" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />} label={m.label} value={format(m.values[hover.i] ?? null)} />
           ))}
-          <TipRow swatch={<span aria-hidden="true" className="inline-block h-0.5 w-3 shrink-0 bg-ink" />} label="Net" value={format(net[hover.i] ?? null)} tone={(net[hover.i] ?? 0) > 0 ? "green" : (net[hover.i] ?? 0) < 0 ? "red" : undefined} />
+          <TipRow swatch={<span aria-hidden="true" className="inline-block h-[2px] w-3 shrink-0 bg-ink" />} label="Net" value={format(net[hover.i] ?? null)} tone={(net[hover.i] ?? 0) > 0 ? "green" : (net[hover.i] ?? 0) < 0 ? "red" : undefined} />
         </ChartTip>
       ) : null}
     </div>
@@ -319,7 +322,7 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, label
 function PeakLabel({ x, y, width, children }: { x: number; y: number; width: number; children: string }) {
   const half = children.length * 3.6;
   return (
-    <text x={Math.min(Math.max(x, PAD.left + half), width - PAD.right - half)} y={y} textAnchor="middle" paintOrder="stroke" strokeWidth={4} strokeLinejoin="round" className="fill-ink stroke-white text-[13px] font-medium tabular-nums">
+    <text x={Math.min(Math.max(x, PAD.left + half), width - PAD.right - half)} y={y} textAnchor="middle" paintOrder="stroke" strokeWidth={4} strokeLinejoin="round" className="fill-ink stroke-white text-small font-medium tabular-nums">
       {children}
     </text>
   );
@@ -327,7 +330,7 @@ function PeakLabel({ x, y, width, children }: { x: number; y: number; width: num
 
 /** Visitors as a line over new MRR as bars, on the same days with one hover for both. The highest point of each
  *  has its number written on it. */
-export function TrafficChart({ periods, visitors, money, best, interval, format, label }: { periods: string[]; visitors: (number | null)[]; money: number[]; best: number; interval: Interval; format: (v: number | null) => string; label: string }) {
+export function TrafficChart({ periods, visitors, money, best, interval, format, tick, label }: { periods: string[]; visitors: (number | null)[]; money: number[]; best: number; interval: Interval; format: (v: number | null) => string; tick: (v: number) => string; label: string }) {
   const [box, width] = useWidth<HTMLDivElement>();
   const xs = centers(periods.length, width);
   const { hover, handlers, keys } = useHover(xs, 32);
@@ -350,12 +353,12 @@ export function TrafficChart({ periods, visitors, money, best, interval, format,
     <div ref={box} className="relative w-full" tabIndex={periods.length ? 0 : -1} onKeyDown={keys} role="group">
       {width > 0 ? (
         <svg width={width} height={height} role="img" aria-label={label} overflow="visible" className="block select-none" {...handlers}>
-          <g aria-hidden="true" className="fill-ink text-[14px] font-semibold">
-            <text x={0} y={13}>{`Visitors a ${interval}`}</text>
+          <g aria-hidden="true" className="fill-muted text-small font-medium">
+            <text x={0} y={12}>{`Visitors a ${interval}`}</text>
             <text x={0} y={217}>{`New MRR a ${interval}`}</text>
           </g>
           <YAxis ticks={t1} y={y1} width={width} format={(v) => fmtNum(v, 0)} />
-          <YAxis ticks={t2} y={y2} width={width} format={(v) => format(v)} />
+          <YAxis ticks={t2} y={y2} width={width} format={tick} />
           {hover ? <line x1={hover.x} x2={hover.x} y1={top1} y2={end2} className="stroke-line-strong" strokeWidth={1} aria-hidden="true" /> : null}
           <g aria-hidden="true">
             <path d={areaPath(xs, ys, end1)} className="fill-visits" opacity={0.14} />
@@ -374,34 +377,10 @@ export function TrafficChart({ periods, visitors, money, best, interval, format,
       )}
       {hover ? (
         <ChartTip hover={hover}>
-          <p className="mb-1.5 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
+          <p className="mb-1 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
           <TipRow swatch={<Swatch className="bg-visits" />} label="Visitors" value={fmtNum(visitors[hover.i], 0)} />
           <TipRow swatch={<Swatch className="bg-brand" />} label="New MRR" value={format(money[hover.i] ?? null)} />
         </ChartTip>
-      ) : null}
-    </div>
-  );
-}
-
-/** The tiny line at the bottom of a number card: 32px tall, no axes, the current value as a dot. */
-export function Sparkline({ values, label }: { values: (number | null)[]; label: string }) {
-  const [box, width] = useWidth<HTMLDivElement>();
-  const h = 32;
-  const pts = values.filter((v): v is number => v != null);
-  const lo = pts.length ? Math.min(...pts) : 0;
-  const hi = pts.length ? Math.max(...pts) : 0;
-  const n = values.length;
-  const xs = values.map((_, i) => (n <= 1 ? width / 2 : 5 + ((width - 10) * i) / (n - 1)));
-  const y = scale(lo, hi, h - 5, 5);
-  const ys = values.map((v) => (v == null ? null : y(v)));
-  const cur = lastIndex(values);
-  return (
-    <div ref={box} className="h-8 w-full">
-      {width > 0 && pts.length ? (
-        <svg width={width} height={h} role="img" aria-label={label} className="block" overflow="visible">
-          <path d={linePath(xs, ys)} className="fill-none stroke-visits" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-          {cur >= 0 ? <circle cx={xs[cur]} cy={ys[cur]!} r={3.5} className="fill-brand" /> : null}
-        </svg>
       ) : null}
     </div>
   );

@@ -5,14 +5,15 @@ import { useMemo, useState } from "react";
 import { useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MetricChart } from "@/components/Chart";
-import { X } from "@/components/Icons";
+import { Refresh, X } from "@/components/Icons";
+import { StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadMovements, loadSeries, setQuery, useRange, useSources } from "@/components/revenue";
 import { lastSynced } from "@/components/sourceState";
-import { Badge, Button, Empty, ErrorNote, IconButton, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
+import { Button, buttonClass, CardHead, Email, Empty, ErrorNote, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
 import { localDay, periodLabel } from "@/lib/chart";
-import { fmtAgo, fmtDate, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
-import { alignCompare, changeTone, fmtDelta, fmtPlotted, metricOf, MOVEMENT_LABEL, movementTone, plotValue, type MetricId, type MovementRow } from "@/lib/metrics";
+import { fmtAgo, fmtDate, fmtMoneyExact, fmtMoneySigned, fmtNum, fromMinor } from "@/lib/format";
+import { alignCompare, changeTone, fmtDelta, fmtPlotted, fmtTick, metricOf, MOVEMENT_LABEL, movementTone, plotValue, type MetricId, type MovementRow } from "@/lib/metrics";
 import { retryResult } from "@/lib/retry";
 import { compareLabel, defaultInterval, intervalFromQuery, intervalsFor, INTERVALS, periodEnd, previousRange, rangeQuery, type Interval } from "@/lib/ranges";
 
@@ -72,31 +73,6 @@ export function MetricScreen({ id }: { id: MetricId }) {
       title={m.label}
       crumbs={[{ label: "Revenue", onClick: () => router.push(`/revenue${q ? `?${q}` : ""}`) }]}
       actions={<RangePicker range={range} now={now} onChange={pickRange} />}
-      toolbar={
-        <>
-          <Segmented
-            label="Interval"
-            value={interval}
-            options={INTERVALS.filter((i) => allowed.includes(i.value))}
-            onChange={(v) => {
-              setEvery(v);
-              setPicked(null);
-              setQuery("every", v);
-            }}
-          />
-          <label className="ml-auto flex items-center gap-2 text-[14px] text-ink">
-            <Switch
-              on={compare}
-              label="Compare to previous period"
-              onChange={(v) => {
-                setCompare(v);
-                setQuery("compare", v ? "1" : null);
-              }}
-            />
-            Compare to previous period
-          </label>
-        </>
-      }
     >
       <div className={`${WIDE} space-y-6`}>
         {!data ? (
@@ -110,52 +86,82 @@ export function MetricScreen({ id }: { id: MetricId }) {
                   chart.reload();
                 }}
               >
+                <Refresh size={16} />
                 Retry
               </Button>
             </div>
           ) : (
-            <div className="space-y-6" role="status" aria-label="Loading">
-              <span className="bone block h-12 w-48" />
-              <span className="bone block h-[340px] w-full" />
+            <div className="card" role="status" aria-label="Loading">
+              <div className="flex h-24 flex-col justify-center gap-3 border-b border-line px-4 md:px-5">
+                <span className="bone h-3 w-20" />
+                <span className="bone h-6 w-28" />
+              </div>
+              <div className="px-4 py-5 md:px-5">
+                <span className="bone block h-[280px] w-full" />
+              </div>
             </div>
           )
         ) : (
-          <>
-            <div>
-              <p className="font-display text-[48px] leading-[52px] font-semibold wrap-break-word text-ink tabular-nums">{fmt(data.value)}</p>
-              {data.previous != null ? (
-                <p className={`mt-2 text-[14px] leading-5 wrap-break-word tabular-nums ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
-                  {fmtDelta(m, data.value, data.previous, currency!)} vs. {compareLabel(range)}
-                  <span className="text-muted"> ({fmt(data.previous)})</span>
+          <section className="card" aria-label={m.label}>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line px-4 py-4 md:px-5">
+              <div className="min-w-0 flex-1 basis-72 tabular-nums">
+                <p className="text-muted">{rangeText(range)}</p>
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-big wrap-anywhere text-ink">{fmt(data.value)}</span>
+                  {data.previous != null ? (
+                    <span className={`font-medium ${tone === "green" ? "text-success" : tone === "red" ? "text-danger" : "text-muted"}`}>
+                      {fmtDelta(m, data.value, data.previous, currency!)}
+                      <span className="font-normal text-muted">
+                        {" "}
+                        from {fmt(data.previous)}, {compareLabel(range)}
+                      </span>
+                    </span>
+                  ) : null}
                 </p>
-              ) : null}
-            </div>
-            <section className="card" aria-labelledby="metric-chart">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line px-6 py-4">
-                <h2 id="metric-chart" className="text-[16px] leading-6 font-semibold">
-                  {m.label}
-                </h2>
-                <p className="fig num">{rangeText(range)}</p>
-                {compare ? <p className="fig num">Previous: {rangeText(prev)}</p> : null}
-                <p className="fig ml-auto">From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}</p>
               </div>
-              <div className="px-4 py-5 md:px-6">
-                <MetricChart
-                  periods={periods}
-                  values={data.series.map((p) => p.value)}
-                  compare={compare ? alignCompare(data.series, data.before) : null}
-                  comparePeriods={data.before.map((p) => p.period)}
-                  bars={m.flow}
-                  interval={interval}
-                  format={fmt}
-                  delta={(v, p) => ({ text: fmtDelta(m, v, p, currency!), tone: changeTone(m, v, p) })}
-                  label={`${m.label} by ${interval}, ${rangeText(range)}: ${fmt(data.value)}, ${fmtDelta(m, data.value, data.previous, currency!)} vs. ${compareLabel(range)}.`}
-                  onPick={m.movements ? (i) => setPicked((p) => (p === i ? null : i)) : undefined}
-                  picked={picked}
+              <label className="flex items-center gap-2">
+                <Switch
+                  on={compare}
+                  label="Compare to previous period"
+                  onChange={(v) => {
+                    setCompare(v);
+                    setQuery("compare", v ? "1" : null);
+                  }}
                 />
-              </div>
-            </section>
-          </>
+                Compare
+              </label>
+              <Segmented
+                label="Interval"
+                value={interval}
+                options={INTERVALS.filter((i) => allowed.includes(i.value))}
+                onChange={(v) => {
+                  setEvery(v);
+                  setPicked(null);
+                  setQuery("every", v);
+                }}
+              />
+            </div>
+            <div className="px-4 py-5 md:px-5">
+              <MetricChart
+                periods={periods}
+                values={data.series.map((p) => p.value)}
+                compare={compare ? alignCompare(data.series, data.before) : null}
+                comparePeriods={data.before.map((p) => p.period)}
+                bars={m.flow}
+                interval={interval}
+                format={fmt}
+                tick={(v) => (currency ? fmtTick(m, v, currency) : "")}
+                delta={(v, p) => ({ text: fmtDelta(m, v, p, currency!), tone: changeTone(m, v, p) })}
+                label={`${m.label} by ${interval}, ${rangeText(range)}: ${fmt(data.value)}, ${fmtDelta(m, data.value, data.previous, currency!)} vs. ${compareLabel(range)}.`}
+                onPick={m.movements ? (i) => setPicked((p) => (p === i ? null : i)) : undefined}
+                picked={picked}
+              />
+            </div>
+            <p className="flex min-h-12 items-center gap-2 border-t border-line px-4 py-2 text-small text-muted md:px-5">
+              <StripeLogo size={16} />
+              From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}
+            </p>
+          </section>
         )}
         {m.movements && currency ? (
           <Movements
@@ -177,32 +183,28 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
   const list = useMemo(() => (rows ?? []).filter((r) => !filter || (r.day >= filter.from && r.day <= filter.to)), [rows, filter]);
   const code = currency.toUpperCase();
   const money = (n: number) => fmtMoneyExact(fromMinor(n, code), code);
-  const signed = (n: number) => `${n > 0 ? "+" : ""}${money(n)}`;
+  const signed = (n: number) => fmtMoneySigned(fromMinor(n, code), code);
   return (
     <section className="card" aria-labelledby="movers">
-      <div className="flex min-h-14 flex-wrap items-center gap-2 border-b border-line px-6 py-3">
-        <h2 id="movers" className="min-w-0 flex-1 text-[16px] leading-6 font-semibold wrap-break-word">
-          Customers behind the change {rows ? <span className="text-[14px] font-normal text-muted tabular-nums">{fmtNum(list.length)}</span> : null}
-        </h2>
+      <CardHead id="movers" title={<>Customers behind the change {rows ? <span className="num font-normal text-muted">{fmtNum(list.length)}</span> : null}</>}>
         {filter ? (
-          <span className="flex items-center gap-1">
-            <Badge tone="brand">{filter.label}</Badge>
-            <IconButton label="Show every period" onClick={onClear}>
-              <X size={14} />
-            </IconButton>
-          </span>
+          <button type="button" className={buttonClass("soft")} onClick={onClear} aria-label={`${filter.label}: show every period`}>
+            {filter.label}
+            <X size={16} />
+          </button>
         ) : null}
-      </div>
+      </CardHead>
       {!rows ? (
         error ? (
-          <div className="space-y-3 p-6">
+          <div className="space-y-3 p-5">
             <ErrorNote message={error} />
             <Button variant="secondary" onClick={onRetry}>
+              <Refresh size={16} />
               Retry
             </Button>
           </div>
         ) : (
-          <div className="space-y-3 p-6" role="status" aria-label="Loading">
+          <div className="space-y-3 p-5" role="status" aria-label="Loading">
             {[0, 1, 2].map((i) => (
               <span key={i} className="bone block h-3 w-full" />
             ))}
@@ -212,23 +214,23 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
         <Empty compact scene="quiet" title={filter ? "No customers moved in this period" : "No customers moved in this range"} />
       ) : (
         <>
-          <ul className="md:hidden" aria-label="Customers">
+          <ul className="lg:hidden" aria-label="Customers">
             {list.slice(0, shown).map((r, i) => (
-              <li key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="space-y-1 border-b border-line px-4 py-3 last:border-b-0">
-                <p className="text-[15px] leading-5 wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</p>
-                {r.customer_name && r.customer_email ? <p className="text-[13px] leading-[18px] wrap-anywhere text-muted">{r.customer_email}</p> : null}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
-                  <span className="num text-[13px] leading-[18px] text-muted">{fmtDate(localDay(r.day))}</span>
-                  <Badge tone={movementTone(r.kind)}>{MOVEMENT_LABEL[r.kind]}</Badge>
-                  <span className={`num ml-auto text-[14px] leading-5 ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</span>
+              <li key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="space-y-1 border-b border-line px-4 py-3 md:px-5 last:border-b-0">
+                <p className="text-body wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</p>
+                {r.customer_name && r.customer_email ? <p className="text-small wrap-anywhere text-muted"><Email>{r.customer_email}</Email></p> : null}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="num text-small text-muted">{fmtDate(localDay(r.day))}</span>
+                  <span className="text-small text-muted">{MOVEMENT_LABEL[r.kind]}</span>
+                  <span className={`num ml-auto text-body ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</span>
                 </div>
-                <p className="num text-right text-[13px] leading-[18px] text-muted">
+                <p className="num text-right text-small text-muted">
                   {money(r.mrr_before)} → {money(r.mrr_after)}
                 </p>
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full min-w-[640px] border-collapse">
               <thead>
                 <tr>
@@ -242,14 +244,12 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
               <tbody>
                 {list.slice(0, shown).map((r, i) => (
                   <tr key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="row-hover">
-                    <Td className="num text-muted">{fmtDate(localDay(r.day))}</Td>
+                    <Td className="num whitespace-nowrap text-muted">{fmtDate(localDay(r.day))}</Td>
                     <Td>
                       <span className="block wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</span>
-                      {r.customer_name && r.customer_email ? <span className="block text-[13px] leading-[18px] wrap-anywhere text-muted">{r.customer_email}</span> : null}
+                      {r.customer_name && r.customer_email ? <span className="block text-small wrap-anywhere text-muted"><Email>{r.customer_email}</Email></span> : null}
                     </Td>
-                    <Td>
-                      <Badge tone={movementTone(r.kind)}>{MOVEMENT_LABEL[r.kind]}</Badge>
-                    </Td>
+                    <Td>{MOVEMENT_LABEL[r.kind]}</Td>
                     <Td className={`num text-right ${movementTone(r.kind) === "green" ? "text-success" : "text-danger"}`}>{signed(r.amount)}</Td>
                     <Td className="num text-right text-muted">
                       {money(r.mrr_before)} → <span className="text-ink">{money(r.mrr_after)}</span>
@@ -261,7 +261,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           </div>
           {list.length > shown ? (
             <div className="flex justify-center border-t border-line p-3">
-              <Button variant="secondary" small onClick={() => setShown((n) => n + PAGE)}>
+              <Button variant="secondary" onClick={() => setShown((n) => n + PAGE)}>
                 Show more
               </Button>
             </div>

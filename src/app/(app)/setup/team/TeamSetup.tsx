@@ -63,7 +63,7 @@ export function TeamSetup() {
       <SetupDone id="team" title={`${many(sent.length)} sent`} lead="They join when they sign in with that email." scene="team" open={{ label: "Open Team", href: "/settings/team" }}>
         <ul className="card" aria-label="Invited">
           {sent.map((e) => (
-            <li key={e} className="flex min-h-11 items-center gap-3 border-b border-line px-4 py-2 text-[15px] leading-5 last:border-b-0">
+            <li key={e} className="flex min-h-12 items-center gap-3 border-b border-line px-4 py-2 last:border-b-0 md:px-5">
               <Check size={16} className="shrink-0 text-brand" />
               <span className="min-w-0 wrap-anywhere">{e}</span>
             </li>
@@ -77,10 +77,10 @@ export function TeamSetup() {
       <Setup title={`Send ${many(emails.length)}?`} lead={`Each person joins ${workspace.name} as ${role === "admin" ? "an admin" : "a member"}.`} step={2} of={2} scene="team" level={Math.min(1, emails.length / 3)} onBack={() => go("people")} next={{ label: `Send ${many(emails.length)}`, run: () => void send(), busy }}>
         <ul className="card" aria-label="To invite">
           {emails.map((e) => (
-            <li key={e} className="flex min-h-11 items-center gap-3 border-b border-line py-1.5 pr-1.5 pl-4 last:border-b-0">
-              <span className="min-w-0 flex-1 text-[15px] leading-5 wrap-anywhere">
+            <li key={e} className="flex min-h-12 items-center gap-3 border-b border-line py-1 pr-2 pl-4 last:border-b-0 md:pr-3 md:pl-5">
+              <span className="min-w-0 flex-1 text-body wrap-anywhere">
                 {e}
-                {failed[e] ? <span className="block text-[14px] text-danger">{failed[e]}</span> : null}
+                {failed[e] ? <span className="block text-body text-danger">{failed[e]}</span> : null}
               </span>
               <IconButton label={`Leave out ${e}`} align="end" type="button" disabled={busy} onClick={() => (emails.length === 1 ? go("people") : setText(emails.filter((x) => x !== e).join("\n")))}>
                 <X size={16} />
@@ -113,7 +113,7 @@ export function TeamSetup() {
         </Field>
         <div>
           <Segmented label="Role" value={role} options={ROLES} onChange={setRole} />
-          <p className="mt-2 text-[14px] leading-5 text-muted">{ROLES.find((r) => r.value === role)!.text}</p>
+          <p className="mt-2 text-body text-muted">{ROLES.find((r) => r.value === role)!.text}</p>
         </div>
       </div>
     </Setup>

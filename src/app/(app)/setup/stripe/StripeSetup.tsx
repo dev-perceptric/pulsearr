@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { ConnectStripe } from "@/components/ConnectStripe";
-import { Check } from "@/components/Icons";
+import { Check, Refresh } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { useSources } from "@/components/revenue";
 import { Setup, SetupDone, useStep } from "@/components/Setup";
@@ -17,7 +17,7 @@ import { plainError } from "@/lib/plainError";
 // Connect Stripe: what we read, Stripe's own approval page, then the import as it runs. Stripe sends people back here,
 // with ?step=import when it worked and ?error=<code> when it didn't.
 
-const READ = ["Customers and subscriptions", "Invoices, charges and refunds", "Products, prices and coupons"];
+const READ = [["customers", "Customers and subscriptions"], ["invoices", "Invoices, charges and refunds"], ["products", "Products, prices and coupons"]] as const;
 
 export function StripeSetup() {
   const { sb, workspace } = useShell();
@@ -40,6 +40,7 @@ export function StripeSetup() {
           <div className="space-y-3">
             <ErrorNote message={error} />
             <Button type="button" variant="secondary" onClick={reload}>
+              <Refresh size={16} />
               Retry
             </Button>
           </div>
@@ -82,21 +83,20 @@ export function StripeSetup() {
       <div className="space-y-4">
         {code ? <ErrorNote message={connectError(code)} /> : null}
         {code === "setup" ? (
-          <p className="text-[15px]">
-            <Link href="/setup/key" className="rounded-xs font-medium text-brand hover:underline">
+          <p className="text-body">
+            <Link href="/setup/key" className="tap rounded-xs font-medium text-brand hover:underline">
               Use a restricted key
             </Link>
           </p>
         ) : null}
         <ul className="card" aria-label="What PulseARR reads">
-          {READ.map((r) => (
-            <li key={r} className="flex min-h-11 items-center gap-3 border-b border-line px-4 py-2 text-[15px] leading-5 last:border-b-0">
-              <Check size={16} className="shrink-0 text-brand" />
-              {r}
+          {READ.map(([name, text]) => (
+            <li key={name} className="flex min-h-12 items-center border-b border-line px-4 py-2 last:border-b-0 md:px-5">
+              {text}
             </li>
           ))}
         </ul>
-        {on.length ? <p className="text-[14px] leading-5 wrap-anywhere text-muted">Connected: {on.map((s) => s.account_name ?? s.account_id).join(", ")}</p> : null}
+        {on.length ? <p className="text-body wrap-anywhere text-muted">Connected: {on.map((s) => s.account_name ?? s.account_id).join(", ")}</p> : null}
       </div>
     </Setup>
   );
@@ -112,10 +112,10 @@ function Importing({ s }: { s: Source }) {
       </div>
       <ul className="card grid sm:grid-cols-2" aria-label="What was read">
         {rows.map((r) => (
-          <li key={r.key} className="-mb-px flex min-h-11 items-center gap-3 border-b border-line px-4 py-2 text-[15px] leading-5">
-            <span className="flex size-4 shrink-0 items-center justify-center">{r.done ? <Check size={16} className="text-brand" /> : <Loader size={4} className="text-visits" />}</span>
+          <li key={r.key} className="-mb-px flex min-h-12 items-center gap-3 border-b border-line px-4 py-2 md:px-5">
             <span className="min-w-0 flex-1">{r.label}</span>
             <span className="num text-muted">{r.done || r.count ? fmtNum(r.count) : ""}</span>
+            <span className="flex size-4 shrink-0 items-center justify-center">{r.done ? <Check size={16} className="text-brand" /> : <Loader size={4} className="text-visits" />}</span>
             <span className="sr-only">{r.done ? "read" : "reading"}</span>
           </li>
         ))}

@@ -25,7 +25,6 @@
   --line-strong: #c9d3e4;
   --slate: #24355f;
   --white: #ffffff;
-  --on-blue: #d5e1fa; /* labels on a blue band */
   --scrim: rgba(11, 21, 51, 0.4);
   --art: #8ea3cb; /* the edges of what stands around Otto */
 
@@ -49,13 +48,28 @@
 
   /* Layout */
   --sidebar-width: 220px;
-  --rail-width: 320px;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), "Inter", Arial, sans-serif;
-  --font-display: var(--font-inter), "Inter", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Five sizes, each with its own line on the 4px grid. Nothing else sets a size or a line height. */
+  --text-*: initial;
+  --text-small: 12px; /* captions, tags, table headers, chart axes */
+  --text-small--line-height: 16px;
+  --text-body: 14px; /* everything people read or press */
+  --text-body--line-height: 20px;
+  --text-lead: 16px; /* one sentence that matters, dialog titles */
+  --text-lead--line-height: 24px;
+  --text-title: 20px; /* the page's title */
+  --text-title--line-height: 28px;
+  --text-title--letter-spacing: -0.015em;
+  --text-title--font-weight: 600;
+  --text-big: 28px; /* a screen's key numbers, and a setup's question */
+  --text-big--line-height: 36px;
+  --text-big--letter-spacing: -0.02em;
+  --text-big--font-weight: 600;
 
   /* Only the brand's colors exist. */
   --color-*: initial;
@@ -65,7 +79,6 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--muted);
-  --color-on-blue: var(--on-blue);
 
   /* Surfaces */
   --color-panel: var(--white);
@@ -109,17 +122,25 @@
   --shadow-focus: var(--focus-light);
 }
 
+/* The root stays at 16px, so every spacing step is a whole 4px. */
+html {
+  font-size: 16px;
+}
+
 html,
 body {
   background: var(--white);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 22px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+body {
+  font-size: 14px;
+  line-height: 20px;
 }
 
 @layer base {
@@ -128,7 +149,6 @@ body {
   h3,
   h4 {
     font-weight: 600;
-    letter-spacing: -0.015em;
     color: var(--ink);
     text-wrap: balance;
   }
@@ -159,7 +179,15 @@ body {
   }
 }
 
-/* Focus on navy and on the blue band: the sky ring. */
+/* iPhones zoom into a box whose text is under 16px. */
+@media (max-width: 767px) {
+  input,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Focus on navy: the sky ring. */
 .on-dark :focus-visible {
   outline-color: var(--sky);
 }
@@ -170,22 +198,18 @@ body {
 }
 
 @layer components {
-  /* The small label over a number or a group. */
-  .eyebrow {
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 18px;
-    color: var(--muted);
+  /* A text link is 20px tall. On a phone, 12px above and below it can be tapped too, which makes 44px. */
+  @media (width < 48rem) {
+    .tap {
+      position: relative;
+    }
+    .tap::after {
+      content: "";
+      position: absolute;
+      inset: -12px -8px;
+    }
   }
-  /* Caption */
-  .fig {
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--muted);
-  }
-}
 
-@layer components {
   /* A card: 8px corners and a thin line. What's inside is clipped to the corners. */
   .card {
     border: 1px solid var(--line);
@@ -209,11 +233,26 @@ body {
     transition: background-color var(--dur-hover), border-color var(--dur-hover), color var(--dur-hover);
   }
 
-  /* The blue band of key numbers: labels in --on-blue, numbers in white. */
-  .band {
-    border-radius: 6px;
+  /* What's picked among tabs and key numbers has a blue line on the edge under it. */
+  .pick {
+    position: relative;
+    color: var(--muted);
+    transition: color var(--dur-hover), background-color var(--dur-hover);
+  }
+  .pick::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    transition: background-color var(--dur-hover);
+  }
+  .pick:hover,
+  .pick:is([aria-current="page"], [aria-pressed="true"]) {
+    color: var(--ink);
+  }
+  .pick:is([aria-current="page"], [aria-pressed="true"])::after {
     background: var(--pulse-blue);
-    color: var(--white);
   }
   /* A thin progress bar. */
   .goal {

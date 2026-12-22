@@ -20,7 +20,7 @@ export function WorldMap({ rows }: { rows: BreakdownRow[] }) {
     })
     .sort((a, b) => b.size - a.size);
   return (
-    <svg viewBox={`0 0 ${W} ${ROWS}`} className="mt-3 block h-auto w-full" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${ROWS}`} className="my-auto block h-auto w-full" aria-hidden="true">
       <path d={LAND} fill="none" stroke="var(--line-strong)" strokeWidth={0.62} strokeLinecap="round" />
       {spots.map((s) => (
         <circle key={s.code} cx={s.x} cy={s.y} r={s.size} fill={s.paid ? "var(--pulse-blue)" : "var(--visits)"} stroke="var(--white)" strokeWidth={0.5} />

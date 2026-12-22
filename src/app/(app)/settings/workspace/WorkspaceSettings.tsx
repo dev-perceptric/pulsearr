@@ -4,9 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
+import { Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { rpcWrite } from "@/components/rpcWrite";
-import { SettingsSection } from "@/components/SettingsLayout";
+import { SettingsSection } from "@/components/SettingsSection";
 import { canDeleteWorkspace, canRename } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { Button, clearScreens, Field, Input } from "@/components/ui";
@@ -78,7 +79,7 @@ export function WorkspaceSettings() {
             </div>
             <div>
               {/* Lines the button up with the box under its label. */}
-              <span aria-hidden="true" className="mb-1.5 block h-[18px]" />
+              <span aria-hidden="true" className="mb-2 block h-5" />
               <Button type="submit" disabled={busy || !trimmed || trimmed === workspace.name}>
                 {busy ? <Loader size={4} className="text-white" /> : null}
                 Save
@@ -86,7 +87,7 @@ export function WorkspaceSettings() {
             </div>
           </form>
         ) : (
-          <p className="text-[15px] wrap-anywhere text-ink">{workspace.name}</p>
+          <p className="text-body wrap-anywhere text-ink">{workspace.name}</p>
         )}
       </SettingsSection>
       {canDeleteWorkspace(workspace.role) ? (
@@ -106,6 +107,7 @@ export function WorkspaceSettings() {
                 if (ok) await remove();
               }}
             >
+              <Trash size={16} />
               Delete workspace
             </Button>
           }

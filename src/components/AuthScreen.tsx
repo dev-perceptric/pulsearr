@@ -7,7 +7,7 @@ import { fmtNum } from "@/lib/format";
 import { isSignup } from "@/lib/signin";
 import { track } from "@/lib/track";
 import { GoogleButton } from "./GoogleButton";
-import { GoogleIcon } from "./Icons";
+import { GoogleIcon, LogIn, Mail } from "./Icons";
 import { Loader } from "./Loader";
 import { Lockup } from "./Logo";
 import { Scene } from "./Otto";
@@ -51,7 +51,7 @@ export function AuthFrame({ children }: { children?: React.ReactNode }) {
 
 function Terms() {
   return (
-    <p className="mt-6 text-center text-[13px] leading-[18px] text-muted">
+    <p className="mt-6 text-center text-small text-muted">
       By continuing you agree to the{" "}
       <a className="underline underline-offset-2 transition-colors duration-[var(--dur-hover)] hover:text-ink" href="https://pulsearr.com/terms" target="_blank" rel="noopener noreferrer">
         Terms
@@ -65,7 +65,7 @@ function Terms() {
   );
 }
 
-const textLink = "rounded-xs text-[14px] font-medium text-brand transition-colors duration-[var(--dur-hover)] hover:text-brand-hover disabled:pointer-events-none disabled:font-normal disabled:text-muted";
+const textLink = "rounded-xs text-body font-medium text-brand transition-colors duration-[var(--dur-hover)] hover:text-brand-hover disabled:pointer-events-none disabled:font-normal disabled:text-muted";
 
 export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialError = "" }: { sb: SupabaseClient; googleClientId: string | null; googleEnabled?: boolean; initialError?: string }) {
   // A sign-up form on the website sends the email along (/signup?email=...).
@@ -143,8 +143,8 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
       <AuthFrame>
         <div className="card space-y-6 p-8 max-sm:px-6">
           <div>
-            <h1 className="font-display text-[26px] leading-8 font-semibold">Check your email</h1>
-            <p className="mt-2 text-[15px] text-muted">
+            <h1 className="text-title">Check your email</h1>
+            <p className="mt-2 text-body text-muted">
               We sent a code to <span className="font-medium wrap-anywhere text-ink">{sentTo}</span>.
             </p>
           </div>
@@ -167,11 +167,11 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 aria-label="Code"
-                className="h-14 w-full rounded-md border border-line bg-panel px-3 text-center font-display text-[24px] font-semibold tracking-[0.3em] text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus:border-brand focus:shadow-focus"
+                className="h-14 w-full rounded-md border border-line bg-panel px-3 text-center text-title tracking-[0.3em] text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus:border-brand focus:shadow-focus"
               />
             </Field>
             <Button type="submit" className="w-full" disabled={busy || code.length < 6}>
-              {busy ? <Loader size={4} className="text-white" /> : null}
+              {busy ? <Loader size={4} className="text-white" /> : <LogIn size={16} />}
               Sign in
             </Button>
           </form>
@@ -179,7 +179,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <button
               type="button"
-              className="rounded-xs text-[14px] text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink"
+              className="rounded-xs text-body text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink"
               onClick={() => {
                 setSentTo("");
                 setError("");
@@ -201,7 +201,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
   return (
     <AuthFrame>
       <div className="card space-y-6 p-8 max-sm:px-6">
-        <h1 className="font-display text-[26px] leading-8 font-semibold">{signup ? "Create your account" : "Sign in to PulseARR"}</h1>
+        <h1 className="text-title">{signup ? "Create your account" : "Sign in to PulseARR"}</h1>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -216,12 +216,12 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
             <Input type="email" autoComplete="email" autoFocus required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Work email" />
           </Field>
           <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? <Loader size={4} className="text-white" /> : null}
+            {busy ? <Loader size={4} className="text-white" /> : <Mail size={16} />}
             Continue with email
           </Button>
         </form>
         {googleEnabled && (
-          <div className="flex items-center gap-3 text-[13px] text-muted" aria-hidden="true">
+          <div className="flex items-center gap-3 text-small text-muted" aria-hidden="true">
             <span className="h-px flex-1 bg-line" />
             or
             <span className="h-px flex-1 bg-line" />
@@ -236,7 +236,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
           </Button>
         )}
         <ErrorNote message={error} />
-        <p className="text-[14px] text-muted">
+        <p className="text-body text-muted">
           {signup ? "Have an account? " : "New to PulseARR? "}
           <a href={other} className={textLink}>
             {signup ? "Sign in" : "Create an account"}

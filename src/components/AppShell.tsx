@@ -11,13 +11,13 @@ import { AppFrame, SCREEN_NAMES } from "./AppFrame";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
-import { ChevronsUpDown, Flag, LogOut, UserIcon } from "./Icons";
+import { Building, ChevronsUpDown, Flag, LogOut, Refresh, UserIcon } from "./Icons";
 import { Scene } from "./Otto";
 import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
 import { forgetBoot, isAdmin, navOf, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
 import { UndoHost } from "./Undo";
-import { AppCtx, Avatar, Button, clearScreens, Loading, setTokenSource } from "./ui";
+import { AppCtx, Avatar, Button, clearScreens, CONTROL, Email, Loading, pickerClass, setTokenSource } from "./ui";
 
 // The signed-in app around every page: the frame (AppFrame.tsx) with the workspace switcher and the account menu. One
 // boot() call says who you are and
@@ -210,8 +210,8 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
             <div role="alert" className="flex w-full max-w-md flex-col items-center space-y-5 text-center">
               <Scene kind="unplugged" size={280} />
               <div>
-                <h1 className="font-display text-[26px] leading-8 font-semibold wrap-break-word">Couldn&apos;t open PulseARR</h1>
-                <p className="mt-1 text-[15px] wrap-break-word text-muted">{bootError}</p>
+                <h1 className="text-title wrap-break-word">Couldn&apos;t open PulseARR</h1>
+                <p className="mt-1 text-body wrap-break-word text-muted">{bootError}</p>
               </div>
               <Button
                 onClick={() => {
@@ -219,12 +219,13 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
                   setBootRun((n) => n + 1);
                 }}
               >
+                <Refresh size={16} />
                 Retry
               </Button>
             </div>
           </div>
         ) : (
-          <Loading />
+          <Loading page />
         )}
       </AppFrame>
       <DialogHost />
@@ -242,14 +243,15 @@ function TeamFoot({ shell, onPick }: { shell: Shell; onPick: () => void }) {
           ariaLabel="Workspace"
           value={shell.workspace.id}
           options={shell.workspaces.map((w) => ({ value: w.id, label: w.name }))}
+          icon={<Building size={16} />}
           onChange={(id) => {
             onPick();
             shell.switchWorkspace(id);
           }}
-          className="min-h-11 w-full rounded-md border border-line bg-panel px-3 text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
+          className={`${pickerClass} w-full`}
         />
       ) : (
-        <p className="px-2 pt-1 text-[14px] leading-5 wrap-anywhere text-muted">{shell.workspace.name}</p>
+        <p className="px-3 pt-1 wrap-anywhere text-muted">{shell.workspace.name}</p>
       )}
       <AccountMenu shell={shell} onPick={onPick} />
     </div>
@@ -261,7 +263,7 @@ function AccountMenu({ shell, onPick }: { shell: Shell; onPick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const email = shell.user.email ?? "";
-  const item = "flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[15px] text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover";
+  const item = `flex w-full items-center gap-2 rounded-xs px-2 py-1 text-left hover:bg-hover ${CONTROL}`;
   return (
     <>
       <button
@@ -271,15 +273,14 @@ function AccountMenu({ shell, onPick }: { shell: Shell; onPick: () => void }) {
         aria-expanded={open}
         aria-label={`Account: ${email}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-10 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[14px] leading-5 text-ink transition-colors duration-[var(--dur-hover)] hover:bg-hover"
+        className={`flex w-full items-center gap-2 rounded-md px-3 py-1 text-left transition-colors duration-[var(--dur-hover)] hover:bg-hover ${CONTROL}`}
       >
-        <Avatar label={email || "?"} size={32} />
-        <span className="min-w-0 flex-1 wrap-anywhere">{email}</span>
-        <ChevronsUpDown size={14} className="text-muted" />
+        <Avatar label={email || "?"} size={24} />
+        <span className="min-w-0 flex-1 wrap-anywhere"><Email>{email}</Email></span>
+        <ChevronsUpDown size={16} className="text-muted" />
       </button>
       {open ? (
         <Floating anchor={ref} placement="top-start" matchWidth={200} onClose={() => setOpen(false)} role="menu" aria-label="Account" className="rounded-md border border-line bg-panel p-1 shadow-pop">
-          <p className="px-2 py-1.5 text-[13px] leading-[18px] wrap-anywhere text-muted">{email}</p>
           <button
             type="button"
             role="menuitem"

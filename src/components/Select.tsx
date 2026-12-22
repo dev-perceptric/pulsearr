@@ -4,10 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { nextDepth } from "./Floating";
 import { Check, ChevronsUpDown } from "./Icons";
-import { inputClass } from "./ui";
+import { CONTROL, inputClass } from "./ui";
 
 /** `hint` shows on the right of the menu row (a count); `dot` is a status color drawn before the label. */
-export type Option<T extends string | number> = { value: T; label: string; hint?: string; dot?: string };
+export type Option<T extends string | number> = { value: T; label: string; icon?: React.ReactNode; hint?: string; dot?: string };
+
+/** The menu's most height: eight choices, then it scrolls. */
+const MENU = 298;
 
 /** A trigger's fixed height becomes its least height, so a long choice wraps onto another line instead of spilling out. */
 const grow = (cls: string) => cls.replace(/(^|\s)(!?)h-(\d+(\.\d+)?|\[[^\]]+\])(?=\s|$)/g, "$1$2min-h-$3");
@@ -27,6 +30,7 @@ export function Select<T extends string | number>({
   onClose,
   disabled = false,
   lead,
+  icon,
 }: {
   value: T;
   options: Option<T>[];
@@ -39,6 +43,8 @@ export function Select<T extends string | number>({
   disabled?: boolean;
   /** A gray word before the value in the button, for filters: "Status All". */
   lead?: string;
+  /** Before the value in the button, when the choices have no icons of their own. */
+  icon?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(autoOpen);
   const [active, setActive] = useState(0);
@@ -58,7 +64,7 @@ export function Select<T extends string | number>({
     if (!open || !button.current) return;
     const place = () => {
       const r = button.current!.getBoundingClientRect();
-      const height = Math.min(280, options.length * 32 + 8);
+      const height = Math.min(MENU, options.length * (window.innerWidth < 768 ? 44 : 36) + 10);
       const up = r.bottom + height + 8 > window.innerHeight && r.top > height + 8;
       setPos({ left: r.left, top: up ? r.top - height - 4 : r.bottom + 4, width: Math.max(r.width, 160), up });
     };
@@ -127,11 +133,12 @@ export function Select<T extends string | number>({
         }}
         className={`inline-flex items-center justify-between gap-2 py-1 text-left ${grow(className)}`}
       >
-        <span className={`min-w-0 wrap-anywhere ${current ? "" : "text-faint"}`}>
-          {lead ? <span className="mr-1.5 font-normal text-muted">{lead}</span> : null}
+        {icon || current?.icon ? <span className="flex shrink-0 text-muted">{current?.icon ?? icon}</span> : null}
+        <span className={`min-w-0 flex-1 wrap-anywhere ${current ? "" : "text-faint"}`}>
+          {lead ? <span className="mr-2 font-normal text-muted">{lead}</span> : null}
           {current?.label ?? placeholder}
         </span>
-        <ChevronsUpDown size={14} className="shrink-0 text-muted" />
+        <ChevronsUpDown size={16} className="shrink-0 text-muted" />
       </button>
       {open && pos
         ? createPortal(
@@ -140,8 +147,8 @@ export function Select<T extends string | number>({
               data-floating={depth}
               role="listbox"
               aria-label={ariaLabel}
-              style={{ position: "fixed", left: pos.left, top: pos.top, minWidth: pos.width, maxHeight: 280 }}
-              className="z-[100] overflow-y-auto rounded-md border border-line bg-panel p-1 text-[15px] shadow-pop"
+              style={{ position: "fixed", left: pos.left, top: pos.top, minWidth: pos.width, maxHeight: MENU }}
+              className="z-[100] overflow-y-auto rounded-md border border-line bg-panel p-1 text-body shadow-pop"
             >
               {options.map((o, i) => (
                 <li
@@ -152,12 +159,13 @@ export function Select<T extends string | number>({
                   onMouseEnter={() => setActive(i)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => pickAt(i)}
-                  className={`flex min-h-8 cursor-pointer items-center gap-2 rounded-xs px-2 py-1.5 ${i === active ? "bg-hover" : ""}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-xs px-2 py-1 ${CONTROL} ${i === active ? "bg-hover" : ""}`}
                 >
                   {o.dot ? <span className="size-2 shrink-0" style={{ background: o.dot }} /> : null}
+                  {o.icon ? <span className="flex shrink-0 text-muted">{o.icon}</span> : null}
                   <span className="min-w-0 flex-1 wrap-break-word">{o.label}</span>
-                  {o.hint ? <span className="text-[13px] text-muted tabular-nums">{o.hint}</span> : null}
-                  {o.value === value ? <Check size={14} className="text-brand" /> : <span className="w-3.5" />}
+                  {o.hint ? <span className="text-small text-muted tabular-nums">{o.hint}</span> : null}
+                  {o.value === value ? <Check size={16} className="text-brand" /> : <span className="w-4" />}
                 </li>
               ))}
             </ul>,

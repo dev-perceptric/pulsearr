@@ -1,32 +1,32 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ArrowRight, Globe, Refresh, X } from "@/components/Icons";
 import { Link } from "@/components/AppLink";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { TrafficChart } from "@/components/Chart";
+import { Swatch, TrafficChart } from "@/components/Chart";
+import { DimIcon } from "@/components/Marks";
 import { MomentCard } from "@/components/MomentCard";
-import { HoverTip } from "@/components/Floating";
 import { Otto, type Mood } from "@/components/Otto";
 import { filterKey, filtersFromQuery, filterText, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
-import { bestPeriod, celebrate, insight, kpis, plainLine, quietScene, type Kpi, type Moment, type Overview } from "@/components/overviewState";
+import { bestPeriod, celebrate, insight, kpis, plainLine, quietScene, type KpiId, type Moment, type Overview } from "@/components/overviewState";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { useSitePick } from "@/components/SitePicker";
 import { dashboardState, importProgress, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
-import { Button, buttonClass, Empty, ErrorNote, Page, useLoad, WIDE } from "@/components/ui";
+import { Button, buttonClass, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useLoad, WIDE } from "@/components/ui";
 import type { Site } from "@/components/visitorState";
 import { loadBreakdown, loadMoment, loadOverview, useSites } from "@/components/visitors";
-import { fmtMoney, fromMinor } from "@/lib/format";
+import { fmtMoney, fmtMoneyTick, fromMinor } from "@/lib/format";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 import { Breakdowns } from "./Breakdowns";
 import { Goal } from "./Goal";
 
-// The Overview (docs/m7-visitors.md section 8): what Otto noticed, four numbers on a blue band, the goal, visitors over
-// new MRR, then where visitors came from, where they are and what they use. Pressing a row there
+// The Overview (docs/m7-visitors.md section 8): what Otto noticed, then one card with the four numbers, visitors over
+// new MRR and the goal, then where visitors came from, where they are and what they use. Pressing a row there
 // counts only the visitors like it, everywhere but the goal; the picks stay in the address. The first look after
 // someone starts paying opens on them instead.
 
@@ -62,7 +62,8 @@ export function OverviewScreen() {
       toolbar={
         ready && !empty && picked.length
           ? picked.map(([by, value]) => (
-              <button key={by} type="button" onClick={() => pick(by, undefined)} className="btn inline-flex min-h-8 items-center gap-2 rounded-md bg-brand-soft px-3 py-1 text-left text-[14px] leading-5 font-medium wrap-anywhere text-brand" aria-label={`Stop filtering by ${filterText(by, value)}`}>
+              <button key={by} type="button" onClick={() => pick(by, undefined)} className={buttonClass("soft")} aria-label={`Stop filtering by ${filterText(by, value)}`}>
+                <DimIcon by={by} value={value} size={16}  />
                 {filterText(by, value)}
                 <X size={16} className="shrink-0" />
               </button>
@@ -79,6 +80,7 @@ export function OverviewScreen() {
             isAdmin(workspace.role) ? (
               <Link href="/setup" className={buttonClass()}>
                 Start setup
+                <ArrowRight size={16} />
               </Link>
             ) : undefined
           }
@@ -104,6 +106,7 @@ const Retry = ({ message, onRetry }: { message: string; onRetry: () => void }) =
   <div className={`${WIDE} space-y-3`}>
     <ErrorNote message={message} />
     <Button variant="secondary" onClick={onRetry}>
+      <Refresh size={16} />
       Retry
     </Button>
   </div>
@@ -144,16 +147,22 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
   return (
     <div className={`${WIDE} space-y-6`}>
       <Says face={!gap} sources={sources} stripe={stripe} o={o} rows={filtered ? [] : data.sources} href={(source) => `/visitors${query({ source })}`} />
-      <ul className="band on-dark grid grid-cols-2 gap-x-6 gap-y-4 px-5 py-5 md:px-8 md:py-6 lg:grid-cols-4" aria-label="Key numbers">
-        {kpis(o, currency, stripe).map((k) => (
-          <Number key={k.id} k={k} range={range} />
-        ))}
-      </ul>
-      {/* The goal counts everyone, on every website. */}
-      {stripe && !site && !filtered ? <Goal goal={o.goal} currency={currency} onChange={reload} /> : null}
-      {flat ? null : <Traffic o={o} range={range} currency={currency} every={every} />}
+      <section className="card" aria-label="Key numbers">
+        <Strip label="Key numbers">
+          {kpis(o, currency, stripe).map((k) => (
+            <StripNumber key={k.id} {...k} versus={`vs. ${compareLabel(range)}`} swatch={flat ? undefined : SWATCH[k.id]} />
+          ))}
+        </Strip>
+        {flat ? null : (
+          <div className="px-4 py-5 md:px-5">
+            <Traffic o={o} range={range} currency={currency} every={every} />
+          </div>
+        )}
+        {/* The goal counts everyone, on every website. */}
+        {stripe && !site && !filtered ? <Goal goal={o.goal} currency={currency} onChange={reload} /> : null}
+      </section>
       {gap ? (
-        <div className="border-t border-line">
+        <div className="card">
           <Nothing gap={gap} sites={mine} />
         </div>
       ) : (
@@ -163,25 +172,29 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
   );
 }
 
+/** The two numbers the chart draws, in the colors it draws them. */
+const SWATCH: Partial<Record<KpiId, React.ReactNode>> = { visitors: <Swatch className="bg-visits" />, new_mrr: <Swatch className="bg-brand" /> };
+
 /** What stands where the breakdowns would, when there's nobody to break down: Otto, why, and what to do about it. */
 function Nothing({ gap, sites }: { gap: "site" | "waiting" | "quiet" | "search"; sites: Site[] }) {
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
-  const go = (href: string, label: string) =>
+  const go = (href: string, label: string, icon: React.ReactNode) =>
     admin ? (
       <Link href={href} className={buttonClass()}>
+        {icon}
         {label}
       </Link>
     ) : undefined;
   if (gap === "site")
     return (
-      <Empty compact scene="people" title="See which visitors pay" action={go("/setup/website", "Add website")}>
+      <Empty compact scene="people" title="See which visitors pay" action={go("/setup/website", "Add website", <Globe size={16} />)}>
         {admin ? "Add your website to see who comes, and from where." : "Ask an owner or admin to add your website."}
       </Empty>
     );
   if (gap === "waiting")
     return (
-      <Empty compact scene="waiting" title="Waiting for the first visit" action={go(`/setup/website?step=visit&site=${sites[0]!.id}`, "Finish setup")}>
+      <Empty compact scene="waiting" title="Waiting for the first visit" action={go(`/setup/website?step=visit&site=${sites[0]!.id}`, "Finish setup", <ArrowRight size={16} />)}>
         This page fills in when someone opens {sites.map((s) => s.domain).join(", ")}.
       </Empty>
     );
@@ -227,7 +240,7 @@ function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources
   const { workspace } = useShell();
   const admin = isAdmin(workspace.role);
   const link = (to: string, label: string) => (
-    <Link href={to} className="rounded-xs font-medium text-brand hover:underline">
+    <Link href={to} className="tap rounded-xs font-medium text-brand hover:underline">
       {label}
     </Link>
   );
@@ -254,33 +267,13 @@ function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources
   } else text = plainLine(o.now, stripe);
 
   return (
-    <section className="flex items-start gap-4 md:items-center" aria-label="What Otto noticed">
-      {face ? <Otto mood={mood} size={44} /> : null}
-      <p className="num flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5 text-[16px] leading-6 text-ink md:text-[17px]">
+    <section className="flex items-start gap-3 md:items-center" aria-label="What Otto noticed">
+      {face ? <Otto mood={mood} size={40} /> : null}
+      <p className="num flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-lead text-ink">
         <span className="wrap-anywhere">{text}</span>
         {action}
       </p>
     </section>
-  );
-}
-
-/** One number on the blue band, its change beside it. What it's compared with shows on hover and focus. */
-function Number({ k, range }: { k: Kpi; range: Range }) {
-  const versus = `vs. ${compareLabel(range)}`;
-  return (
-    <li className="min-w-0">
-      <p className="text-[14px] leading-5 wrap-break-word text-on-blue">{k.label}</p>
-      <p className="mt-0.5 flex items-baseline gap-x-2.5 tabular-nums max-md:flex-col md:flex-wrap">
-        <span className="text-[26px] leading-9 font-medium tracking-[-0.025em] wrap-anywhere md:text-[32px] md:leading-10">{k.value}</span>
-        {k.change === "—" ? null : (
-          <span tabIndex={0} className="rounded-xs text-[14px] leading-5 text-on-blue">
-            {k.change}
-            <span className="sr-only"> {versus}</span>
-            <HoverTip text={versus} placement="top" />
-          </span>
-        )}
-      </p>
-    </li>
   );
 }
 
@@ -294,6 +287,7 @@ function Traffic({ o, range, currency, every }: { o: Overview; range: Range; cur
       best={bestPeriod(o.series)}
       interval={every}
       format={(v) => fmtMoney(v, code)}
+      tick={(v) => fmtMoneyTick(v, code)}
       label={`Visitors and new MRR per ${every}, ${rangeText(range)}`}
     />
   );
@@ -302,13 +296,11 @@ function Traffic({ o, range, currency, every }: { o: Overview; range: Range; cur
 function Skeleton() {
   return (
     <div className={`${WIDE} space-y-6`} role="status" aria-label="Loading">
-      <div className="flex items-center gap-4">
-        <span className="bone tile-round block size-11 shrink-0" />
+      <div className="flex items-center gap-3">
+        <span className="bone tile-round block size-10 shrink-0" />
         <span className="bone block h-4 w-2/3" />
       </div>
-      <span className="bone block h-[196px] w-full md:h-[104px]" />
-      <span className="bone block h-3 w-1/2" />
-      <span className="bone block h-[360px] w-full" />
+      <StripSkeleton height={372} />
     </div>
   );
 }

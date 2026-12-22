@@ -1,24 +1,18 @@
 import {
-  Activity as LActivity,
   Bell as LBell,
   ArrowLeft as LArrowLeft,
   CalendarDays as LCalendarDays,
   Check as LCheck,
   CircleDollarSign as LCircleDollarSign,
-  ChevronDown as LChevronDown,
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
   ChevronsUpDown as LChevronsUpDown,
   Copy as LCopy,
   CreditCard as LCreditCard,
-  Ellipsis as LEllipsis,
   FileText as LFileText,
   Flag as LFlag,
   House as LHouse,
-  Info as LInfo,
   KeyRound as LKeyRound,
-  LayoutDashboard as LLayoutDashboard,
-  Link2 as LLink2,
   LogIn as LLogIn,
   LogOut as LLogOut,
   Mail as LMail,
@@ -30,12 +24,25 @@ import {
   Settings as LSettings,
   Share2 as LShare2,
   Globe as LGlobe,
-  Star as LStar,
   Trash as LTrash,
   TriangleAlert as LTriangleAlert,
   User as LUser,
   Users as LUsers,
   X as LX,
+  ArrowRight as LArrowRight,
+  ArrowUpRight as LArrowUpRight,
+  Building2 as LBuilding2,
+  CircleQuestionMark as LCircleQuestionMark,
+  Lock as LLock,
+  Monitor as LMonitor,
+  MousePointerClick as LMousePointerClick,
+  RotateCcw as LRotateCcw,
+  TrendingDown as LTrendingDown,
+  TrendingUp as LTrendingUp,
+  Undo2 as LUndo2,
+  UserCheck as LUserCheck,
+  UserMinus as LUserMinus,
+  UserPlus as LUserPlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,12 +57,10 @@ function line(I: LucideIcon, name: string) {
   return Icon;
 }
 
-export const Activity = line(LActivity, "Activity");
 export const ArrowLeft = line(LArrowLeft, "ArrowLeft");
 export const Bell = line(LBell, "Bell");
 export const CalendarDays = line(LCalendarDays, "CalendarDays");
 export const Check = line(LCheck, "Check");
-export const ChevronDown = line(LChevronDown, "ChevronDown");
 export const ChevronLeft = line(LChevronLeft, "ChevronLeft");
 export const ChevronRight = line(LChevronRight, "ChevronRight");
 export const ChevronsUpDown = line(LChevronsUpDown, "ChevronsUpDown");
@@ -63,14 +68,10 @@ export const Coin = line(LCircleDollarSign, "Coin");
 export const Copy = line(LCopy, "Copy");
 export const CreditCard = line(LCreditCard, "CreditCard");
 export const House = line(LHouse, "House");
-export const Info = line(LInfo, "Info");
 export const KeyRound = line(LKeyRound, "KeyRound");
-export const LayoutDashboard = line(LLayoutDashboard, "LayoutDashboard");
-export const LinkIcon = line(LLink2, "LinkIcon");
 export const LogOut = line(LLogOut, "LogOut");
 export const Mail = line(LMail, "Mail");
 export const Menu = line(LMenu, "Menu");
-export const MoreHorizontal = line(LEllipsis, "MoreHorizontal");
 export const Plug = line(LPlug, "Plug");
 export const Plus = line(LPlus, "Plus");
 export const Refresh = line(LRotateCw, "Refresh");
@@ -78,7 +79,6 @@ export const SearchIcon = line(LSearch, "SearchIcon");
 export const Settings = line(LSettings, "Settings");
 export const Share = line(LShare2, "Share");
 export const Globe = line(LGlobe, "Globe");
-export const Star = line(LStar, "Star");
 export const FileText = line(LFileText, "FileText");
 export const Flag = line(LFlag, "Flag");
 export const LogIn = line(LLogIn, "LogIn");
@@ -87,6 +87,30 @@ export const Trash = line(LTrash, "Trash");
 export const UserIcon = line(LUser, "UserIcon");
 export const Users = line(LUsers, "Users");
 export const X = line(LX, "X");
+export const ArrowRight = line(LArrowRight, "ArrowRight");
+export const External = line(LArrowUpRight, "External");
+export const Building = line(LBuilding2, "Building");
+export const Question = line(LCircleQuestionMark, "Question");
+export const Lock = line(LLock, "Lock");
+export const Monitor = line(LMonitor, "Monitor");
+export const Pointer = line(LMousePointerClick, "Pointer");
+export const Again = line(LRotateCcw, "Again");
+export const TrendingDown = line(LTrendingDown, "TrendingDown");
+export const TrendingUp = line(LTrendingUp, "TrendingUp");
+export const Undo = line(LUndo2, "Undo");
+export const UserCheck = line(LUserCheck, "UserCheck");
+export const UserMinus = line(LUserMinus, "UserMinus");
+export const UserPlus = line(LUserPlus, "UserPlus");
+
+/** Stripe's mark in the text's color, for buttons that open or connect Stripe. Beside an account, its own colors come
+ *  from public/logos. */
+export function StripeIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path fill="currentColor" fillRule="evenodd" d="M5.5 1h13A4.5 4.5 0 0 1 23 5.5v13a4.5 4.5 0 0 1-4.5 4.5h-13A4.5 4.5 0 0 1 1 18.5v-13A4.5 4.5 0 0 1 5.5 1Zm.5 17 12-2.6V6L6 8.6z" />
+    </svg>
+  );
+}
 
 /** Google's "G", in its own colors, for sign-in buttons and the Google logo. */
 export function GoogleIcon({ size = 16 }: { size?: number }) {

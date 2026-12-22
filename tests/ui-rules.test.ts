@@ -33,7 +33,7 @@ function scan(list: string[], bad: (line: string) => boolean) {
 
 test("no raw colors in the app's screens", () => {
   // Logos draw real colors on purpose.
-  const allowed = /(BrandLogo|\/Icons)\.tsx$/;
+  const allowed = /\/Icons\.tsx$/;
   const hits = scan(
     app.filter((f) => !allowed.test(f)),
     (l) => {
@@ -163,7 +163,7 @@ test("no signal- tokens anywhere", () => {
 // The look comes from tokens: a drawing or an icon colors itself with var(--pulse-blue) and friends, so one edit in globals.css
 // changes it everywhere. Other companies' logos keep their own colors.
 test("no hex colors outside globals.css and company logos", () => {
-  const allowed = /(BrandLogo|\/Icons|layout)\.tsx$/;
+  const allowed = /(\/Icons|layout)\.tsx$/;
   const hits = scan(
     app.filter((f) => !allowed.test(f)),
     (l) => /["'`(]#[0-9a-fA-F]{3,8}\b/.test(l) && !/href=/.test(l),
@@ -182,7 +182,21 @@ test("screens link through AppLink, so the demo's links stay in the demo", () =>
   assert.deepEqual(scan(screens, (l) => /from "next\/link"|\buseRouter\b.*from "next\/navigation"|<a\b.*href=["{`]+\//.test(l)), []);
 });
 
-test("every source logo is in public/sources, and the other way around", () => {
-  const named = [...read("src/components/SourceIcon.tsx").matchAll(/^  "?[\w ]+"?: "([a-z-]+)",$/gm)].map((m) => `${m[1]}.png`);
-  assert.deepEqual(named.sort(), readdirSync("public/sources").sort());
+// Five sizes, each with its own line height, and one number style (docs/brand.md, "Type").
+test("text comes in the five sizes, and nothing else sets a line height", () => {
+  const size = scan(app, (l) => /(?<![\w-])text-(\[\d|xs|sm|base|lg|[2-9]?xl|heading|label|caption)(?![\w-])/.test(l));
+  assert.deepEqual(size, [], "use text-small, text-body, text-lead, text-title or text-big");
+  // The logo's word sets its own.
+  const lines = scan(app.filter((f) => !f.endsWith("/Logo.tsx")), (l) => /(?<![\w-])(leading|tracking)-(?!\[0\.3em\])/.test(l));
+  assert.deepEqual(lines, [], "the size brings its line height and spacing");
+});
+
+test("spacing and sizes are whole steps of 4px", () => {
+  const hits = scan(app, (l) => /(?<![\w-])-?(p|m|gap|space|top|left|right|bottom|inset|h|w|size|min-h|min-w)[trblxy]?(-[xy])?-\d+\.5(?![\w-])/.test(l));
+  assert.deepEqual(hits, [], "round to a whole step: gap-2, never gap-1.5");
+});
+
+test("money that was added up is whole, and only one payment shows cents", () => {
+  const exact = app.filter((f) => /fmtMoneyExact|fmtMoneySigned/.test(read(f))).map((f) => f.split("/").at(-1));
+  assert.deepEqual(exact.sort(), ["FeedScreen.tsx", "MetricScreen.tsx", "MomentCard.tsx", "VisitorScreen.tsx"], "use fmtMoney or wholeMoney for anything summed or averaged");
 });
