@@ -2,7 +2,7 @@
 
 Written December 22, 2026. This part of M7 shows who visits a team's website, gives them a name when they sign up, ties them to their Stripe customer when they pay, and adds up MRR by where customers first came from. It covers the "small script" in `docs/build-plan.md` 3.7 and goes further than the UTM tags planned there. CRM, Claritia and Arrowsterr matching are the rest of M7.
 
-"Identified" means the website told us who is signed in, or their checkout did. PulseARR never tries to work out who an anonymous visitor is.
+"Identified" means the website told us who is signed in, or their checkout did. PulseARR never tries to work out who an anonymous visitor is. On the plan with Companies, a team can also see which business a visitor came from (`docs/plans.md`).
 
 ---
 
@@ -32,7 +32,7 @@ The code, the guides and the agent's prompt are in `src/components/installGuides
 
 - Paths without their query strings. Emails, ids and long tokens inside a path become `:email`, `:id` and `:token`. The referrer is cut to its website.
 - Campaign tags: `utm_source`, `utm_medium`, `utm_campaign`, `ref`, `source`, `via`. Ad click ids only mark a visit as Paid; their values aren't stored.
-- Never the visitor's address. It gives a two-letter country and whether it belongs to a rented server, looked up in files on our own server, and a salted hash of it counts for the rate limit.
+- Never the visitor's address. With Companies on, it's also sent to MoltSets to find the business behind it (`docs/plans.md`, section 3). It gives a two-letter country and whether it belongs to a rented server, looked up in files on our own server, and a salted hash of it counts for the rate limit.
 - Events 90 days for anonymous visitors and 13 months for identified ones. Anonymous visitors 13 months. Identified people, and anyone tied to a customer, stay with their first source until they're deleted. The worker clears the rest daily (`visits.prune`).
 - An owner or admin can delete a visitor, a person or a whole website, and the rows really go.
 
@@ -60,7 +60,7 @@ The visitor's page says which one it was. Nothing is guessed from company domain
 | `site_visitor_days` | The days each visitor came (`012_overview.sql`) |
 | `site_customers` | Which visitor a Stripe customer was, how it was matched, and whether they came before the visit |
 
-Members read their workspace's rows, and only the server writes. Limits: 300 events a minute per address and 50,000 a day per website. A website over its limit says so in Settings, because the events after it weren't counted.
+Members read their workspace's rows, and only the server writes. Limits: 300 events a minute per address and 50,000 a day per website, or a quarter of the plan's month when that's more. A website over its limit says so in Settings, because the events after it weren't counted.
 
 ## 5. Screens
 

@@ -2,7 +2,7 @@
 
 Subscription analytics for SaaS: MRR, churn, LTV and cohorts from Stripe, Pulse (an AI analyst that says what moved and why), failed payment recovery (Recover), a cancel flow, and revenue tied back to the deals, campaigns and AI search answers that brought it in. It sits beside Omniscient (CRM), Claritia (marketing) and Arrowsterr (AI search), on the same stack, with its own brand.
 
-Read first: `docs/build-plan.md` (the plan), `docs/m0-plan.md` (the milestone being built and the lessons from the other apps), `docs/brand.md` (look and copy), `docs/costs.md` (running cost), `deploy/README.md` (the server).
+Read first: `docs/build-plan.md` (the plan), `docs/m0-plan.md` (the milestone being built and the lessons from the other apps), `docs/brand.md` (look and copy), `docs/costs.md` (running cost), `docs/plans.md` (prices, limits and company names), `deploy/README.md` (the server).
 
 Everything runs on the OVH server (149.56.19.140, called the VPS below; the Hostinger VPS is gone): `pulsearr-web` (Next.js in `src/`), `pulsearr-worker` (`worker/`, claims jobs straight from Postgres) and the `sb-pulsearr` Supabase stack. Sign-in and data go through the Supabase-style API at `SUPABASE_URL` (`https://db.pulsearr.com`).
 
@@ -44,7 +44,7 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 - Otto the octopus (`src/components/Otto.tsx`) is the mascot: `Scene` on empty screens, setups, sign-in and good news, `Otto` for his face. One on a screen. He's decoration, so what he reacts to is always written too.
 - The logo is drawn by `scripts/logo.mjs` (`docs/brand.md`, section 3). `npm run logo` writes every copy: never edit those by hand, and run `npm run homepage` after.
 - No blurred shadows on cards (only floating layers), no gradients, no emoji, sentence case labels. `tests/ui-rules.test.ts` enforces it.
-- The homepage uses the app's look (`docs/brand.md`, section 15). Its source is `homepage/`, and `npm run homepage` builds `site/index.html`, `site/privacy/index.html` and `site/terms/index.html`: never edit those by hand. Emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
+- The homepage uses the app's look (`docs/brand.md`, section 15). Its source is `homepage/`, and `npm run homepage` builds `site/index.html` and the pricing, privacy and terms pages beside it: never edit those by hand. Emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
 
 ## Rule: dates and numbers through src/lib/format.ts
 - Every date, money amount, percent and count on screen or in an email goes through `src/lib/format.ts` (en-US, the real minus sign, the formats in `docs/brand.md` section 10). Money that was added up is whole (`fmtMoney`, `wholeMoney`), and one payment is to the cent (`fmtMoneyExact`, `fmtMoneySigned`). No local `toLocaleString` or `Intl` calls.

@@ -75,15 +75,6 @@ export const FEED: Moment[] = [
 /** The customer in "Every customer starts as a visitor". */
 export const STORY = { id: "c35a7d10-92be-4f0c-8d61-7e4b19a0f2c8", name: "Maya Castellan", email: "maya.castellan@juniperdental.example" };
 
-/** Monthly prices by MRR. A year costs 20% less, shown per month to the nearest dollar. */
-export const PLANS = [
-  { name: "Free", month: 0, range: "Up to $20K MRR" },
-  { name: "Starter", month: 29, range: "$20K to $50K MRR" },
-  { name: "Growth", month: 79, range: "$50K to $250K MRR" },
-  { name: "Scale", month: 199, range: "Over $250K MRR" },
-];
-export const yearly = (month: number) => Math.round(month * 0.8);
-
 export const RULES = [
   { what: "Annual plans", how: "Count as one twelfth each month.", from: "$1,200 a year", to: "$100" },
   { what: "Coupons", how: "Lower MRR for as long as they last.", from: "$100 plan at 50% off", to: "$50" },

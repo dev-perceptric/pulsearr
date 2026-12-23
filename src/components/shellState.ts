@@ -117,14 +117,14 @@ export function parseTeam(v: unknown): Team {
 }
 
 /** Which settings section an address opens. */
-export const SETTINGS_SECTIONS = ["workspace", "sources", "website", "team", "account"] as const;
+export const SETTINGS_SECTIONS = ["workspace", "sources", "website", "team", "plan", "account"] as const;
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number];
 export function sectionOf(path: string): SettingsSectionId {
   const seg = path.replace(/^\/settings\/?/, "").split(/[/?#]/)[0] ?? "";
   return (SETTINGS_SECTIONS as readonly string[]).includes(seg) ? (seg as SettingsSectionId) : "workspace";
 }
 
-export type NavId = "overview" | "revenue" | "visitors" | "channels" | "feed" | "settings";
+export type NavId = "overview" | "revenue" | "visitors" | "companies" | "channels" | "feed" | "settings";
 
 /** Which sidebar item is picked for an address. A metric page sits under Revenue. */
 export function navOf(path: string): NavId | null {
@@ -133,6 +133,7 @@ export function navOf(path: string): NavId | null {
   if (under("/revenue") || under("/metrics")) return "revenue";
   if (under("/feed")) return "feed";
   if (under("/visitors")) return "visitors";
+  if (under("/companies")) return "companies";
   if (under("/channels")) return "channels";
   if (under("/settings")) return "settings";
   return null;

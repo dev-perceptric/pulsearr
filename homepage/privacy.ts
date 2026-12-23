@@ -2,6 +2,7 @@
 //
 // It says what the product does today, so change it in the same pull request as the product. Check it before you:
 //   turn on Google sign-in, PostHog or anything that calls a model (all three are off, so the page says so),
+//   turn on plans or Companies (the page already describes both; docs/plans.md),
 //   add an outside company that sees people's data, a cookie, or a new thing we store about someone,
 //   change how long something is kept (prune_visits, take_rate, deploy/pulsearr-backup).
 // The same facts are in the Data Processing Addendum in homepage/terms.ts. tests/privacy.test.ts compares the cookies and times
@@ -10,7 +11,8 @@ import { docPage, table, type Section } from "./doc.ts";
 import { PRIVACY, TERMS } from "./shell.ts";
 
 const ABOUT = "How Perceptric LLC collects, uses, discloses, retains and protects personal data in connection with PulseARR, and the rights available to you.";
-export const EFFECTIVE = "December 23, 2026";
+/** At least thirty days after the day the pages are published and the notice is sent (docs/plans.md, Turning it on). */
+export const EFFECTIVE = "February 1, 2027";
 export const CONTACT = "privacy@perceptric.com";
 const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
 const terms = `<a href="${TERMS}">Terms of Service</a>`;
@@ -25,6 +27,8 @@ export const COOKIES: readonly (readonly [name: string, purpose: string, duratio
 
 const PURPOSES = [
   ["Creating and administering accounts and workspaces, and providing the Service", "Account Data", "Performance of a contract (Article 6(1)(b))"],
+  ["Administering subscriptions, collecting payment and preventing payment fraud", "Subscription Data and Account Data", "Performance of a contract (Article 6(1)(b))"],
+  ["Maintaining accounting and tax records", "Subscription Data", "Legal obligation (Article 6(1)(c))"],
   ["Sending sign-in codes, invitations and service notices", "Account Data", "Performance of a contract (Article 6(1)(b))"],
   ["Administering the beta waitlist and sending communications about PulseARR", "Waitlist Data", "Consent (Article 6(1)(a)), which may be withdrawn at any time"],
   ["Securing the Service, preventing abuse and fraud, and diagnosing faults", "Account Data, Security Data and Waitlist Data", "Legitimate interests in operating a secure and reliable service (Article 6(1)(f))"],
@@ -35,6 +39,8 @@ const PURPOSES = [
 const PROVIDERS = [
   ["OVHcloud", "Hosting of the application and its database", "Canada"],
   ["Resend", "Delivery of sign-in codes, invitations and other transactional email", "United States"],
+  ["Stripe", "Processing of payments for our own plans. Receives the payment and billing details that a subscriber enters at checkout", "United States"],
+  ["GetEmails, LLC, doing business as MoltSets", "Identification of the business associated with a Visitor's IP address, only where the Customer enables company identification", "United States"],
   ["Hostinger", "Hosting of pulsearr.com. Receives the IP address and standard request information of website visitors", "As determined by the provider"],
   ["Titan", "Hosting of our email accounts. Receives correspondence sent to us", "As determined by the provider"],
 ] as const;
@@ -49,15 +55,19 @@ const RETENTION = [
   ["Page views and events of identified visitors and of paying customers", "13 months"],
   ["Profiles of identified visitors and of paying customers", "Until deleted by the Customer, or until the website or workspace is deleted"],
   ["Hashed IP addresses used for rate limiting", "Approximately one day"],
+  ["Hashed IP addresses, and the business associated with each, used for company identification", "30 days"],
+  ["The business associated with a Visitor", "For as long as the record of the Visitor"],
+  ["Subscription Data", "Until the workspace is deleted, except for invoices and payment records held with Stripe, which are retained for as long as accounting and tax law requires"],
   ["Error logs", "Until overwritten in the ordinary course, as logs are limited to a fixed size"],
   ["Backup copies", "Up to approximately three months, after which they are deleted in the ordinary course"],
 ] as const;
 
 const CALIFORNIA = [
   ["Identifiers", "Email address, IP address, user and visitor identifiers", "You, your teammates and your browser"],
-  ["Commercial information", "Subscription, invoice and payment records, processed on behalf of Customers", "Stripe, at the Customer's direction"],
+  ["Commercial information", "Your subscription to PulseARR; and subscription, invoice and payment records processed on behalf of Customers", "You; and Stripe, at the Customer's direction"],
   ["Internet or other electronic network activity", "Pages viewed, referring website, campaign parameters, device type, browser and operating system", "Your browser"],
   ["Geolocation data", "Country only", "Derived from your IP address"],
+  ["Professional or employment-related information", "The business associated with the network from which a Visitor connects, where the Customer enables company identification", "MoltSets, at the Customer's direction"],
 ] as const;
 
 const SECTIONS: readonly Section[] = [
@@ -86,8 +96,10 @@ const SECTIONS: readonly Section[] = [
       { name: "Waitlist Data", text: "When you register for the beta, we collect your email address, the date and source of your registration, and a salted cryptographic hash of your IP address, which we use to prevent abuse. We do not store the IP address itself with your registration." },
       { name: "Account Data", text: "When you create or use an account, we collect your email address, the workspaces to which you belong, your role in each workspace, and invitations sent or received. The Service uses one-time codes sent by email and does not require a password. Your email address and role are visible to other members of your workspace." },
       { name: "Security Data", text: "When you sign in to or use the Service, we collect the time of sign-in, your IP address, information about your browser, hashed IP addresses used to limit the rate of requests, and logs of errors." },
+      { name: "Subscription Data", text: "When a workspace subscribes to a paid plan, Stripe collects the payment and billing details on its own pages. We receive and store the plan, its price and billing period, the status of payment, and the identifiers that Stripe assigns to the subscription. We do not receive or store full payment card numbers." },
       { name: "Billing records", text: "When a Customer connects a Stripe account, we obtain, with read-only access, and store copies of:", items: ["customer records, including name, email address, telephone number and postal address where held in Stripe;", "subscriptions, products, prices and coupons;", "invoices, charges and refunds, which may include the brand, last four digits, expiry date and country of a payment card; and", "the name or email address of the Stripe account, and its currency."], after: "We do not receive or store full payment card numbers." },
       { key: "visitor-data", name: "Visitor data", text: "When a Visitor visits a Customer's website, the Script transmits to us:", items: ["the path of each page viewed, from which query strings are removed and in which email addresses and long tokens are redacted;", "the referring website and any campaign parameters;", "the type of device, browser and operating system;", "events that the Customer has chosen to record; and", "where the Customer chooses to identify the Visitor, a user identifier, name, email address and up to ten additional attributes selected by the Customer."], after: "We process the Visitor's IP address in transit to determine the Visitor's country and to detect automated traffic. This determination is made on our own servers. We do not store the IP address with the visit." },
+      { key: "company-identification", name: "Company identification", text: "A Customer may enable a feature that identifies the business associated with the network from which a Visitor connects. Where the Customer has done so, we transmit the Visitor's IP address, and no other information about the Visitor, to our provider MoltSets, which returns the internet domain of the business, if any. We then store the business, its industry, size and location with the record of the Visitor. The feature identifies businesses and does not determine the name or identity of an individual. It is disabled by default. Once enabled, it does not apply to Visitors in the European Economic Area, the United Kingdom or Switzerland unless the Customer separately elects to include them, and it does not apply where the browser transmits a Global Privacy Control or Do Not Track signal." },
       { name: "Correspondence", text: "When you contact us, we collect your contact details and the content of your communication." },
       { name: "Whether you must provide personal data", text: "An email address is required to create an account or to join the waitlist. Without it, we are unable to provide the Service to you. All other personal data that you provide to us directly is voluntary." },
     ],
@@ -97,7 +109,7 @@ const SECTIONS: readonly Section[] = [
     title: "Purposes and Legal Bases",
     clauses: [
       { name: "Our use of personal data", text: "Where we act as a controller, we process personal data for the purposes and on the legal bases set out below. References to Articles are to Articles of the GDPR.", table: table(["Purpose", "Personal data", "Legal basis"], PURPOSES) },
-      { name: "Customer Data", text: "We process Customer Data solely to provide the Service to the relevant Customer, including by matching Visitors to that Customer's own Stripe records by checkout identifier or email address. We do not combine the data of one Customer with the data of another." },
+      { name: "Customer Data", text: "We process Customer Data solely to provide the Service to the relevant Customer, including by matching Visitors to that Customer's own Stripe records by checkout identifier or email address. We do not combine the data of one Customer with the data of another. The result of a network lookup, which consists of a salted cryptographic hash of an IP address and the domain of a business, may be reused for all Customers and does not indicate which website was visited." },
       { key: "restrictions", name: "Restrictions on our use", text: "We do not sell personal data, use it for advertising, or use it to train artificial intelligence models. We do not disclose personal data to providers of artificial intelligence models." },
       { name: "Automated decision-making", text: "We do not make decisions based solely on automated processing that produce legal effects concerning you or similarly significantly affect you." },
     ],
@@ -110,7 +122,7 @@ const SECTIONS: readonly Section[] = [
       { name: "The application", text: "The application uses your browser's local storage to maintain your session, to remember the workspace you last opened and to store display preferences. When you connect a Stripe account, it sets one strictly necessary cookie, <code>pulsearr_stripe_state</code>, which protects the connection request against forgery and expires after 10 minutes." },
       { key: "script-cookies", name: "The Script", text: "The Script sets the following first-party cookies on the Customer's website:", table: table(["Cookie", "Purpose", "Duration"], COOKIES), after: "The Script also sets a temporary cookie to determine the domain on which cookies may be set, and removes it immediately." },
       { name: "Consent and control", text: "The Customer is responsible for determining whether consent is required before these cookies are set, and may configure the Script to operate only after consent is given. You may also delete or block cookies through your browser settings." },
-      { name: "Browser signals", text: 'The Script does not respond to "Do Not Track" or similar browser signals.' },
+      { name: "Browser signals", text: 'The Script does not otherwise respond to "Do Not Track" or similar browser signals. Where a browser transmits a "Do Not Track" or Global Privacy Control signal, we do not perform the company identification described in [[company-identification]].' },
     ],
   },
   {
@@ -118,7 +130,7 @@ const SECTIONS: readonly Section[] = [
     title: "Disclosure of Personal Data",
     clauses: [
       { key: "providers", name: "Service providers", text: "We disclose personal data to the following service providers, which process it on our behalf and only to the extent necessary to perform their functions:", table: table(["Provider", "Function", "Location"], PROVIDERS) },
-      { name: "Stripe", text: "Stripe provides billing records to us at the Customer's direction. Stripe's processing of personal data is governed by its own agreements and privacy policy." },
+      { name: "Stripe as a source", text: "Stripe provides billing records to us at the Customer's direction. Stripe's processing of personal data is governed by its own agreements and privacy policy." },
       { name: "Within a workspace", text: "Customer Data is accessible to the members of the workspace to which it belongs." },
       { name: "Legal requirements", text: "We may disclose personal data where we believe in good faith that disclosure is required by law, regulation or legal process, or is necessary to protect the rights, property or safety of Perceptric, our Customers or others." },
       { name: "Business transfers", text: "We may disclose or transfer personal data in connection with a merger, acquisition, financing, reorganization or sale of all or part of our business, subject to the commitments made in this Privacy Policy." },

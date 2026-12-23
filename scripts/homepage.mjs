@@ -1,6 +1,6 @@
-// Builds the website from homepage/: site/index.html, site/privacy/index.html and site/terms/index.html, each one file with its styles, script,
+// Builds the website from homepage/: site/index.html and the pricing, privacy and terms pages, each one file with its styles, script,
 // drawings and font inside, so a page asks no other server for anything. `npm run homepage` writes them;
-// tests/homepage.test.ts, tests/privacy.test.ts and tests/terms.test.ts check that the saved files are the built ones.
+// tests/homepage.test.ts, tests/pricing.test.ts, tests/privacy.test.ts and tests/terms.test.ts check that the saved files are the built ones.
 import { build, transform } from "esbuild";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -30,12 +30,21 @@ const styles = async (...more) => {
 };
 const tidy = (html) => html.replace(/>\s*\n\s*</g, "><").replace(/\n\s+/g, "\n");
 
+const script = async (path) => {
+  const js = await build({ entryPoints: [fileURLToPath(at(path))], bundle: true, minify: true, format: "iife", target: "es2022", write: false, legalComments: "none", logLevel: "error" });
+  return `${banner}\n${js.outputFiles[0].text.trim().replaceAll("</script", "<\\/script")}`;
+};
+
 export async function homepage() {
   const { page } = await import("../homepage/page.ts");
   const { logoCss } = await import("../homepage/draw.ts");
-  page({ css: "", js: "" }); // Once for the list of logos it uses.
-  const js = await build({ entryPoints: [fileURLToPath(at("homepage/main.ts"))], bundle: true, minify: true, format: "iife", target: "es2022", write: false, legalComments: "none", logLevel: "error" });
-  return tidy(page({ css: await styles(logoCss()), js: `${banner}\n${js.outputFiles[0].text.trim().replaceAll("</script", "<\\/script")}` }));
+  return tidy(page({ css: await styles(logoCss(page({ css: "", js: "" }))), js: await script("homepage/main.ts") }));
+}
+
+export async function pricing() {
+  const { pricingPage } = await import("../homepage/pricing.ts");
+  const { logoCss } = await import("../homepage/draw.ts");
+  return tidy(pricingPage({ css: await styles(read("homepage/pricing.css"), logoCss(pricingPage({ css: "", js: "" }))), js: await script("homepage/pricing-main.ts") }));
 }
 
 // The privacy policy and the terms are words and styles, with no script at all.
@@ -50,7 +59,7 @@ export async function terms() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  for (const [file, html] of [["site/index.html", await homepage()], ["site/privacy/index.html", await privacy()], ["site/terms/index.html", await terms()]]) {
+  for (const [file, html] of [["site/index.html", await homepage()], ["site/pricing/index.html", await pricing()], ["site/privacy/index.html", await privacy()], ["site/terms/index.html", await terms()]]) {
     mkdirSync(new URL(".", at(file)), { recursive: true });
     writeFileSync(at(file), html);
     console.log(`${file} ${Math.round(html.length / 1024)} KB`);

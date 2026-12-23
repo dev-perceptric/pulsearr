@@ -1,6 +1,6 @@
 # Running cost
 
-What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 22, 2026.
+What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 23, 2026.
 
 Stages: Beta is 50 teams, Growth is 500 teams. Every number is a monthly total. A price marked "check" couldn't be confirmed on the vendor's own page.
 
@@ -34,6 +34,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M5 Recover | $16.60 | $166.00 | Twilio SMS at $0.0083 a text, before carrier fees (check). |
 | M6 Cancel flow | $4.80 | $48.00 | Weekly cancel summaries on Sonnet. |
 | M7 Revenue by source | $0.97 | $9.69 | Backups of website visits on B2 ($0.52 and $5.18, check; `docs/m7-visitors.md`), of the public demo (under $0.01, `docs/demo.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
+| Plans and Companies | $27.00 | $97.00 | MoltSets company names for 3 in 10 teams, 1,400 records each: 21,000 a month at Beta (the $27 plan) and 210,000 at Growth (the $97 one). Check; `docs/plans.md` section 7. |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |
 
@@ -41,10 +42,10 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 
 | | Beta (50 teams) | Growth (500 teams) |
 |---|---|---|
-| Exact | $113.95 | $1,177.51 |
-| Each line rounded up (as in `docs/build-plan.md` section 7) | about $119 | about $1,182 |
+| Exact | $140.95 | $1,274.51 |
+| Each line rounded up (as in `docs/build-plan.md` section 7) | about $146 | about $1,279 |
 
-At Growth, revenue is about $30,500 a month (an average of $61 a team) against $1,178 in running cost. Stripe's fees on PulseARR's own plans add about $1,035 (check).
+At Growth, revenue is $14,595 a month (an average of $29.19 a team at the prices in `src/lib/plans.ts`) against $1,275 in running cost. Stripe's fees on PulseARR's own plans add about $573 (check).
 
 ## Open points
 - The M1 and M3 rows of the milestones table in `docs/build-plan.md` still say $0 / $0 and $20 / $90. The model puts PostHog and currency rates in M1 ($0 / $60) and Resend at Growth at $180, because 200,000 emails a month is past the Scale plan's 100,000.

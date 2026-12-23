@@ -7,7 +7,8 @@ import { plainError } from "@/lib/plainError";
 import { retryResult } from "@/lib/retry";
 import { authUrl } from "@/lib/signin";
 import { browserClient } from "@/lib/supa";
-import { AppFrame, SCREEN_NAMES } from "./AppFrame";
+import { hasCompanies } from "@/lib/planStatus";
+import { AppFrame, NAV, NAV_COMPANIES, SCREEN_NAMES } from "./AppFrame";
 import type { ClientConfig } from "./AuthPage";
 import { DialogHost } from "./Dialogs";
 import { Floating } from "./Floating";
@@ -17,6 +18,8 @@ import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
 import { forgetBoot, isAdmin, navOf, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
 import { UndoHost } from "./Undo";
+import { PlanEnded, TrialLeft } from "./PlanNotes";
+import { forgetPlan, PlanProvider } from "./usePlan";
 import { AppCtx, Avatar, Button, clearScreens, CONTROL, Email, Loading, pickerClass, setTokenSource } from "./ui";
 
 // The signed-in app around every page: the frame (AppFrame.tsx) with the workspace switcher and the account menu. One
@@ -97,6 +100,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
       if (event === "SIGNED_OUT") {
         clearScreens();
         forgetBoot(store());
+        forgetPlan();
         setBoot(null);
         void analytics((ph) => ph.reset());
       }
@@ -196,38 +200,42 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
 
   return (
     <>
-      <AppFrame picked={picked} foot={(close) => (shell ? <TeamFoot shell={shell} onPick={close} /> : null)}>
-        {shell && appInfo ? (
-          <ShellCtx.Provider value={shell}>
-            <AppCtx.Provider value={appInfo}>
-              <PageBoundary name={SCREEN_NAMES[picked ?? ""] ?? "This page"} resetKey={`${shell.workspace.id}:${pathname}`}>
-                {children}
-              </PageBoundary>
-            </AppCtx.Provider>
-          </ShellCtx.Provider>
-        ) : bootError ? (
-          <div className="flex h-full items-center justify-center p-6">
-            <div role="alert" className="flex w-full max-w-md flex-col items-center space-y-5 text-center">
-              <Scene kind="unplugged" size={280} />
-              <div>
-                <h1 className="text-title wrap-break-word">Couldn&apos;t open PulseARR</h1>
-                <p className="mt-1 text-body wrap-break-word text-muted">{bootError}</p>
+      <PlanProvider workspace={shell?.workspace.id ?? null}>
+        {(plan) => (
+          <AppFrame items={hasCompanies(plan) ? NAV_COMPANIES : NAV} picked={picked} foot={(close) => (shell ? <TeamFoot shell={shell} onPick={close} /> : null)}>
+            {shell && appInfo ? (
+              <ShellCtx.Provider value={shell}>
+                <AppCtx.Provider value={appInfo}>
+                  <PageBoundary name={SCREEN_NAMES[picked ?? ""] ?? "This page"} resetKey={`${shell.workspace.id}:${pathname}`}>
+                    {plan?.state === "ended" && picked !== "settings" ? <PlanEnded plan={plan} title={SCREEN_NAMES[picked ?? ""] ?? "PulseARR"} /> : children}
+                  </PageBoundary>
+                </AppCtx.Provider>
+              </ShellCtx.Provider>
+            ) : bootError ? (
+              <div className="flex h-full items-center justify-center p-6">
+                <div role="alert" className="flex w-full max-w-md flex-col items-center space-y-5 text-center">
+                  <Scene kind="unplugged" size={280} />
+                  <div>
+                    <h1 className="text-title wrap-break-word">Couldn&apos;t open PulseARR</h1>
+                    <p className="mt-1 text-body wrap-break-word text-muted">{bootError}</p>
+                  </div>
+                  <Button
+                    onClick={() => {
+                      setBootError("");
+                      setBootRun((n) => n + 1);
+                    }}
+                  >
+                    <Refresh size={16} />
+                    Retry
+                  </Button>
+                </div>
               </div>
-              <Button
-                onClick={() => {
-                  setBootError("");
-                  setBootRun((n) => n + 1);
-                }}
-              >
-                <Refresh size={16} />
-                Retry
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <Loading page />
+            ) : (
+              <Loading page />
+            )}
+          </AppFrame>
         )}
-      </AppFrame>
+      </PlanProvider>
       <DialogHost />
       <UndoHost />
     </>
@@ -238,6 +246,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
 function TeamFoot({ shell, onPick }: { shell: Shell; onPick: () => void }) {
   return (
     <div className="mt-auto space-y-2 border-t border-line p-3">
+      <TrialLeft onPick={onPick} />
       {shell.workspaces.length > 1 ? (
         <Select
           ariaLabel="Workspace"

@@ -57,6 +57,8 @@ export const visitorName = (v: Named) => v.name || v.email || v.user_id || alias
 
 export type Profile = {
   id: string; person: { user_id: string; email: string | null; name: string | null; traits: [string, string][] } | null; domain: string;
+  /** The company whose network they came from. */
+  company: { id: string; name: string } | null;
   first_seen: string; channel: string; source: string; medium: string | null; campaign: string | null; landing: string;
   last: { seen: string; channel: string; source: string } | null; sessions: number; pageviews: number;
   browsers: { id: string; device: string | null; browser: string | null; os: string | null; country: string | null; last_seen: string }[];
@@ -69,6 +71,7 @@ export function parseProfile(v: unknown): Profile | null {
   return {
     id: str(v.id)!,
     person: p ? { user_id: str(p.user_id)!, email: str(p.email), name: str(p.name), traits: isObj(p.traits) ? Object.entries(p.traits).filter((t): t is [string, string] => typeof t[1] === "string") : [] } : null,
+    company: isObj(v.company) && str(v.company.id) && str(v.company.domain) ? { id: str(v.company.id)!, name: str(v.company.name) ?? str(v.company.domain)! } : null,
     domain: str(v.domain) ?? "", first_seen: when(v.first_seen)!, channel: str(v.channel) ?? "Direct", source: str(v.source) ?? "Direct", medium: str(v.medium), campaign: str(v.campaign), landing: str(v.landing) ?? "/",
     last: last ? { seen: when(last.seen)!, channel: str(last.channel) ?? "Direct", source: str(last.source) ?? "Direct" } : null,
     sessions: num(v.sessions), pageviews: num(v.pageviews),

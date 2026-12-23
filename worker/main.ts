@@ -3,7 +3,7 @@
 
 import { hostname } from "node:os";
 import pg from "pg";
-import { databaseUrl, envVar } from "../src/lib/env.ts";
+import { companiesReady, databaseUrl, envVar, moltsetsKey } from "../src/lib/env.ts";
 import { jobLoop } from "../src/lib/jobs.ts";
 import { makeHandlers } from "./handlers.ts";
 import { pgRpc } from "./pg.ts";
@@ -39,7 +39,7 @@ async function main() {
   process.on("SIGINT", () => onSignal("SIGINT"));
 
   const worker = `${hostname()}-${process.pid}`;
-  const handlers = makeHandlers({ db: pool, log, stripeSecretKey: () => envVar("STRIPE_SECRET_KEY") });
+  const handlers = makeHandlers({ db: pool, log, stripeSecretKey: () => envVar("STRIPE_SECRET_KEY"), moltsetsKey: () => (companiesReady() ? moltsetsKey() : "") });
   log(`worker ${worker} up: ${Object.keys(handlers).join(", ")}; ${concurrency} at once`);
   // Today's rates missing (a fresh database, or the worker was down): load them now.
   await ensureRates(pool).then(

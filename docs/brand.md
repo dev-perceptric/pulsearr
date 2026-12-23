@@ -607,7 +607,7 @@ We sound like a sharp finance friend: clear, exact and on your side. We say the 
 | Good news | Plain, no cheering | "MRR rose 4.2% this week. Two annual upgrades drove most of it." |
 | Bad news | Calm and useful | "Churn was higher than usual yesterday. 4 of 6 cancels named price. See the cancels." |
 | Errors | Short, says the fix | "Couldn't reach Stripe. We'll try again in 2 minutes." |
-| Selling | Confident, specific | "See your real MRR in 60 seconds. Free up to $20K MRR." |
+| Selling | Confident, specific | "See your real MRR in 60 seconds. Plans from $9 a month." |
 | Emails to a team's customers (Recover) | Polite, helpful, in the team's brand | "Your card didn't go through. Update it here to keep your account active." |
 | Help and docs | Patient, step by step | "Open Settings, then Sources, then Connect Stripe." |
 
@@ -641,7 +641,7 @@ Also never: emoji, exclamation points in the app, negative words about customers
 - **Home subline:** "PulseARR turns Stripe into clear numbers, explains every change and wins back failed payments."
 - **Primary button:** "Connect Stripe"
 - **Secondary button:** "See a live demo"
-- **Pricing line:** "Free up to $20K MRR."
+- **Pricing line:** "Plans from $9 a month."
 - **Recover headline:** "**Every failed card,** followed up for you."
 - **Morning brief:** "MRR is $48,213, up $640 since yesterday. One expansion from Acme ($400) and two new Starter plans. Nothing needs you today."
 - **Alert:** "Failed payments hit $1,140 this week, 2.4x normal. Most are cards from one bank. Recover is following up."
@@ -745,7 +745,7 @@ The website is the homepage, the privacy policy (`/privacy/`) and the terms (`/t
 - No emoji, no hashtag walls (two at most).
 
 ### Ads
-- One claim, one number, one button. "See your real MRR in 60 seconds. Free up to $20K MRR."
+- One claim, one number, one button. "See your real MRR in 60 seconds. Plans from $9 a month."
 - Comparison ads may name Baremetrics only with a dated, true price fact.
 
 ### Decks

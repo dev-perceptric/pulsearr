@@ -1,6 +1,7 @@
 // What the worker does for each kind of job: email.invite (M0); mrr.rebuild_customer (M1, worker/mrr.ts); the
 // Stripe jobs stripe.backfill, stripe.backfill_finish, stripe.sync_object, stripe.poll_events and stripe.check
-// (worker/stripe/); fx.load (worker/fx.ts); visits.prune; and demo.refresh (worker/demo/).
+// (worker/stripe/); fx.load (worker/fx.ts); visits.prune; demo.refresh (worker/demo/); and plan.email,
+// company.profiles and company.alert (worker/plans.ts).
 
 import { EmailError, inviteEmail, sendEmail, type Email, type SendResult } from "../src/lib/email.ts";
 import { appUrl } from "../src/lib/env.ts";
@@ -10,6 +11,7 @@ import { refreshDemo } from "./demo/refresh.ts";
 import { loadRates } from "./fx.ts";
 import { rebuildCustomer } from "./mrr.ts";
 import type { Db } from "./pg.ts";
+import { runCompanyAlert, runCompanyProfiles, runPlanEmail } from "./plans.ts";
 import { runBackfill, runBackfillFinish } from "./stripe/backfill.ts";
 import { runCheck, runPollEvents, runSyncObject } from "./stripe/sync.ts";
 
@@ -24,6 +26,8 @@ export type HandlerDeps = {
   fetch?: typeof fetch;
   /** The platform's Stripe secret key (STRIPE_SECRET_KEY), for refreshing Stripe App tokens. */
   stripeSecretKey?: () => string;
+  /** MOLTSETS_API_KEY, or "" while companies are off. */
+  moltsetsKey?: () => string;
   /** Retry waits for Stripe and the ECB; tests shrink them. */
   retry?: RetryOptions;
   now?: () => number;
@@ -38,6 +42,7 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
   const log = deps.log ?? ((m: string) => console.log(m));
   const today = deps.today ?? (() => new Date().toISOString().slice(0, 10));
   const stripe = { db: deps.db, fetch: deps.fetch, secretKey: deps.stripeSecretKey, retry: deps.retry, now: deps.now, log, today };
+  const plans = { db: deps.db, send, appUrl: deps.appUrl ?? appUrl(), log, fetch: deps.fetch, moltsetsKey: deps.moltsetsKey, retry: deps.retry };
 
   return {
     /** Send one invite. invite_member enqueues it with key = invite id and payload { invite_id }. */
@@ -116,6 +121,18 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
         if (!n) break;
       }
       if (gone) log(`visits.prune: ${gone} rows`);
+    },
+
+    /** A limit was passed, or a trial ends soon. Payload { about, limit?, ends_at? }; key what it's about. */
+    "plan.email": (job) => runPlanEmail(plans, job),
+
+    /** A watched company came back. Payload { company_id, since }; key `${company_id}:${day}`. */
+    "company.alert": (job) => runCompanyAlert(plans, job),
+
+    /** Names, industries and sizes of new companies. No payload; one waits at a time (key "all"). */
+    "company.profiles": async (_job, signal) => {
+      const n = await runCompanyProfiles(plans, signal);
+      if (n) log(`company.profiles: ${n} companies`);
     },
 
     /** Rebuild the public demo's made-up company. No payload; key the part of the day and the story's version. */

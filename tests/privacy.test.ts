@@ -48,11 +48,13 @@ test("the times are the ones the database enforces", () => {
   says("13 months from the most recent visit");
   assert.ok(latest("prune_rate_buckets").includes("interval '1 day'"));
   says("Approximately one day");
+  assert.match(prune, /company_networks x where coalesce\(x\.checked_at, x\.asked_at\) < now\(\) - interval '30 days'/);
+  says("used for company identification 30 days");
 });
 
 test("a company or tool that's off stays off the page, and one that's on is named", () => {
   assert.ok(read("src/lib/email.ts").includes("api.resend.com"));
-  ["OVHcloud", "Hostinger", "Resend", "Stripe"].forEach(says);
+  ["OVHcloud", "Hostinger", "Resend", "Stripe", "MoltSets"].forEach(says);
   ["PostHog", "Anthropic", "Google"].forEach((name) => assert.ok(!words.includes(name), name));
 });
 

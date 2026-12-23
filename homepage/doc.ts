@@ -79,7 +79,7 @@ export const docPage = (d: Doc) => {
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="PulseARR, to the homepage">${mark(LOGO_SIZE)}<span>PulseARR</span></a>
-    <nav class="links" aria-label="Main">${each(LINKS, ([h, t]) => `<a href="/${h}">${t}</a>`)}</nav>
+    <nav class="links" aria-label="Main">${each(LINKS, ([h, t]) => `<a href="${h.startsWith("#") ? "/" : ""}${h}">${t}</a>`)}</nav>
     <a class="login" href="${APP}/">Log in</a>
     <a class="button" href="/#start">Join the beta</a>
   </div>

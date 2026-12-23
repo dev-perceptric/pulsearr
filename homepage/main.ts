@@ -149,14 +149,7 @@ new IntersectionObserver(
   { threshold: 0.5 },
 ).observe(tale);
 
-/* ---------- prices, menu and the beta form ---------- */
-
-const bills = all<HTMLButtonElement>("[data-bill]");
-for (const b of bills)
-  b.addEventListener("click", () => {
-    for (const o of bills) o.setAttribute("aria-pressed", String(o === b));
-    for (const p of all("[data-month]")) p.textContent = p.dataset[b.dataset.bill as "month" | "year"]!;
-  });
+/* ---------- menu and the beta form ---------- */
 
 const burger = id<HTMLButtonElement>("burger");
 const menu = id("menu");

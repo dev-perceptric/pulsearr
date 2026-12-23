@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bell, Coin, House, Menu, Settings, Share, Users } from "./Icons";
+import { Bell, Building, Coin, House, Menu, Settings, Share, Users } from "./Icons";
 import { Lockup } from "./Logo";
 import { Sheet } from "./Overlay";
 import type { NavId } from "./shellState";
@@ -23,7 +23,12 @@ export const NAV: readonly NavItem[] = [
   { id: "settings", href: "/settings/workspace", label: "Settings", Icon: Settings },
 ];
 
-export const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV.map((n) => [n.id, n.label]));
+/** With Companies after Visitors, for a plan that has it. */
+export const NAV_COMPANIES: readonly NavItem[] = NAV.flatMap((n) => (n.id === "visitors" ? [n, { id: "companies" as const, href: "/companies", label: "Companies", Icon: Building }] : [n]));
+
+export const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV_COMPANIES.map((n) => [n.id, n.label]));
+/** A phone's tab bar has room for five. With Companies there, the feed is in the menu. */
+const inTabs = (items: readonly NavItem[]) => items.filter((n) => n.id !== "settings" && (n.id !== "feed" || items.length <= NAV.length));
 
 export function AppFrame({
   items = NAV,
@@ -92,19 +97,17 @@ export function AppFrame({
         </Sheet>
         <main className="min-h-0 min-w-0 flex-1 bg-panel">{children}</main>
         <nav aria-label="Screens" className="flex shrink-0 justify-around border-t border-line bg-shell px-1 pt-2 pb-[max(6px,env(safe-area-inset-bottom))] md:hidden">
-          {items
-            .filter((n) => n.id !== "settings")
-            .map((n) => (
-              <Link
-                key={n.id}
-                href={base + n.href}
-                aria-current={picked === n.id ? "page" : undefined}
-                className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-md text-small font-medium ${picked === n.id ? "text-brand" : "text-muted"}`}
-              >
-                <n.Icon size={20} />
-                {n.label}
-              </Link>
-            ))}
+          {inTabs(items).map((n) => (
+            <Link
+              key={n.id}
+              href={base + n.href}
+              aria-current={picked === n.id ? "page" : undefined}
+              className={`flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-md text-small font-medium ${picked === n.id ? "text-brand" : "text-muted"}`}
+            >
+              <n.Icon size={20} />
+              {n.label}
+            </Link>
+          ))}
         </nav>
       </div>
     </div>

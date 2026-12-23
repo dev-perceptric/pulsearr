@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "@/components/AppLink";
+import { Link, useRouter } from "@/components/AppLink";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { valueLabel } from "@/components/breakdownState";
@@ -19,6 +19,8 @@ import { Critter } from "@/components/Critter";
 import { aliasOf } from "@/components/critters";
 import { customerTag, isAnonymous, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
+import { usePlan } from "@/components/usePlan";
+import { hasCompanies } from "@/lib/planStatus";
 import { fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
 // One visitor (docs/m7-visitors.md): who they are, where they first came from, their Stripe customer and how it was
@@ -170,7 +172,16 @@ function JourneyStep({ s, last }: { s: Step; last: boolean }) {
 }
 
 function Facts({ p, currency }: { p: Profile; currency: string }) {
+  const companies = hasCompanies(usePlan().status);
   const facts: [string, React.ReactNode][] = [
+    [
+      "Company",
+      companies && p.company ? (
+        <Link key="c" href={`/companies/${p.company.id}`} className="rounded-xs font-medium text-brand hover:underline">
+          {p.company.name}
+        </Link>
+      ) : null,
+    ],
     ["First source", <Source key="s" label={p.source} />],
     ["Channel", p.channel !== p.source ? p.channel : null],
     ["Medium", p.medium],

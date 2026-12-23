@@ -2,10 +2,11 @@
 // that its sample numbers add up, that every link goes somewhere real, and that the words follow docs/brand.md.
 
 import { test } from "node:test";
+import { SIZES } from "../src/lib/plans.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { homepage } from "../scripts/homepage.mjs";
-import { COUNTRIES, DEVICES, GOAL, PAGES, PEOPLE, PLANS, RANKED, REVENUE, RULES, SOURCES, TOTAL, WEEKS, yearly } from "../homepage/sample.ts";
+import { COUNTRIES, DEVICES, GOAL, PAGES, PEOPLE, RANKED, REVENUE, RULES, SOURCES, TOTAL, WEEKS } from "../homepage/sample.ts";
 import { aliasOf } from "../src/components/critters.ts";
 
 const APP = "https://app.pulsearr.com";
@@ -81,7 +82,7 @@ test("every link goes somewhere real", () => {
   const links = between(html, "<a ", ">").map((tag) => upTo(tag.slice(tag.indexOf('href="') + 'href="'.length), '"'));
   // /demo/... is the app with sample data, so the page behind it has to exist.
   const hasPage = (path: string) => path === "/" || path === "/demo" || existsSync(`src/app/(app)/${path.replace("/demo/", "")}/page.tsx`);
-  const isReal = (link: string) => ["/privacy/", "/terms/"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
+  const isReal = (link: string) => ["/pricing/", "/privacy/", "/terms/"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
   assert.ok(links.includes("#start") && links.includes(`${APP}/demo`));
   assert.deepEqual(
     links.filter((link) => !isReal(link)),
@@ -131,8 +132,8 @@ test("the sentences say what the numbers say", () => {
 });
 
 test("prices and counting rules", () => {
-  assert.equal(PLANS.map((p) => p.month).join(" "), "0 29 79 199");
-  assert.equal(PLANS.map((p) => yearly(p.month)).join(" "), "0 23 63 159");
+  says(`Start at $${SIZES[0]!.analytics} a month`);
+  assert.ok(html.includes(`Plans start at $${SIZES[0]!.analytics} a month.`));
   const to = Object.fromEntries(RULES.map((r) => [r.what, r.to]));
   assert.equal(to["Annual plans"], `$${YEAR_PLAN / MONTHS}`);
   assert.equal(to["Coupons"], `$${PERCENT * HALF_OFF}`);

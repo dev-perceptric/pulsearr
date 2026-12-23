@@ -1,12 +1,13 @@
 // The Terms of Service and the Data Processing Addendum. `npm run homepage` turns them into site/terms/index.html (scripts/homepage.mjs).
 // Formal legal voice (docs/brand.md, 15), with the same Delaware clauses, notice periods and contacts as Perceptric's own terms.
 //
-// They describe the beta: the app has no way to charge anyone, so the page says so. Before billing ships, rewrite the section on beta and
-// fees (renewals, cancellation, refunds, taxes, late payment) and give the thirty days' notice it promises. A new outside company that
-// handles customers' data goes in Annex C, also with thirty days' notice. tests/terms.test.ts compares the limits with the code.
+// They describe the two plans (docs/plans.md), so publish them together with the pricing page, thirty days or more before plans and Companies
+// are turned on, and email every account holder the same day: the terms before these promise that notice. A new outside company that handles
+// customers' data goes in Annex C, also with thirty days' notice. tests/terms.test.ts compares the limits and the prices with the code.
 import { docPage, table, type Section } from "./doc.ts";
 import { CONTACT, EFFECTIVE } from "./privacy.ts";
-import { PRIVACY, TERMS } from "./shell.ts";
+import { PRICING, PRIVACY, TERMS } from "./shell.ts";
+import { TRIAL_DAYS } from "../src/lib/plans.ts";
 
 const ABOUT = "The Terms of Service and Data Processing Addendum that govern access to and use of PulseARR, a product of Perceptric LLC.";
 const mailTo = (address: string) => `<a href="mailto:${address}">${address}</a>`;
@@ -16,7 +17,6 @@ const privacyMail = mailTo(CONTACT);
 const policy = `<a href="${PRIVACY}">Privacy Policy</a>`;
 
 const DEFINITIONS = [
-  ['"Beta Period"', "The period during which Perceptric makes the Service available without charge on a beta basis, ending on the date stated in a notice given under [[future-fees]]."],
   ['"Customer Data"', "All data submitted to or collected by the Service on your behalf, including Stripe Data and Visitor Data."],
   ['"Documentation"', "The instructions for the Service that Perceptric makes available within the Service or on the Website."],
   ['"Script"', "The JavaScript code that Perceptric makes available for installation on Your Websites."],
@@ -42,7 +42,7 @@ const PROCESSING = [
   ["Nature of processing", "Collection, storage, organization, matching, analysis, display and deletion"],
   ["Duration", "The term of these Terms and the retention periods stated in the Privacy Policy"],
   ["Data subjects", "Visitors to Customer's websites, Customer's own customers and Customer's personnel"],
-  ["Categories of Personal Data", "Identifiers and contact details; subscription, invoice and payment records, which may include the brand, last four digits, expiry date and country of a payment card; pages viewed, referring website, campaign parameters, events, country, device, browser and operating system; and attributes selected by Customer"],
+  ["Categories of Personal Data", "Identifiers and contact details; subscription, invoice and payment records, which may include the brand, last four digits, expiry date and country of a payment card; pages viewed, referring website, campaign parameters, events, country, device, browser and operating system; the network address of a Visitor, processed transiently; the business associated with that network, where Customer enables Company Identification; and attributes selected by Customer"],
   ["Special categories of data", "None. Customer shall not submit such data"],
   ["Frequency of transfer", "Continuous"],
 ] as const;
@@ -51,7 +51,7 @@ const SECURITY = [
   ["Encryption", "Encryption in transit using TLS. AES-256 encryption of Stripe access credentials before storage"],
   ["Access control", "Database-level controls that restrict each user to the workspaces of which that user is a member. Owner, administrator and member roles"],
   ["Authentication", "Single-use codes sent by email. No passwords are stored"],
-  ["Data minimization", "Read-only access to Stripe. No storage of Visitors' IP addresses with visits. Removal of query strings, and redaction of email addresses and long tokens, from page paths"],
+  ["Data minimization", "Read-only access to Stripe. No storage of Visitors' IP addresses with visits. Company Identification disabled by default. Removal of query strings, and redaction of email addresses and long tokens, from page paths"],
   ["Resilience and integrity", "Database backups. Rate limiting. Automated testing of changes before release"],
   ["Deletion", "Controls that allow Customer to delete Visitors, websites, Stripe connections and workspaces. Automatic deletion upon expiry of the applicable retention period"],
 ] as const;
@@ -59,6 +59,7 @@ const SECURITY = [
 const SUBPROCESSORS = [
   ["OVHcloud", "Hosting of the application and its database", "Canada"],
   ["Resend", "Delivery of transactional email to Users", "United States"],
+  ["GetEmails, LLC, doing business as MoltSets", "Identification of the business associated with a Visitor's network address, only where Customer enables Company Identification", "United States"],
 ] as const;
 
 const SECTIONS: readonly Section[] = [
@@ -96,19 +97,27 @@ const SECTIONS: readonly Section[] = [
     title: "The Service",
     clauses: [
       { name: "Right to use", text: "Subject to these Terms, Perceptric grants you a limited, non-exclusive, non-transferable, non-sublicensable and revocable right, during the term of these Terms, to access and use the Service and to install the Script on Your Websites, in each case for your internal business purposes." },
-      { key: "limits", name: "Usage limits", text: "Each workspace may register up to twenty (20) websites. Each website may transmit up to 50,000 events per day. Events that exceed this limit are not recorded, and the Service indicates when the limit has been reached. We may apply further technical limits that are reasonably necessary to protect the Service." },
-      { name: "Changes to the Service", text: "We may modify, add or discontinue features of the Service at any time. We will use reasonable efforts to give prior notice of the discontinuation of any material feature." },
+      { key: "limits", name: "Usage limits", text: "Each workspace may register up to twenty (20) websites. Each website may transmit up to 50,000 events per day or, if greater, one quarter of the monthly event allowance of your plan per day. Events that exceed this daily limit are not recorded, and the Service indicates when the limit has been reached. We may apply further technical limits that are reasonably necessary to protect the Service." },
+      { name: "Changes to the Service", text: "We may modify, add or discontinue features of the Service at any time, provided that we do not materially reduce the core functionality of a paid plan during a period for which you have paid. We will use reasonable efforts to give prior notice of the discontinuation of any material feature." },
       { name: "Availability", text: "We use commercially reasonable efforts to make the Service available, but do not warrant any particular level of availability. The Service may be unavailable from time to time for maintenance, updates or reasons beyond our reasonable control." },
       { name: "Demonstration", text: "The public demonstration contains fictitious data and is provided for evaluation purposes only." },
     ],
   },
   {
     key: "fees",
-    title: "Beta Period and Fees",
+    title: "Plans, Fees and Payment",
     clauses: [
-      { name: "Beta service", text: "The Service is currently offered on a beta basis. It may contain defects, may change materially and may be discontinued. Subject to [[convenience]], we have no obligation to release any version of the Service commercially." },
-      { name: "No fees during the Beta Period", text: "No fees are payable for the Service during the Beta Period, and no payment card is required." },
-      { key: "future-fees", name: "Future fees", text: `The prices published on the <a href="/#pricing">Website</a> are indicative of the fees we intend to charge after the Beta Period. We will give you not less than thirty (30) days' prior notice of the introduction of fees, together with the applicable prices and payment terms. You will not be charged unless you affirmatively select a paid plan.` },
+      { name: "Plans", text: `The Service is offered under the plans, monthly event allowances and fees published on the <a href="${PRICING}">pricing page</a> of the Website. An "event" is a page view, a goal or an identification of a signed-in Visitor. Fees are stated in United States dollars.` },
+      { name: "Free trial", text: `Each workspace is entitled to one free trial of ${TRIAL_DAYS} days, for which no payment card is required. Upon expiry of the trial, access to the Service, other than its settings, is suspended until you select a paid plan. You will not be charged unless you affirmatively select a paid plan.` },
+      { key: "renewal", name: "Billing and renewal", text: "Fees are payable in advance, monthly or annually according to your selection. Your subscription renews automatically for successive periods of the same length, and you authorize us to charge your payment method at the start of each period, until the subscription is canceled in accordance with [[cancellation]]." },
+      { name: "Payment processing", text: "Payments are processed by Stripe, subject to Stripe's own terms. We do not receive or store full payment card numbers." },
+      { name: "Usage above your allowance", text: "If your events exceed the monthly allowance of your plan, we will continue to record them, subject to [[limits]], and will notify you by email. No additional fee is charged unless you select a larger plan. Once the monthly number of companies included in your plan has been identified, no further companies are identified until the next calendar month, determined in Coordinated Universal Time." },
+      { name: "Changes of plan", text: "You may change your plan or billing period at any time within the Service. A change takes effect immediately. Fees are adjusted in proportion to the time remaining in the current period, and any resulting credit is applied to future fees." },
+      { key: "cancellation", name: "Cancellation", text: "You may cancel your subscription at any time within the Service. Cancellation takes effect at the end of the period for which you have paid, and you retain access to the Service until then." },
+      { key: "refunds", name: "Refunds", text: "If you request a refund within fourteen (14) days after the first payment for your workspace, we will refund that payment in full. If we terminate these Terms or discontinue the Service under [[convenience]], we will refund prepaid fees for the period after termination. Fees are otherwise non-refundable, except where applicable law requires a refund." },
+      { name: "Taxes", text: "Fees do not include taxes. You are responsible for all sales, use, value added and similar taxes applicable to your purchase, other than taxes on our income." },
+      { name: "Failed payments", text: "If a payment fails, we will notify you and may attempt the charge again. If the amount remains unpaid after those attempts, we may suspend access to the Service until it is paid." },
+      { name: "Changes to fees", text: "We may change our fees upon not less than thirty (30) days' prior notice. A change applies from your first renewal after the notice period, and you may cancel before then." },
     ],
   },
   {
@@ -129,6 +138,17 @@ const SECTIONS: readonly Section[] = [
       { name: "Your obligations", text: "You shall:", items: ["install the Script only on websites that you own or are authorized to manage;", "provide Visitors with a clear and accurate privacy notice that discloses your use of the Service and of cookies;", "where required by applicable law, obtain Visitors' valid consent before the Script operates, and honor its refusal or withdrawal; and", "comply with all laws applicable to your collection and use of Visitor Data."] },
       { name: "Consent configuration", text: "The Script can be configured to operate only after consent is given, as described in the Documentation. You are solely responsible for determining whether consent is required and for configuring the Script accordingly." },
       { key: "prohibited-data", name: "Prohibited data", text: "You shall not transmit to the Service, whether through the Script or otherwise:", items: ["passwords or other authentication credentials;", "full payment card or financial account numbers;", "government-issued identification numbers;", "health information, or any other special category of personal data under applicable law; or", "personal data of any individual whom you know to be a child."] },
+    ],
+  },
+  {
+    key: "companies",
+    title: "Company Identification",
+    clauses: [
+      { name: "Description", text: `Plans that include Companies allow you to identify the business associated with the network from which a Visitor connects ("Company Identification"). Company Identification does not determine the name or identity of an individual Visitor. Information about businesses that the Service presents in this way is "Company Data".` },
+      { name: "Your election", text: "Company Identification is disabled until an owner or administrator of your workspace enables it. When enabled, it does not apply to Visitors located in the European Economic Area, the United Kingdom or Switzerland unless you separately elect to include them. It does not apply to a Visitor whose browser transmits a Global Privacy Control or Do Not Track signal." },
+      { name: "Your obligations", text: "Before enabling Company Identification, you shall disclose it in your privacy notice and shall establish a legal basis for it, including Visitors' valid consent where applicable law requires consent." },
+      { name: "Restrictions", text: "Company Data is licensed to us by third parties. You may use it within the Service for your own internal business purposes. You shall not:", items: ["extract Company Data in bulk or by automated means;", "sell, license, publish or otherwise distribute Company Data;", "use Company Data to create or enhance a competing product or database; or", "use Company Data to determine any individual's eligibility for credit, insurance, employment, housing or any similar purpose."] },
+      { name: "Accuracy", text: "Company Data and lead scores are estimates. A business will not be identified for every Visitor, and an identification may be incorrect. [[as-is]] applies to Company Data." },
     ],
   },
   {
@@ -183,15 +203,15 @@ const SECTIONS: readonly Section[] = [
     clauses: [
       { key: "damages", name: "Exclusion of damages", text: "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, NEITHER PARTY SHALL BE LIABLE TO THE OTHER FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, GOODWILL OR BUSINESS OPPORTUNITY, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES." },
       { key: "cap", name: "Liability cap", text: "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATING TO THESE TERMS OR THE SERVICE, WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR OTHERWISE, SHALL NOT EXCEED THE GREATER OF (A) THE FEES PAID BY YOU TO PERCEPTRIC FOR THE SERVICE DURING THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM AND (B) ONE HUNDRED UNITED STATES DOLLARS (US$100)." },
-      { name: "Exceptions", text: "The limitations and exclusions in [[damages]] and [[cap]] do not apply to:", items: ["your obligation to pay fees, once any fees become payable;", "your obligations under [[indemnification]];", "either party's infringement or misappropriation of the other party's intellectual property;", "liability arising from fraud, gross negligence or willful misconduct; or", "any liability that cannot be limited or excluded under applicable law."] },
-      { name: "Allocation of risk", text: "The parties acknowledge that this [[liability]] reflects a reasonable allocation of risk, including in view of the provision of the Service without charge during the Beta Period, and is an essential basis of the bargain between them." },
+      { name: "Exceptions", text: "The limitations and exclusions in [[damages]] and [[cap]] do not apply to:", items: ["your obligation to pay fees;", "your obligations under [[indemnification]];", "either party's infringement or misappropriation of the other party's intellectual property;", "liability arising from fraud, gross negligence or willful misconduct; or", "any liability that cannot be limited or excluded under applicable law."] },
+      { name: "Allocation of risk", text: "The parties acknowledge that this [[liability]] reflects a reasonable allocation of risk, including in view of the fees payable for the Service, and is an essential basis of the bargain between them." },
     ],
   },
   {
     key: "indemnification",
     title: "Indemnification",
     clauses: [
-      { name: "By you", text: "You shall indemnify, defend and hold harmless Perceptric and its members, managers, officers, employees, contractors, affiliates and agents from and against all third-party claims, demands, actions, liabilities, damages, losses and expenses, including reasonable attorneys' fees, arising out of or relating to:", items: ["Customer Data, including any allegation that its collection or use through the Service in accordance with these Terms violates applicable law or the rights of any person;", "Your Websites, products, services or business operations;", "your breach of [[script]] or [[acceptable-use]]; or", "your violation of applicable law."] },
+      { name: "By you", text: "You shall indemnify, defend and hold harmless Perceptric and its members, managers, officers, employees, contractors, affiliates and agents from and against all third-party claims, demands, actions, liabilities, damages, losses and expenses, including reasonable attorneys' fees, arising out of or relating to:", items: ["Customer Data, including any allegation that its collection or use through the Service in accordance with these Terms violates applicable law or the rights of any person;", "Your Websites, products, services or business operations;", "your breach of [[script]], [[companies]] or [[acceptable-use]]; or", "your violation of applicable law."] },
       { name: "Procedure", text: "Perceptric shall (a) give you prompt written notice of the claim, provided that any delay relieves you of your obligations only to the extent that you are prejudiced by it; (b) grant you control of the defense and settlement of the claim; and (c) provide reasonable cooperation at your expense. You shall not enter into any settlement that admits fault on behalf of, or imposes any obligation on, Perceptric without its prior written consent." },
     ],
   },
@@ -200,12 +220,12 @@ const SECTIONS: readonly Section[] = [
     title: "Term, Suspension and Termination",
     clauses: [
       { name: "Term", text: "These Terms take effect when you first accept them and continue until terminated in accordance with this [[termination]]." },
-      { name: "Termination by you", text: `You may terminate these Terms at any time by removing the Script from Your Websites, deleting your workspace and requesting the closure of your account at ${privacyMail}.` },
+      { name: "Termination by you", text: `You may terminate these Terms at any time by canceling any subscription, removing the Script from Your Websites, deleting your workspace and requesting the closure of your account at ${privacyMail}.` },
       { name: "Termination for cause", text: "Either party may terminate these Terms by written notice if the other party commits a material breach and fails to cure it within fifteen (15) days after receipt of written notice specifying the breach in reasonable detail." },
       { key: "convenience", name: "Termination for convenience", text: "Perceptric may terminate these Terms or discontinue the Service for any reason upon not less than thirty (30) days' prior notice." },
-      { name: "Suspension", text: "We may suspend access to the Service, in whole or in part and with immediate effect, if we reasonably believe that you or your Users have breached [[script]] or [[acceptable-use]], that suspension is necessary to address a security threat or to prevent harm to the Service or to others, or that suspension is required by law. We will notify you of the grounds for suspension where legally permitted, and will restore access once the matter has been resolved." },
-      { name: "Effect of termination", text: "Upon termination, your right to use the Service ceases and you shall remove the Script from Your Websites. Where Perceptric terminates these Terms, you may request a copy of your Customer Data within thirty (30) days after the effective date of termination, except to the extent prohibited by law. We will thereafter delete Customer Data in accordance with [[dpa]]." },
-      { name: "Survival", text: "[[ip]], [[confidentiality]], [[disclaimers]], [[liability]], [[indemnification]], [[disputes]] and [[general]], together with this clause and any other provision that by its nature is intended to survive, shall survive termination of these Terms." },
+      { name: "Suspension", text: "We may suspend access to the Service, in whole or in part and with immediate effect, if we reasonably believe that you or your Users have breached [[script]], [[companies]] or [[acceptable-use]], that suspension is necessary to address a security threat or to prevent harm to the Service or to others, or that suspension is required by law. We will notify you of the grounds for suspension where legally permitted, and will restore access once the matter has been resolved." },
+      { name: "Effect of termination", text: "Upon termination, your right to use the Service ceases, any subscription ends and you shall remove the Script from Your Websites. Where Perceptric terminates these Terms, you may request a copy of your Customer Data within thirty (30) days after the effective date of termination, except to the extent prohibited by law. We will thereafter delete Customer Data in accordance with [[dpa]]." },
+      { name: "Survival", text: "[[companies]], [[ip]], [[confidentiality]], [[disclaimers]], [[liability]], [[indemnification]], [[disputes]] and [[general]], together with this clause and any other provision that by its nature is intended to survive, shall survive termination of these Terms." },
     ],
   },
   {

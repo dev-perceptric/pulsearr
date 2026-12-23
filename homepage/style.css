@@ -290,7 +290,7 @@ html:not(.js) .word > span:not(.on) { display: none; }
 .billing { display: inline-flex; gap: 4px; margin-top: 28px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 12px; }
 .billing button { min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: 16px; font-weight: 500; color: var(--muted); }
 .billing [aria-pressed="true"] { background: var(--ice); color: var(--pulse-blue); }
-.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line-strong); border-radius: 16px; }
+.plans { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: 16px; }
 .plans li { padding: 32px 28px; }
 .plans li + li { border-left: 1px solid var(--line-strong); }
 .price { color: var(--muted); margin: 12px 0 6px; }
@@ -376,9 +376,6 @@ details p { max-width: 680px; padding: 0 44px 26px 0; color: var(--muted); }
   .tile { grid-column: span 6; }
   .tile:last-child, .countries, .worth { grid-column: span 12; }
   .steps { gap: 28px; }
-  .plans { grid-template-columns: 1fr 1fr; }
-  .plans li:nth-child(3) { border-left: 0; }
-  .plans li:nth-child(n + 3) { border-top: 1px solid var(--line-strong); }
   .friends { display: none; }
   .safe-art { padding: 16px; }
   .safe-art .art { max-width: 420px; margin: 0 auto; }
