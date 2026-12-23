@@ -3,16 +3,17 @@
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { KeyRound, Refresh, StripeIcon, Trash } from "@/components/Icons";
+import { Figure } from "@/components/Figure";
+import { KeyRound, Plug, Refresh, StripeIcon, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { StripeLogo } from "@/components/Marks";
 import { postRetry, useSources } from "@/components/revenue";
-import { SettingsSection } from "@/components/SettingsSection";
+import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
 import { isAdmin } from "@/components/shellState";
 import { importProgress, STATUS_LABEL, statusTone, type Source } from "@/components/sourceState";
 import { notify } from "@/components/Undo";
 import { announceChange, Badge, Button, buttonClass, Empty, ErrorNote, IconButton, Loading, Td, Th } from "@/components/ui";
-import { fmtAgo } from "@/lib/format";
+import { fmtAgo, fmtNum } from "@/lib/format";
 import { isHiccup } from "@/lib/retry";
 import { plainError } from "@/lib/plainError";
 
@@ -46,8 +47,19 @@ export function SourcesSettings() {
     </Link>
   );
 
+  const synced = live.map((s) => s.last_synced_at ?? "").sort().at(-1);
+  const busy = live.some((s) => s.status === "importing" || s.status === "connecting");
   return (
+    <>
+      {live.length ? (
+        <SettingsTop
+          title={live.length === 1 ? "1 Stripe account" : `${fmtNum(live.length)} Stripe accounts`}
+          line={busy ? "Importing" : synced ? `Synced ${fmtAgo(synced)}` : "Not synced yet"}
+          art={<Figure kind="patch" className={ART} />}
+        />
+      ) : null}
       <SettingsSection
+        icon={Plug}
         title="Stripe"
         sub="The Stripe accounts PulseARR reads"
         action={
@@ -114,6 +126,7 @@ export function SourcesSettings() {
           )}
         </div>
       </SettingsSection>
+    </>
   );
 }
 

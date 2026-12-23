@@ -2,20 +2,20 @@
 
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
+import { Figure } from "@/components/Figure";
 import { LogOut } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
-import { SettingsSection } from "@/components/SettingsSection";
-import { Button } from "@/components/ui";
+import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
+import { Button, Email } from "@/components/ui";
 
 export function AccountSettings() {
   const { user, signOut } = useShell();
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <SettingsSection title="Email" sub="The address you sign in with">
-        <p className="wrap-anywhere">{user.email}</p>
-      </SettingsSection>
+      <SettingsTop title={<Email>{user.email ?? ""}</Email>} line="The address you sign in with" art={<Figure kind="padlock" className={ART} />} />
       <SettingsSection
+        icon={LogOut}
         title="Sign out"
         sub="Ends your session on this browser"
         action={

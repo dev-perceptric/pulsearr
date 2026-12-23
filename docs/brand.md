@@ -71,7 +71,7 @@ The things around him are thin pale lines (`--art`) filled white, with one blue 
 He cheers good news and looks worried when something needs fixing. One Otto on a screen: when a scene shows, his face steps aside. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
 
 ### Icons
-A picture is for something people know by its picture: a company's logo, a country's flag. The name is always written next to it. Everything else is words. Labels, tabs, details, channels, pages, campaigns and key numbers have no icon. All of the pictures come from `src/components/Marks.tsx`.
+A picture is for something people know by its picture: a company's logo, a country's flag. The name is always written next to it. Everything else is words. Labels, tabs, details, channels, pages, campaigns and key numbers have no icon. All of the pictures come from `src/components/Marks.tsx`. Settings are the exception, below.
 
 - **Logos** keep their own colors: traffic sources, browsers, systems, website builders and Stripe. `src/components/logos.ts` says which file belongs to which name. The files are in `public/logos`, served by us, so no other company learns who is looking. A source we have no logo for gets its first letter.
 - **Flags** are round, by country code, in `public/flags`. A code without one gets a globe.
@@ -80,6 +80,14 @@ A picture is for something people know by its picture: a company's logo, a count
 - **A team's own website** shows the icon it serves itself, asked for from that website only. In the demo it's a globe, since the website is made up.
 - **Stripe** is in its own colors beside an account and in the text's color on a button (`StripeIcon`).
 - Buttons that open, add, connect, retry or delete something carry an icon. Save, Back and Continue don't: they're where the eye already is.
+
+### Settings
+People open settings rarely and look for one thing, so icons help them find it, and there's room for a little movement.
+
+- **Icons** go on the tabs, in a pale blue square beside each section's title, on each kind of usage, on roles and on what a plan includes. Roles are in `src/components/roles.tsx`, so an owner looks the same everywhere.
+- **A drawing at the top** (`SettingsTop`): one for each tab, beside the thing the page is about. Most are [Hairline](https://github.com/lucasmarkes/hairline) figures in our colors (`Figure`). They move for seven seconds when the page opens, then rest and answer the pointer. When a page is empty Otto is there, so the drawing isn't.
+- **Plan sizes** are five glass towers of our own (`src/components/planTowers.ts`). The picked size stands up and fills with this month's events, and turns amber when they don't fit. Pressing a tower picks that size.
+- **Movement**: the line under the tabs slides, icons draw themselves once, usage bars fill from the left and a price rolls to its new number. With reduced motion set, everything is there at once.
 
 ### Charts
 Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel, and their numbers start on the card's text edge. The highest point has its number written on it. The period still going is a lighter bar, and the previous period is a dotted line. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.

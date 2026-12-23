@@ -471,11 +471,29 @@ export function Search({ value, onChange, placeholder }: { value: string; onChan
 }
 
 /** A page's tabs: words in muted, the picked one in ink with a blue line under it. Each tab is its own address. */
-export function TabNav<T extends string>({ value, tabs, onChange, label }: { value: T | null; tabs: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function TabNav<T extends string>({ value, tabs, onChange, label }: { value: T | null; tabs: { value: T; label: string; icon?: React.ReactNode }[]; onChange: (v: T) => void; label: string }) {
+  const nav = useRef<HTMLElement>(null);
+  // One blue line that slides to the picked tab. Until it's measured, the tab draws its own.
+  const [bar, setBar] = useState<{ x: number; y: number; w: number } | null>(null);
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const measure = () => {
+      const on = el.querySelector<HTMLElement>('[aria-current="page"]');
+      setBar(on ? { x: on.offsetLeft, y: on.offsetTop + on.offsetHeight - 1, w: on.offsetWidth } : null);
+    };
+    // Speaks once when it starts, then whenever a tab changes size or the row wraps.
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    for (const b of el.querySelectorAll("button")) ro.observe(b);
+    return () => ro.disconnect();
+  }, [value, tabs.length]);
   return (
-    <nav className="flex flex-wrap gap-x-4 md:gap-x-6" aria-label={label}>
+    <nav ref={nav} className={`relative flex flex-wrap gap-x-4 md:gap-x-6 ${bar ? "one-line" : ""}`} aria-label={label}>
+      {bar ? <span aria-hidden="true" className="tab-line" style={{ width: bar.w, transform: `translate(${bar.x}px, ${bar.y}px)` }} /> : null}
       {tabs.map((t) => (
-        <button key={t.value} type="button" aria-current={value === t.value ? "page" : undefined} onClick={() => onChange(t.value)} className={`pick text-body font-medium ${CONTROL}`}>
+        <button key={t.value} type="button" aria-current={value === t.value ? "page" : undefined} onClick={() => onChange(t.value)} className={`pick text-body font-medium ${CONTROL} ${t.icon ? "draw-hover inline-flex items-center gap-2" : ""}`}>
+          {t.icon}
           {t.label}
         </button>
       ))}
@@ -618,7 +636,13 @@ export function Field({ label, aside, row = false, error, children }: { label: s
 export function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: (v: boolean) => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className={`relative h-6 w-11 shrink-0 rounded-md transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-brand" : "bg-line-strong"}`}>
-      <span className={`absolute top-[2px] left-[2px] size-5 rounded-xs bg-white transition-transform duration-[var(--dur-hover)] ease-[var(--ease)] ${on ? "translate-x-5" : ""}`} />
+      <span className={`absolute top-[2px] left-[2px] flex size-5 items-center justify-center rounded-xs bg-white text-brand transition-transform duration-[var(--dur-panel)] ease-[var(--spring)] ${on ? "translate-x-5" : ""}`}>
+        {on ? (
+          <span className="draw-in flex">
+            <Check size={12} />
+          </span>
+        ) : null}
+      </span>
     </button>
   );
 }

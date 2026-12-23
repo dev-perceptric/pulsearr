@@ -4,21 +4,22 @@ import { useRouter } from "next/navigation";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { LogOut, Refresh, Trash, UserPlus, X } from "@/components/Icons";
+import { Figure } from "@/components/Figure";
+import { LogOut, Mail, Refresh, Trash, UserPlus, Users, X } from "@/components/Icons";
 import { rpcWrite } from "@/components/rpcWrite";
 import { Select } from "@/components/Select";
-import { SettingsSection } from "@/components/SettingsSection";
-import { canEditRole, canInvite, memberAction, parseTeam, type Member, type Role } from "@/components/shellState";
+import { ROLES, RoleTag } from "@/components/roles";
+import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
+import { canEditRole, canInvite, memberAction, parseTeam, type Member } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { Avatar, Badge, Button, buttonClass, clearScreens, Email, Empty, ErrorNote, IconButton, Loading, Td, Th, useLoad } from "@/components/ui";
 import { fmtDate, fmtNum } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
-const ROLE_LABEL: Record<Role, string> = { owner: "Owner", admin: "Admin", member: "Member" };
-const ROLE_OPTIONS: { value: "admin" | "member"; label: string}[] = [
-  { value: "member", label: "Member" },
-  { value: "admin", label: "Admin" },
-];
+const ROLE_OPTIONS = (["member", "admin"] as const).map((value) => {
+  const { label, Icon } = ROLES[value];
+  return { value, label, icon: <Icon /> };
+});
 
 export function TeamSettings() {
   const { sb, user, workspace, refreshBoot } = useShell();
@@ -81,14 +82,20 @@ export function TeamSettings() {
     );
   }
 
+  const people = data.members.length;
+  const waiting = data.invites.length;
   return (
     <>
+      {people > 1 || waiting || !admin ? (
+        <SettingsTop
+          title={people === 1 ? "1 person" : `${fmtNum(people)} people`}
+          line={admin && waiting ? (waiting === 1 ? "1 invite waiting" : `${fmtNum(waiting)} invites waiting`) : `On ${workspace.name}`}
+          art={<Figure kind="hub" className={ART} />}
+        />
+      ) : null}
       <SettingsSection
-        title={
-          <>
-            Members <span className="text-body font-normal text-muted tabular-nums">{fmtNum(data.members.length)}</span>
-          </>
-        }
+        icon={Users}
+        title="Members"
         sub="Who can open this workspace"
       >
         <div className="card">
@@ -96,7 +103,7 @@ export function TeamSettings() {
             <thead>
               <tr>
                 <Th>Email</Th>
-                <Th className="w-36 sm:w-44">Role</Th>
+                <Th className="w-40 sm:w-44">Role</Th>
                 <Th className="w-14">
                   <span className="sr-only">Actions</span>
                 </Th>
@@ -118,11 +125,11 @@ export function TeamSettings() {
                     </Td>
                     <Td>
                       {m.role === "owner" ? (
-                        "Owner"
+                        <RoleTag role="owner" />
                       ) : canEditRole(me, m) ? (
                         <Select ariaLabel={`Role for ${m.email}`} value={m.role as "admin" | "member"} options={ROLE_OPTIONS} onChange={(r) => void changeRole(m, r)} />
                       ) : (
-                        ROLE_LABEL[m.role]
+                        <RoleTag role={m.role} />
                       )}
                     </Td>
                     <Td className="text-right">
@@ -158,6 +165,7 @@ export function TeamSettings() {
 
       {admin ? (
         <SettingsSection
+          icon={Mail}
           title="Invites"
           sub="They join when they sign in with that email"
           action={
@@ -173,8 +181,9 @@ export function TeamSettings() {
             <ul className="card" aria-label="Invites">
               {data.invites.map((i) => (
                 <li key={i.id} className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-1 pr-2 pl-4 last:border-b-0 md:pr-3 md:pl-5">
+                  <Mail className="text-muted" />
                   <span className="min-w-0 flex-1 text-body wrap-anywhere"><Email>{i.email}</Email></span>
-                  <span className="text-muted">{ROLE_LABEL[i.role]}</span>
+                  <RoleTag role={i.role} className="text-muted" />
                   <span className="text-muted tabular-nums">{fmtDate(i.created_at)}</span>
                   <IconButton
                     label="Cancel invite"

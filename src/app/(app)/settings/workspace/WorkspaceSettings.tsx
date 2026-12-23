@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { Trash } from "@/components/Icons";
+import { Figure } from "@/components/Figure";
+import { Pencil, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { rpcWrite } from "@/components/rpcWrite";
-import { SettingsSection } from "@/components/SettingsSection";
+import { RoleTag } from "@/components/roles";
+import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
 import { canDeleteWorkspace, canRename } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { Button, clearScreens, Field, Input } from "@/components/ui";
@@ -55,7 +57,8 @@ export function WorkspaceSettings() {
 
   return (
     <>
-      <SettingsSection title="Name" sub="The name your team sees">
+      <SettingsTop title={workspace.name} badge={<RoleTag role={workspace.role} />} art={<Figure kind="drawer" className={ART} />} />
+      <SettingsSection icon={Pencil} title="Name" sub="The name your team sees">
         {canRename(workspace.role) ? (
           <form
             className="flex flex-wrap items-start gap-2"
@@ -92,6 +95,7 @@ export function WorkspaceSettings() {
       </SettingsSection>
       {canDeleteWorkspace(workspace.role) ? (
         <SettingsSection
+          icon={Trash}
           title="Delete workspace"
           sub="Removes the workspace, its team and its invites"
           danger

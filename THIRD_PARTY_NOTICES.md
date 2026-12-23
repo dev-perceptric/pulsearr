@@ -107,7 +107,7 @@ SOFTWARE.
 
 https://github.com/lucasmarkes/hairline
 
-Adapted: the isometric projection, the springs and the shared animation loop behind the drawings of Otto (`src/lib/hairline`). Used as published: seven of its figures on the homepage (`homepage/main.ts`).
+Adapted: the isometric projection, the springs and the shared animation loop behind the drawings of Otto and the plan sizes (`src/lib/hairline`). Used as published: seven of its figures on the homepage (`homepage/main.ts`) and five in settings (`src/components/figures.ts`).
 
 MIT License
 
