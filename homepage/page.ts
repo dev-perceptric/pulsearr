@@ -320,7 +320,7 @@ export const WORDS = ["channels", "campaigns", "pages", "countries"];
 export const page = (parts: { css: string; js: string }) => `${head({ title: TITLE, about: ABOUT, address: HOME, css: parts.css })}
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="PulseARR, back to the top">${mark(28)}<span>PulseARR</span></a>
+    <a class="brand" href="#top" aria-label="PulseARR, back to the top">${mark(24)}<span>PulseARR</span></a>
     <nav class="links" aria-label="Main">${each(LINKS, ([h, t]) => `<a href="${h}">${t}</a>`)}</nav>
     <a class="login" href="${APP}/">Log in</a>
     <a class="button" href="#start">Join the beta</a>

@@ -14,6 +14,7 @@
     "worker": "node --experimental-strip-types worker/main.ts",
     "costs": "node scripts/cost-model.mjs",
     "geo": "node scripts/geo.mjs",
+    "logo": "node scripts/logo.mjs",
     "homepage": "node --experimental-strip-types --no-warnings scripts/homepage.mjs"
   },
   "engines": {

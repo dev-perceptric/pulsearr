@@ -51,7 +51,7 @@ export function AppFrame({
       {/* The logo stands level with a page's title, and the first screen with what's under it. */}
       <div className="mt-4 flex h-9 shrink-0 items-center px-6 md:mt-6">
         <Link href={home} onClick={close} className="flex rounded-xs" aria-label="PulseARR home">
-          <Lockup size={26} />
+          <Lockup size={24} />
         </Link>
       </div>
       <nav aria-label="Main" className="mt-6 flex flex-col gap-1 px-3 pb-4">
@@ -81,7 +81,7 @@ export function AppFrame({
         <aside className="hidden w-[var(--sidebar-width)] shrink-0 flex-col border-r border-line bg-shell md:flex">{side}</aside>
         <header className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-shell pr-2 pl-4 md:hidden">
           <Link href={home} className="flex rounded-xs" aria-label="PulseARR home">
-            <Lockup size={26} />
+            <Lockup size={24} />
           </Link>
           <IconButton label="Menu" align="end" onClick={() => setMenu(true)} aria-expanded={menu}>
             <Menu size={20} />

@@ -1,4 +1,5 @@
 // What every page of the website shares: the head, the footer and where the links go.
+import { readFileSync } from "node:fs";
 import { each, mark } from "./draw.ts";
 
 export const APP = "https://app.pulsearr.com";
@@ -7,8 +8,8 @@ export const PRIVACY = "/privacy/";
 export const TERMS = "/terms/";
 export const LINKS = [["#features", "Features"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"]] as const;
 
-const ICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230943b0'/%3E%3Cpath d='M4 15.5H8.7L11.3 5.5l2.3 8 1.8-2.7H20' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+// The app's icon, inside the page so it asks for nothing.
+const ICON = `data:image/svg+xml,${encodeURIComponent(readFileSync(new URL("../src/app/icon.svg", import.meta.url), "utf8").trim())}`;
 
 /** Everything up to the page's own content. `address` is the page's full address. */
 export const head = (p: { title: string; about: string; address: string; css: string }) => `<!doctype html>

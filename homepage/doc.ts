@@ -5,7 +5,7 @@
 import { each, mark } from "./draw.ts";
 import { APP, foot, head, HOME, LINKS } from "./shell.ts";
 
-const LOGO_SIZE = 28;
+const LOGO_SIZE = 24;
 
 /** One numbered paragraph. `items` is its (a), (b), (c) list, `table` a table under it, and `after` the text that follows either. */
 export type Clause = { key?: string; name: string; text: string; items?: readonly string[]; after?: string; table?: string };

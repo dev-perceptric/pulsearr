@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { MARK } from "../src/components/mark.ts";
 import { aliasOf, FACES, type Shape } from "../src/components/critters.ts";
 
 export const money = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -46,5 +47,5 @@ export function face(id: string, size: number): string {
 }
 export const alias = (id: string) => aliasOf(id).name;
 export const initials = (name: string, size = 32) => `<span class="initials" style="width:${size}px;height:${size}px" aria-hidden="true">${name.split(" ").map((w) => w[0]).join("")}</span>`;
-export const mark = (size: number) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><rect class="mark-tile" width="24" height="24" rx="5"/><path class="mark-line" d="M4 16H8.7L11.3 6l2.3 8.2 1.8-2.7H20"/></svg>`;
+/** The logo's mark, by its height, as in the app (src/components/Logo.tsx). */
+export const mark = (size: number) => `<svg class="mark" width="${(size * MARK.width) / MARK.height}" height="${size}" viewBox="0 0 ${MARK.width} ${MARK.height}" aria-hidden="true"><path d="${MARK.d}"/></svg>`;
