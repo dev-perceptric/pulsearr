@@ -2,7 +2,7 @@
 
 Subscription analytics for SaaS: MRR, churn, LTV and cohorts from Stripe, Pulse (an AI analyst that says what moved and why), failed payment recovery (Recover), a cancel flow, and revenue tied back to the deals, campaigns and AI search answers that brought it in. It sits beside Omniscient (CRM), Claritia (marketing) and Arrowsterr (AI search), on the same stack, with its own brand.
 
-Read first: `docs/build-plan.md` (the plan), `docs/m0-plan.md` (the milestone being built and the lessons from the other apps), `docs/brand.md` (look and copy), `docs/costs.md` (running cost), `deploy/README.md` (the server).
+Read first: `docs/build-plan.md` (the plan), `docs/m0-plan.md` (the milestone being built and the lessons from the other apps), `docs/brand.md` (look and copy), `docs/costs.md` (running cost), `docs/plans.md` (prices, limits and company names), `deploy/README.md` (the server).
 
 Everything runs on the OVH server (149.56.19.140, called the VPS below; the Hostinger VPS is gone): `pulsearr-web` (Next.js in `src/`), `pulsearr-worker` (`worker/`, claims jobs straight from Postgres) and the `sb-pulsearr` Supabase stack. Sign-in and data go through the Supabase-style API at `SUPABASE_URL` (`https://db.pulsearr.com`).
 
@@ -40,11 +40,11 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 ## Rule: one brand style
 - Follow `docs/brand.md` for the app, the website, emails and decks, with the tokens in `src/app/globals.css`. Tokens only, never a hex.
 - The app is clean and blue (`docs/brand.md`, "The app's look"): every page is a `Page` with its title in the same place, cards use `.card` (8px corners, a thin line) with `CardHead`, key numbers use one `Strip` on top of their chart, buttons use `Button` or `buttonClass`, inputs, menus and tooltips have 6px corners and tags 4px. Inter for everything. One blue accent (`--pulse-blue`, Perceptric's `#0943B0`). In charts and tables full blue is money and pale blue (`--visits`) is visitors.
-- Text comes in five sizes (`text-small`, `text-body`, `text-lead`, `text-title`, `text-big`) with no `leading-*`, spacing in whole 4px steps, controls are 36px (`CONTROL`) and rows 48px. Icons are for logos, flags, menus and buttons, never labels, details or tabs. Color is for buttons, what's picked, charts and problems.
+- Text comes in five sizes (`text-small`, `text-body`, `text-lead`, `text-title`, `text-big`) with no `leading-*`, spacing in whole 4px steps, controls are 36px (`CONTROL`) and rows 48px. Icons are for logos, flags, menus and buttons, never labels, details or tabs. Settings are the exception: icons on tabs and section titles, and one drawing at the top (`SettingsTop`; `docs/brand.md`, "Settings"). Color is for buttons, what's picked, charts and problems.
 - Otto the octopus (`src/components/Otto.tsx`) is the mascot: `Scene` on empty screens, setups, sign-in and good news, `Otto` for his face. One on a screen. He's decoration, so what he reacts to is always written too.
 - The logo is drawn by `scripts/logo.mjs` (`docs/brand.md`, section 3). `npm run logo` writes every copy: never edit those by hand, and run `npm run homepage` after.
 - No blurred shadows on cards (only floating layers), no gradients, no emoji, sentence case labels. `tests/ui-rules.test.ts` enforces it.
-- The homepage uses the app's look (`docs/brand.md`, section 15). Its source is `homepage/`, and `npm run homepage` builds `site/index.html`, `site/privacy/index.html` and `site/terms/index.html`: never edit those by hand. Emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
+- The homepage uses the app's look (`docs/brand.md`, section 15). Its source is `homepage/`, and `npm run homepage` builds `site/index.html` and the pricing, privacy and terms pages beside it: never edit those by hand. Emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
 
 ## Rule: dates and numbers through src/lib/format.ts
 - Every date, money amount, percent and count on screen or in an email goes through `src/lib/format.ts` (en-US, the real minus sign, the formats in `docs/brand.md` section 10). Money that was added up is whole (`fmtMoney`, `wholeMoney`), and one payment is to the cent (`fmtMoneyExact`, `fmtMoneySigned`). No local `toLocaleString` or `Intl` calls.

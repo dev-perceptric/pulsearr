@@ -109,3 +109,56 @@ export function inviteEmail(o: { workspaceName: string; inviterEmail: string | n
     text: [title, "", ...lines, "", `${button.label}: ${url}`, "", footer].join("\n"),
   };
 }
+
+type Mail = { subject: string; html: string; text: string };
+const mail = (eyebrow: string, title: string, lines: string[], button: { label: string; url: string }, footer?: string): Mail => ({
+  subject: title,
+  html: layout({ eyebrow, title, lines, button, footer }),
+  text: [title, "", ...lines, "", `${button.label}: ${button.url}`, ...(footer ? ["", footer] : [])].join("\n"),
+});
+const linkTo = (path: string, url?: string) => `${(url ?? defaultAppUrl()).replace(/\/+$/, "")}${path}`;
+const whole = (n: number) => n.toLocaleString("en-US");
+
+/** To owners and admins: this month's events passed the plan, its companies are used, or the trial ends soon. */
+export function planEmail(o: { about: "events" | "companies" | "trial"; workspaceName: string; limit?: number; biggest?: boolean; endsAt?: string; appUrl?: string }): Mail {
+  const ws = o.workspaceName.trim() || "Your workspace";
+  const button = { label: "See your plan", url: linkTo("/settings/plan", o.appUrl) };
+  if (o.about === "events") {
+    return mail(
+      "Your plan",
+      `${ws} passed ${whole(o.limit!)} events this month`,
+      [
+        "We're still counting everything, so there's no gap in your data and nothing extra to pay.",
+        o.biggest ? "You're on our biggest size, so write to hello@perceptric.com and we'll work out a plan that fits." : "When you're ready, you can move to the next size. If this was one busy month, you can also leave it as it is.",
+      ],
+      button,
+    );
+  }
+  if (o.about === "companies") {
+    return mail(
+      "Your plan",
+      `${ws} used its ${whole(o.limit!)} company names this month`,
+      ["Companies you've already seen this month still show up when they come back. New ones start again on the 1st, or as soon as you move to a bigger size.", "Everything else keeps working as usual."],
+      button,
+    );
+  }
+  const day = new Date(o.endsAt!).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  return mail(
+    "Your free trial",
+    `Your PulseARR trial ends on ${day}`,
+    ["Pick a plan before then and you'll carry on right where you are. You won't pay anything until the trial ends.", `If you don't, ${ws} keeps its data and we keep counting visits, so you can come back to it.`],
+    { label: "Pick a plan", url: button.url },
+  );
+}
+
+/** To someone watching a company: it's back, with what it read. */
+export function companyEmail(o: { company: string; id: string; pages: { path: string; views: number }[]; workspaceName: string; appUrl?: string }): Mail {
+  const read = o.pages.map((p) => (p.views > 1 ? `${p.path} (${p.views} times)` : p.path));
+  return mail(
+    "A company you're watching",
+    `${o.company} is back on your website`,
+    [`${read.length === 1 ? "They read one page:" : "They read:"}`, ...read],
+    { label: `See ${o.company}`, url: linkTo(`/companies/${o.id}`, o.appUrl) },
+    `You get this because you're watching ${o.company} in ${o.workspaceName}. You can stop on its page.`,
+  );
+}

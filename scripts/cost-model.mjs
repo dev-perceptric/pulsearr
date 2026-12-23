@@ -1,3 +1,5 @@
+import { SIZES } from "../src/lib/plans.ts";
+
 // What it costs to run PulseARR. Change PRICES or USAGE, then run: npm run costs
 // Prices are US dollars, November 2026. Every price with check: true could not be confirmed on the vendor's own page.
 // Totals are monthly, at Beta (50 teams) and Growth (500 teams). docs/costs.md holds the latest output.
@@ -23,6 +25,8 @@ export const PRICES = {
   posthogEvents: { tiers: [[1e6, 0], [2e6, 0.00005], [15e6, 0.0000343]], check: true },
   // Currency rates API: the free tier covers one daily pull at Beta; a paid plan for hourly pulls at Growth.
   fx: { free: 0, paid: { price: 10, check: true } },
+  // MoltSets, per month: how many records (companies found or described) a week, on moltsets.com on December 23, 2026.
+  moltsets: [{ price: 27, week: 5000 }, { price: 97, week: 75000 }],
   // Stripe's fee on PulseARR's own subscriptions (standard US card rate). Shown for the margin, not in the total.
   stripe: { pct: 0.029, fixed: 0.3, check: true },
 };
@@ -45,6 +49,10 @@ export const USAGE = {
   // or 13 months for the one visitor in ten who is identified (4 months on average); visitors stay 13 months, and so
   // do the days they came (measured on 194,905 rows; a visitor comes on 1.3 days a month). B2 holds 90 nightly dumps.
   visits: { pageviews: 30000, visitors: 10000, eventBytes: 364, visitorBytes: 763, eventDump: 54, visitorDump: 64, days: 13000, dayBytes: 163, dayDump: 26, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
+  // Companies, an estimate until real sites have it on: the share of teams on that plan, and what one of them looks up.
+  // Of 10,000 visitors a month about 7,000 are on a network nobody asked about lately, and 15% of those are a company's;
+  // a third of the companies are new and get described.
+  companies: { share: 0.3, records: 1400 },
   demoDumpGB: 0.0074, // the public demo's rows in one nightly dump, measured December 22, 2026 (docs/demo.md)
   backupGB: { beta: 1, growth: 20 }, // B2: 90 days of nightly dumps
 };
@@ -54,8 +62,10 @@ export const STAGES = [
   { name: "Growth", teams: 500 },
 ];
 
-// Average plan price at Growth: 60% Starter $29, 30% Growth $79, 10% Scale $199 (docs/build-plan.md section 4).
-export const ARPA = 0.6 * 29 + 0.3 * 79 + 0.1 * 199;
+// Average price a team pays at Growth: how many are on each size (10K to 1M events), paid monthly, with Companies for some.
+const MIX = [0.5, 0.25, 0.12, 0.08, 0.05];
+const average = (plan) => MIX.reduce((a, part, i) => a + part * SIZES[i][plan], 0);
+export const ARPA = (1 - USAGE.companies.share) * average("analytics") + USAGE.companies.share * average("companies");
 
 const isBeta = (teams) => teams <= 50;
 
@@ -78,6 +88,14 @@ export function resendMonthly(emails) {
   const r = PRICES.resend;
   if (emails <= r.pro.emails) return r.pro.price;
   return r.scale.price + Math.max(0, Math.ceil((emails - r.scale.emails) / 1000)) * r.extraPer1000.price;
+}
+
+/** The MoltSets plan that holds a month's records, or as many of the biggest as it takes. */
+export function moltsetsMonthly(records) {
+  const week = (records * 12) / 52;
+  const plan = PRICES.moltsets.find((p) => week <= p.week);
+  const top = PRICES.moltsets.at(-1);
+  return records ? (plan?.price ?? Math.ceil(week / top.week) * top.price) : 0;
 }
 
 const claude = (job) => (teams) => teams * job.count * call(job);
@@ -129,6 +147,7 @@ export const MILESTONES = [
     ["Backups of website visits on Backblaze B2", (t) => visitsGB(t).dump * u.visits.dumps * PRICES.b2PerGB.price, true],
     ["Backups of the public demo on Backblaze B2", () => u.demoDumpGB * u.visits.dumps * PRICES.b2PerGB.price, true],
   ] },
+  { name: "Plans and Companies", lines: [["MoltSets, company names (3 in 10 teams, 1,400 records each)", (t) => moltsetsMonthly(t * u.companies.share * u.companies.records), true]] },
   { name: "M8 More billing sources", lines: [] },
   { name: "M9 Forecast and Benchmarks", lines: [["Claude: forecast notes on Sonnet", claude(u.forecastNotes), false]] },
 ];

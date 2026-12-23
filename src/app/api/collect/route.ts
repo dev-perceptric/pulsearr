@@ -2,7 +2,9 @@
 // so it says nothing back beyond whether the event was taken, checks which website sent it (Origin against the site's
 // domain, in collect()), and is limited per address and per site. The body comes as text, so browsers send it without
 // asking first (no CORS preflight). The address is never kept: it gives the country and whether it's a rented server,
-// and a salted hash of it counts for the limit.
+// and a salted hash of it counts for the limit. When the team names companies, it also goes to that lookup
+// (src/lib/companies.ts), unless the browser asked not to be tracked.
+import { nameCompanyLater, saidNo } from "../../../lib/companies.ts";
 import { networkOf } from "../../../lib/network.ts";
 import { clientIp, ipHash } from "../../../lib/rate.ts";
 import { retryResult } from "../../../lib/retry.ts";
@@ -35,6 +37,7 @@ export async function POST(request: Request) {
     // Safe to try again: an event is stored once by its id.
     const { data, error } = await retryResult(() => adminClient().rpc("collect", { p_key: e.key, p_host: e.host, p_ip_hash: ipHash(ip), p_event: e.event }), { tries: 3, baseMs: 100 });
     if (error) throw new Error(error.message);
+    if (data === "look" && !saidNo(request.headers)) nameCompanyLater(e.key, String(e.event.vid), ip);
     return done(data === "unknown" ? 404 : data === "busy" ? 429 : 204);
   } catch (err) {
     console.error("collect failed:", err instanceof Error ? err.message : err);

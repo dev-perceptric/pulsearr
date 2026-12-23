@@ -3,6 +3,7 @@
 //   stripe.check        each live source once a day, from 03:00 UTC (key `${source_id}:${day}`)
 //   fx.load             once a day, from 16:30 UTC, after the ECB publishes (key `${day}`)
 //   visits.prune        once a day, from 04:00 UTC, after the backup (key `${day}`)
+//   plan.email          limits passed and trials ending soon, once each (due_plan_emails)
 //   demo.refresh        the public demo, every 6 hours and after its story changes (key `${day}:${0 to 3}:${DEMO_VERSION}`)
 // ensureRates runs on worker start: when no rate is less than 5 days old (weekends and holidays have none), fx.load
 // runs now. enqueue_job_once keeps each daily job to one, however many workers tick.
@@ -22,6 +23,7 @@ const once = (db: Db, ws: string | null, kind: string, key: string, payload: obj
 export async function scheduleWork(db: Db, now = new Date()): Promise<{ polls: number; checks: number; fx: boolean }> {
   const { rows } = await db.query<{ n: number | null }>("select public.due_stripe_polls(300) as n");
   const polls = Number(rows[0]?.n ?? 0) || 0;
+  await db.query("select public.due_plan_emails()");
   const day = now.toISOString().slice(0, 10);
   const minute = now.getUTCHours() * 60 + now.getUTCMinutes();
   let checks = 0;

@@ -6,7 +6,8 @@ export const APP = "https://app.pulsearr.com";
 export const HOME = "https://pulsearr.com/";
 export const PRIVACY = "/privacy/";
 export const TERMS = "/terms/";
-export const LINKS = [["#features", "Features"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"]] as const;
+export const PRICING = "/pricing/";
+export const LINKS = [["#features", "Features"], ["#setup", "Setup"], ["#count", "How we count"], [PRICING, "Pricing"]] as const;
 
 // The app's icon, inside the page so it asks for nothing.
 const ICON = `data:image/svg+xml,${encodeURIComponent(readFileSync(new URL("../src/app/icon.svg", import.meta.url), "utf8").trim())}`;
@@ -32,9 +33,9 @@ export const head = (p: { title: string; about: string; address: string; css: st
 <body>
 <a class="skip" href="#main">Skip to the page</a>`;
 
-/** `home` goes before the homepage's own links: nothing on the homepage, "/" on every other page. */
+/** `home` goes before the homepage's own sections: nothing on the homepage, "/" on every other page. */
 export const foot = (home: "" | "/", note: string) => `<footer class="foot"><div class="wrap">
   <a class="brand" href="${home || "#top"}" aria-label="${home ? "PulseARR, to the homepage" : "PulseARR, back to the top"}">${mark(24)}<span>PulseARR</span></a>
-  <nav aria-label="Footer">${each([...LINKS.map(([h, t]) => [`${home}${h}`, t] as const), [`${APP}/demo`, "Live demo"], [`${APP}/`, "Log in"], [PRIVACY, "Privacy"], [TERMS, "Terms"]] as const, ([h, t]) => `<a href="${h}">${t}</a>`)}</nav>
+  <nav aria-label="Footer">${each([...LINKS.map(([h, t]) => [h.startsWith("#") ? `${home}${h}` : h, t] as const), [`${APP}/demo`, "Live demo"], [`${APP}/`, "Log in"], [PRIVACY, "Privacy"], [TERMS, "Terms"]] as const, ([h, t]) => `<a href="${h}">${t}</a>`)}</nav>
   <p>${note}</p>
 </div></footer>`;

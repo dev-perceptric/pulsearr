@@ -59,7 +59,7 @@ Stripe, Braintree, Chargebee, Recurly, Paddle (beta), Rebill (beta), Apple App S
 **For:** SaaS founders and small finance or growth teams from $0 to $5M ARR, on Stripe first.
 
 ### How we win
-1. **Cheaper and simpler.** Free up to $20K MRR ($240K ARR), above Baremetrics' $180K ARR. Recover and the cancel flow are in the paid plans, with no $129 add-ons.
+1. **Cheaper and simpler.** Plans start at $9 a month. Recover and the cancel flow are in the paid plans, with no $129 add-ons.
 2. **The AI analyst (Pulse).** Every morning: what moved, why, and what to do. Ask anything in plain English: "Why did churn jump in March?" Every answer links to the customers and payments behind it.
 3. **Revenue to source.** Connect Omniscient, HubSpot or Claritia and see MRR by rep, deal source, campaign and landing page. Connect Arrowsterr and see revenue from visitors who came from ChatGPT, Perplexity and Google AI answers. Baremetrics can't do this.
 4. **Numbers you can trust.** Every number can be traced back to the Stripe events behind it, and a test suite of hard billing cases runs on every change.
@@ -146,20 +146,9 @@ Stripe, Braintree, Chargebee, Recurly, Paddle (beta), Rebill (beta), Apple App S
 
 ## 4. Pricing
 
-| Plan | Price | MRR covered | What's in it |
-|---|---|---|---|
-| Free | $0 | Up to $20K MRR ($240K ARR) | All metrics, dashboard, live feed, customers, weekly email, 1 billing source |
-| Starter | $29/mo | $20K–50K MRR | Everything in Free, plus Pulse briefs and Ask (100 questions a month), segments, cohorts, Slack, daily email, Recover, cancel flow |
-| Growth | $79/mo | $50K–250K MRR | Everything in Starter, plus revenue by source, unlimited sources, goals, MCP and API, 500 questions a month |
-| Scale | $199/mo | Over $250K MRR | Everything in Growth, plus forecast, benchmarks, SSO, priority support, 2,000 questions a month |
+Two plans, priced by events a month: Analytics from $9 and Analytics + Companies from $29. The prices, what's in each plan and how billing works are in `docs/plans.md`, and the numbers themselves are in `src/lib/plans.ts`. This replaced the earlier Free, Starter, Growth and Scale plans, which followed MRR, on December 23, 2026.
 
-- 20% off yearly. 14-day trial of Growth, no card.
-- Baremetrics is free to $15K MRR ($180K ARR), and we're free to $20K MRR.
-- Free teams can try Pulse, Recover and the cancel flow for 14 days, and keep them by upgrading to Starter. This is the main reason to pay before $20K MRR.
-- Compared with Baremetrics Launch plus both add-ons ($333), Starter is $29 and Growth is $79.
-- Bands use MRR because founders think in MRR. They're checked each month, with a 60-day grace period before an upgrade is asked for.
-
-**Revenue math at Growth (500 paying teams):** a mix of 60% Starter, 30% Growth and 10% Scale averages about $61 a team, which is about **$30,400 a month**.
+**Revenue math at Growth (500 paying teams):** with 3 in 10 teams on Companies and most teams on the smaller sizes, a team pays about $29 on average, which is about **$14,600 a month**.
 
 ---
 
@@ -238,6 +227,7 @@ Each milestone states what it adds to the monthly bill. Full totals are in secti
 | M6 | Cancel flow | Survey, offers, follow-ups, report | 2 weeks | $3 / $30 (Claude summaries) |
 | **Launch** | Public launch | Product Hunt, Open pages, comparison pages | — | — |
 | M7 | Revenue by source | Omniscient, HubSpot, Claritia, Arrowsterr, UTM script | 3 weeks | $1 / $9 (Claude matching help, visit backups) |
+| Plans | Plans and Companies | Two plans, billing, company names (`docs/plans.md`) | — | $27 / $97 (MoltSets) |
 | M8 | More billing sources | Paddle, Lemon Squeezy, Chargebee, App Store, Google Play | 4 weeks | $0 / $0 |
 | M9 | Forecast and Benchmarks | MRR forecast, scenarios, QuickBooks and Xero, opt-in benchmarks | 4 weeks | $5 / $50 (Claude) |
 
@@ -260,9 +250,10 @@ Assumptions per team per month: 30 morning briefs, 40 Ask questions, 4 alert rea
 | Claude: briefs on Haiku (about $0.002 each, cached) | $3 (check) | $30 (check) |
 | Claude: Ask on Sonnet (about $0.03 a question, schema cached) | $61 (check) | $608 (check) |
 | Claude: cancel summaries, alert reasons, matching help, forecast notes | $13 (check) | $115 (check) |
+| MoltSets (company names, 3 in 10 teams) | $27 (check) | $97 (check) |
 | PostHog (product analytics) | $0 | $50 (check) |
 | Currency rates API | $0 (free tier, check) | $10 (check) |
-| **Total** | **about $118 a month** | **about $1,179 a month** |
+| **Total** | **about $145 a month** | **about $1,276 a month** |
 
 Each line is rounded up to the next dollar. The model behind these numbers is `scripts/cost-model.mjs` (`npm run costs`); `docs/costs.md` has its latest output.
 

@@ -1,10 +1,10 @@
 // The terms are built from homepage/terms.ts into site/terms/index.html. These check that the saved file is the built one, that
-// its links work, and that the limits and "no fees" are what the app does.
+// its links work, and that the limits, the trial and Companies are what the app does.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync } from "node:fs";
 import { terms } from "../scripts/homepage.mjs";
+import { TRIAL_DAYS } from "../src/lib/plans.ts";
 import { checkLegal, checkPage, latest, read, wordsOf } from "./doc.ts";
 
 const html = read("site/terms/index.html");
@@ -24,23 +24,32 @@ test("every link goes somewhere real, and the page runs no script", () => {
 test("the limits are the ones the database enforces", () => {
   assert.ok(latest("create_site").includes(">= 20 then raise exception"));
   says("up to twenty (20) websites");
-  assert.ok(latest("collect").includes("s.id::text, 50000, 86400)"));
-  says("up to 50,000 events per day");
+  assert.match(latest("collect"), /greatest\(50000, .* \/ 4\) as a_day/);
+  says("up to 50,000 events per day or, if greater, one quarter of the monthly event allowance");
 });
 
-test("nobody is charged during the beta", () => {
-  // The app has no page or address that takes a payment. When it does, "Beta Period and Fees" has to change first.
-  const routes = readdirSync("src/app", { recursive: true, encoding: "utf8" });
-  assert.deepEqual(
-    routes.filter((path) => ["billing", "checkout", "subscribe"].some((word) => path.toLowerCase().includes(word))),
-    [],
-  );
-  says("No fees are payable for the Service during the Beta Period");
+test("the trial, renewals and refunds are what the app and the pricing page say", () => {
+  assert.equal(TRIAL_DAYS, 14);
+  assert.ok(read("src/lib/planServer.ts").includes("p_days: TRIAL_DAYS"));
+  says("one free trial of 14 days, for which no payment card is required");
+  says("we will continue to record them");
+  says("If you request a refund within fourteen (14) days after the first payment");
+  assert.ok(wordsOf(read("site/pricing/index.html")).includes("refund your first payment in full within 14 days"));
+});
+
+test("naming companies is off until it's turned on, and Europe with it", () => {
+  const sql = read("supabase/migrations/016_plans.sql");
+  assert.match(sql, /companies_on boolean not null default false/);
+  assert.match(sql, /companies_europe boolean not null default false/);
+  says("disabled until an owner or administrator of your workspace enables it");
+  says("does not apply to Visitors located in the European Economic Area, the United Kingdom or Switzerland unless you separately elect");
+  assert.ok(read("src/lib/companies.ts").includes('h.get("sec-gpc") === "1" || h.get("dnt") === "1"'));
+  says("Global Privacy Control or Do Not Track");
 });
 
 test("the sub-processors are on the privacy policy too", () => {
   const privacy = wordsOf(read("site/privacy/index.html"));
-  ["OVHcloud", "Resend"].forEach((name) => {
+  ["OVHcloud", "Resend", "GetEmails, LLC, doing business as MoltSets"].forEach((name) => {
     says(name);
     assert.ok(privacy.includes(name), name);
   });

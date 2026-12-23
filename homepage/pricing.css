@@ -1,0 +1,74 @@
+/* The pricing page: one box that holds the traffic slider and both plans, then the same visitors with and without companies. */
+main .wrap > section:first-child { padding-top: 0; }
+.price-head { padding: 72px 0 44px; text-align: center; }
+.price-head .lead { max-width: 600px; margin-top: 20px; }
+.offer { border: 1px solid var(--line-strong); border-radius: 16px; }
+.traffic { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px 64px; padding: 32px 40px; border-bottom: 1px solid var(--line-strong); }
+.traffic label { display: block; font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -0.012em; }
+.traffic output { color: var(--pulse-blue); font-variant-numeric: tabular-nums; }
+.traffic .billing { margin: 0; }
+.slide { position: relative; margin-top: 12px; height: 44px; }
+.slide::before, .slide::after { content: ""; position: absolute; top: 19px; left: 0; height: 6px; border-radius: 3px; }
+.slide::before { right: 0; background: var(--line-strong); }
+.slide::after { width: calc(14px + (100% - 28px) * var(--at, 0)); background: var(--pulse-blue); }
+.slide input { position: relative; z-index: 1; display: block; width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: grab; }
+.slide input:active { cursor: grabbing; }
+.slide input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--pulse-blue); background: var(--white); }
+.slide input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--pulse-blue); background: var(--white); }
+.stops { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.stops span { width: 28px; display: flex; justify-content: center; white-space: nowrap; }
+.stops .on { color: var(--ink); font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.pair > li { display: flex; flex-direction: column; padding: 36px 40px 40px; }
+.pair > li + li { border-left: 1px solid var(--line-strong); }
+.pair h2 { font-size: 24px; line-height: 32px; letter-spacing: -0.02em; }
+.pair .for { margin-top: 4px; min-height: 56px; color: var(--muted); }
+.cost { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; color: var(--muted); }
+.cost b { font-size: 60px; line-height: 64px; letter-spacing: -0.045em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.year { min-height: 24px; font-size: 15px; line-height: 24px; color: var(--muted); }
+.pair .button { width: 100%; margin-top: 20px; }
+.button.line { background: var(--white); color: var(--pulse-blue); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.button.line:hover { background: var(--ice); }
+.gets { margin-top: 28px; }
+.gets li { display: flex; gap: 12px; padding: 6px 0; font-size: 16px; line-height: 24px; }
+.gets .icon { margin-top: 3px; color: var(--pulse-blue); }
+.after { margin-top: 20px; text-align: center; color: var(--muted); font-size: 16px; }
+.after a, .faq details a { color: var(--pulse-blue); text-decoration: underline; text-underline-offset: 3px; }
+main .wrap > .same { padding-top: 112px; }
+.same .head { max-width: 680px; margin: 0 auto 36px; }
+.same .app { overflow: hidden; border-color: var(--line-strong); }
+.same .add { background: var(--ice); }
+.same tbody .add { border-top-color: var(--white); color: var(--ink) !important; }
+.same thead tr:first-child th { height: 48px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.same thead tr:first-child .add { color: var(--pulse-blue); }
+.same thead tr + tr th { height: 32px; vertical-align: top; }
+.same tbody :is(th, td) { height: 64px; }
+.same .sub { display: block; color: var(--muted); font-size: 14px; }
+.same .none { color: var(--muted); }
+.same-note { margin-top: 16px; text-align: center; font-size: 14px; line-height: 20px; color: var(--muted); }
+main .wrap > .page-faq { padding-top: 112px; }
+.end .button { margin-top: 32px; }
+@media (max-width: 1023px) {
+  .traffic { grid-template-columns: minmax(0, 1fr); justify-items: start; padding: 28px; }
+  .traffic > div:first-child { width: 100%; }
+  .pair > li { padding: 28px; }
+  .pair .for { min-height: 84px; }
+}
+@media (max-width: 719px) {
+  .price-head { padding: 44px 0 32px; }
+  .traffic { padding: 24px 20px; }
+  .traffic .billing { display: flex; width: 100%; }
+  .traffic .billing button { flex: 1; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .pair > li { padding: 28px 20px; }
+  .pair > li + li { border-left: 0; border-top: 1px solid var(--line-strong); }
+  .pair .for { min-height: 0; }
+  main .wrap > :is(.same, .page-faq) { padding-top: 80px; }
+  .same tbody :is(th, td) { padding-top: 10px; padding-bottom: 10px; }
+  .same tbody th { width: 40%; }
+}
+@media (max-width: 359px) {
+  .traffic .billing button { flex: auto; padding: 0 6px; font-size: 15px; white-space: nowrap; }
+  .same .face, .same .initials { display: none; }
+}
+.same thead td { border: 0; }

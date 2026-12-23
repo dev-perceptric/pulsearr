@@ -23,15 +23,13 @@ export function icon(name: string, size = 20): string {
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${icons.get(name)}</svg>`;
 }
 
-const used = new Set<string>();
 /** A company's logo: a class with the file inside the stylesheet once, however often the page shows it. */
-export function logo(name: string): string {
-  used.add(name);
-  return `<i class="logo l-${name}" aria-hidden="true"></i>`;
-}
+export const logo = (name: string) => `<i class="logo l-${name}" aria-hidden="true"></i>`;
 export const flag = (code: string) => logo(`flag-${code.toLowerCase()}`);
-export const logoCss = () =>
-  [...used].sort().map((n) => {
+/** The logos a finished page shows. */
+export const logoCss = (html: string) =>
+  // Matches a logo's class, such as `logo l-chatgpt`.
+  [...new Set([...html.matchAll(/class="logo l-([\w-]+)"/g)].map((m) => m[1]!))].sort().map((n) => {
     const file = n.startsWith("flag-") ? `../public/flags/${n.slice(5)}.svg` : `../public/logos/${n}.svg`;
     const svg = readFileSync(new URL(file, import.meta.url), "utf8").replace(/<\?xml[^>]*>|<!--[\s\S]*?-->|<!DOCTYPE[^>]*>/g, "").replace(/\s+/g, " ").trim();
     return `.l-${n}{background-image:url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/%/g, "%25").replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E")}")}`;

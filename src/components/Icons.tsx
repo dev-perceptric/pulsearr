@@ -1,5 +1,14 @@
 import {
   Bell as LBell,
+  BriefcaseBusiness as LBriefcaseBusiness,
+  Crown as LCrown,
+  Shield as LShield,
+  Activity as LActivity,
+  CalendarClock as LCalendarClock,
+  Gauge as LGauge,
+  Layers as LLayers,
+  PencilLine as LPencilLine,
+  Radar as LRadar,
   ArrowLeft as LArrowLeft,
   CalendarDays as LCalendarDays,
   Check as LCheck,
@@ -59,6 +68,15 @@ function line(I: LucideIcon, name: string) {
 
 export const ArrowLeft = line(LArrowLeft, "ArrowLeft");
 export const Bell = line(LBell, "Bell");
+export const Activity = line(LActivity, "Activity");
+export const Briefcase = line(LBriefcaseBusiness, "Briefcase");
+export const CalendarClock = line(LCalendarClock, "CalendarClock");
+export const Crown = line(LCrown, "Crown");
+export const Gauge = line(LGauge, "Gauge");
+export const Layers = line(LLayers, "Layers");
+export const Pencil = line(LPencilLine, "Pencil");
+export const Radar = line(LRadar, "Radar");
+export const Shield = line(LShield, "Shield");
 export const CalendarDays = line(LCalendarDays, "CalendarDays");
 export const Check = line(LCheck, "Check");
 export const ChevronLeft = line(LChevronLeft, "ChevronLeft");

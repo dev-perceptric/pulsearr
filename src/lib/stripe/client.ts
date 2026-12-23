@@ -4,7 +4,8 @@
 //
 //   stripeClient({ auth, fetch?, signal?, retry? })
 //     get(path, params)    GET with params in the query (expand[], created[gte], starting_after ...)
-//     post(path, params)   POST with a form body. Only for calls that are safe to send twice.
+//     post(path, params, idempotencyKey?)   POST with a form body. Without a key, only for calls that are safe to send
+//                          twice; with one, Stripe does the work once however often it's sent.
 //     listAll(path, params, max?)  every page of a list (starting_after), for short lists (items, lines, refunds)
 //
 // `auth` is a key or token (string), or { token, refresh } for Stripe App sources: token() gives the current access
@@ -82,11 +83,13 @@ export type StripeClientOptions = {
   retry?: RetryOptions;
   timeoutMs?: number;
   base?: string;
+  /** Another API version than STRIPE_VERSION, for calls that aren't about customers' own accounts. */
+  version?: string;
 };
 
 export type StripeClient = {
   get<T = StripeObject>(path: string, params?: Params): Promise<T>;
-  post<T = StripeObject>(path: string, params?: Params): Promise<T>;
+  post<T = StripeObject>(path: string, params?: Params, idempotencyKey?: string): Promise<T>;
   listAll<T extends StripeObject = StripeObject>(path: string, params?: Params, max?: number): Promise<T[]>;
 };
 
@@ -107,24 +110,25 @@ export function stripeClient(o: StripeClientOptions): StripeClient {
   const auth = typeof o.auth === "string" ? { token: async () => o.auth as string } : o.auth;
   const retry = { ...DEFAULT_RETRY, ...o.retry, signal: o.signal };
 
-  const once = async (method: "GET" | "POST", path: string, params: Params | undefined, token: string) => {
+  const once = async (method: "GET" | "POST", path: string, params: Params | undefined, token: string, key?: string) => {
     const query = encodeParams(params);
     const url = method === "GET" && query ? `${base}${path}?${query}` : `${base}${path}`;
-    const headers: Record<string, string> = { Authorization: `Bearer ${token}`, "Stripe-Version": STRIPE_VERSION };
+    const headers: Record<string, string> = { Authorization: `Bearer ${token}`, "Stripe-Version": o.version ?? STRIPE_VERSION };
+    if (key) headers["Idempotency-Key"] = key.slice(0, 255);
     if (method === "POST") headers["Content-Type"] = "application/x-www-form-urlencoded";
     return fetchWithRetry(url, { method, headers, body: method === "POST" ? query : undefined }, { ...retry, fetch: o.fetch, timeoutMs: o.timeoutMs ?? 20_000 });
   };
 
-  const request = async <T>(method: "GET" | "POST", path: string, params?: Params): Promise<T> => {
+  const request = async <T>(method: "GET" | "POST", path: string, params?: Params, key?: string): Promise<T> => {
     if (!path.startsWith("/v1/")) throw new Error(`Stripe path must start with /v1/: ${path}`);
     let token = await auth.token();
     let res: Response;
     try {
-      res = await once(method, path, params, token);
+      res = await once(method, path, params, token, key);
       if (res.status === 401 && auth.refresh) {
         await res.body?.cancel().catch(() => undefined);
         token = await auth.refresh(token);
-        res = await once(method, path, params, token);
+        res = await once(method, path, params, token, key);
       }
     } catch (e) {
       // A busy answer that never cleared: Stripe's status, so the caller can wait (429) or retry later (5xx).
@@ -138,7 +142,7 @@ export function stripeClient(o: StripeClientOptions): StripeClient {
 
   return {
     get: (path, params) => request("GET", path, params),
-    post: (path, params) => request("POST", path, params),
+    post: (path, params, key) => request("POST", path, params, key),
     async listAll<T extends StripeObject>(path: string, params: Params = {}, max = 10_000): Promise<T[]> {
       const all: T[] = [];
       let after: string | undefined;

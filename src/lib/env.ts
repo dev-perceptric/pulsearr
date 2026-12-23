@@ -17,6 +17,10 @@ export const ENV_NAMES = [
   "STRIPE_APP_CLIENT_ID",
   "STRIPE_APP_TEST_LINK",
   "STRIPE_CONNECT_WEBHOOK_SECRET",
+  "STRIPE_BILLING_SECRET_KEY",
+  "STRIPE_BILLING_WEBHOOK_SECRET",
+  "COMPANIES",
+  "MOLTSETS_API_KEY",
 ] as const;
 
 export type EnvName = (typeof ENV_NAMES)[number];
@@ -53,6 +57,16 @@ export const stripeAppClientId = () => envVar("STRIPE_APP_CLIENT_ID");
 export const stripeAppTestLink = () => envVar("STRIPE_APP_TEST_LINK");
 /** The signing secret of the Connect webhook at /api/stripe/webhook (whsec_...). */
 export const stripeWebhookSecret = () => envVar("STRIPE_CONNECT_WEBHOOK_SECRET");
+
+/** The key of the Stripe account PulseARR charges its own customers on. Another account than STRIPE_SECRET_KEY's. */
+export const billingKey = () => envVar("STRIPE_BILLING_SECRET_KEY");
+/** The signing secret of that account's webhook at /api/billing/webhook (whsec_...). */
+export const billingWebhookSecret = () => envVar("STRIPE_BILLING_WEBHOOK_SECRET");
+/** Plans, trials and limits start once both are set. Until then every workspace has everything (docs/plans.md). */
+export const billingOn = () => billingKey() !== "" && billingWebhookSecret() !== "";
+export const moltsetsKey = () => envVar("MOLTSETS_API_KEY");
+/** Whether this server names companies at all: the key, and COMPANIES=on said on purpose (docs/plans.md, before it's on). */
+export const companiesReady = () => envVar("COMPANIES").toLowerCase() === "on" && moltsetsKey() !== "";
 
 /** Which settings are present. Booleans only: safe to show on /api/health/setup. */
 export function setupReport(): Record<EnvName, boolean> {

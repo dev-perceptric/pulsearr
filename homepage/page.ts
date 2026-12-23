@@ -1,11 +1,12 @@
 // The homepage's words and markup. `npm run homepage` turns it into site/index.html (scripts/homepage.mjs).
 import { landDots, ROWS, STEP, TOP, countryPoint } from "../src/lib/world.ts";
 import { alias, count, each, esc, face, flag, icon, initials, logo, mark, money } from "./draw.ts";
-import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, PLANS, RANKED, REVENUE, RULES, SOURCES, STORY, TOTAL, WEEK_LABELS, WEEKS, yearly } from "./sample.ts";
-import { APP, foot, head, HOME, LINKS, PRIVACY } from "./shell.ts";
+import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, RANKED, REVENUE, RULES, SOURCES, STORY, TOTAL, WEEK_LABELS, WEEKS } from "./sample.ts";
+import { APP, foot, head, HOME, LINKS, PRICING, PRIVACY } from "./shell.ts";
+import { PLAN_NAMES, SIZES, TRIAL_DAYS } from "../src/lib/plans.ts";
 
 const TITLE = "PulseARR: see which channels bring in paying customers";
-const ABOUT = "A Google Analytics alternative for SaaS. Connect Stripe and see the new revenue behind your traffic. Free up to $20K in monthly recurring revenue.";
+const ABOUT = "A Google Analytics alternative for SaaS. Connect Stripe and see the new revenue behind your traffic. Plans start at $9 a month.";
 
 const arrow = icon("arrow-right", 18);
 const more = (href: string, text: string) => `<a class="more" href="${href}">${text}${arrow}</a>`;
@@ -253,7 +254,7 @@ const rules = () => `
 const SAFE = [
   { icon: "eye", title: "Read-only access to Stripe", text: "PulseARR can look at your billing. It has no way to move money or change anything." },
   { icon: "credit-card", title: "No full card numbers", text: "They stay with Stripe and never reach us." },
-  { icon: "map-pin-off", title: "No visitor addresses", text: "A visitor's IP address tells us their country, and then we let it go. We never store it." },
+  { icon: "map-pin-off", title: "No visitor addresses", text: "A visitor's IP address tells us their country and, if you turn on Companies, the business they're visiting from. We don't store the address." },
   { icon: "cookie", title: "Waits for a yes", text: "If you ask visitors for consent first, the script can hold off until they agree." },
   { icon: "trash", title: "Easy to delete", text: "Remove one visitor or your whole workspace whenever you like, and the data goes with it." },
 ];
@@ -268,23 +269,23 @@ const safe = () => `
 
 /* ---------- pricing, questions, the end ---------- */
 
-const INCLUDED = ["Visitors, channels and campaigns", "Journeys from first visit to payment", "MRR, churn and customer value", "The live feed", "30-day goals", "Invites for your team"];
+const BOTH = ["Visitors, channels and campaigns", "New MRR beside every channel", "Journeys from first visit to payment", "Goals and a live feed"];
+const WHAT = { analytics: "Where your visitors come from, and which channels bring in paying customers.", companies: "Everything in Analytics, and the names of the businesses that visit." };
 const pricing = () => `
 <section id="pricing" aria-labelledby="pricing-title">
   <div class="head">
-    <h2 id="pricing-title">Free until you pass $20K in MRR</h2>
-    <p>Every plan has everything in the app. The price follows your MRR, so it only goes up as you grow.</p>
-    <div class="billing" role="group" aria-label="How you pay"><button type="button" data-bill="month" aria-pressed="true">Monthly</button><button type="button" data-bill="year" aria-pressed="false">Yearly, 20% off</button></div>
+    <h2 id="pricing-title">Start at $${SIZES[0]!.analytics} a month</h2>
+    <p>The price follows your traffic, so a small site pays a small amount. You can try everything free for ${TRIAL_DAYS} days first.</p>
   </div>
-  <ul class="plans">${each(PLANS, (p) => `<li><h3>${p.name}</h3><p class="price"><b data-month="$${p.month}" data-year="$${yearly(p.month)}">$${p.month}</b> a month</p><p class="muted">${p.range}</p></li>`)}</ul>
-  <ul class="included">${each(INCLUDED, (t) => `<li>${icon("check", 18)}${t}</li>`)}</ul>
-  <p class="go"><a class="button big" href="#start">Join the beta</a></p>
+  <ul class="plans">${each(["analytics", "companies"] as const, (p) => `<li><h3>${PLAN_NAMES[p]}</h3><p class="price">From <b>$${SIZES[0]![p]}</b> a month</p><p class="muted">${WHAT[p]}</p></li>`)}</ul>
+  <ul class="included">${each(BOTH, (t) => `<li>${icon("check", 18)}${t}</li>`)}</ul>
+  <p class="go"><a class="button big" href="${PRICING}">See all prices</a></p>
 </section>`;
 
 const FAQ = [
   { q: "How is this different from Google Analytics?", a: "Google Analytics is free for most teams, and it's very good at measuring traffic and Google Ads. PulseARR starts from the payment. It matches each Stripe customer to their first visit, so you can compare channels by the monthly revenue they bring. Many teams will want both, and they run side by side without trouble." },
   { q: "How do you know which visitor became a customer?", a: "There are two ways. Your checkout can pass along the visitor's ID, which is the surest match. If it doesn't, PulseARR looks for a signed-in visitor with the same email as the Stripe customer. It never guesses from names or company websites, and each customer's page tells you how they were matched." },
-  { q: `Who is ${alias(PEOPLE[0]!.id)}?`, a: "Someone who hasn't signed in yet. Each new visitor gets a made-up name and an animal's face, picked at random, so you can follow one person's visits in a long list. PulseARR doesn't try to find out who they really are." },
+  { q: `Who is ${alias(PEOPLE[0]!.id)}?`, a: "Someone who hasn't signed in yet. Each new visitor gets a made-up name and an animal's face, picked at random, so you can follow one person's visits in a long list. PulseARR doesn't try to find out who they really are. If you turn on Companies, you'll also see the business they're visiting from when we can find it." },
   { q: "What will I see on the first day?", a: "Your Stripe history comes in first, so MRR and churn are there from the start. Visits are counted from the moment you add the script. Customers who joined before that show up under Unknown, because we didn't see where they came from." },
   { q: "Does the script slow my website down?", a: "It's about 3 KB, which is tiny next to a single photo, and your page doesn't wait for it to load." },
   { q: "Does it use cookies?", a: "Yes, a few on your own domain, so it can recognize someone who comes back. If your visitors need to agree first, the script can wait for their answer." },
@@ -303,7 +304,7 @@ const end = () => `
   <div class="end-main">
     <svg class="la" id="otto" viewBox="40 34 320 288" width="240" height="216" aria-hidden="true"></svg>
     <h2 id="end-title">Meet your next customer</h2>
-    <p>PulseARR is in private beta, and we'd love to have you. Leave your work email and we'll write when your spot opens. It's free up to $20K in MRR, and you don't need a card.</p>
+    <p>PulseARR is in private beta, and we'd love to have you. Leave your work email and we'll write when your spot opens. Your first ${TRIAL_DAYS} days are free, and you don't need a card.</p>
     <form id="join" novalidate>
       <label for="email">Work email</label>
       <div><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="join-note" required><button class="button" type="submit">Join the beta</button></div>

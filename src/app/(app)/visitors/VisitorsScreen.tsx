@@ -18,6 +18,9 @@ import { Critter } from "@/components/Critter";
 import { aliasOf } from "@/components/critters";
 import { customerTag, isAnonymous, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
 import { loadVisitors, useSites, VISITORS_PAGE } from "@/components/visitors";
+import { loadVisitorCompanies } from "@/components/companies";
+import { usePlan } from "@/components/usePlan";
+import { hasCompanies } from "@/lib/planStatus";
 import { fmtAgo, fmtDate, fmtNum } from "@/lib/format";
 
 // Everyone who came to the team's website (docs/m7-visitors.md): one row per person, all their browsers together, and
@@ -122,6 +125,22 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
     };
   }, [ask, run]);
 
+  // The companies come after the list, so it never waits for them.
+  const plan = usePlan().status;
+  const named = hasCompanies(plan) && plan!.on;
+  const [companies, setCompanies] = useState<ReadonlyMap<string, string>>(new Map());
+  useEffect(() => {
+    if (!named || !rows?.length) return;
+    let live = true;
+    const ids = rows.slice(-VISITORS_PAGE).map((r) => r.id);
+    loadVisitorCompanies(sb, workspace.id, ids)
+      .then((m) => live && setCompanies((had) => new Map([...had, ...m])))
+      .catch((e: unknown) => console.warn("companies:", e instanceof Error ? e.message : e));
+    return () => {
+      live = false;
+    };
+  }, [named, rows, sb, workspace.id]);
+
   async function loadMore() {
     if (!rows?.length || busy) return;
     setBusy(true);
@@ -157,7 +176,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
         {rows.map((r) => (
           <li key={r.id} className="border-b border-line last:border-b-0">
             <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3 md:px-5">
-              <Who r={r} />
+              <Who r={r} company={companies.get(r.id)} />
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 text-small text-muted">
                 <span className="flex min-w-0 items-center gap-2">
                   <SourceIcon label={r.source} size={16} />
@@ -189,7 +208,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
               <tr key={r.id} className="row-hover">
                 <Td>
                   <Link href={`/visitors/${r.id}`} className="block rounded-xs">
-                    <Who r={r} />
+                    <Who r={r} company={companies.get(r.id)} />
                   </Link>
                 </Td>
                 <Td>
@@ -224,7 +243,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
   );
 }
 
-function Who({ r }: { r: VisitorRow }) {
+function Who({ r, company }: { r: VisitorRow; company?: string }) {
   const name = visitorName(r);
   const tag = customerTag(r.customers ? [r] : []);
   return (
@@ -236,6 +255,7 @@ function Who({ r }: { r: VisitorRow }) {
           {tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null}
         </span>
         {r.email && r.email !== name ? <span className="block text-small wrap-anywhere text-muted"><Email>{r.email}</Email></span> : null}
+        {company ? <span className="block text-small wrap-anywhere text-muted">{company}</span> : null}
       </span>
     </span>
   );

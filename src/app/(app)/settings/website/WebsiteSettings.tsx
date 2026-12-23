@@ -3,19 +3,23 @@
 import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
+import { setCompanies } from "@/components/companies";
 import { askConfirm } from "@/components/Dialogs";
-import { ArrowRight, Plus, Refresh, Trash } from "@/components/Icons";
+import { Figure } from "@/components/Figure";
+import { ArrowRight, Building, Globe, Plus, Radar, Refresh, Trash } from "@/components/Icons";
 import { SiteIcon } from "@/components/Marks";
 import { rpcWrite } from "@/components/rpcWrite";
-import { SettingsSection } from "@/components/SettingsSection";
+import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
-import { announceChange, Badge, Button, buttonClass, CopyButton, Empty, ErrorNote, IconButton, Loading } from "@/components/ui";
+import { announceChange, Badge, Button, buttonClass, CopyButton, Empty, ErrorNote, IconButton, Loading, Switch } from "@/components/ui";
+import { usePlan } from "@/components/usePlan";
 import { Snippet } from "@/components/InstallGuide";
 import { agentPrompt, snippets } from "@/components/installGuides";
 import { siteStatus, type Site } from "@/components/visitorState";
 import { useSites } from "@/components/visitors";
-import { fmtAgo } from "@/lib/format";
+import { fmtAgo, fmtNum } from "@/lib/format";
+import { hasCompanies } from "@/lib/planStatus";
 
 // Settings → Website: the websites whose visitors this workspace sees, whether each is sending, its code to copy, and
 // delete. Adding one has its own setup (/setup/website).
@@ -35,56 +39,98 @@ export function WebsiteSettings() {
     notify(`${s.domain} deleted`);
   }
 
+  const seen = data?.map((s) => s.last_event_at ?? "").sort().at(-1);
   return (
-    <SettingsSection
-      title="Website"
-      sub="Where visitors are identified"
-      action={
-        admin && data?.length ? (
-          <Link href="/setup/website" className={buttonClass()}>
-            <Plus size={16} />
-            Add website
-          </Link>
-        ) : undefined
-      }
-    >
-      {!data ? (
-        error ? (
-          <div className="space-y-3">
-            <ErrorNote message={error} />
-            <Button variant="secondary" onClick={reload}>
-              <Refresh size={16} />
-              Retry
-            </Button>
+    <>
+      {data?.length ? (
+        <SettingsTop
+          title={data.length === 1 ? data[0]!.domain : `${fmtNum(data.length)} websites`}
+          line={seen ? `Last event ${fmtAgo(seen)}` : "Waiting for the first visit"}
+          art={<Figure kind="laptop" className={ART} />}
+        />
+      ) : null}
+      <SettingsSection
+        icon={Globe}
+        title="Website"
+        sub="Where visitors are identified"
+        action={
+          admin && data?.length ? (
+            <Link href="/setup/website" className={buttonClass()}>
+              <Plus size={16} />
+              Add website
+            </Link>
+          ) : undefined
+        }
+      >
+        {!data ? (
+          error ? (
+            <div className="space-y-3">
+              <ErrorNote message={error} />
+              <Button variant="secondary" onClick={reload}>
+                <Refresh size={16} />
+                Retry
+              </Button>
+            </div>
+          ) : (
+            <Loading />
+          )
+        ) : !data.length ? (
+          <div className="card">
+            <Empty
+              compact
+              scene="site"
+              title="No website added"
+              action={
+                admin ? (
+                  <Link href="/setup/website" className={buttonClass()}>
+                    <Plus size={16} />
+                    Add website
+                  </Link>
+                ) : undefined
+              }
+            >
+              {admin ? "Add yours to see who visits." : "Ask an owner or admin to add one."}
+            </Empty>
           </div>
         ) : (
-          <Loading />
-        )
-      ) : !data.length ? (
-        <div className="card">
-          <Empty
-            compact
-            scene="site"
-            title="No website added"
-            action={
-              admin ? (
-                <Link href="/setup/website" className={buttonClass()}>
-                  <Plus size={16} />
-                  Add website
-                </Link>
-              ) : undefined
-            }
-          >
-            {admin ? "Add yours to see who visits." : "Ask an owner or admin to add one."}
-          </Empty>
-        </div>
-      ) : (
-        <ul className="space-y-6">
-          {data.map((s) => (
-            <SiteCard key={s.id} s={s} admin={admin} onDelete={() => void remove(s)} />
-          ))}
-        </ul>
-      )}
+          <ul className="space-y-6">
+            {data.map((s) => (
+              <SiteCard key={s.id} s={s} admin={admin} onDelete={() => void remove(s)} />
+            ))}
+          </ul>
+        )}
+      </SettingsSection>
+      {data?.length ? <CompaniesSwitch admin={admin} /> : null}
+    </>
+  );
+}
+
+/** Whether to name the companies that visit, and whether in Europe too. */
+function CompaniesSwitch({ admin }: { admin: boolean }) {
+  const { sb, workspace } = useShell();
+  const { status } = usePlan();
+  const [busy, setBusy] = useState(false);
+  if (!status || !hasCompanies(status)) return null;
+  const save = async (to: { on: boolean; europe: boolean }) => {
+    setBusy(true);
+    await setCompanies(sb, workspace.id, to, status);
+    setBusy(false);
+  };
+  const rows = [
+    { label: "Name the companies that visit", Icon: Radar, on: status.on, to: { on: !status.on, europe: false } },
+    ...(status.on ? [{ label: "Visitors in the EU, the UK and Switzerland too", Icon: Globe, on: status.europe, to: { on: true, europe: !status.europe } }] : []),
+  ];
+  return (
+    <SettingsSection icon={Building} title="Companies" sub="Looked up with MoltSets, from the network a visitor comes from">
+      <ul className="card">
+        {rows.map((r) => (
+          <li key={r.label} className="flex min-h-12 items-center gap-4 border-b border-line px-4 py-3 last:border-b-0 md:px-5">
+            <r.Icon className={`transition-colors duration-[var(--dur-panel)] ${r.on ? "text-brand" : "text-muted"}`} />
+            <span className="min-w-0 flex-1 wrap-break-word">{r.label}</span>
+            <Switch label={r.label} on={r.on} disabled={!admin || busy} onChange={() => void save(r.to)} />
+          </li>
+        ))}
+      </ul>
     </SettingsSection>
   );
 }

@@ -43,7 +43,7 @@ export const latest = (name: string) => {
 export const checkPage = (html: string, emails: readonly string[]) => {
   const home = read("site/index.html");
   const places = (page: string, before: string) => between(page, ' id="', '"').map((id) => `${before}${id}`);
-  const real = new Set(["/", "/privacy/", "/terms/", `${APP}/`, `${APP}/demo`, ...emails.map((e) => `mailto:${e}`), ...places(html, "#"), ...places(home, "/#")]);
+  const real = new Set(["/", "/pricing/", "/privacy/", "/terms/", `${APP}/`, `${APP}/demo`, ...emails.map((e) => `mailto:${e}`), ...places(html, "#"), ...places(home, "/#")]);
   assert.deepEqual(
     between(html, "<a ", ">")
       .map((tag) => between(tag, 'href="', '"')[0]!)
