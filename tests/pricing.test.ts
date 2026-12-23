@@ -3,7 +3,10 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { ANALYTICS, COMPANIES } from "../homepage/features.ts";
 import { pricing } from "../scripts/homepage.mjs";
+import { GUIDES } from "../src/components/installGuides.ts";
+import { METRICS } from "../src/lib/metrics.ts";
 import { cents, HELLO, SIZES, TRIAL_DAYS } from "../src/lib/plans.ts";
 import { between, latest, read, wordsOf } from "./doc.ts";
 
@@ -60,4 +63,22 @@ test("every link goes somewhere real", () => {
 test("the text has none of the words we avoid", () => {
   const said = words.toLowerCase();
   assert.deepEqual(["seamless", "robust", "unlock", "leverage", "supercharge", "game-changer", "quietly", "obviously", "simply", "undefined", "·"].filter((w) => said.includes(w)), []);
+});
+
+test("every feature is listed on both pages, and the ones with a number match the app", () => {
+  const home = wordsOf(read("site/index.html").split("<script>")[0]!);
+  const lists = [...ANALYTICS, COMPANIES];
+  lists.flatMap((g) => [g.title, ...g.list]).forEach((t) => {
+    says(t);
+    assert.ok(home.includes(t), `the homepage: ${t}`);
+  });
+  const all = lists.flatMap((g) => g.list);
+  assert.ok(all.includes("Step-by-step guides for nine kinds of website"));
+  assert.equal(GUIDES.length, 9);
+  assert.ok(all.includes("Up to 20 websites in one workspace"));
+  assert.match(read("supabase/migrations/011_visitors.sql"), /from sites where workspace_id = p_ws\) >= 20 /);
+  // The Subscriptions group names all 17 metrics.
+  const subs = ANALYTICS.find((g) => g.title === "Subscriptions")!.list.join(" ").toLowerCase();
+  const said: Record<string, string> = { new_mrr: "new,", expansion_mrr: "expansion", reactivation_mrr: "reactivation mrr", contraction_mrr: "contraction", ltv: "lifetime value", active_customers: "customers", new_customers: "customers", customer_churn_rate: "customer churn", revenue_churn_rate: "revenue churn" };
+  assert.deepEqual(METRICS.filter((m) => !subs.includes(said[m.id] ?? m.label.toLowerCase())).map((m) => m.id), []);
 });

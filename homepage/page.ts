@@ -2,6 +2,7 @@
 import { landDots, ROWS, STEP, TOP, countryPoint } from "../src/lib/world.ts";
 import { alias, count, each, esc, face, flag, icon, initials, logo, mark, money } from "./draw.ts";
 import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, RANKED, REVENUE, RULES, SOURCES, STORY, TOTAL, WEEK_LABELS, WEEKS } from "./sample.ts";
+import { features } from "./features.ts";
 import { APP, foot, head, HOME, LINKS, PRICING, PRIVACY } from "./shell.ts";
 import { PLAN_NAMES, SIZES, TRIAL_DAYS } from "../src/lib/plans.ts";
 
@@ -269,7 +270,6 @@ const safe = () => `
 
 /* ---------- pricing, questions, the end ---------- */
 
-const BOTH = ["Visitors, channels and campaigns", "New MRR beside every channel", "Journeys from first visit to payment", "Goals and a live feed"];
 const WHAT = { analytics: "Where your visitors come from, and which channels bring in paying customers.", companies: "Everything in Analytics, and the names of the businesses that visit." };
 const pricing = () => `
 <section id="pricing" aria-labelledby="pricing-title">
@@ -278,8 +278,8 @@ const pricing = () => `
     <p>The price follows your traffic, so a small site pays a small amount. You can try everything free for ${TRIAL_DAYS} days first.</p>
   </div>
   <ul class="plans">${each(["analytics", "companies"] as const, (p) => `<li><h3>${PLAN_NAMES[p]}</h3><p class="price">From <b>$${SIZES[0]![p]}</b> a month</p><p class="muted">${WHAT[p]}</p></li>`)}</ul>
-  <ul class="included">${each(BOTH, (t) => `<li>${icon("check", 18)}${t}</li>`)}</ul>
   <p class="go"><a class="button big" href="${PRICING}">See all prices</a></p>
+  ${features()}
 </section>`;
 
 const FAQ = [

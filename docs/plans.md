@@ -18,6 +18,8 @@ A year costs 20% less, in whole dollars a month, and is paid at once.
 
 ## 1. What the pricing page promises, and where it's kept
 
+The full feature list on the homepage and the pricing page is `homepage/features.ts`. Add a line once a feature works, and take it out when the feature goes.
+
 | Promise | Where |
 |---|---|
 | 14 days free, no card, everything included | `start_trial()`, the first time a workspace is opened with billing on |

@@ -295,9 +295,20 @@ html:not(.js) .word > span:not(.on) { display: none; }
 .plans li + li { border-left: 1px solid var(--line-strong); }
 .price { color: var(--muted); margin: 12px 0 6px; }
 .price b { font-size: 48px; line-height: 56px; letter-spacing: -0.045em; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 4px; }
-.included { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; max-width: 900px; margin: 32px auto 0; }
-.included li { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; line-height: 24px; }
-.included .icon { color: var(--pulse-blue); }
+/* Every feature (homepage/features.ts), in one box: the shared ones, then what Companies adds */
+.all { margin-top: 48px; border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; text-align: left; }
+.all-part { padding: 36px 40px 40px; }
+.all h3 { font-size: 24px; line-height: 32px; letter-spacing: -0.02em; }
+.groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 48px; margin-top: 28px; }
+.all h4 { display: flex; align-items: center; gap: 10px; font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -0.012em; }
+.all h4 .icon { color: var(--pulse-blue); }
+.groups ul { margin-top: 8px; }
+.groups ul li { display: flex; gap: 10px; padding: 5px 0; font-size: 16px; line-height: 24px; }
+.groups ul .icon { flex: none; margin-top: 3px; color: var(--pulse-blue); }
+.all .extra { background: var(--ice); border-top: 1px solid var(--line-strong); }
+.extra .groups { grid-template-columns: minmax(0, 1fr); }
+.extra .groups ul { columns: 3; column-gap: 48px; }
+.extra .groups ul li { break-inside: avoid; }
 
 .go { margin-top: 36px; text-align: center; }
 
@@ -354,6 +365,8 @@ details p { max-width: 680px; padding: 0 44px 26px 0; color: var(--muted); }
   .product { margin-top: 0; }
 }
 @media (max-width: 1023px) {
+  .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .extra .groups ul { columns: 2; }
   .links, .login { display: none; }
   .top > .wrap { gap: 12px; }
   .top .button { margin-left: auto; }
@@ -448,7 +461,9 @@ details p { max-width: 680px; padding: 0 44px 26px 0; color: var(--muted); }
   .plans li { padding: 22px 18px; }
   .price b { font-size: 38px; line-height: 46px; display: block; }
   .billing button { padding: 0 14px; }
-  .included { flex-direction: column; gap: 10px; width: fit-content; }
+  .all-part { padding: 28px 20px; }
+  .groups { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .extra .groups ul { columns: 1; }
   .faq { gap: 28px; }
   details p { padding-right: 0; }
   .end { margin-top: 96px; padding: 56px 16px 64px; }

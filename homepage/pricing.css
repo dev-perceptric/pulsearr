@@ -34,7 +34,7 @@ main .wrap > section:first-child { padding-top: 0; }
 .gets .icon { margin-top: 3px; color: var(--pulse-blue); }
 .after { margin-top: 20px; text-align: center; color: var(--muted); font-size: 16px; }
 .after a, .faq details a { color: var(--pulse-blue); text-decoration: underline; text-underline-offset: 3px; }
-main .wrap > .same { padding-top: 112px; }
+main .wrap > :is(.same, .everything) { padding-top: 112px; }
 .same .head { max-width: 680px; margin: 0 auto 36px; }
 .same .app { overflow: hidden; border-color: var(--line-strong); }
 .same .add { background: var(--ice); }
@@ -63,7 +63,7 @@ main .wrap > .page-faq { padding-top: 112px; }
   .pair > li { padding: 28px 20px; }
   .pair > li + li { border-left: 0; border-top: 1px solid var(--line-strong); }
   .pair .for { min-height: 0; }
-  main .wrap > :is(.same, .page-faq) { padding-top: 80px; }
+  main .wrap > :is(.same, .everything, .page-faq) { padding-top: 80px; }
   .same tbody :is(th, td) { padding-top: 10px; padding-bottom: 10px; }
   .same tbody th { width: 40%; }
 }
