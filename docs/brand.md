@@ -168,33 +168,41 @@ Every subscription founder opens Stripe each morning and does math in their head
 
 ## 3. Logo
 
-The logo has not been drawn yet. This section is the brief for it and the rules for using it.
+The mark is a P, and its bowl is a pulse. Three beats start from one point beside the stem, and each is bigger than the one before. So it says all of the name at once: a **pulse**, that **recurs**, and **grows**.
 
-### The brief
-- **Wordmark:** "Pulse" in the display serif at weight 500, followed by "ARR" in the sans at weight 500, letter-spaced +0.04em. One baseline.
-- **Mark:** a square tile holding one line that starts flat, rises in one sharp beat and ends higher than it started: a heartbeat that turns into growth. Single stroke, square ends, stroke width 1/12 of the tile.
-- **Lockup:** mark on the left, wordmark on the right, gap equal to half the mark's width.
-- Square corners on the tile. No gradients, shadows, outlines or 3D.
+### How it's drawn
+- `scripts/logo.mjs` draws it from a few numbers, and `npm run logo` writes every file. Change it there, never in a file it writes. `tests/logo.test.ts` checks that they match. Run `npm run homepage` afterwards, because the website holds its own copy.
+- The mark sits on a grid of 24. It's 24 high and 16.5 wide, the stem is 4 and every gap is 2. The beats are 6, 13 and 21 high and stand on the same foot. At 24px that makes the stem and the gaps whole pixels, so it stays sharp on every screen.
+- Each beat cuts a gap out of the next, the way a nearer plate covers a farther one in Hairline's drawings.
+- **Two cuts.** Three beats from 22px up. Under that, and in the browser tab's icon, two beats with wider gaps, because three would run together.
+- **Name:** "PulseARR" in Inter 600, spaced -0.02em, 0.84 of the mark's height and centered on it. The space between them is a third of the mark's height.
+- **No tile in the lockup.** The blue tile is only for icons: the browser tab, phones and social profiles.
+
+### Files
+| File | Use |
+|---|---|
+| `public/brand/pulsearr-logo.svg`, `-white`, `-ink` | The mark and the name, for partners, press and slides. The name is an outline, so no font is needed |
+| `public/brand/pulsearr-mark.svg`, `-white`, `-ink` | The mark alone |
+| `public/brand/pulsearr-app-icon.svg`, `-1024.png` | The mark on its tile, for app stores and social profiles, which round the corners themselves |
+| `src/app/icon.svg`, `src/app/apple-icon.png` | The browser tab and phones' home screens |
+| `public/brand/mark-reverse-56.png` | The header of our emails |
+| `Lockup` and `LogoMark` (`src/components/Logo.tsx`) | The app |
 
 ### Color versions
-| Version | Mark tile | Line | Wordmark | Use on |
-|---|---|---|---|---|
-| Primary | `--pulse-blue` | white | `--ink` | White and `--paper` |
-| Reverse | `--sky` | `--navy-deep` | white | `--navy-deep` and `--navy` |
-| One color dark | `--ink` | white | `--ink` | Print, single-color merch |
-| One color light | white | `--navy-deep` | white | Photos and video with a dark overlay |
+| Version | Mark | Name | Use on |
+|---|---|---|---|
+| Primary | `--pulse-blue` | `--ink` | White and `--paper` |
+| Reverse | white | white | `--pulse-blue`, navy, and photos with a dark overlay |
+| One color | `--ink` | `--ink` | Print and single-color merch |
 
 ### Clear space and size
-- Keep clear space on every side equal to the height of the mark tile's line beat (about 1/3 of the tile).
-- Smallest size: lockup 96px wide on screen, 24mm in print. Mark alone: 16px (favicon), 24px in the app.
-- Favicon and app icon: the mark alone on its tile.
+- Keep the stem's width clear on every side, a sixth of the mark's height.
+- Smallest size: the lockup 20px high on screen and 6mm in print, the mark alone 16px.
 
 ### Never
-- Stretch, squash, rotate or outline the logo.
-- Recolor it outside the four versions.
-- Put it on a busy photo without the dark overlay.
+- Stretch, rotate, outline or redraw the logo, or change the number of beats beyond the two cuts.
+- Recolor it outside the three versions, or give the beats different colors.
 - Add effects, a tagline inside the lockup, or a pill behind it.
-- Use Mosaic's logo or anything that looks like it.
 
 ---
 
@@ -801,11 +809,10 @@ The website is the homepage, the privacy policy (`/privacy/`) and the terms (`/t
 |---|---|
 | `docs/brand.md` | This guide |
 | `docs/brand-tokens.css` | Colors, type, spacing, shape and motion tokens |
-| `public/brand/` (to make) | Logo files: SVG for each color version, PNG at 1x and 2x, favicon set, app icon |
+| `public/brand/` | Logo files, written by `npm run logo` (section 3) |
 | `public/brand/social/` (to make) | Social, Open Graph and deck templates |
 
 ### Still to make
-1. Logo and mark from the brief in section 3.
-2. Pulse-line art set (hero, section breaks, empty states).
-3. Social and deck templates.
-4. A GT Canon and GT Standard license, or a final decision to stay on Newsreader and Inter.
+1. Pulse-line art set (hero, section breaks, empty states).
+2. Social and deck templates.
+3. A GT Canon and GT Standard license, or a final decision to stay on Newsreader and Inter.

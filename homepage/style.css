@@ -63,9 +63,8 @@ main { overflow-x: clip; }
 /* The bar at the top */
 .top { position: sticky; top: 0; z-index: 20; background: var(--white); border-bottom: 1px solid var(--line); }
 .top > .wrap { height: 68px; display: flex; align-items: center; gap: 28px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; min-height: 44px; }
-.mark-tile { fill: var(--pulse-blue); }
-.mark-line { fill: none; stroke: var(--white); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; min-height: 44px; }
+.mark { fill: var(--pulse-blue); }
 .links { display: flex; gap: 28px; margin: 0 auto 0 20px; }
 .links a, .login { font-size: 16px; line-height: 44px; font-weight: 500; }
 :is(.links, .menu, .foot nav) a:hover, .login:hover { color: var(--pulse-blue); }
