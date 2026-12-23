@@ -659,7 +659,7 @@ Also never: emoji, exclamation points in the app, negative words about customers
 
 ## 15. Website
 
-The website is one page for now, in the app's look. Its source is `homepage/`: `page.ts` holds the words and layout, `sample.ts` the numbers, `style.css` the styles, `scene.ts` the street map in the hero and `main.ts` everything that moves. `npm run homepage` builds it into the one file `site/index.html`, with its styles, script, drawings and font inside, so the page asks no other server for anything until someone sends the form. `tests/homepage.test.ts` checks that the saved file is the built one, that the numbers add up and that every link goes somewhere.
+The website is the homepage and the privacy policy (`/privacy/`), in the app's look. Its source is `homepage/`: `page.ts` holds the words and layout, `sample.ts` the numbers, `style.css` the styles, `scene.ts` the street map in the hero and `main.ts` everything that moves. `npm run homepage` builds it into the one file `site/index.html`, with its styles, script, drawings and font inside, so the page asks no other server for anything until someone sends the form. `tests/homepage.test.ts` checks that the saved file is the built one, that the numbers add up and that every link goes somewhere.
 
 ### What the homepage does differently from the app
 - **Type** is larger and fluid: H1 up to 62px, H2 up to 42px, both Inter 600. Text is 17 to 20px on a computer and 16 to 18px on a phone.
@@ -685,6 +685,11 @@ The website is one page for now, in the app's look. Its source is `homepage/`: `
 - Offer only what exists today. When something ships or goes away, change the page in the same pull request.
 - Example numbers come from the public demo and say "sample data". People and companies are made up.
 - Company logos show where visits come from. Say that they belong to their owners, and never suggest that those companies are customers.
+
+### Privacy policy
+- `homepage/privacy.ts` holds its words and `npm run homepage` builds it into `site/privacy/index.html`. It has no script.
+- It says what the product does today. A change to what we store, how long we keep it, a cookie, or an outside company that sees people's data changes this page in the same pull request. `tests/privacy.test.ts` compares its cookies and times with the code.
+- Google sign-in, PostHog and AI are off, and the page says so. Update it before any of them is turned on.
 
 ### Compare pages (when we write them)
 - Title: "PulseARR vs. Baremetrics." Short, fair, with a table of plans and features and a date ("Checked Nov 10, 2026"). Never insult the other product.

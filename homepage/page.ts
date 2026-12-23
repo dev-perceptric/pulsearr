@@ -2,8 +2,8 @@
 import { landDots, ROWS, STEP, TOP, countryPoint } from "../src/lib/world.ts";
 import { alias, count, each, esc, face, flag, icon, initials, logo, mark, money } from "./draw.ts";
 import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, PLANS, RANKED, REVENUE, RULES, SOURCES, STORY, TOTAL, WEEK_LABELS, WEEKS, yearly } from "./sample.ts";
+import { APP, foot, head, HOME, LINKS, PRIVACY } from "./shell.ts";
 
-const APP = "https://app.pulsearr.com";
 const TITLE = "PulseARR: see which channels bring in paying customers";
 const ABOUT = "A Google Analytics alternative for SaaS. Connect Stripe and see the new revenue behind your traffic. Free up to $20K in monthly recurring revenue.";
 
@@ -252,7 +252,7 @@ const rules = () => `
 
 const SAFE = [
   { icon: "eye", title: "Read-only access to Stripe", text: "PulseARR can look at your billing. It has no way to move money or change anything." },
-  { icon: "credit-card", title: "No card numbers", text: "They stay with Stripe and never reach us." },
+  { icon: "credit-card", title: "No full card numbers", text: "They stay with Stripe and never reach us." },
   { icon: "map-pin-off", title: "No visitor addresses", text: "A visitor's IP address tells us their country, and then we let it go. We never store it." },
   { icon: "cookie", title: "Waits for a yes", text: "If you ask visitors for consent first, the script can hold off until they agree." },
   { icon: "trash", title: "Easy to delete", text: "Remove one visitor or your whole workspace whenever you like, and the data goes with it." },
@@ -308,34 +308,16 @@ const end = () => `
       <label for="email">Work email</label>
       <div><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="join-note" required><button class="button" type="submit">Join the beta</button></div>
       <p id="join-note" role="status"></p>
+      <p class="fine">We'll only email you about PulseARR. Here's our <a href="${PRIVACY}">privacy policy</a>.</p>
     </form>
   </div>
   <div class="friends right" aria-hidden="true">${each(FRIENDS.slice(2), (id) => `<span>${face(id, 72)}${alias(id)}</span>`)}</div>
 </section>`;
 
 const NAMES = [["google", "Google"], ["chatgpt", "ChatGPT"], ["perplexity", "Perplexity"], ["x", "X"], ["reddit", "Reddit"], ["linkedin", "LinkedIn"], ["youtube", "YouTube"], ["product-hunt", "Product Hunt"]] as const;
-const LINKS = [["#features", "Features"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"]] as const;
 export const WORDS = ["channels", "campaigns", "pages", "countries"];
 
-export const page = (parts: { css: string; js: string }) => `<!doctype html>
-<!-- Built from homepage/ by \`npm run homepage\`. Change it there. -->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${TITLE}</title>
-<meta name="description" content="${ABOUT}">
-<link rel="canonical" href="https://pulsearr.com/">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://pulsearr.com/">
-<meta property="og:title" content="${TITLE}">
-<meta property="og:description" content="${ABOUT}">
-<meta name="theme-color" content="#ffffff">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230943b0'/%3E%3Cpath d='M4 15.5H8.7L11.3 5.5l2.3 8 1.8-2.7H20' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<style>${parts.css}</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to the page</a>
+export const page = (parts: { css: string; js: string }) => `${head({ title: TITLE, about: ABOUT, address: HOME, css: parts.css })}
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="PulseARR, back to the top">${mark(28)}<span>PulseARR</span></a>
@@ -373,11 +355,7 @@ ${faq()}
 </div>
 ${end()}
 </main>
-<footer class="foot"><div class="wrap">
-  <a class="brand" href="#top" aria-label="PulseARR, back to the top">${mark(24)}<span>PulseARR</span></a>
-  <nav aria-label="Footer">${each([...LINKS, [`${APP}/demo`, "Live demo"], [`${APP}/`, "Log in"]] as const, ([h, t]) => `<a href="${h}">${t}</a>`)}</nav>
-  <p>© 2026 PulseARR. The numbers and people on this page are made up. Logos belong to their owners, and showing one doesn't mean that company works with us.</p>
-</div></footer>
+${foot("", "© 2026 PulseARR. The numbers and people on this page are made up. Logos belong to their owners, and showing one doesn't mean that company works with us.")}
 <script>${parts.js}</script>
 </body>
 </html>
