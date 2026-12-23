@@ -1,7 +1,7 @@
 // What the Visitors, Channels and Website screens make of the database's answers.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { channelTotal, parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, siteStatus, snippets, visitorName } from "../src/components/visitorState.ts";
+import { channelTotal, parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, siteStatus, visitorName } from "../src/components/visitorState.ts";
 
 const ID = "3f9a1111-1111-4111-8111-111111111111";
 const AT = "2026-12-01T10:00:00.123456+00:00";
@@ -49,9 +49,4 @@ test("channels: customers nobody saw arrive are Unknown, a missing campaign is N
   assert.deepEqual(rows.map((r) => r.label), ["Launch", "None", "Unknown"]);
   assert.deepEqual([channelTotal(rows).mrr, channelTotal(rows).visitors], [150, 4]);
   assert.equal(channelTotal(parseChannels([{ label: "A", known: true, visitors: null, mrr: "1" }])).visitors, null, "unknown, never zero");
-});
-
-test("the code to copy names this website and this server", () => {
-  const [page] = snippets("https://app.pulsearr.com", "pa_abc");
-  assert.ok(page!.code.includes('data-site="pa_abc" src="https://app.pulsearr.com/js/pulse.js"'));
 });

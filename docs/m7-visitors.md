@@ -19,7 +19,14 @@ Written December 22, 2026. This part of M7 shows who visits a team's website, gi
 - Every event has its own id and is sent up to three times, so a bad connection neither loses nor doubles it. Each one also carries the visit's first page and source, so events can arrive in any order.
 - Silent on localhost and in automated browsers.
 
-**The one exception to "no technical setup":** no sign-in can put a script on someone's website, so this step is a copy and paste.
+**The one exception to "no technical setup":** no sign-in can put a script on someone's website, so this step hands the job to the person's AI agent or walks them through it.
+
+The code, the guides and the agent's prompt are in `src/components/installGuides.ts`, tested in `tests/install.test.ts`:
+
+- **AI agent:** a prompt that covers every shared head, names, sign-out, Stripe, cookie consent and the Content Security Policy, and asks the agent to publish only when told. It can be copied, or opened in Claude Code (`claude-cli://open?q=`, 5,000 letters at most) and Grok Build, formerly Cursor (`cursor://`, an address of 8,000 at most). Neither sends it without the person. PulseARR calls no AI for this.
+- **By hand:** any website, Next.js, WordPress, Webflow, Framer, Shopify, Squarespace, Wix and Google Tag Manager. Menu names come from each company's help pages, checked on December 23, 2026.
+- **React and Next.js** get plain script tags. With `next/script`, an identify sent as the page opens was lost in a test build. An element with `id="pulsearr"` would also hide the function, because browsers make ids global.
+- **Tag Manager** gets a script that adds the tag, because Tag Manager removes `data-site` from a plain one.
 
 ## 2. What is kept
 
@@ -119,7 +126,7 @@ Pages under `src/app/(app)/setup`, one frame (`src/components/Setup.tsx`), and w
 | `/setup` | The list: name, Stripe, website, goal, team, each with where it stands |
 | `/setup/workspace` | The name |
 | `/setup/stripe` | What is read, then Stripe's own approval page, then the import as it counts. Stripe sends the person back here, with `?error=` when it didn't work |
-| `/setup/website` | Address, script (with where to paste it for each website builder), first visit, names and customers |
+| `/setup/website` | Address, script (by an AI agent, or by hand with a guide for each website builder), first visit (with what to check when none arrives), names and customers |
 | `/setup/goal` | Three suggestions from the last 30 days, or any amount |
 | `/setup/team` | Emails and a role, then a look before the invites go out |
 | `/setup/key` | The fallback: a read-only key, with the permissions it needs by Stripe's names. The check tries each one, so a key that is short of one is told which |

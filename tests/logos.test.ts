@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { flagOf, logoOf, LOGOS } from "../src/components/logos.ts";
-import { PLACES } from "../src/components/setupState.ts";
+import { agentLinks, GUIDES } from "../src/components/installGuides.ts";
 import { deviceOf, touchOf } from "../src/lib/visits.ts";
 
 const code = readFileSync("src/lib/visits.ts", "utf8");
@@ -31,7 +31,8 @@ test("every browser and system visits.ts can name has a logo", () => {
 });
 
 test("every website builder has a logo", () => {
-  assert.deepEqual(PLACES.filter((p) => !logoOf("builder", p.value)), []);
+  assert.deepEqual(GUIDES.filter((g) => !logoOf("builder", g.value)), []);
+  assert.deepEqual(agentLinks("hi").filter((a) => !logoOf("tool", a.name)), []);
 });
 
 test("every country with a name today has a flag", () => {

@@ -2,9 +2,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quietScene } from "../src/components/overviewState.ts";
-import { goalHeight, goalOver, importRows, looksLikeSite, nextItem, parseEmails, PLACES, plainAmount, setupItems, siteStep, stripeStep, suggestGoals, UNNAMED } from "../src/components/setupState.ts";
+import { goalHeight, goalOver, importRows, looksLikeSite, nextItem, parseEmails, plainAmount, setupItems, siteStep, stripeStep, suggestGoals, UNNAMED } from "../src/components/setupState.ts";
 import type { Source } from "../src/components/sourceState.ts";
-import { nextScript, type Site } from "../src/components/visitorState.ts";
+import { type Site } from "../src/components/visitorState.ts";
 
 const source = (o: Partial<Source> = {}): Source => ({ id: "s1", kind: "stripe_app", account_id: "acct_1", account_name: "Acme", livemode: true, status: "live", backfill: {}, last_synced_at: null, last_error: null, created_at: "2026-12-01T00:00:00Z", ...o });
 const site = (o: Partial<Site> = {}): Site => ({ id: "w1", key: "k", domain: "acme.com", last_event_at: null, limited_at: null, ...o });
@@ -66,13 +66,6 @@ test("a website step without its website starts over", () => {
   assert.equal(siteStep("visit", "gone", [site()]).at, "address");
   assert.equal(siteStep("nonsense", "w1", [site()]).at, "address");
   assert.equal(siteStep("done", "w1", [site()]).site?.domain, "acme.com");
-});
-
-test("the Next.js script keeps its braces inside a string and carries the website's key", () => {
-  const code = nextScript("https://app.pulsearr.com", "pa_1");
-  assert.ok(code.includes('<Script data-site="pa_1" src="https://app.pulsearr.com/js/pulse.js" />'));
-  assert.match(code, /<Script id="pulsearr">\n {2}\{`window\.pulsearr=.*`\}\n<\/Script>/);
-  assert.ok(PLACES.some((p) => p.value === "next"));
 });
 
 test("website addresses are told apart from words", () => {

@@ -586,6 +586,7 @@ At most four series in one chart. More than four: switch to a table or let the p
 - One question on a page, on the left, with Otto on the right (above it on a phone). "Step 1 of 4" shows how far along it is. The main button says what happens next.
 - The step is in the address, so the browser's Back button, a reload and a shared link all work.
 - Otto's scene moves with what the person does, and cheers at the end. The last page offers the next setup that isn't done.
+- Adding the script is the one page with a long guide, because the work happens in another tool. "With an AI agent" comes first: one button copies a prompt with the website's key in it. "By hand" has numbered steps for each website builder. Each step says what to press and why, menu names are bold, and the last step is always how to check. Otto stays at the top while the guide scrolls (`tall`).
 - Only owners and admins can open a setup. Everyone else is told whom to ask.
 
 ### Pulse (the AI) in the app
