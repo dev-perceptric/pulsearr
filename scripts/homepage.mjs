@@ -1,6 +1,6 @@
-// Builds the website from homepage/: site/index.html and site/privacy/index.html, each one file with its styles, script,
+// Builds the website from homepage/: site/index.html, site/privacy/index.html and site/terms/index.html, each one file with its styles, script,
 // drawings and font inside, so a page asks no other server for anything. `npm run homepage` writes them;
-// tests/homepage.test.ts and tests/privacy.test.ts check that the saved files are the built ones.
+// tests/homepage.test.ts, tests/privacy.test.ts and tests/terms.test.ts check that the saved files are the built ones.
 import { build, transform } from "esbuild";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -38,15 +38,20 @@ export async function homepage() {
   return tidy(page({ css: await styles(logoCss()), js: `${banner}\n${js.outputFiles[0].text.trim().replaceAll("</script", "<\\/script")}` }));
 }
 
-/** The privacy policy: words and styles, with no script at all. */
+// The privacy policy and the terms are words and styles, with no script at all.
 export async function privacy() {
   const { privacyPage } = await import("../homepage/privacy.ts");
-  return tidy(privacyPage({ css: await styles(read("homepage/privacy.css")) }));
+  return tidy(privacyPage({ css: await styles(read("homepage/doc.css")) }));
+}
+
+export async function terms() {
+  const { termsPage } = await import("../homepage/terms.ts");
+  return tidy(termsPage({ css: await styles(read("homepage/doc.css")) }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  mkdirSync(at("site/privacy"), { recursive: true });
-  for (const [file, html] of [["site/index.html", await homepage()], ["site/privacy/index.html", await privacy()]]) {
+  for (const [file, html] of [["site/index.html", await homepage()], ["site/privacy/index.html", await privacy()], ["site/terms/index.html", await terms()]]) {
+    mkdirSync(new URL(".", at(file)), { recursive: true });
     writeFileSync(at(file), html);
     console.log(`${file} ${Math.round(html.length / 1024)} KB`);
   }

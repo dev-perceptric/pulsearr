@@ -81,7 +81,7 @@ test("every link goes somewhere real", () => {
   const links = between(html, "<a ", ">").map((tag) => upTo(tag.slice(tag.indexOf('href="') + 'href="'.length), '"'));
   // /demo/... is the app with sample data, so the page behind it has to exist.
   const hasPage = (path: string) => path === "/" || path === "/demo" || existsSync(`src/app/(app)/${path.replace("/demo/", "")}/page.tsx`);
-  const isReal = (link: string) => link === "/privacy/" || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
+  const isReal = (link: string) => ["/privacy/", "/terms/"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
   assert.ok(links.includes("#start") && links.includes(`${APP}/demo`));
   assert.deepEqual(
     links.filter((link) => !isReal(link)),

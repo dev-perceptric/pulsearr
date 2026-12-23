@@ -43,7 +43,7 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 - Text comes in five sizes (`text-small`, `text-body`, `text-lead`, `text-title`, `text-big`) with no `leading-*`, spacing in whole 4px steps, controls are 36px (`CONTROL`) and rows 48px. Icons are for logos, flags, menus and buttons, never labels, details or tabs. Color is for buttons, what's picked, charts and problems.
 - Otto the octopus (`src/components/Otto.tsx`) is the mascot: `Scene` on empty screens, setups, sign-in and good news, `Otto` for his face. One on a screen. He's decoration, so what he reacts to is always written too.
 - No blurred shadows on cards (only floating layers), no gradients, no emoji, sentence case labels. `tests/ui-rules.test.ts` enforces it.
-- The homepage uses the app's look (`docs/brand.md`, section 15). Its source is `homepage/`, and `npm run homepage` builds `site/index.html` and `site/privacy/index.html`: never edit those by hand. Emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
+- The homepage uses the app's look (`docs/brand.md`, section 15). Its source is `homepage/`, and `npm run homepage` builds `site/index.html`, `site/privacy/index.html` and `site/terms/index.html`: never edit those by hand. Emails and decks still use the earlier navy and serif style in `docs/brand.md` until they're moved over.
 
 ## Rule: dates and numbers through src/lib/format.ts
 - Every date, money amount, percent and count on screen or in an email goes through `src/lib/format.ts` (en-US, the real minus sign, the formats in `docs/brand.md` section 10). Money that was added up is whole (`fmtMoney`, `wholeMoney`), and one payment is to the cent (`fmtMoneyExact`, `fmtMoneySigned`). No local `toLocaleString` or `Intl` calls.
@@ -85,6 +85,8 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 ## Warm voice for everything people read
 
 This covers articles, blog posts, landing pages, docs, help text, emails, social posts, release notes and any other prose for readers. Buttons, labels and short UI text keep this file's copy rules, and they stay kind and respectful too.
+
+The privacy policy and the terms are the exception: they use the formal legal voice in `docs/brand.md`, section 15 ("Legal pages").
 
 - Write like a friendly expert helping a smart beginner. Readers should feel welcome, respected and helped, and never lectured or rushed.
 - Speak to the reader as "you" and use contractions (you're, it's, don't). Use plain 9th grade words, and explain any term a beginner might not know the first time it shows up.
