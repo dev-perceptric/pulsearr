@@ -1,166 +1,280 @@
-// The terms of service. `npm run homepage` turns them into site/terms/index.html (scripts/homepage.mjs).
+// The Terms of Service and the Data Processing Addendum. `npm run homepage` turns them into site/terms/index.html (scripts/homepage.mjs).
+// Formal legal voice (docs/brand.md, 15), with the same Delaware clauses, notice periods and contacts as Perceptric's own terms.
 //
-// They describe the beta: the app has no way to charge anyone, so the page says so. Before billing ships, rewrite "The beta and
-// what it costs" (renewals, canceling, refunds, failed payments) and tell people 30 days ahead, as this page promises.
-// tests/terms.test.ts compares the limits and the free range below with the code.
-import { bullets, docPage, type Section } from "./doc.ts";
-import { CONTACT } from "./privacy.ts";
+// They describe the beta: the app has no way to charge anyone, so the page says so. Before billing ships, rewrite the section on beta and
+// fees (renewals, cancellation, refunds, taxes, late payment) and give the thirty days' notice it promises. A new outside company that
+// handles customers' data goes in Annex C, also with thirty days' notice. tests/terms.test.ts compares the limits with the code.
+import { docPage, table, type Section } from "./doc.ts";
+import { CONTACT, EFFECTIVE } from "./privacy.ts";
 import { PRIVACY, TERMS } from "./shell.ts";
 
-const ABOUT = "The agreement between you and Perceptric when you use PulseARR: what we both promise, what the beta costs, and how to leave.";
-const UPDATED = "Dec 23, 2026";
-const HELLO = "hello@perceptric.com";
-const LEGAL = "legal@perceptric.com";
+const ABOUT = "The Terms of Service and Data Processing Addendum that govern access to and use of PulseARR, a product of Perceptric LLC.";
 const mailTo = (address: string) => `<a href="mailto:${address}">${address}</a>`;
+const hello = mailTo("hello@perceptric.com");
+const legal = mailTo("legal@perceptric.com");
+const privacyMail = mailTo(CONTACT);
+const policy = `<a href="${PRIVACY}">Privacy Policy</a>`;
 
-const SHORT = [
-  "Your data belongs to you, and we only use it to run PulseARR.",
-  "Nobody pays during the beta. We'll tell you at least 30 days before paid plans start.",
-  "You look after your team's access, and you tell your website's visitors that you use PulseARR.",
-  "You can stop whenever you like and delete your workspace yourself.",
-];
+const DEFINITIONS = [
+  ['"Beta Period"', "The period during which Perceptric makes the Service available without charge on a beta basis, ending on the date stated in a notice given under [[future-fees]]."],
+  ['"Customer Data"', "All data submitted to or collected by the Service on your behalf, including Stripe Data and Visitor Data."],
+  ['"Documentation"', "The instructions for the Service that Perceptric makes available within the Service or on the Website."],
+  ['"Script"', "The JavaScript code that Perceptric makes available for installation on Your Websites."],
+  ['"Service"', "The PulseARR application at app.pulsearr.com, the Script, the Website, the public demonstration and the Documentation."],
+  ['"Stripe Data"', "The billing records that the Service obtains from a Stripe account you connect."],
+  ['"User"', "Any individual who accesses the Service through your workspace or at your invitation."],
+  ['"Visitor"', "Any individual who visits Your Websites."],
+  ['"Visitor Data"', "The data that the Script collects from Visitors or that you transmit to the Service concerning them."],
+  ['"Website"', "pulsearr.com."],
+  ['"Your Websites"', "The websites on which you install the Script."],
+] as const;
+
+const CONTACTS = [
+  ["General inquiries and support", hello],
+  ["Security matters", hello],
+  ["Privacy and data subject requests", privacyMail],
+  ["Legal notices", legal],
+  ["Postal address", "Perceptric LLC, 16192 Coastal Highway, Lewes, Delaware 19958, United States"],
+] as const;
+
+const PROCESSING = [
+  ["Subject matter and purpose", "Provision of the Service, including website analytics, subscription revenue reporting and the attribution of revenue to its source"],
+  ["Nature of processing", "Collection, storage, organization, matching, analysis, display and deletion"],
+  ["Duration", "The term of these Terms and the retention periods stated in the Privacy Policy"],
+  ["Data subjects", "Visitors to Customer's websites, Customer's own customers and Customer's personnel"],
+  ["Categories of Personal Data", "Identifiers and contact details; subscription, invoice and payment records, which may include the brand, last four digits, expiry date and country of a payment card; pages viewed, referring website, campaign parameters, events, country, device, browser and operating system; and attributes selected by Customer"],
+  ["Special categories of data", "None. Customer shall not submit such data"],
+  ["Frequency of transfer", "Continuous"],
+] as const;
+
+const SECURITY = [
+  ["Encryption", "Encryption in transit using TLS. AES-256 encryption of Stripe access credentials before storage"],
+  ["Access control", "Database-level controls that restrict each user to the workspaces of which that user is a member. Owner, administrator and member roles"],
+  ["Authentication", "Single-use codes sent by email. No passwords are stored"],
+  ["Data minimization", "Read-only access to Stripe. No storage of Visitors' IP addresses with visits. Removal of query strings, and redaction of email addresses and long tokens, from page paths"],
+  ["Resilience and integrity", "Database backups. Rate limiting. Automated testing of changes before release"],
+  ["Deletion", "Controls that allow Customer to delete Visitors, websites, Stripe connections and workspaces. Automatic deletion upon expiry of the applicable retention period"],
+] as const;
+
+const SUBPROCESSORS = [
+  ["OVHcloud", "Hosting of the application and its database", "Canada"],
+  ["Resend", "Delivery of transactional email to Users", "United States"],
+] as const;
 
 const SECTIONS: readonly Section[] = [
   {
-    id: "agreement",
-    title: "Our agreement",
-    body: `
-<p>These terms are an agreement between you and Perceptric LLC, the company that makes PulseARR ("we" and "us" on this page). They cover the PulseARR app, the script you add to your website, our own website and the live demo.</p>
-<p>You agree to them when you create an account or use PulseARR. If you're signing up for a company, you're agreeing for that company, so please make sure you're allowed to. You also need to be at least 16 and old enough to enter a contract where you live.</p>`,
+    key: "acceptance",
+    title: "Acceptance of Terms",
+    clauses: [
+      { name: "Parties", text: `These Terms of Service (these "Terms") constitute a legally binding agreement between you and Perceptric LLC, a Delaware limited liability company with its registered address at 16192 Coastal Highway, Lewes, Delaware 19958, United States ("Perceptric", "we", "us" or "our").` },
+      { name: "Scope", text: "These Terms govern your access to and use of the Service." },
+      { name: "Acceptance", text: "By creating an account, installing the Script or otherwise accessing or using the Service, you acknowledge that you have read, understood and agree to be bound by these Terms. If you do not agree to these Terms, you must not access or use the Service." },
+      { name: "Authority", text: `If you accept these Terms on behalf of a company or other legal entity, you represent and warrant that you have full authority to bind that entity, in which case "you" and "your" refer to that entity.` },
+      { name: "Incorporated terms", text: `The Data Processing Addendum in [[dpa]] forms part of these Terms. In the event of a conflict concerning the processing of personal data, [[dpa]] prevails over the remainder of these Terms. Our ${policy} describes how we handle personal data.` },
+    ],
   },
   {
-    id: "service",
-    title: "What PulseARR does",
-    body: `
-<p>PulseARR counts visits to your website, reads your billing history from Stripe, and matches the two. That way, you can see which channels bring in paying customers.</p>
-<p>PulseARR is new and still changing, so features may be added, changed or removed. If we plan to remove something important, we'll tell you first whenever we can.</p>`,
+    key: "definitions",
+    title: "Definitions and Interpretation",
+    clauses: [
+      { name: "Definitions", text: "Capitalized terms have the meanings set out below or where they first appear.", table: table(["Term", "Meaning"], DEFINITIONS) },
+      { name: "Interpretation", text: `Headings are for convenience only and do not affect interpretation. The words "including" and "includes" mean "including without limitation". References to "days" are to calendar days unless "business days" is specified. "Business days" means Monday through Friday, excluding United States federal holidays.` },
+    ],
   },
   {
-    id: "cost",
-    title: "The beta and what it costs",
-    body: `
-<p>PulseARR is in private beta. There's no way to pay for it yet, so nobody is charged, and you don't need a card to try it.</p>
-<p>The <a href="/#pricing">prices on our homepage</a> are what we plan to charge after the beta, with a free plan for companies that make up to $20K in monthly recurring revenue (the subscription income you can expect each month). Before paid plans start, we'll email you at least 30 days ahead with the prices and the payment terms. You'll only pay if you choose a paid plan.</p>
-<p>A beta can have rough edges. We test the numbers carefully, but you may still run into bugs or short outages, and we're grateful when you tell us about them.</p>`,
+    key: "accounts",
+    title: "Eligibility and Accounts",
+    clauses: [
+      { name: "Business use only", text: "The Service is offered exclusively to businesses. You represent that you are at least eighteen (18) years of age and that you are using the Service for business or professional purposes and not for personal, family or household purposes." },
+      { name: "Accurate information", text: "You shall provide accurate account information, including an email address that you control, and shall keep that information current." },
+      { name: "Workspaces and Users", text: "The individual who creates a workspace is its owner. Owners and administrators may invite and remove Users. All Users of a workspace may access its Customer Data. You are responsible for all acts and omissions of your Users and for all activity conducted under their accounts, and shall promptly remove any User who is no longer authorized to act on your behalf." },
+      { name: "Account security", text: `The Service authenticates Users by means of single-use codes sent by email. You shall maintain the security of each email account used to access the Service, shall not disclose any sign-in code, and shall notify us without delay at ${hello} upon becoming aware of any actual or suspected unauthorized access.` },
+    ],
   },
   {
-    id: "account",
-    title: "Your account and your team",
-    body: `
-<p>Please sign up with an email address that's really yours, because that's where your sign-in codes go. Anyone who can open that inbox can open your account, so it helps to protect it with a strong password.</p>
-<p>The person who creates a workspace owns it. Owners and admins choose who joins and can remove people, and everyone in a workspace can see its revenue and visitors. You're responsible for what your team does there, so it's a good idea to remove people when they leave your company.</p>
-<p>If you think someone else got into your account, please write to ${mailTo(HELLO)} right away, so we can help you lock it.</p>`,
+    key: "service",
+    title: "The Service",
+    clauses: [
+      { name: "Right to use", text: "Subject to these Terms, Perceptric grants you a limited, non-exclusive, non-transferable, non-sublicensable and revocable right, during the term of these Terms, to access and use the Service and to install the Script on Your Websites, in each case for your internal business purposes." },
+      { key: "limits", name: "Usage limits", text: "Each workspace may register up to twenty (20) websites. Each website may transmit up to 50,000 events per day. Events that exceed this limit are not recorded, and the Service indicates when the limit has been reached. We may apply further technical limits that are reasonably necessary to protect the Service." },
+      { name: "Changes to the Service", text: "We may modify, add or discontinue features of the Service at any time. We will use reasonable efforts to give prior notice of the discontinuation of any material feature." },
+      { name: "Availability", text: "We use commercially reasonable efforts to make the Service available, but do not warrant any particular level of availability. The Service may be unavailable from time to time for maintenance, updates or reasons beyond our reasonable control." },
+      { name: "Demonstration", text: "The public demonstration contains fictitious data and is provided for evaluation purposes only." },
+    ],
   },
   {
-    id: "data",
-    title: "Your data",
-    body: `
-<p>Everything you bring to PulseARR stays yours, including your Stripe records and your visitors' data. You let us store it, process it and show it to your team, because that's how PulseARR works, and we don't use it for anything else. We keep it confidential, and we don't sell it or use it to train AI models.</p>
-<p>Our <a href="${PRIVACY}">privacy policy</a> explains what we collect, how long we keep it and who helps us handle it.</p>`,
+    key: "fees",
+    title: "Beta Period and Fees",
+    clauses: [
+      { name: "Beta service", text: "The Service is currently offered on a beta basis. It may contain defects, may change materially and may be discontinued. Subject to [[convenience]], we have no obligation to release any version of the Service commercially." },
+      { name: "No fees during the Beta Period", text: "No fees are payable for the Service during the Beta Period, and no payment card is required." },
+      { key: "future-fees", name: "Future fees", text: `The prices published on the <a href="/#pricing">Website</a> are indicative of the fees we intend to charge after the Beta Period. We will give you not less than thirty (30) days' prior notice of the introduction of fees, together with the applicable prices and payment terms. You will not be charged unless you affirmatively select a paid plan.` },
+    ],
   },
   {
-    id: "website",
-    title: "Your website and its visitors",
-    body: `
-<p>You decide which websites use our script and what they send us. Privacy laws call you the "controller" of your visitors' data and us the "processor," which means we handle it on your behalf. You agree to:</p>
-${bullets([
-  "Add the script only to websites you own or are allowed to manage",
-  "Tell your visitors that you use PulseARR, usually in your own privacy policy",
-  "Ask for their consent first where the law requires it. The script can wait for a yes, and the website setup in the app shows you how.",
-  "Keep sensitive details out of what you send, such as passwords, card numbers and health information, since PulseARR isn't made to hold them",
-])}
-<p>The rules on consent can be tricky, since they depend on where your visitors live. If you're not sure, a local privacy lawyer can tell you what applies to you.</p>`,
+    key: "customer-data",
+    title: "Customer Data",
+    clauses: [
+      { name: "Ownership", text: "As between the parties, you retain all right, title and interest in and to Customer Data." },
+      { name: "License to Perceptric", text: "You grant Perceptric a non-exclusive, worldwide, royalty-free license to host, copy, process, transmit and display Customer Data during the term of these Terms, solely as necessary to provide, secure and support the Service or as required by law." },
+      { name: "Restrictions on our use", text: "We shall not sell Customer Data, use it for advertising, or use it to train artificial intelligence models." },
+      { name: "Your responsibilities", text: "You are solely responsible for the accuracy, quality and legality of Customer Data and of the means by which you acquired it, and represent and warrant that you have all rights, consents and legal bases necessary to provide it to the Service." },
+      { name: "Deletion", text: "You may delete Customer Data using the controls in the Service. Deleted Customer Data may persist in backup copies for the period stated in the Privacy Policy." },
+    ],
   },
   {
-    id: "stripe",
-    title: "Connecting Stripe",
-    body: `
-<p>Please connect only Stripe accounts you're allowed to share. You give us permission to read that account's billing data and keep a copy of it up to date. Our access is read-only, so PulseARR can't move money or change anything in Stripe.</p>
-<p>You can disconnect at any time in Settings, and we'll delete what we copied. Stripe is a separate company with its own terms, so we aren't responsible for outages or changes on its side.</p>`,
+    key: "script",
+    title: "The Script and Visitor Data",
+    clauses: [
+      { name: "Your obligations", text: "You shall:", items: ["install the Script only on websites that you own or are authorized to manage;", "provide Visitors with a clear and accurate privacy notice that discloses your use of the Service and of cookies;", "where required by applicable law, obtain Visitors' valid consent before the Script operates, and honor its refusal or withdrawal; and", "comply with all laws applicable to your collection and use of Visitor Data."] },
+      { name: "Consent configuration", text: "The Script can be configured to operate only after consent is given, as described in the Documentation. You are solely responsible for determining whether consent is required and for configuring the Script accordingly." },
+      { key: "prohibited-data", name: "Prohibited data", text: "You shall not transmit to the Service, whether through the Script or otherwise:", items: ["passwords or other authentication credentials;", "full payment card or financial account numbers;", "government-issued identification numbers;", "health information, or any other special category of personal data under applicable law; or", "personal data of any individual whom you know to be a child."] },
+    ],
   },
   {
-    id: "numbers",
-    title: "How to use the numbers",
-    body: `
-<p>We work hard to get your numbers right, and our homepage explains <a href="/#count">how we count them</a>. They still depend on what Stripe and your website send us. For example, a visitor who blocks scripts won't be counted, and some customers can't be matched to a visit.</p>
-<p>PulseARR is there to help you make everyday decisions. Please use your accounting records for taxes, audits and investor reports, and check anything important before you rely on it.</p>`,
+    key: "third-party",
+    title: "Stripe and Other Third-Party Services",
+    clauses: [
+      { name: "Authorization", text: "By connecting a Stripe account, you represent that you are authorized to do so, and you authorize us to obtain, store and process the Stripe Data of that account on a continuing basis. Our access to your Stripe account is read-only." },
+      { name: "Disconnection", text: "You may disconnect a Stripe account at any time, whereupon the associated access credentials and Stripe Data are deleted from the Service, subject to retention in backup copies." },
+      { name: "Third-party terms", text: "Your use of Stripe and of any other third-party service is governed solely by your agreement with its provider. We do not control, and are not responsible for, any third-party service, including its availability, accuracy or any change to it." },
+    ],
   },
   {
-    id: "rules",
-    title: "Fair use",
-    body: `
-<p>To keep PulseARR safe and fast for everyone, please don't use it to:</p>
-${bullets([
-  "Break the law or ignore other people's rights, including their privacy",
-  "Get into accounts, workspaces or systems that aren't yours",
-  "Send harmful code or fake visits, or overload the service",
-  "Resell PulseARR or offer a copy of it as your own, unless we've agreed in writing",
-])}
-<p>There are limits too. Today, a workspace can have 20 websites, and each website can send 50,000 events a day (most events are page views or actions you track). We don't count events above that, and Settings shows you when it happens. If you need more room, write to us and we'll see what we can do.</p>
-<p>If you find a security problem, we'd love to hear about it. Please tell us privately at ${mailTo(HELLO)}, and give us time to fix it before you share it.</p>`,
+    key: "acceptable-use",
+    title: "Acceptable Use",
+    clauses: [
+      { name: "Prohibited conduct", text: "You and your Users shall not:", items: ["use the Service in violation of applicable law or of the rights of any person;", "access or attempt to access any account, workspace, data or system without authorization;", "interfere with, disrupt or impose an unreasonable load on the Service, or circumvent any usage limit or security measure;", "transmit any malicious code, or any fabricated or misleading traffic or events;", "copy, sell, resell, rent, lease, sublicense or distribute the Service;", "decompile or reverse engineer the Service, except to the extent that applicable law or an applicable open-source license permits;", "access or use the Service to develop a competing product or service; or", "use the Service to identify any individual in violation of that individual's privacy rights."] },
+      { name: "Security research", text: `You shall not test the security of the Service without our prior written consent. If you discover a vulnerability, you shall report it promptly to ${hello} and shall not disclose it publicly until we have had a reasonable opportunity to remedy it.` },
+    ],
   },
   {
-    id: "ours",
-    title: "What belongs to us",
-    body: `
-<p>PulseARR itself belongs to Perceptric, including its name, its design and its code. Some parts are open source, and those keep their own licenses. We give you the right to use PulseARR while these terms apply.</p>
-<p>If you send us an idea, we may use it to improve PulseARR without owing you anything. We're thankful for every one.</p>`,
+    key: "ip",
+    title: "Intellectual Property",
+    clauses: [
+      { name: "Ownership", text: "As between the parties, Perceptric retains all right, title and interest in and to the Service, including all software, designs, text, trademarks and other intellectual property. No rights are granted except as expressly stated in these Terms." },
+      { name: "Open-source components", text: "The Service includes components licensed under open-source licenses. Those licenses govern your use of the relevant components to the extent that they conflict with these Terms." },
+      { name: "Feedback", text: "If you provide suggestions or other feedback concerning the Service, you grant Perceptric a perpetual, irrevocable, worldwide, royalty-free license to use it without restriction or compensation." },
+    ],
   },
   {
-    id: "leaving",
-    title: "Leaving PulseARR",
-    body: `
-<p>You can stop at any time, and you don't need to give a reason. The owner can delete a workspace in Settings, and we'll close your account if you write to ${mailTo(CONTACT)}. It helps to remove our script from your website too, so it stops sending visits.</p>
-<p>We may pause or close an account that seriously breaks these terms. In most cases we'll write first and give you 14 days to put things right. We may act sooner if someone could get hurt, if the service is at risk, or if the law requires it.</p>
-<p>If we ever end the beta or close PulseARR, we'll email you at least 30 days before. Whenever we're the ones who end things, you'll have 30 days to ask us for a copy of your data, unless the law stops us from giving it to you.</p>`,
+    key: "confidentiality",
+    title: "Confidentiality",
+    clauses: [
+      { name: "Definition", text: `"Confidential Information" means non-public information disclosed by one party (the "Disclosing Party") to the other (the "Receiving Party") that a reasonable person would understand to be confidential. Customer Data is your Confidential Information.` },
+      { name: "Obligations", text: "The Receiving Party shall use the Disclosing Party's Confidential Information solely to perform its obligations or exercise its rights under these Terms, shall protect it with at least reasonable care, and shall disclose it only to personnel, contractors and professional advisers who need to know it and who are bound by appropriate obligations of confidentiality." },
+      { name: "Exclusions", text: "Confidential Information does not include information that (a) is or becomes publicly available through no fault of the Receiving Party; (b) was lawfully known to the Receiving Party before disclosure; (c) is lawfully received from a third party without restriction; or (d) is independently developed without use of the Disclosing Party's Confidential Information." },
+      { name: "Compelled disclosure", text: "The Receiving Party may disclose Confidential Information to the extent required by law or court order, provided that, where legally permitted, it gives the Disclosing Party prior notice and reasonable assistance in seeking protective treatment." },
+      { name: "Duration", text: "The obligations in this [[confidentiality]] continue for three (3) years after termination of these Terms and, with respect to Customer Data, credentials and trade secrets, for so long as such information remains confidential." },
+    ],
   },
   {
-    id: "promises",
-    title: "What we can't promise",
-    body: `
-<p><strong>We provide PulseARR "as is" and "as available."</strong> That's a legal way of saying it comes without warranties (formal guarantees), whether they're written here or implied by law. This includes warranties of merchantability, fitness for a particular purpose and non-infringement.</p>
-<p>We can't promise that PulseARR will always be up, that it will be free of mistakes, or that using it will grow your revenue. Some places don't allow limits like these, so parts of this section may not apply to you.</p>`,
+    key: "disclaimers",
+    title: "Disclaimers",
+    clauses: [
+      { key: "as-is", name: "No warranties", text: 'THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE". TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, PERCEPTRIC DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS, IMPLIED OR STATUTORY, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT, AND ANY WARRANTY THAT THE SERVICE WILL BE UNINTERRUPTED, ERROR-FREE OR SECURE.' },
+      { name: "Accuracy of metrics", text: "Metrics, matches and attributions presented by the Service are derived from Stripe Data, Visitor Data and the calculation methods described in the Documentation. They may be incomplete or inaccurate, including where the Script is blocked, consent is withheld, or a customer cannot be matched to a visit. You are responsible for verifying any metric before relying on it." },
+      { name: "No professional advice", text: "The Service does not provide accounting, tax, financial, investment or legal advice, and is not a substitute for your books and records. Metrics presented by the Service are not prepared in accordance with generally accepted accounting principles." },
+    ],
   },
   {
-    id: "liability",
-    title: "If something goes wrong",
-    body: `
-<p>As far as the law allows, neither of us has to pay the other for indirect losses, such as lost profits, lost business or lost data.</p>
-<p><strong>The most either of us can owe the other under these terms is $100, or what you paid us for PulseARR in the 12 months before the claim, whichever is more.</strong></p>
-<p>These limits don't cover fraud, or anything else the law says can't be limited.</p>`,
+    key: "liability",
+    title: "Limitation of Liability",
+    clauses: [
+      { key: "damages", name: "Exclusion of damages", text: "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, NEITHER PARTY SHALL BE LIABLE TO THE OTHER FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE, DATA, GOODWILL OR BUSINESS OPPORTUNITY, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES." },
+      { key: "cap", name: "Liability cap", text: "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATING TO THESE TERMS OR THE SERVICE, WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR OTHERWISE, SHALL NOT EXCEED THE GREATER OF (A) THE FEES PAID BY YOU TO PERCEPTRIC FOR THE SERVICE DURING THE TWELVE (12) MONTHS IMMEDIATELY PRECEDING THE EVENT GIVING RISE TO THE CLAIM AND (B) ONE HUNDRED UNITED STATES DOLLARS (US$100)." },
+      { name: "Exceptions", text: "The limitations and exclusions in [[damages]] and [[cap]] do not apply to:", items: ["your obligation to pay fees, once any fees become payable;", "your obligations under [[indemnification]];", "either party's infringement or misappropriation of the other party's intellectual property;", "liability arising from fraud, gross negligence or willful misconduct; or", "any liability that cannot be limited or excluded under applicable law."] },
+      { name: "Allocation of risk", text: "The parties acknowledge that this [[liability]] reflects a reasonable allocation of risk, including in view of the provision of the Service without charge during the Beta Period, and is an essential basis of the bargain between them." },
+    ],
   },
   {
-    id: "law",
-    title: "Law and disagreements",
-    body: `
-<p>If something is bothering you, please write to us first. Most problems can be sorted out by talking, so we both agree to try that for 30 days before going to court.</p>
-<p>The laws of the State of Delaware in the United States apply to these terms, and any court case would take place in New Castle County, Delaware. If the law where you live gives you rights that a contract can't take away, you keep them.</p>`,
+    key: "indemnification",
+    title: "Indemnification",
+    clauses: [
+      { name: "By you", text: "You shall indemnify, defend and hold harmless Perceptric and its members, managers, officers, employees, contractors, affiliates and agents from and against all third-party claims, demands, actions, liabilities, damages, losses and expenses, including reasonable attorneys' fees, arising out of or relating to:", items: ["Customer Data, including any allegation that its collection or use through the Service in accordance with these Terms violates applicable law or the rights of any person;", "Your Websites, products, services or business operations;", "your breach of [[script]] or [[acceptable-use]]; or", "your violation of applicable law."] },
+      { name: "Procedure", text: "Perceptric shall (a) give you prompt written notice of the claim, provided that any delay relieves you of your obligations only to the extent that you are prejudiced by it; (b) grant you control of the defense and settlement of the claim; and (c) provide reasonable cooperation at your expense. You shall not enter into any settlement that admits fault on behalf of, or imposes any obligation on, Perceptric without its prior written consent." },
+    ],
   },
   {
-    id: "changes",
-    title: "When these terms change",
-    body: `
-<p>We'll update this page as PulseARR grows, and the date at the top tells you when we last did. If a change matters to you, we'll email you at least 30 days before it starts. If you keep using PulseARR after that, the new terms apply, and if you don't agree with them, you can leave before then.</p>
-<p>If a court finds that one part of these terms doesn't hold, the rest still does. These terms and the privacy policy are our whole agreement about PulseARR, unless we've both signed something else.</p>`,
+    key: "termination",
+    title: "Term, Suspension and Termination",
+    clauses: [
+      { name: "Term", text: "These Terms take effect when you first accept them and continue until terminated in accordance with this [[termination]]." },
+      { name: "Termination by you", text: `You may terminate these Terms at any time by removing the Script from Your Websites, deleting your workspace and requesting the closure of your account at ${privacyMail}.` },
+      { name: "Termination for cause", text: "Either party may terminate these Terms by written notice if the other party commits a material breach and fails to cure it within fifteen (15) days after receipt of written notice specifying the breach in reasonable detail." },
+      { key: "convenience", name: "Termination for convenience", text: "Perceptric may terminate these Terms or discontinue the Service for any reason upon not less than thirty (30) days' prior notice." },
+      { name: "Suspension", text: "We may suspend access to the Service, in whole or in part and with immediate effect, if we reasonably believe that you or your Users have breached [[script]] or [[acceptable-use]], that suspension is necessary to address a security threat or to prevent harm to the Service or to others, or that suspension is required by law. We will notify you of the grounds for suspension where legally permitted, and will restore access once the matter has been resolved." },
+      { name: "Effect of termination", text: "Upon termination, your right to use the Service ceases and you shall remove the Script from Your Websites. Where Perceptric terminates these Terms, you may request a copy of your Customer Data within thirty (30) days after the effective date of termination, except to the extent prohibited by law. We will thereafter delete Customer Data in accordance with [[dpa]]." },
+      { name: "Survival", text: "[[ip]], [[confidentiality]], [[disclaimers]], [[liability]], [[indemnification]], [[disputes]] and [[general]], together with this clause and any other provision that by its nature is intended to survive, shall survive termination of these Terms." },
+    ],
   },
   {
-    id: "contact",
-    title: "Talk to us",
-    body: `
-<p>For questions about these terms or help with your account, write to ${mailTo(HELLO)}. Formal legal notices go to ${mailTo(LEGAL)}, or by mail to:</p>
-<address>Perceptric LLC<br>16192 Coastal Highway<br>Lewes, DE 19958<br>United States</address>
-<p>Thanks for reading this far, and for trying PulseARR while it's still young. We're glad you're here.</p>`,
+    key: "disputes",
+    title: "Governing Law and Dispute Resolution",
+    clauses: [
+      { key: "informal", name: "Informal resolution", text: `Before commencing any formal proceeding, the party raising a dispute shall give written notice to the other describing the dispute and the relief sought (in the case of notice to Perceptric, to ${legal}). The parties shall attempt in good faith to resolve the dispute within thirty (30) days after such notice.` },
+      { name: "Governing law", text: "These Terms and any dispute arising out of or relating to them shall be governed by and construed in accordance with the laws of the State of Delaware, without regard to its conflict of laws principles. The United Nations Convention on Contracts for the International Sale of Goods shall not apply." },
+      { key: "courts", name: "Exclusive jurisdiction", text: "Any dispute not resolved under [[informal]] shall be brought exclusively in the state or federal courts sitting in New Castle County, Delaware. Each party irrevocably submits to the jurisdiction of such courts and waives any objection based on inconvenient forum." },
+      { name: "Waiver of jury trial", text: "TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, EACH PARTY IRREVOCABLY WAIVES ANY RIGHT TO A TRIAL BY JURY IN ANY ACTION ARISING OUT OF OR RELATING TO THESE TERMS OR THE SERVICE." },
+      { name: "No class actions", text: "Each party may bring claims against the other only in its individual capacity, and not as a plaintiff or class member in any purported class, collective or representative proceeding." },
+      { name: "Injunctive relief and small claims", text: "Notwithstanding [[informal]] and [[courts]], either party may seek injunctive relief in any court of competent jurisdiction to protect its intellectual property or Confidential Information, and may bring a qualifying claim in a small claims court of competent jurisdiction." },
+      { name: "Attorneys' fees", text: "In any action arising out of or relating to these Terms or the Service, the prevailing party shall be entitled to recover its reasonable attorneys' fees and costs." },
+      { name: "Limitation period", text: "Any claim arising out of or relating to these Terms or the Service must be commenced within one (1) year after the claimant knew or reasonably should have known of the facts giving rise to the claim, unless a longer period is mandated by applicable law." },
+    ],
   },
+  {
+    key: "amendments",
+    title: "Amendments to These Terms",
+    clauses: [
+      { name: "Right to amend", text: "We may amend these Terms from time to time. The effective date above indicates the current version." },
+      { name: "Notice of material changes", text: "We shall give not less than thirty (30) days' prior notice of any amendment that materially and adversely affects your rights. Other amendments take effect upon publication." },
+      { name: "Acceptance of changes", text: "If you do not accept a material amendment, you may terminate these Terms before it takes effect. Your continued use of the Service after an amendment takes effect constitutes acceptance of the amended Terms." },
+    ],
+  },
+  {
+    key: "general",
+    title: "General Provisions",
+    clauses: [
+      { name: "Entire agreement", text: "These Terms constitute the entire agreement between the parties with respect to the Service and supersede all prior or contemporaneous proposals, communications and understandings, whether oral or written, relating to that subject matter, unless the parties have executed a separate written agreement that expressly provides otherwise." },
+      { name: "Independent contractors", text: "The parties are independent contractors. Nothing in these Terms creates a partnership, employment, agency or joint venture relationship between them." },
+      { name: "Assignment", text: "You may not assign or transfer these Terms without Perceptric's prior written consent. Perceptric may assign these Terms to an affiliate, or to a successor to all or substantially all of its business relating to the Service, upon notice to you. Any purported assignment in violation of this clause is void." },
+      { name: "Force majeure", text: "Neither party shall be liable for any delay or failure in performance caused by events beyond its reasonable control, including acts of God, war, epidemic, governmental action, changes in law, cyberattacks, widespread internet or hosting outages, or the withdrawal of a third-party platform's interface. This clause does not excuse any obligation to pay fees." },
+      { name: "Export and sanctions compliance", text: "You represent that you are not located in, or organized under the laws of, any jurisdiction subject to comprehensive United States sanctions, and are not identified on any United States government list of restricted parties. You shall comply with all applicable export control and sanctions laws." },
+      { key: "notices", name: "Notices", text: `Perceptric shall deliver notices to the email address associated with your account. You shall deliver legal notices to ${legal} or by mail to the address in [[contact]]. Notices sent by email are deemed received on the first business day after transmission. Notices sent by mail are deemed received three (3) business days after posting.` },
+      { name: "Electronic acceptance", text: "Acceptance of these Terms by electronic means has the same legal effect as a handwritten signature." },
+      { name: "No third-party beneficiaries", text: "Except as expressly stated in [[dpa]], these Terms confer no rights on any third party." },
+      { name: "Severability", text: "If any provision of these Terms is held invalid or unenforceable, it shall be reformed to the minimum extent necessary to render it enforceable, and the remaining provisions shall continue in full force and effect." },
+      { name: "Waiver", text: "No failure or delay by either party in exercising any right shall operate as a waiver of that right or of any other right." },
+      { name: "Construction and language", text: "The rule of construction that ambiguities are to be resolved against the drafting party shall not apply. These Terms are drafted in English. In the event of any conflict between the English version and any translation, the English version shall prevail." },
+    ],
+  },
+  { key: "contact", title: "Contact Information", clauses: [{ name: "Inquiries", text: "Inquiries concerning these Terms or the Service should be directed as follows:", table: table(["Matter", "Contact"], CONTACTS) }] },
+  {
+    key: "dpa",
+    label: "Schedule 1",
+    prefix: "S1",
+    title: "Data Processing Addendum",
+    clauses: [
+      { name: "Application", text: `This Schedule applies to the extent that Perceptric processes, on your behalf, personal data contained in Customer Data ("Personal Data"). In this Schedule, "Customer" means you, and "Data Protection Laws" means all laws applicable to the processing of Personal Data under these Terms, including Regulation (EU) 2016/679 (the "EU GDPR"), the EU GDPR as it forms part of the law of the United Kingdom (the "UK GDPR"), the Swiss Federal Act on Data Protection, and the California Consumer Privacy Act of 2018, as amended (the "CCPA"). "Controller", "processor", "data subject" and "processing" have the meanings given in the EU GDPR.` },
+      { name: "Roles", text: "Customer is the controller of Personal Data, or a processor acting on behalf of another controller, and Perceptric is Customer's processor. The details of the processing are set out in [[annex-a]]. Each party shall comply with its respective obligations under Data Protection Laws." },
+      { name: "Instructions", text: "Perceptric shall process Personal Data only on Customer's documented instructions, including with regard to international transfers, unless required to do otherwise by law, in which case Perceptric shall inform Customer of that requirement before processing where legally permitted. These Terms, and Customer's configuration and use of the Service, constitute Customer's complete instructions. Perceptric shall inform Customer if, in its opinion, an instruction infringes Data Protection Laws." },
+      { name: "Confidentiality of personnel", text: "Perceptric shall ensure that all persons authorized to process Personal Data are bound by appropriate obligations of confidentiality." },
+      { name: "Security", text: "Perceptric shall implement and maintain appropriate technical and organizational measures to protect Personal Data, including those described in [[annex-b]]. Perceptric may update those measures, provided that the overall level of protection is not materially reduced." },
+      { key: "sub-processors", name: "Sub-processors", text: "Customer grants Perceptric general authorization to engage the sub-processors listed in [[annex-c]]. Perceptric shall give Customer not less than thirty (30) days' prior notice of the addition or replacement of any sub-processor. Customer may object on reasonable data protection grounds within that period. If the parties are unable to resolve the objection, Customer may terminate these Terms. Perceptric shall impose on each sub-processor data protection obligations that are, in substance, no less protective than those in this Schedule, and shall remain liable for each sub-processor's performance." },
+      { name: "Data subject requests", text: "Taking into account the nature of the processing, Perceptric shall provide reasonable assistance to enable Customer to respond to requests from data subjects. If Perceptric receives such a request directly, it shall refer the request to Customer where Customer can be identified, and shall not otherwise respond except as required by law." },
+      { name: "Assistance", text: "Perceptric shall provide reasonable assistance to Customer in connection with security obligations, breach notifications, data protection impact assessments and consultations with supervisory authorities, taking into account the nature of the processing and the information available to Perceptric." },
+      { name: "Personal data breaches", text: "Perceptric shall notify Customer without undue delay after becoming aware of a breach of security leading to the accidental or unlawful destruction, loss, alteration, or unauthorized disclosure of or access to Personal Data in its custody. The notice shall include the information reasonably available to Perceptric that Customer requires in order to meet its own notification obligations. Such notice is not an admission of fault or liability." },
+      { name: "Audits", text: "Perceptric shall make available to Customer, upon request, the information necessary to demonstrate compliance with this Schedule. Where that information is insufficient, or where a supervisory authority so requires, Perceptric shall permit and contribute to an audit by Customer or an independent auditor bound by confidentiality, upon not less than thirty (30) days' prior notice, during normal business hours, at Customer's expense and, except following a personal data breach or where a supervisory authority requires otherwise, not more than once in any twelve (12) month period." },
+      { key: "dpa-deletion", name: "Return and deletion", text: "Customer may delete Personal Data at any time using the controls in the Service. Upon termination of these Terms, Perceptric shall, at Customer's choice, delete or return Personal Data, and shall delete existing copies unless applicable law requires their retention. Backup copies are deleted in the ordinary course within the period stated in the Privacy Policy and remain subject to this Schedule until deleted." },
+      { name: "CCPA", text: "To the extent that the CCPA applies, Perceptric is Customer's service provider and processes Personal Data for the limited business purposes set out in [[annex-a]]. Perceptric shall not (a) sell or share Personal Data; (b) retain, use or disclose Personal Data for any purpose other than those business purposes or outside the direct business relationship between the parties; or (c) combine Personal Data with personal information obtained from other sources, except as the CCPA permits. Perceptric shall comply with the CCPA, provide the level of privacy protection that it requires, and notify Customer if it determines that it can no longer do so. Customer may take reasonable and appropriate steps to ensure that Personal Data is used in a manner consistent with the CCPA and, upon notice, to stop and remediate any unauthorized use." },
+      { key: "sccs", name: "International transfers", text: `To the extent that Customer transfers Personal Data subject to the EU GDPR to Perceptric in a country that is not the subject of an adequacy decision, the Standard Contractual Clauses annexed to Commission Implementing Decision (EU) 2021/914 (the "SCCs") are incorporated into this Schedule and apply as follows:`, items: ["Module Two applies where Customer is a controller, and Module Three applies where Customer is a processor;", "in Clause 7, the optional docking clause applies;", "in Clause 9(a), Option 2 applies, with the notice period stated in [[sub-processors]];", "in Clause 11, the optional language does not apply;", "in Clause 17, Option 1 applies and the SCCs are governed by the law of Ireland;", "for the purposes of Clause 18(b), disputes shall be resolved before the courts of Ireland; and", "Annex I of the SCCs is completed with the parties' details under these Terms and [[annex-a]], with Customer as data exporter and Perceptric as data importer, and the competent supervisory authority is determined in accordance with Clause 13; Annex II is completed with [[annex-b]]; and Annex III is completed with [[annex-c]]."] },
+      { name: "United Kingdom and Switzerland", text: "To the extent that the UK GDPR applies to a transfer, the SCCs apply as amended by the International Data Transfer Addendum issued by the Information Commissioner under section 119A of the Data Protection Act 2018, the tables of which are completed with the information in this Schedule, and which neither party may terminate under its Section 19. To the extent that the Swiss Federal Act on Data Protection applies, references in the SCCs to the EU GDPR and to Member States are read as references to that Act and to Switzerland, and the competent supervisory authority is the Federal Data Protection and Information Commissioner." },
+      { name: "Precedence and liability", text: "In the event of a conflict, the SCCs prevail over this Schedule, and this Schedule prevails over the remainder of these Terms. The liability of each party under this Schedule is subject to [[liability]], provided that nothing in these Terms limits the liability of either party to data subjects under the SCCs or Data Protection Laws." },
+    ],
+  },
+  { key: "annex-a", label: "Annex A", title: "Details of Processing", body: table(["Item", "Description"], PROCESSING) },
+  { key: "annex-b", label: "Annex B", title: "Security Measures", body: table(["Measure", "Description"], SECURITY) },
+  { key: "annex-c", label: "Annex C", title: "Sub-processors", body: table(["Sub-processor", "Function", "Location"], SUBPROCESSORS) },
 ];
 
-export const termsPage = (parts: { css: string }) =>
-  docPage({
-    name: "Terms of service",
-    about: ABOUT,
-    path: TERMS,
-    lead: "Here's what you can expect from us when you use PulseARR, and what we ask of you in return.",
-    updated: UPDATED,
-    short: `${bullets(SHORT)}<p>This summary is here to help. The full terms below are the ones that count.</p>`,
-    sections: SECTIONS,
-    css: parts.css,
-  });
+export const termsPage = (parts: { css: string }) => docPage({ name: "Terms of Service", about: ABOUT, path: TERMS, effective: EFFECTIVE, sections: SECTIONS, css: parts.css });

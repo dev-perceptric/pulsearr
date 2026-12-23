@@ -4,7 +4,8 @@ import { readdirSync, readFileSync } from "node:fs";
 
 const APP = "https://app.pulsearr.com";
 const MIGRATIONS = "supabase/migrations";
-const BANNED = ["delve", "unlock", "leverage", "seamless", "robust", "game-changer", "supercharge", "quietly", "obviously", "simply", "furthermore", "moreover", "—", "·", "!!", "undefined", "[object", "todo"];
+// The legal pages are formal: no contractions, chatty words or hype, and nothing left unfinished.
+const BANNED = ["n’t ", "’re ", "’ll ", "’ve ", "we’d", "it’s", "that’s", "here’s", "the short version", "thanks", "happy to", "glad", "seamless", "robust", "—", "·", "!", "undefined", "[object", "[[", "]]", "todo", "tbd"];
 
 export const read = (path: string) => readFileSync(path, "utf8");
 
@@ -53,7 +54,7 @@ export const checkPage = (html: string, emails: readonly string[]) => {
   assert.equal(between(html, "<h1", ">").length, 1);
 };
 
-export const checkWords = (words: string) => {
+export const checkLegal = (words: string) => {
   const said = words.toLowerCase();
   assert.deepEqual(
     BANNED.filter((word) => said.includes(word)),

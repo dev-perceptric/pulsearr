@@ -1,201 +1,189 @@
-// The privacy policy's words. `npm run homepage` turns it into site/privacy/index.html (scripts/homepage.mjs).
+// The Privacy Policy. `npm run homepage` turns it into site/privacy/index.html (scripts/homepage.mjs). Formal legal voice (docs/brand.md, 15).
 //
 // It says what the product does today, so change it in the same pull request as the product. Check it before you:
 //   turn on Google sign-in, PostHog or anything that calls a model (all three are off, so the page says so),
 //   add an outside company that sees people's data, a cookie, or a new thing we store about someone,
 //   change how long something is kept (prune_visits, take_rate, deploy/pulsearr-backup).
-// tests/privacy.test.ts compares the cookies and times below with the code that sets them.
-import { bullets, docPage, rows, type Row, type Section } from "./doc.ts";
-import { PRIVACY } from "./shell.ts";
+// The same facts are in the Data Processing Addendum in homepage/terms.ts. tests/privacy.test.ts compares the cookies and times
+// below with the code that sets them.
+import { docPage, table, type Section } from "./doc.ts";
+import { PRIVACY, TERMS } from "./shell.ts";
 
-const ABOUT = "What PulseARR collects, why we need it, how long we keep it, and how you can see, change or delete it.";
-const UPDATED = "Dec 23, 2026";
+const ABOUT = "How Perceptric LLC collects, uses, discloses, retains and protects personal data in connection with PulseARR, and the rights available to you.";
+export const EFFECTIVE = "December 23, 2026";
 export const CONTACT = "privacy@perceptric.com";
 const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
+const terms = `<a href="${TERMS}">Terms of Service</a>`;
 
-/** The cookies public/js/pulse.js sets on a customer's website. */
-export const COOKIES: readonly Row[] = [
-  ["pulsearr_visitor_id", "A random ID, so a returning visitor counts as the same visitor. It lasts one year from the last visit."],
-  ["pulsearr_visit", "This visit: its ID, its first page and the website it came from. It lasts 30 minutes from the last page."],
-  ["pulsearr_person", "A short code made from the website's own user ID, so two people who share a browser don't get mixed up. It's only set when someone signs in, and it lasts one year."],
-  ["pulsearr_consent", "Remembers that the visitor said yes, on websites that ask first. It lasts one year."],
+/** The cookies public/js/pulse.js sets on a customer's website: name, purpose, duration. */
+export const COOKIES: readonly (readonly [name: string, purpose: string, duration: string])[] = [
+  ["pulsearr_visitor_id", "Stores a random identifier that recognizes a returning browser.", "One year from the most recent visit"],
+  ["pulsearr_visit", "Stores an identifier for the current visit, its first page and its referring website.", "30 minutes from the most recent activity"],
+  ["pulsearr_person", "Stores a short code derived from the user identifier supplied by the Customer, in order to distinguish between people who share a browser. Set only when a visitor is identified.", "One year"],
+  ["pulsearr_consent", "Records that the visitor has given consent, where the Customer has configured the Script to require it.", "One year"],
 ];
 
-const KEPT: readonly Row[] = [
-  ["Your beta list signup", "Until you ask us to remove it"],
-  ["Your workspace", "Until its owner deletes it"],
-  ["Your email address and sign-in records", "Until you ask us to close your account"],
-  ["Stripe data", "Until you disconnect that Stripe account or delete the workspace"],
-  ["Pages and actions of visitors who aren't identified", "90 days"],
-  ["Everything else about those visitors, such as their first source", "13 months after their last visit"],
-  ["Pages and actions of people a website has identified, and of paying customers", "13 months"],
-  ["The profiles of those people and customers", "Until the company that uses PulseARR deletes them, the website or the workspace"],
-  ["Scrambled IP addresses that stop abuse", "About a day. The one saved with a beta list signup stays as long as the signup does."],
-  ["Backups", "Up to about three months, so something you delete can stay in a backup for that long before it's gone there too"],
-];
+const PURPOSES = [
+  ["Creating and administering accounts and workspaces, and providing the Service", "Account Data", "Performance of a contract (Article 6(1)(b))"],
+  ["Sending sign-in codes, invitations and service notices", "Account Data", "Performance of a contract (Article 6(1)(b))"],
+  ["Administering the beta waitlist and sending communications about PulseARR", "Waitlist Data", "Consent (Article 6(1)(a)), which may be withdrawn at any time"],
+  ["Securing the Service, preventing abuse and fraud, and diagnosing faults", "Account Data, Security Data and Waitlist Data", "Legitimate interests in operating a secure and reliable service (Article 6(1)(f))"],
+  ["Responding to inquiries and requests", "Correspondence", "Legitimate interests in responding to those who contact us (Article 6(1)(f)), or legal obligation (Article 6(1)(c))"],
+  ["Complying with law and establishing, exercising or defending legal claims", "Any of the above, as necessary", "Legal obligation (Article 6(1)(c)) or legitimate interests in protecting our legal rights (Article 6(1)(f))"],
+] as const;
 
-const HELPERS: readonly Row[] = [
-  ["OVHcloud", "Runs the server that holds the app and its database, in Canada."],
-  ["Hostinger", "Hosts this website. Like most web hosts, it can see the IP addresses that load the page."],
-  ["Resend", "Delivers our emails, such as sign-in codes and team invites, from the United States."],
-  ["Stripe", "Sends us your billing data once you connect it. Your own agreement with Stripe covers what it does with that data."],
-  ["Titan", "Runs our mailbox, so it handles the emails you send us."],
-];
+const PROVIDERS = [
+  ["OVHcloud", "Hosting of the application and its database", "Canada"],
+  ["Resend", "Delivery of sign-in codes, invitations and other transactional email", "United States"],
+  ["Hostinger", "Hosting of pulsearr.com. Receives the IP address and standard request information of website visitors", "As determined by the provider"],
+  ["Titan", "Hosting of our email accounts. Receives correspondence sent to us", "As determined by the provider"],
+] as const;
 
-const REASONS: readonly Row[] = [
-  ["To give you the service you signed up for", "Your account, your Stripe data and your website's visits. The legal basis is our contract with you."],
-  ["To write to you about the beta", "Your email. The legal basis is your consent, which you can take back at any time."],
-  ["To keep PulseARR safe and working", "Sign-in records, scrambled IP addresses and error logs. The legal basis is our legitimate interest in stopping abuse and fixing problems."],
-  ["To follow the law", "Whatever a valid legal request or a tax rule requires of us."],
-];
+const RETENTION = [
+  ["Waitlist Data", "Until you request its removal"],
+  ["Account Data and sign-in records", "Until you request the closure of your account"],
+  ["Workspace information", "Until the workspace is deleted by its owner"],
+  ["Billing records imported from Stripe", "Until the Customer disconnects the Stripe account or deletes the workspace"],
+  ["Page views and events of visitors who have not been identified", "90 days"],
+  ["Other records of visitors who have not been identified", "13 months from the most recent visit"],
+  ["Page views and events of identified visitors and of paying customers", "13 months"],
+  ["Profiles of identified visitors and of paying customers", "Until deleted by the Customer, or until the website or workspace is deleted"],
+  ["Hashed IP addresses used for rate limiting", "Approximately one day"],
+  ["Error logs", "Until overwritten in the ordinary course, as logs are limited to a fixed size"],
+  ["Backup copies", "Up to approximately three months, after which they are deleted in the ordinary course"],
+] as const;
+
+const CALIFORNIA = [
+  ["Identifiers", "Email address, IP address, user and visitor identifiers", "You, your teammates and your browser"],
+  ["Commercial information", "Subscription, invoice and payment records, processed on behalf of Customers", "Stripe, at the Customer's direction"],
+  ["Internet or other electronic network activity", "Pages viewed, referring website, campaign parameters, device type, browser and operating system", "Your browser"],
+  ["Geolocation data", "Country only", "Derived from your IP address"],
+] as const;
 
 const SECTIONS: readonly Section[] = [
   {
-    id: "who",
-    title: "Who this is for",
-    body: `
-<p>PulseARR is made by Perceptric LLC, so "we" and "us" on this page mean Perceptric. PulseARR shows software companies which channels bring in paying customers, and that means we handle data about a few different groups of people:</p>
-${bullets([
-  `<a href="#beta">People on our beta list</a>`,
-  `<a href="#account">People with a PulseARR account</a>, and the teammates they invite`,
-  `<a href="#stripe">Customers in a Stripe account</a> that someone connects to PulseARR`,
-  `<a href="#visitors">Visitors to a website</a> that uses PulseARR`,
-])}
-<p>For the first two groups, we decide how the data is used. For the last two, the company that uses PulseARR decides, and we handle the data on its behalf. Privacy laws call that company the "controller" and us the "processor."</p>`,
+    key: "introduction",
+    title: "Introduction and Scope",
+    clauses: [
+      { name: "Who we are", text: `PulseARR is a product of Perceptric LLC, a Delaware limited liability company ("Perceptric", "we", "us" or "our"). This Privacy Policy explains how we collect, use, disclose, retain and protect personal data, and describes the rights available to you.` },
+      { name: "Scope", text: `This Privacy Policy applies to (a) pulsearr.com (the "Website"); (b) the application at app.pulsearr.com; (c) the tracking script that our customers install on their own websites (the "Script"); and (d) our related communications with you (together, the "Service").` },
+      { name: "Definitions", text: `"Customer" means a business that uses the Service. "Visitor" means an individual who visits a Customer's website on which the Script is installed. "Personal data" means information relating to an identified or identifiable individual, and includes "personal information" as defined by applicable law. "GDPR" means Regulation (EU) 2016/679 and, where applicable, that regulation as it forms part of the law of the United Kingdom.` },
+    ],
   },
   {
-    id: "beta",
-    title: "If you join the beta list",
-    body: `
-<p>We save your email address, the date, and the fact that you signed up on this website. We'll use your email to tell you when your spot opens and to write to you about PulseARR.</p>
-<p>We also save a scrambled version of your IP address (the number that identifies your internet connection). It helps us spot one person sending hundreds of signups, and we never save the address itself with your signup.</p>
-<p>This website sets no cookies and has no trackers. The made-up name you see at the top of the homepage is picked in your browser, and it isn't saved or sent anywhere.</p>`,
+    key: "roles",
+    title: "Our Role",
+    clauses: [
+      { name: "Controller", text: "We act as a controller of the personal data of Website visitors, waitlist registrants, account holders and persons who correspond with us." },
+      { key: "processor", name: "Processor", text: `We act as a processor, on behalf of and under the instructions of the relevant Customer, in respect of billing records imported from the Customer's Stripe account and data collected from Visitors (together, "Customer Data"). The Customer is the controller of Customer Data and is responsible for its own privacy notice and for obtaining any consent required by law. Our processing of Customer Data is governed by the Data Processing Addendum in our ${terms}.` },
+      { key: "customer-requests", name: "Requests concerning Customer Data", text: "If you are a Visitor to, or a customer of, a business that uses PulseARR, please direct any request concerning your personal data to that business. If you contact us directly, we will refer your request to the relevant Customer where we are able to identify it." },
+    ],
   },
   {
-    id: "account",
-    title: "If you have an account",
-    body: `
-<p>We keep your email address, your workspace's name, and each person's role on the team. Your teammates can see your email, so they know who has access. If you invite someone, we use their email to send the invite and to let them in.</p>
-<p>You sign in with a code we email you, so there's no password to store. Each time you sign in, we record the time, your IP address and the type of browser, because that helps us notice when someone else gets in.</p>
-<p>The app stores a few things in your browser: what keeps you signed in, the workspace you last opened, and which good news you've already seen. When you connect Stripe, it also sets one cookie, <code>pulsearr_stripe_state</code>, for 10 minutes, which checks that the request really came from you.</p>`,
+    key: "collection",
+    title: "Personal Data We Collect",
+    clauses: [
+      { name: "Waitlist Data", text: "When you register for the beta, we collect your email address, the date and source of your registration, and a salted cryptographic hash of your IP address, which we use to prevent abuse. We do not store the IP address itself with your registration." },
+      { name: "Account Data", text: "When you create or use an account, we collect your email address, the workspaces to which you belong, your role in each workspace, and invitations sent or received. The Service uses one-time codes sent by email and does not require a password. Your email address and role are visible to other members of your workspace." },
+      { name: "Security Data", text: "When you sign in to or use the Service, we collect the time of sign-in, your IP address, information about your browser, hashed IP addresses used to limit the rate of requests, and logs of errors." },
+      { name: "Billing records", text: "When a Customer connects a Stripe account, we obtain, with read-only access, and store copies of:", items: ["customer records, including name, email address, telephone number and postal address where held in Stripe;", "subscriptions, products, prices and coupons;", "invoices, charges and refunds, which may include the brand, last four digits, expiry date and country of a payment card; and", "the name or email address of the Stripe account, and its currency."], after: "We do not receive or store full payment card numbers." },
+      { key: "visitor-data", name: "Visitor data", text: "When a Visitor visits a Customer's website, the Script transmits to us:", items: ["the path of each page viewed, from which query strings are removed and in which email addresses and long tokens are redacted;", "the referring website and any campaign parameters;", "the type of device, browser and operating system;", "events that the Customer has chosen to record; and", "where the Customer chooses to identify the Visitor, a user identifier, name, email address and up to ten additional attributes selected by the Customer."], after: "We process the Visitor's IP address in transit to determine the Visitor's country and to detect automated traffic. This determination is made on our own servers. We do not store the IP address with the visit." },
+      { name: "Correspondence", text: "When you contact us, we collect your contact details and the content of your communication." },
+      { name: "Whether you must provide personal data", text: "An email address is required to create an account or to join the waitlist. Without it, we are unable to provide the Service to you. All other personal data that you provide to us directly is voluntary." },
+    ],
   },
   {
-    id: "stripe",
-    title: "If you connect Stripe",
-    body: `
-<p>PulseARR gets read-only access, so it can look at your billing but can't move money or change anything. We copy the records we need to work out your revenue and keep them up to date:</p>
-${bullets([
-  "Customers, with the details you hold in Stripe, such as name, email, phone number and address",
-  "Subscriptions, products, prices and coupons",
-  "Invoices, payments and refunds",
-  "Your Stripe account's name (or its email, if it has no name) and its currency",
-])}
-<p>Full card numbers stay with Stripe and never reach us. A payment record can include the card's brand, its last four digits, its expiry date and its country, since Stripe adds those to each payment.</p>
-<p>We encrypt the keys that connect us to Stripe before we save them. When you disconnect a Stripe account in Settings, we delete its keys and every record we copied from it.</p>`,
+    key: "purposes",
+    title: "Purposes and Legal Bases",
+    clauses: [
+      { name: "Our use of personal data", text: "Where we act as a controller, we process personal data for the purposes and on the legal bases set out below. References to Articles are to Articles of the GDPR.", table: table(["Purpose", "Personal data", "Legal basis"], PURPOSES) },
+      { name: "Customer Data", text: "We process Customer Data solely to provide the Service to the relevant Customer, including by matching Visitors to that Customer's own Stripe records by checkout identifier or email address. We do not combine the data of one Customer with the data of another." },
+      { key: "restrictions", name: "Restrictions on our use", text: "We do not sell personal data, use it for advertising, or use it to train artificial intelligence models. We do not disclose personal data to providers of artificial intelligence models." },
+      { name: "Automated decision-making", text: "We do not make decisions based solely on automated processing that produce legal effects concerning you or similarly significantly affect you." },
+    ],
   },
   {
-    id: "visitors",
-    title: "If you visit a website that uses PulseARR",
-    body: `
-<p>A company that uses PulseARR adds our script to its own website. When you visit, the script sends us:</p>
-${bullets([
-  "The pages you open. We drop the extra text after the question mark in an address, and we take out email addresses and long codes that sit inside it.",
-  "The website you came from, and any campaign tags in the link you clicked",
-  "Your type of device, browser and operating system",
-  "Actions the company chose to record, such as starting a trial",
-])}
-<p>We use your IP address to look up your country and to block bots and abuse. The lookup happens on our own server, and we never save your address with your visit.</p>
-<p>Until the website tells us who you are, you show up under a made-up name with a cartoon animal's face. Once you sign in or buy something there, the company can send us your user ID, name, email and a few other details it picks. PulseARR can then match you to your record in that company's Stripe account, so the company can see which channel brought you in.</p>
-<p>We don't follow you between websites that belong to different companies, and we don't build a profile of you from several of them. Each company sees only its own visitors.</p>
-<p>If you'd like to see or delete this data, it's usually quickest to ask the company whose website you visited, since it can delete your record itself. You're also welcome to write to us, and we'll pass your request on.</p>`,
+    key: "cookies",
+    title: "Cookies and Similar Technologies",
+    clauses: [
+      { name: "The Website", text: "The Website does not set cookies and does not use third-party analytics or advertising technologies." },
+      { name: "The application", text: "The application uses your browser's local storage to maintain your session, to remember the workspace you last opened and to store display preferences. When you connect a Stripe account, it sets one strictly necessary cookie, <code>pulsearr_stripe_state</code>, which protects the connection request against forgery and expires after 10 minutes." },
+      { key: "script-cookies", name: "The Script", text: "The Script sets the following first-party cookies on the Customer's website:", table: table(["Cookie", "Purpose", "Duration"], COOKIES), after: "The Script also sets a temporary cookie to determine the domain on which cookies may be set, and removes it immediately." },
+      { name: "Consent and control", text: "The Customer is responsible for determining whether consent is required before these cookies are set, and may configure the Script to operate only after consent is given. You may also delete or block cookies through your browser settings." },
+      { name: "Browser signals", text: 'The Script does not respond to "Do Not Track" or similar browser signals.' },
+    ],
   },
   {
-    id: "cookies",
-    title: "Cookies on those websites",
-    body: `
-<p>A cookie is a small file a website saves in your browser. Our script sets these on the website you're visiting, and no other website can read them:</p>
-${rows(COOKIES)}
-<p>The script also sets a test cookie when it starts, to see what your browser allows, and removes it right away.</p>
-<p>The company that owns the website decides whether to ask you first. Many places, including the EU and the UK, usually require a yes for cookies like these, so the script can wait for one before it sets anything. You can also clear or block cookies in your browser's settings. The script doesn't read "Do Not Track" signals today.</p>`,
+    key: "disclosure",
+    title: "Disclosure of Personal Data",
+    clauses: [
+      { key: "providers", name: "Service providers", text: "We disclose personal data to the following service providers, which process it on our behalf and only to the extent necessary to perform their functions:", table: table(["Provider", "Function", "Location"], PROVIDERS) },
+      { name: "Stripe", text: "Stripe provides billing records to us at the Customer's direction. Stripe's processing of personal data is governed by its own agreements and privacy policy." },
+      { name: "Within a workspace", text: "Customer Data is accessible to the members of the workspace to which it belongs." },
+      { name: "Legal requirements", text: "We may disclose personal data where we believe in good faith that disclosure is required by law, regulation or legal process, or is necessary to protect the rights, property or safety of Perceptric, our Customers or others." },
+      { name: "Business transfers", text: "We may disclose or transfer personal data in connection with a merger, acquisition, financing, reorganization or sale of all or part of our business, subject to the commitments made in this Privacy Policy." },
+      { name: "Professional advisers", text: "We may disclose personal data to our lawyers, accountants, auditors and insurers where necessary, subject to obligations of confidentiality." },
+    ],
   },
   {
-    id: "why",
-    title: "Why we use it",
-    body: `
-${rows(REASONS)}
-<p>We don't sell personal data, and we don't use it for ads. PulseARR has no analytics or ad tools from other companies on this website or in the app. It doesn't send your data to an AI company either.</p>`,
+    key: "transfers",
+    title: "International Transfers",
+    clauses: [
+      { name: "Locations", text: "We are established in the United States, and the Service is hosted in Canada. Personal data may therefore be processed outside your country of residence, in countries whose data protection laws may differ from those of your own." },
+      { name: "Safeguards", text: "Where the GDPR or the law of the United Kingdom or Switzerland restricts a transfer of personal data, we rely on an adequacy decision, on the Standard Contractual Clauses approved by the European Commission together with the corresponding United Kingdom and Swiss instruments, or on another transfer mechanism recognized by law. You may request further information about these safeguards by contacting us." },
+    ],
   },
   {
-    id: "helpers",
-    title: "Who helps us run PulseARR",
-    body: `
-<p>A few companies handle data for us, and each one gets only what its job needs:</p>
-${rows(HELPERS)}
-<p>We'd also share data if the law required it.</p>
-<p>These companies may handle data outside your country, mainly in Canada and the United States. When the law where you live asks for extra protection, we rely on approved contract terms, such as the EU's Standard Contractual Clauses.</p>`,
+    key: "retention",
+    title: "Retention",
+    clauses: [
+      { name: "Retention periods", text: "We retain personal data for the periods set out below:", table: table(["Personal data", "Retention period"], RETENTION) },
+      { name: "Exceptions", text: "We may retain personal data for longer where necessary to comply with a legal obligation, resolve a dispute or enforce our agreements." },
+    ],
   },
   {
-    id: "kept",
-    title: "How long we keep it",
-    body: rows(KEPT),
+    key: "security",
+    title: "Security",
+    clauses: [
+      { name: "Measures", text: "We maintain technical and organizational measures designed to protect personal data, including encryption in transit, AES-256 encryption of Stripe access credentials, and database-level access controls that restrict each user to the workspaces of which that user is a member." },
+      { name: "Limitations", text: "No method of transmission or storage is completely secure, and we cannot guarantee absolute security." },
+      { name: "Incidents", text: "In the event of a personal data breach, we will notify affected Customers, individuals and supervisory authorities as required by applicable law." },
+    ],
   },
   {
-    id: "safe",
-    title: "How we protect it",
-    body: `
-<p>Data is encrypted on its way between you and us. The keys that open your Stripe data are encrypted again before we save them. The database checks every request, so people can only read the workspaces they belong to.</p>
-<p>No system is perfectly safe, so if you ever spot a problem, please tell us at ${mail}. We'd be grateful, and we'll look into it.</p>`,
+    key: "rights",
+    title: "Your Rights",
+    clauses: [
+      { name: "Rights", text: "Subject to applicable law, you may have the right to:", items: ["obtain confirmation of whether we process your personal data, and access to that data;", "have inaccurate personal data corrected;", "have your personal data erased;", "restrict or object to our processing of your personal data;", "receive your personal data in a portable format; and", "withdraw your consent at any time, without affecting the lawfulness of processing carried out before its withdrawal."] },
+      { key: "exercise", name: "Exercising your rights", text: `To exercise any of these rights, or to close your account, contact ${mail} from the email address to which your request relates. We may request information necessary to verify your identity. We will respond within thirty (30) days, or within any shorter period required by law, and will inform you if applicable law permits and we require an extension.` },
+      { name: "Controls in the Service", text: "The owner of a workspace may delete the workspace. Owners and administrators may delete individual Visitors and websites and may disconnect Stripe accounts. Deletion takes effect immediately, except for backup copies, which are retained as described in [[retention]]. The deletion of a Visitor does not delete the corresponding Stripe records, which are retained until the Stripe account is disconnected." },
+      { name: "Complaints", text: "You have the right to lodge a complaint with the data protection supervisory authority in your place of residence, your place of work or the place of an alleged infringement. We encourage you to contact us first so that we may address your concern." },
+    ],
   },
   {
-    id: "choices",
-    title: "Your choices",
-    body: `
-<p>You can do a lot of this yourself in the app. The person who owns a workspace can delete it in Settings, and owners and admins can delete a visitor, a website or a Stripe connection. What you delete goes away right then, apart from backups. If a visitor is also a paying customer, their Stripe record stays until you disconnect that Stripe account, because your revenue numbers depend on it.</p>
-<p>Depending on where you live, the law may also give you the right to:</p>
-${bullets([
-  "See the data we have about you, or get a copy of it",
-  "Correct it or have it deleted",
-  "Object to how we use it, or ask us to limit that",
-  "Take back your consent, for example by leaving the beta list",
-])}
-<p>We're happy to help with these wherever you live. Write to ${mail} from the email address your request is about, so we know it's you, and we'll reply within 30 days. There's no button for closing your account yet, so that's the address for it too. If our answer doesn't help, you can also complain to your local data protection authority.</p>
-<p>If your company needs a data processing agreement (a contract about how we handle data for you), ask us at the same address.</p>`,
+    key: "us-states",
+    title: "Additional Information for United States Residents",
+    clauses: [
+      { name: "Categories of personal information", text: "In the preceding twelve (12) months, we have collected the following categories of personal information, as defined by the California Consumer Privacy Act of 2018, as amended (the \"CCPA\"):", table: table(["Category", "Examples", "Source"], CALIFORNIA), after: "We use and disclose each category for the business purposes described in [[purposes]] and [[disclosure]], and retain it as described in [[retention]]." },
+      { name: "No sale or sharing", text: "We do not sell personal information or share it for cross-context behavioral advertising, and have not done so in the preceding twelve (12) months. We do not use or disclose sensitive personal information for the purpose of inferring characteristics about individuals." },
+      { name: "State privacy rights", text: "Depending on your state of residence, you may have the right to know, access, correct, delete and obtain a copy of your personal information, and to appeal a decision concerning your request. You may exercise these rights as described in [[exercise]]. You may use an authorized agent, from whom we may require proof of authorization. We will not discriminate against you for exercising your rights." },
+    ],
   },
   {
-    id: "children",
+    key: "minors",
     title: "Children",
-    body: `<p>PulseARR is made for businesses, and it isn't meant for anyone under 16. If you think a child has given us their data, please tell us and we'll delete it.</p>`,
+    clauses: [{ name: "No use by minors", text: `The Service is intended for businesses and is not directed to individuals under the age of eighteen (18). We do not knowingly collect personal data directly from children. If you believe that a child has provided personal data to us, please contact ${mail} and we will delete it.` }],
   },
   {
-    id: "changes",
-    title: "When this page changes",
-    body: `<p>We'll update this page as PulseARR grows, and the date at the top will tell you when we last did. If a change matters to you, such as a new use of your data, we'll email account holders before it starts.</p>`,
+    key: "changes",
+    title: "Changes to This Privacy Policy",
+    clauses: [{ name: "Amendments", text: "We may amend this Privacy Policy from time to time. The effective date above indicates the current version. We will notify account holders by email before any material change takes effect, and will obtain consent where required by law." }],
   },
   {
-    id: "contact",
-    title: "Talk to us",
-    body: `
-<p>If anything here is unclear, or you'd like to know what we have about you, write to ${mail}. No question is too small.</p>
-<address>Perceptric LLC<br>16192 Coastal Highway<br>Lewes, DE 19958<br>United States</address>
-<p>Thanks for taking the time to read this. We want you to feel at ease with how we look after your data.</p>`,
+    key: "contact",
+    title: "Contact Information",
+    clauses: [{ name: "Inquiries", text: `Questions, requests and complaints concerning this Privacy Policy or our handling of personal data should be directed to ${mail}, or by mail to Perceptric LLC, 16192 Coastal Highway, Lewes, Delaware 19958, United States.` }],
   },
 ];
 
-const SHORT = [
-  "We don't sell your data or use it for ads.",
-  "PulseARR can read your Stripe account but can't change it, and full card numbers never reach us.",
-  "A website visitor's IP address tells us their country, and we never save it with their visit.",
-  "You can delete a visitor, a website, a Stripe connection or your whole workspace whenever you like.",
-];
-
-export const privacyPage = (parts: { css: string }) =>
-  docPage({
-    name: "Privacy policy",
-    about: ABOUT,
-    path: PRIVACY,
-    lead: "Your data is yours, so here's what PulseARR collects and why we need it, along with how you can see, change or delete it.",
-    updated: UPDATED,
-    short: bullets(SHORT),
-    sections: SECTIONS,
-    css: parts.css,
-  });
+export const privacyPage = (parts: { css: string }) => docPage({ name: "Privacy Policy", about: ABOUT, path: PRIVACY, effective: EFFECTIVE, sections: SECTIONS, css: parts.css });

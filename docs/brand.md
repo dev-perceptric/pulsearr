@@ -686,14 +686,13 @@ The website is the homepage, the privacy policy (`/privacy/`) and the terms (`/t
 - Example numbers come from the public demo and say "sample data". People and companies are made up.
 - Company logos show where visits come from. Say that they belong to their owners, and never suggest that those companies are customers.
 
-### Privacy policy
-- `homepage/privacy.ts` holds its words and `npm run homepage` builds it into `site/privacy/index.html`. It has no script.
-- It says what the product does today. A change to what we store, how long we keep it, a cookie, or an outside company that sees people's data changes this page in the same pull request. `tests/privacy.test.ts` compares its cookies and times with the code.
-- Google sign-in, PostHog and AI are off, and the page says so. Update it before any of them is turned on.
-
-### Terms of service
-- `homepage/terms.ts` holds their words, and `homepage/doc.ts` the layout they share with the privacy policy. `npm run homepage` builds them into `site/terms/index.html`.
-- They say nobody is charged, because the app has no billing. Before billing ships, rewrite "The beta and what it costs" and email account holders at least 30 days ahead, as the page promises. `tests/terms.test.ts` compares the limits with the database.
+### Legal pages (the privacy policy and the terms of service)
+- **Voice:** formal and exact, the one place the warm voice doesn't apply. Numbered sections and clauses, defined terms, "shall" for duties, no contractions, no summaries, jokes or thank-yous. Capitals are only for the warranty, liability and jury clauses, where US law expects them to stand out. Long dates ("December 23, 2026").
+- **Source:** `homepage/privacy.ts` and `homepage/terms.ts` hold the words, and `homepage/doc.ts` numbers the clauses and links between them. `npm run homepage` builds `site/privacy/index.html` and `site/terms/index.html`. They have no script.
+- **Privacy policy:** it says what the product does today. A change to what we store, how long we keep it, a cookie, or an outside company that sees people's data changes this page in the same pull request. Google sign-in, PostHog and AI are off, and the page says so. Update it before any of them is turned on.
+- **Terms:** no fees are payable during the beta, because the app has no billing. Before billing ships, rewrite "Beta Period and Fees" and email account holders at least 30 days ahead, as the page promises.
+- **Data processing addendum:** Schedule 1 of the terms. A new company that handles customers' data goes in its Annex C, after 30 days' notice to customers.
+- `tests/privacy.test.ts` and `tests/terms.test.ts` compare the cookies, times and limits with the code.
 
 ### Compare pages (when we write them)
 - Title: "PulseARR vs. Baremetrics." Short, fair, with a table of plans and features and a date ("Checked Nov 10, 2026"). Never insult the other product.

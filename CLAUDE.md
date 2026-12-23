@@ -86,6 +86,8 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 
 This covers articles, blog posts, landing pages, docs, help text, emails, social posts, release notes and any other prose for readers. Buttons, labels and short UI text keep this file's copy rules, and they stay kind and respectful too.
 
+The privacy policy and the terms are the exception: they use the formal legal voice in `docs/brand.md`, section 15 ("Legal pages").
+
 - Write like a friendly expert helping a smart beginner. Readers should feel welcome, respected and helped, and never lectured or rushed.
 - Speak to the reader as "you" and use contractions (you're, it's, don't). Use plain 9th grade words, and explain any term a beginner might not know the first time it shows up.
 - Mix short and longer sentences, so the writing flows and explains why. Where another rule here asks for short sentences, mix lengths in prose instead.

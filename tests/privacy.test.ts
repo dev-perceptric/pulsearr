@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { privacy } from "../scripts/homepage.mjs";
 import { CONTACT, COOKIES } from "../homepage/privacy.ts";
 import { STATE_TTL_MS, STATE_COOKIE } from "../src/lib/stripe/oauth.ts";
-import { between, checkPage, checkWords, latest, read, wordsOf } from "./doc.ts";
+import { between, checkLegal, checkPage, latest, read, wordsOf } from "./doc.ts";
 
 const MINUTE_MS = 60_000;
 
@@ -31,23 +31,23 @@ test("the cookies are the ones the script sets, for as long as it sets them", ()
     .split('"')
     .filter((part) => part.startsWith("pulsearr_"));
   assert.deepEqual(COOKIES.map(([name]) => name).toSorted(), names.toSorted());
-  const text = Object.fromEntries(COOKIES);
+  const text = Object.fromEntries(COOKIES.map(([name, , duration]) => [name, duration.toLowerCase()]));
   assert.ok(script.includes("YEAR = 31536000"));
   assert.ok(script.includes("set(VISITOR, v, YEAR)") && text["pulsearr_visitor_id"]!.includes("one year"));
   assert.ok(script.includes("set(PERSON, id, YEAR)") && text["pulsearr_person"]!.includes("one year"));
   assert.ok(script.includes('set(CONSENT, "1", YEAR)') && text["pulsearr_consent"]!.includes("one year"));
   assert.ok(script.includes('set(VISIT, v.join("|"), 1800)') && text["pulsearr_visit"]!.includes("30 minutes"));
   says(STATE_COOKIE);
-  says(`for ${STATE_TTL_MS / MINUTE_MS} minutes`);
+  says(`expires after ${STATE_TTL_MS / MINUTE_MS} minutes`);
 });
 
 test("the times are the ones the database enforces", () => {
   const prune = latest("prune_visits");
   assert.ok(prune.includes("interval '90 days'") && prune.includes("interval '13 months'"));
   says("90 days");
-  says("13 months after their last visit");
+  says("13 months from the most recent visit");
   assert.ok(latest("prune_rate_buckets").includes("interval '1 day'"));
-  says("About a day");
+  says("Approximately one day");
 });
 
 test("a company or tool that's off stays off the page, and one that's on is named", () => {
@@ -56,4 +56,4 @@ test("a company or tool that's off stays off the page, and one that's on is name
   ["PostHog", "Anthropic", "Google"].forEach((name) => assert.ok(!words.includes(name), name));
 });
 
-test("the words are warm and plain", () => checkWords(words));
+test("the page reads as a legal document", () => checkLegal(words));
