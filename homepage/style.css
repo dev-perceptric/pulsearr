@@ -328,7 +328,10 @@ details p { max-width: 680px; padding: 0 44px 26px 0; color: var(--muted); }
 .end input::placeholder { color: var(--muted); }
 .end .button { min-height: 52px; }
 .end :focus-visible { outline-color: var(--sky); }
-#join-note { min-height: 28px; margin-top: 12px; font-size: 16px; }
+#join-note { margin-top: 12px; font-size: 16px; }
+#join-note:empty { margin-top: 0; }
+.end .fine { margin-top: 12px; font-size: 15px; line-height: 24px; color: var(--ice); }
+.fine a { text-decoration: underline; text-underline-offset: 3px; }
 #join-note.bad::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rose-dot, var(--fur-rose)); margin-right: 10px; vertical-align: 1px; }
 .friends { position: absolute; inset: 0; pointer-events: none; }
 .friends span { position: absolute; display: grid; justify-items: center; gap: 12px; font-size: 15px; line-height: 20px; color: var(--sky); }
