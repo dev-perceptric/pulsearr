@@ -13,7 +13,7 @@ Code tokens live in `docs/brand-tokens.css`. Use tokens everywhere. A raw hex co
 
 ## The app's look
 
-The app moved to a clean blue look in December 2026. **For the app, this section replaces sections 3 to 9, 12, and the chart colors and number cards in section 10.** The website, emails and decks still follow those sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
+The app moved to a clean blue look in December 2026. The homepage followed the same month. **For the app and the website, this section replaces sections 3 to 9, 12, and the chart colors and number cards in section 10.** What only the homepage does is in section 15. Emails and decks still follow the earlier sections until they're moved over. Voice, writing rules, number formats, motion and accessibility stay the same everywhere.
 
 The idea: the numbers are the page. White space and thin lines do the sorting, and one blue, shared with Perceptric, marks what matters.
 
@@ -76,6 +76,7 @@ A picture is for something people know by its picture: a company's logo, a count
 - **Logos** keep their own colors: traffic sources, browsers, systems, website builders and Stripe. `src/components/logos.ts` says which file belongs to which name. The files are in `public/logos`, served by us, so no other company learns who is looking. A source we have no logo for gets its first letter.
 - **Flags** are round, by country code, in `public/flags`. A code without one gets a globe.
 - **Our icons** are Lucide at a 1.75px stroke, 16px, in the text's color. They're in the sidebar and menus, in the setup list, on buttons, and beside what happened in the feed and a journey. One event keeps one icon everywhere.
+- **Anonymous visitors** get an animal's face beside their made-up name (`Critter`): Otto's ink line, white, and one of six soft colors (`--coat-*`, `--fur-*`) that nothing else uses. People who are identified keep their initials.
 - **A team's own website** shows the icon it serves itself, asked for from that website only. In the demo it's a globe, since the website is made up.
 - **Stripe** is in its own colors beside an account and in the text's color on a button (`StripeIcon`).
 - Buttons that open, add, connect, retry or delete something carry an icon. Save, Back and Continue don't: they're where the eye already is.
@@ -658,35 +659,39 @@ Also never: emoji, exclamation points in the app, negative words about customers
 
 ## 15. Website
 
-### Page list
-Home, Pricing, Recover, Cancel Flow, Pulse, Revenue by Source, Open Pages, Integrations, Compare (one per rival), Metrics glossary (one per metric), Calculators, Security, About, Changelog, Blog, Login.
+The website is one page for now, in the app's look. Its source is `homepage/`: `page.ts` holds the words and layout, `sample.ts` the numbers, `style.css` the styles, `scene.ts` the street map in the hero and `main.ts` everything that moves. `npm run homepage` builds it into the one file `site/index.html`, with its styles, script, drawings and font inside, so the page asks no other server for anything until someone sends the form. `tests/homepage.test.ts` checks that the saved file is the built one, that the numbers add up and that every link goes somewhere.
 
-### Home page outline
-1. **Top banner** (`--navy-deep`): one short news line and "Learn more."
-2. **Hero** (navy, video or pulse-line art): H1, one line, "Connect Stripe" and "See a live demo," then a slow strip of customer logos in one color.
-3. **Feature rows** (white, eyebrow "PLATFORM," H2 "**Accuracy, answers** and money back"): three rows, each with a two-tone H3, two lines and an arrow-chip link.
-   - "**Numbers you can trust,** every single time" (the metrics engine)
-   - "**Every morning,** what moved and why" (Pulse)
-   - "**Every failed card,** followed up for you" (Recover)
-4. **Product panels** (navy): Recover, Cancel Flow, Revenue by Source, each a full-width panel with a square arrow button.
-5. **Quotes** (white): a slider of customer quotes in the serif at quote size, with role and company size.
-6. **Trust row** (navy): "Read-only Stripe access," "Card numbers never touch our servers," "Your data, deletable any time."
-7. **Link panels** (white): "**Free up to** $20K MRR" (`--paper`) and "**See it live** on a demo account" (`--ice`).
-8. **By the numbers:** two number cards, for example MRR tracked and failed payments won back (real numbers only, once we have them).
-9. **Call to action:** "Connect Stripe in 60 seconds."
-10. **Footer** (glass): Product, Compare, Resources, Company, Legal, Social.
+### What the homepage does differently from the app
+- **Type** is larger and fluid: H1 up to 62px, H2 up to 42px, both Inter 600. Text is 17 to 20px on a computer and 16 to 18px on a phone.
+- **Corners** are 16px on big panels and 20px on the blue band, since they're much larger than the app's cards.
+- **Drawings** are [Hairline](https://github.com/lucasmarkes/hairline) figures in our blue, one per idea, beside words that say the same thing. The hero's street map is ours, built from Otto's props.
+- **Critters** (the visitors' made-up faces) stand for visitors, and a blue ring means that visitor pays.
+- **Motion** runs by itself only in the hero, the product tabs and one customer's story. The pause button in the tab bar stops all of it, and it doesn't start for people who ask for less motion.
 
-### Pricing page
-- Four square cards side by side (Free, Starter, Growth, Scale), Growth marked with an eyebrow "MOST TEAMS."
-- MRR range under each price. Feature list with checks in `--pulse-blue`.
-- A plain comparison row: "Baremetrics Launch plus Recover and Cancellation Insights: $333 a month. PulseARR Starter: $29."
+### Outline
+1. **Hero:** what you'll learn, "Join the beta" and "Open the live demo", between visitors arriving and customers paying.
+2. **The product:** Channels, Visitors, Revenue and Feed in tabs, labelled as sample data.
+3. **The names** of places visits come from.
+4. **One customer's story,** from an unknown visitor to a paying customer.
+5. **The blue band:** traffic beside revenue for the same five channels.
+6. **What customers have in common:** countries, first pages, devices and a goal.
+7. **Setup** in three steps.
+8. **How we count** MRR, with one worked example per rule.
+9. **Data and privacy.**
+10. **Pricing:** four plans with the MRR range under each price. Every plan has everything.
+11. **Questions,** then the dark closing section with Otto and the beta form.
 
-### Compare pages
+### Rules
+- Offer only what exists today. When something ships or goes away, change the page in the same pull request.
+- Example numbers come from the public demo and say "sample data". People and companies are made up.
+- Company logos show where visits come from. Say that they belong to their owners, and never suggest that those companies are customers.
+
+### Compare pages (when we write them)
 - Title: "PulseARR vs. Baremetrics." Short, fair, with a table of plans and features and a date ("Checked Nov 10, 2026"). Never insult the other product.
 
 ### SEO and AI search
 - One H1 per page. Titles under 60 characters, descriptions under 155.
-- Every metric glossary page has the formula, a worked example and a free calculator.
+- A metric glossary page has the formula, a worked example and a free calculator.
 - Track PulseARR's visibility in ChatGPT, Perplexity and Google AI answers through Arrowsterr from day one.
 
 ---

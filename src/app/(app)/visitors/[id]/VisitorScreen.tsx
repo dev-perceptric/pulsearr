@@ -15,7 +15,9 @@ import { rpcWrite } from "@/components/rpcWrite";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { announceChange, Avatar, Badge, Button, CardHead, Email, Empty, ErrorNote, Loading, Page, Strip, StripNumber, useLoad, WIDE } from "@/components/ui";
-import { customerTag, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
+import { Critter } from "@/components/Critter";
+import { aliasOf } from "@/components/critters";
+import { customerTag, isAnonymous, MATCH_LABEL, visitorName, type Profile, type Step } from "@/components/visitorState";
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
 import { fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
@@ -28,7 +30,8 @@ export function VisitorScreen({ id }: { id: string }) {
   const currency = (useSources(sb, workspace.id).data?.currency ?? "usd").toUpperCase();
   const load = useLoad(async () => ({ profile: await loadProfile(sb, workspace.id, id), steps: await loadJourney(sb, workspace.id, id) }), `${workspace.id}:${id}`, `visitor:${workspace.id}:${id}`);
   const p = load.data?.profile ?? null;
-  const name = p ? visitorName({ id: p.id, ...(p.person ?? { name: p.customers[0]?.name, email: p.customers[0]?.email }) }) : "Visitor";
+  const who = p ? { id: p.id, ...(p.person ?? { name: p.customers[0]?.name, email: p.customers[0]?.email }) } : null;
+  const name = who ? visitorName(who) : "Visitor";
   const tag = customerTag(p?.customers ?? []);
 
   async function remove() {
@@ -43,7 +46,7 @@ export function VisitorScreen({ id }: { id: string }) {
 
   return (
     <Page
-      icon={p ? <Avatar label={p.person || p.customers.length ? name : "?"} size={32} /> : undefined}
+      icon={who ? isAnonymous(who) ? <Critter who={aliasOf(who.id)} /> : <Avatar label={name} size={32} /> : undefined}
       title={name}
       crumbs={[{ label: "Visitors", onClick: () => router.push("/visitors") }]}
       badge={p ? tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : p.person ? <Badge>Identified</Badge> : <Badge>Anonymous</Badge> : undefined}

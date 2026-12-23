@@ -57,7 +57,7 @@ Members read their workspace's rows, and only the server writes. Limits: 300 eve
 
 ## 5. Screens
 
-- **Visitors** (`/visitors`): people and anonymous browsers, latest first; all, identified or customers; search by name, email or user ID. `?source=` keeps one first source.
+- **Visitors** (`/visitors`): people and anonymous browsers, latest first; all, identified or customers; search by name, email or user ID. Someone anonymous goes by a made-up name and an animal's face, such as "Calm Otter" (`src/components/critters.ts`). Both come from the visitor's random id alone, so they're the same everywhere, can be searched for (`015_visitor_names.sql`), and go away once the visitor is identified. `?source=` keeps one first source.
 - **A visitor** (`/visitors/[id]`): MRR, first source, the Stripe customer and how it was matched, details, browsers, and the journey with Stripe's events in it.
 - **Channels** (`/channels`): visitors, identified, new customers, new MRR, churned MRR and MRR by channel, source, campaign or first page. Every customer is in exactly one row, so the MRR columns add up to Revenue's. Visitors shows "—" for ranges older than the days still kept.
 - **Settings → Website:** add, status, code, delete.

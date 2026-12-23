@@ -1,6 +1,6 @@
 // The PulseARR logo in the app: a blue tile holding one pulse line that runs flat, beats once and ends higher,
 // and the wordmark in Inter. `primary` (blue tile, ink words) on white, `reverse` (white tile, white
-// words) on dark. The website and emails still use the logo in docs/brand.md section 3.
+// words) on dark. The homepage draws the same tile (homepage/draw.ts). Emails still use the logo in docs/brand.md section 3.
 
 type Tone = "reverse" | "primary";
 
