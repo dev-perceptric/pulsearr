@@ -659,7 +659,7 @@ Also never: emoji, exclamation points in the app, negative words about customers
 
 ## 15. Website
 
-The website is the homepage and the privacy policy (`/privacy/`), in the app's look. Its source is `homepage/`: `page.ts` holds the words and layout, `sample.ts` the numbers, `style.css` the styles, `scene.ts` the street map in the hero and `main.ts` everything that moves. `npm run homepage` builds it into the one file `site/index.html`, with its styles, script, drawings and font inside, so the page asks no other server for anything until someone sends the form. `tests/homepage.test.ts` checks that the saved file is the built one, that the numbers add up and that every link goes somewhere.
+The website is the homepage, the privacy policy (`/privacy/`) and the terms (`/terms/`), in the app's look. Its source is `homepage/`: `page.ts` holds the words and layout, `sample.ts` the numbers, `style.css` the styles, `scene.ts` the street map in the hero and `main.ts` everything that moves. `npm run homepage` builds it into the one file `site/index.html`, with its styles, script, drawings and font inside, so the page asks no other server for anything until someone sends the form. `tests/homepage.test.ts` checks that the saved file is the built one, that the numbers add up and that every link goes somewhere.
 
 ### What the homepage does differently from the app
 - **Type** is larger and fluid: H1 up to 62px, H2 up to 42px, both Inter 600. Text is 17 to 20px on a computer and 16 to 18px on a phone.
@@ -690,6 +690,10 @@ The website is the homepage and the privacy policy (`/privacy/`), in the app's l
 - `homepage/privacy.ts` holds its words and `npm run homepage` builds it into `site/privacy/index.html`. It has no script.
 - It says what the product does today. A change to what we store, how long we keep it, a cookie, or an outside company that sees people's data changes this page in the same pull request. `tests/privacy.test.ts` compares its cookies and times with the code.
 - Google sign-in, PostHog and AI are off, and the page says so. Update it before any of them is turned on.
+
+### Terms of service
+- `homepage/terms.ts` holds their words, and `homepage/doc.ts` the layout they share with the privacy policy. `npm run homepage` builds them into `site/terms/index.html`.
+- They say nobody is charged, because the app has no billing. Before billing ships, rewrite "The beta and what it costs" and email account holders at least 30 days ahead, as the page promises. `tests/terms.test.ts` compares the limits with the database.
 
 ### Compare pages (when we write them)
 - Title: "PulseARR vs. Baremetrics." Short, fair, with a table of plans and features and a date ("Checked Nov 10, 2026"). Never insult the other product.

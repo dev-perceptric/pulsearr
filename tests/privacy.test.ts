@@ -3,64 +3,26 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
 import { privacy } from "../scripts/homepage.mjs";
 import { CONTACT, COOKIES } from "../homepage/privacy.ts";
 import { STATE_TTL_MS, STATE_COOKIE } from "../src/lib/stripe/oauth.ts";
+import { between, checkPage, checkWords, latest, read, wordsOf } from "./doc.ts";
 
-const APP = "https://app.pulsearr.com";
-const MIGRATIONS = "supabase/migrations";
 const MINUTE_MS = 60_000;
 
-const read = (path: string) => readFileSync(path, "utf8");
 const html = read("site/privacy/index.html");
 const home = read("site/index.html");
 const script = read("public/js/pulse.js");
 
-const upTo = (text: string, end: string) => text.slice(0, text.indexOf(end));
-const between = (text: string, start: string, end: string) =>
-  text
-    .split(start)
-    .slice(1)
-    .map((rest) => upTo(rest, end));
-const words = html
-  .slice(html.indexOf("<body>"))
-  .split("<")
-  .map((piece) => piece.slice(piece.indexOf(">") + 1))
-  .join(" ")
-  .split("\n")
-  .join(" ")
-  .split(" ")
-  .filter(Boolean)
-  .join(" ");
+const words = wordsOf(html);
 const says = (text: string) => assert.ok(words.includes(text), text);
-/** The newest version of a database function, since a later migration replaces an earlier one. */
-const latest = (name: string) => {
-  const start = `create or replace function public.${name}(`;
-  const file = readdirSync(MIGRATIONS)
-    .toSorted()
-    .findLast((f) => read(`${MIGRATIONS}/${f}`).includes(start))!;
-  return between(read(`${MIGRATIONS}/${file}`), start, "$fn$;")[0]!;
-};
 
 test("the saved page is the built page (run npm run homepage after a change)", async () => {
   assert.ok((await privacy()) === html, "site/privacy/index.html is out of date");
 });
 
 test("every link goes somewhere real, and the page runs no script", () => {
-  const idsOf = (page: string) => new Set(between(page, ' id="', '"'));
-  const ids = idsOf(html);
-  const homeIds = idsOf(home);
-  const known = ["/", "/privacy/", `${APP}/`, `${APP}/demo`, `mailto:${CONTACT}`];
-  const real = new Set([...known, ...[...ids].map((id) => `#${id}`), ...[...homeIds].map((id) => `/#${id}`)]);
-  assert.deepEqual(
-    between(html, "<a ", ">")
-      .map((tag) => between(tag, 'href="', '"')[0]!)
-      .filter((link) => !real.has(link)),
-    [],
-  );
-  assert.ok(!html.includes("<script"));
-  assert.equal(between(html, "<h1", ">").length, 1);
+  checkPage(html, [CONTACT]);
   assert.ok(home.includes('href="/privacy/"'));
 });
 
@@ -94,11 +56,4 @@ test("a company or tool that's off stays off the page, and one that's on is name
   ["PostHog", "Anthropic", "Google"].forEach((name) => assert.ok(!words.includes(name), name));
 });
 
-test("the words are warm and plain", () => {
-  const bad = ["delve", "unlock", "leverage", "seamless", "robust", "game-changer", "supercharge", "quietly", "obviously", "simply", "furthermore", "moreover", "—", "·", "!!", "undefined", "[object", "todo"];
-  const said = words.toLowerCase();
-  assert.deepEqual(
-    bad.filter((word) => said.includes(word)),
-    [],
-  );
-});
+test("the words are warm and plain", () => checkWords(words));

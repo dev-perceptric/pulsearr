@@ -5,21 +5,13 @@
 //   add an outside company that sees people's data, a cookie, or a new thing we store about someone,
 //   change how long something is kept (prune_visits, take_rate, deploy/pulsearr-backup).
 // tests/privacy.test.ts compares the cookies and times below with the code that sets them.
-import { each, mark } from "./draw.ts";
-import { APP, foot, head, HOME, LINKS, PRIVACY } from "./shell.ts";
+import { bullets, docPage, rows, type Row, type Section } from "./doc.ts";
+import { PRIVACY } from "./shell.ts";
 
-const TITLE = "Privacy policy: PulseARR";
 const ABOUT = "What PulseARR collects, why we need it, how long we keep it, and how you can see, change or delete it.";
 const UPDATED = "Dec 23, 2026";
-const LOGO_SIZE = 28;
 export const CONTACT = "privacy@perceptric.com";
 const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
-
-type Row = readonly [term: string, text: string];
-type Section = { id: string; title: string; body: string };
-
-const rows = (list: readonly Row[]) => `<dl class="pairs">${each(list, ([term, text]) => `<div><dt>${term}</dt><dd>${text}</dd></div>`)}</dl>`;
-const bullets = (list: readonly string[]) => `<ul>${each(list, (text) => `<li>${text}</li>`)}</ul>`;
 
 /** The cookies public/js/pulse.js sets on a customer's website. */
 export const COOKIES: readonly Row[] = [
@@ -189,36 +181,21 @@ ${bullets([
   },
 ];
 
-export const privacyPage = (parts: { css: string }) => `${head({ title: TITLE, about: ABOUT, address: `${HOME}${PRIVACY.slice(1)}`, css: parts.css })}
-<header class="top" id="top">
-  <div class="wrap">
-    <a class="brand" href="/" aria-label="PulseARR, to the homepage">${mark(LOGO_SIZE)}<span>PulseARR</span></a>
-    <nav class="links" aria-label="Main">${each(LINKS, ([h, t]) => `<a href="/${h}">${t}</a>`)}</nav>
-    <a class="login" href="${APP}/">Log in</a>
-    <a class="button" href="/#start">Join the beta</a>
-  </div>
-</header>
-<main id="main" class="wrap doc">
-<div class="doc-head">
-  <h1>Privacy policy</h1>
-  <p class="lead">Your data is yours, so here's what PulseARR collects and why we need it, along with how you can see, change or delete it.</p>
-  <p class="muted">Last updated ${UPDATED}</p>
-  <section class="short" aria-labelledby="short">
-    <h2 id="short">The short version</h2>
-    ${bullets([
-      "We don't sell your data or use it for ads.",
-      "PulseARR can read your Stripe account but can't change it, and full card numbers never reach us.",
-      "A website visitor's IP address tells us their country, and we never save it with their visit.",
-      "You can delete a visitor, a website, a Stripe connection or your whole workspace whenever you like.",
-    ])}
-  </section>
-</div>
-<nav class="toc" aria-label="On this page"><ol>${each(SECTIONS, (s) => `<li><a href="#${s.id}">${s.title}</a></li>`)}</ol></nav>
-<article>
-${each(SECTIONS, (s) => `<section aria-labelledby="${s.id}"><h2 id="${s.id}">${s.title}</h2>${s.body}</section>`)}
-</article>
-</main>
-${foot("/", "© 2026 Perceptric LLC. PulseARR is made by Perceptric.")}
-</body>
-</html>
-`;
+const SHORT = [
+  "We don't sell your data or use it for ads.",
+  "PulseARR can read your Stripe account but can't change it, and full card numbers never reach us.",
+  "A website visitor's IP address tells us their country, and we never save it with their visit.",
+  "You can delete a visitor, a website, a Stripe connection or your whole workspace whenever you like.",
+];
+
+export const privacyPage = (parts: { css: string }) =>
+  docPage({
+    name: "Privacy policy",
+    about: ABOUT,
+    path: PRIVACY,
+    lead: "Your data is yours, so here's what PulseARR collects and why we need it, along with how you can see, change or delete it.",
+    updated: UPDATED,
+    short: bullets(SHORT),
+    sections: SECTIONS,
+    css: parts.css,
+  });

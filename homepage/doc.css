@@ -1,4 +1,4 @@
-/* The privacy policy: one column to read, with the list of sections beside it on a computer and above it on a phone. */
+/* The privacy policy and the terms: one column to read, with the list of sections beside it on a computer and above it on a phone. */
 .doc { display: grid; grid-template-columns: 236px minmax(0, 680px); gap: 0 88px; padding-top: 72px; padding-bottom: 96px; overflow: visible; }
 .doc-head { grid-column: 2; }
 .doc h1 { font-size: clamp(38px, 4vw, 54px); }
@@ -20,7 +20,7 @@ article p code { padding: 2px 6px; border-radius: 4px; background: var(--ice); }
 address { font-style: normal; }
 .short { margin-top: 40px; padding: 28px 32px 30px; border-radius: 16px; background: var(--ice); }
 .short h2 { font-size: 20px; line-height: 28px; letter-spacing: -0.02em; }
-.short ul { margin-top: 16px; }
+.short :is(ul, p) { margin-top: 16px; }
 .pairs { border-top: 1px solid var(--line-strong); }
 .pairs > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px 28px; padding: 16px 0; border-bottom: 1px solid var(--line-strong); font-size: 16px; line-height: 26px; }
 .pairs dt { font-weight: 600; overflow-wrap: anywhere; }
