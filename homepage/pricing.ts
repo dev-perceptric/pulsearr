@@ -2,6 +2,7 @@
 // (src/lib/plans.ts), and every promise here is one the app keeps (docs/plans.md), so change them together.
 import { HELLO, PLAN_NAMES, SIZES } from "../src/lib/plans.ts";
 import { alias, count, each, face, icon, initials, logo, mark } from "./draw.ts";
+import { features } from "./features.ts";
 import { APP, foot, head, HOME, LINKS, PRICING } from "./shell.ts";
 
 const first = SIZES[0]!;
@@ -78,6 +79,10 @@ export const pricingPage = (parts: { css: string; js: string }) => `${head({ tit
     </ul>
   </div>
   <p class="after">You don't need a card to try it. If you get more than a million events a month, write to <a href="mailto:${HELLO}">${HELLO}</a>.</p>
+</section>
+<section class="everything" id="features" aria-labelledby="all-title">
+  <div class="head"><h2 id="all-title">Everything you get</h2><p>MRR is the monthly recurring revenue from your subscriptions. PulseARR puts it next to your traffic, and here's all that comes with it.</p></div>
+  ${features()}
 </section>
 ${same()}
 <section class="faq page-faq" aria-labelledby="faq-title">
