@@ -95,16 +95,6 @@ export function siteStep(step: string | null, id: string | null, sites: Site[]):
 /** Whether what's typed could be a website. The database has the last word (create_site). */
 export const looksLikeSite = (text: string) => /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(text.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/[/:?#].*$/, ""));
 
-/** Where the script goes, by what the website is built with. */
-export const PLACES: { value: string; label: string; text: string }[] = [
-  { value: "html", label: "HTML", text: "Paste it before </head> on every page." },
-  { value: "next", label: "Next.js", text: "Put the import at the top of app/layout.tsx and the rest just before </body>." },
-  { value: "wordpress", label: "WordPress", text: "Install the WPCode plugin, open Code Snippets, then Header & Footer, and paste it under Header." },
-  { value: "webflow", label: "Webflow", text: "Open Site settings, then Custom code, and paste it under Head code. Webflow needs a paid plan for this. Publish the site." },
-  { value: "framer", label: "Framer", text: "Open Site Settings, then Code, and add it to all pages, placed at the start of <head>. Publish the site." },
-  { value: "shopify", label: "Shopify", text: "Open Online Store, press the three dots on your theme and choose Edit code. In theme.liquid, paste it before </head>." },
-];
-
 // ---------- Goal ----------
 
 /** Three goals to pick from, in minor units: a quarter, a half and all of the last 30 days' new MRR on top of it,

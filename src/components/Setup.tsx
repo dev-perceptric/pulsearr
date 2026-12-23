@@ -31,15 +31,17 @@ export type SetupProps = {
   /** How far along the scene is, 0 to 1. */
   level?: number | null;
   done?: boolean;
+  /** Longer than a screen: Otto stays at the top and follows along. */
+  tall?: boolean;
   onBack?: () => void;
   /** The main button; Enter presses it too. */
-  next?: { label: string; run: () => void; busy?: boolean; disabled?: boolean };
+  next?: { label: string; run: () => void; busy?: boolean; disabled?: boolean; /** Another button on the page comes first. */ quiet?: boolean };
   /** Buttons beside it. */
   more?: React.ReactNode;
   children?: React.ReactNode;
 };
 
-export function Setup({ title, lead, step, of, home = false, scene, level = null, done = false, onBack, next, more, children }: SetupProps) {
+export function Setup({ title, lead, step, of, home = false, scene, level = null, done = false, tall = false, onBack, next, more, children }: SetupProps) {
   const head = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   // A new step reads its title to a screen reader. The first one leaves focus where the page put it.
@@ -50,7 +52,7 @@ export function Setup({ title, lead, step, of, home = false, scene, level = null
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto grid min-h-full w-full max-w-[1080px] content-start items-center gap-x-12 px-5 pt-4 pb-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:content-center lg:py-10">
-        <div className="flex justify-center lg:order-2">
+        <div className={`flex justify-center lg:order-2 ${tall ? "lg:sticky lg:top-10 lg:self-start" : ""}`}>
           <Scene key={scene} kind={scene} level={level} done={done} className="rise w-[220px] sm:w-[260px] lg:w-[420px]" />
         </div>
         <form
@@ -90,7 +92,7 @@ export function Setup({ title, lead, step, of, home = false, scene, level = null
           {next || more || onBack ? (
             <div className="mt-8 flex flex-wrap items-center gap-2">
               {next ? (
-                <Button type="submit" disabled={next.disabled || next.busy} aria-busy={next.busy}>
+                <Button type="submit" variant={next.quiet ? "secondary" : "primary"} disabled={next.disabled || next.busy} aria-busy={next.busy}>
                   {next.busy ? <Loader size={4} className="text-white" /> : null}
                   {next.label}
                 </Button>

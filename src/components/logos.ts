@@ -67,9 +67,12 @@ const BUILDERS: Record<string, string> = {
   webflow: "webflow.svg",
   framer: "framer.svg",
   shopify: "shopify.svg",
+  squarespace: "squarespace.svg",
+  wix: "wix.svg",
+  gtm: "google-tag-manager.svg",
 };
 
-export const LOGOS = { source: SOURCES, browser: BROWSERS, os: SYSTEMS, builder: BUILDERS, tool: { Stripe: "stripe.svg" } as Record<string, string> };
+export const LOGOS = { source: SOURCES, browser: BROWSERS, os: SYSTEMS, builder: BUILDERS, tool: { Stripe: "stripe.svg", "Claude Code": "claude.svg", "Grok Build": "cursor.svg" } as Record<string, string> };
 export type LogoOf = keyof typeof LOGOS;
 
 /** The address of a name's logo, or null when there isn't one. An app's own browser (Instagram, TikTok) uses the

@@ -73,7 +73,7 @@ The files in `public/logos` are the logos of the companies and products they nam
 
 - [svgl](https://github.com/pheralb/svgl), MIT License, Copyright (c) 2022 Pablo Hdez
 - [Browser Logos](https://github.com/alrra/browser-logos), MIT License, Copyright (c) Cătălin Mariș (Samsung Internet, Vivaldi and Yandex)
-- [Simple Icons](https://github.com/simple-icons/simple-icons), CC0 1.0 (Baidu, Ecosia, Hacker News, Indie Hackers, Medium and Perplexity)
+- [Simple Icons](https://github.com/simple-icons/simple-icons), CC0 1.0 (Baidu, Ecosia, Google Tag Manager, Hacker News, Indie Hackers, Medium, Perplexity, Squarespace and Wix)
 
 ## Circle flags
 

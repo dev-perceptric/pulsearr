@@ -125,15 +125,3 @@ export const channelTotal = (rows: ChannelRow[]): ChannelTotal =>
     }),
     { visitors: 0, people: 0, customers: 0, new_mrr: 0, churned_mrr: 0, mrr: 0 },
   );
-
-/** The same script for a Next.js layout, where React would trip over the plain one's braces. */
-export const nextScript = (app: string, key: string) =>
-  `import Script from "next/script"\n\n<Script id="pulsearr">\n  {\`window.pulsearr=window.pulsearr||function(){(pulsearr.q=pulsearr.q||[]).push(arguments)}\`}\n</Script>\n<Script data-site="${key}" src="${app}/js/pulse.js" />`;
-
-/** The code a website needs, for its key and where PulseARR runs. */
-export const snippets = (app: string, key: string): { label: string; code: string }[] => [
-  { label: "Every page, inside the head", code: `<script>window.pulsearr=window.pulsearr||function(){(pulsearr.q=pulsearr.q||[]).push(arguments)}</script>\n<script defer data-site="${key}" src="${app}/js/pulse.js"></script>` },
-  { label: "After someone signs up or signs in", code: `pulsearr("identify", {\n  user_id: user.id,\n  email: user.email,\n  name: user.name\n})` },
-  { label: "Stripe Checkout, on your server", code: `subscription_data: {\n  metadata: { pulsearr_visitor_id: cookies.pulsearr_visitor_id }\n}` },
-  { label: "Only if you ask for cookie consent", code: `<script defer data-consent="wait" data-site="${key}" src="${app}/js/pulse.js"></script>\n\n// When they accept\npulsearr("consent")\n\n// When they change their mind\npulsearr("revoke")` },
-];

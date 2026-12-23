@@ -11,7 +11,9 @@ import { SettingsSection } from "@/components/SettingsSection";
 import { isAdmin } from "@/components/shellState";
 import { notify } from "@/components/Undo";
 import { announceChange, Badge, Button, buttonClass, CopyButton, Empty, ErrorNote, IconButton, Loading } from "@/components/ui";
-import { siteStatus, snippets, type Site } from "@/components/visitorState";
+import { Snippet } from "@/components/InstallGuide";
+import { agentPrompt, snippets } from "@/components/installGuides";
+import { siteStatus, type Site } from "@/components/visitorState";
 import { useSites } from "@/components/visitors";
 import { fmtAgo } from "@/lib/format";
 
@@ -115,17 +117,24 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
           ) : null}
         </span>
       </div>
-      {open
-        ? snippets(origin, s.key).map((x) => (
+      {open ? (
+        <>
+          <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3 md:px-5">
+            <span className="min-w-0 flex-1 font-medium">Prompt for an AI agent</span>
+            <CopyButton text={agentPrompt({ app: origin, key: s.key, domain: s.domain })} label="Copy the prompt" />
+            {admin && s.last_event_at ? (
+              <Link href={`/setup/website?step=script&site=${s.id}`} className={buttonClass("secondary")}>
+                Step-by-step guide
+              </Link>
+            ) : null}
+          </div>
+          {snippets({ app: origin, key: s.key }).map((x) => (
             <div key={x.label} className="border-t border-line px-4 py-4 md:px-5">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="min-w-0 flex-1 font-medium">{x.label}</span>
-                <CopyButton text={x.code} />
-              </div>
-              <pre className="rounded-md bg-paper p-3 font-mono text-small whitespace-pre-wrap wrap-anywhere text-ink">{x.code}</pre>
+              <Snippet {...x} />
             </div>
-          ))
-        : null}
+          ))}
+        </>
+      ) : null}
     </li>
   );
 }

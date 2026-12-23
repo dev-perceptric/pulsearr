@@ -27,7 +27,7 @@ Everything runs on the OVH server (149.56.19.140, called the VPS below; the Host
 - What's left shows as one short line with a Retry (`notify` from `src/components/Undo.tsx`), never a dialog of failures or a raw database message. The real cause goes to the logs and `/api/health/setup`.
 
 ## Rule: minimal copy
-- Working screens hold labels, buttons and real errors only. No help text, cost notes or explanations.
+- Working screens hold labels, buttons and real errors only. No help text, cost notes or explanations. The one exception is adding the script to a website (`/setup/website`), which happens in someone else's tool, so its guides say every step (`src/components/installGuides.ts`).
 - A tool's first screen uses `ToolIntro` (`src/components/ToolIntro.tsx`); other empty lists use `Empty` from `src/components/ui.tsx`. Both take the `scene` that fits (Otto doing something), a short title, one line at most and the button that fills the screen.
 - Anything that takes more than one field to set up gets a page under `/setup` built on `Setup` (`src/components/Setup.tsx`): one question a page, the step in the address.
 
