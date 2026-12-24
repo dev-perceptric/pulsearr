@@ -2,6 +2,7 @@
 // that its sample numbers add up, that every link goes somewhere real, and that the words follow docs/brand.md.
 
 import { test } from "node:test";
+import { COMPANIES_OUT } from "../homepage/features.ts";
 import { SIZES } from "../src/lib/plans.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -82,7 +83,7 @@ test("every link goes somewhere real", () => {
   const links = between(html, "<a ", ">").map((tag) => upTo(tag.slice(tag.indexOf('href="') + 'href="'.length), '"'));
   // /demo/... is the app with sample data, so the page behind it has to exist.
   const hasPage = (path: string) => path === "/" || path === "/demo" || existsSync(`src/app/(app)/${path.replace("/demo/", "")}/page.tsx`);
-  const isReal = (link: string) => ["/pricing/", "/privacy/", "/terms/"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
+  const isReal = (link: string) => ["/privacy/", "/terms/"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
   assert.ok(links.includes("#start") && links.includes(`${APP}/demo`));
   assert.deepEqual(
     links.filter((link) => !isReal(link)),
@@ -129,6 +130,14 @@ test("the sentences say what the numbers say", () => {
   assert.ok(RANKED.every((s) => s === chatgpt || (s.visitors > chatgpt.visitors && s.newMrr < chatgpt.newMrr)));
   says(`Who is ${aliasOf(PEOPLE[0]!.id).name}?`);
   says("Sample data from our demo account");
+});
+
+test("the price table shows every price, and Companies says it's coming until it's out", () => {
+  const table = html.slice(html.indexOf('<table class="prices">'), html.indexOf("</table>", html.indexOf('<table class="prices">')));
+  for (const s of SIZES) assert.ok(table.includes(`Up to ${s.events.toLocaleString("en-US")}</th><td>$${s.analytics}</td><td>$${s.companies}</td>`), s.short);
+  // Beside the plan and beside its features.
+  assert.equal(html.split('<span class="soon">').length - 1, COMPANIES_OUT ? 0 : 2);
+  assert.equal(html.includes("if you turn on Companies"), COMPANIES_OUT);
 });
 
 test("prices and counting rules", () => {

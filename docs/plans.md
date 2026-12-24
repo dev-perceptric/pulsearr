@@ -102,13 +102,13 @@ Not tested yet: a real payment on the live Stripe account, and how many real vis
 Do these in order. Companies can wait while Analytics goes on sale. Until `COMPANIES=on` is set, Settings → Plan only offers Analytics, so the pricing page and the pages that name MoltSets should stay unpublished until then.
 
 1. **MoltSets says yes in writing.** Its terms can exclude products where the lookup is a main feature, so ask support@moltsets.com whether PulseARR can show company names to its own customers.
-2. **Publish the website** (homepage, pricing, terms, privacy), with `EFFECTIVE` in `homepage/privacy.ts` at least 30 days ahead. **Email every account holder the same day.** The current terms promise 30 days' notice of fees and of a new company that handles data.
+2. **Publish the pricing, terms and privacy pages,** with `EFFECTIVE` in `homepage/privacy.ts` at least 30 days ahead. **Email every account holder the same day.** The current terms promise 30 days' notice of fees and of a new company that handles data.
 3. **Stripe, on PulseARR's own account.** Make a restricted key with write access to Products, Prices, Customers, Checkout Sessions and Customer portal, and read access to Subscriptions. Add a webhook to `https://app.pulsearr.com/api/billing/webhook` with `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`.
 4. **After the 30 days**, add `STRIPE_BILLING_SECRET_KEY` and `STRIPE_BILLING_WEBHOOK_SECRET` to `pulsearr-web`. Every workspace's 14-day trial starts the next time someone opens it.
-5. **Add `MOLTSETS_API_KEY` and `COMPANIES=on`** to `pulsearr-web` and `pulsearr-worker`.
+5. **Add `MOLTSETS_API_KEY` and `COMPANIES=on`** to `pulsearr-web` and `pulsearr-worker`. Then set `COMPANIES_OUT` in `homepage/features.ts` to true, so the homepage stops saying "Coming soon", and publish the homepage again.
 6. Look at `/api/health/setup`: `billing` and `companies` are true.
 
-**Merging doesn't publish the website.** pulsearr.com is served from Hostinger's web hosting, where the pages are uploaded by hand. The server at 149.56.19.140 also gets every version of `site/` from `main`, so don't point pulsearr.com's DNS at it until step 2 is done. For the same reason, a small fix to the homepage before then has to be made on the pages that are live, because `main` already has the new prices and terms.
+**Merging doesn't publish the website.** pulsearr.com is served from Hostinger's web hosting, where the pages are uploaded by hand. The server at 149.56.19.140 also gets every version of `site/` from `main`, so don't point pulsearr.com's DNS at it until step 2 is done. The homepage can be published on its own before then: it shows the new prices, says the beta is free and marks Companies as coming soon. The pricing, terms and privacy pages in `main` wait for step 2.
 
 **Turning billing off again** opens every screen. A workspace that already has a plan or a trial keeps its row, so its monthly number of companies still holds. Delete the rows in `workspace_plans` to clear that too, after canceling the subscriptions in Stripe.
 

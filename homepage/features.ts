@@ -37,6 +37,10 @@ export const ANALYTICS: Group[] = [
   },
 ];
 
+/** The homepage says "Coming soon" beside Companies, and leaves it out of the answers, until this is true (docs/plans.md, Turning it on). */
+export const COMPANIES_OUT = false;
+export const SOON = `<span class="soon">Coming soon</span>`;
+
 export const COMPANIES: Group = {
   icon: "building",
   title: "Companies",
@@ -46,8 +50,8 @@ export const COMPANIES: Group = {
 const group = (g: Group) => `<li><h4>${icon(g.icon, 20)}${g.title}</h4><ul>${each(g.list, (t) => `<li>${icon("check", 18)}<span>${t}</span></li>`)}</ul></li>`;
 
 /** Every feature, grouped, with the plan it belongs to. */
-export const features = () => `
+export const features = (out = true) => `
 <div class="all">
   <div class="all-part"><h3>In both plans</h3><ul class="groups">${each(ANALYTICS, group)}</ul></div>
-  <div class="all-part extra"><h3>Added with Analytics + Companies</h3><ul class="groups">${group(COMPANIES)}</ul></div>
+  <div class="all-part extra"><h3>Added with Analytics + Companies${out ? "" : SOON}</h3><ul class="groups">${group(COMPANIES)}</ul></div>
 </div>`;
