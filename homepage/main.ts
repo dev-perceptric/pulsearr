@@ -150,6 +150,17 @@ new IntersectionObserver(
   { threshold: 0.5 },
 ).observe(tale);
 
+/* ---------- questions for the MCP server ---------- */
+
+const asks = all<HTMLButtonElement>("[data-ask]");
+const answers = all(".answer");
+asks.forEach((b, i) =>
+  b.addEventListener("click", () => {
+    asks.forEach((x, n) => x.setAttribute("aria-pressed", String(n === i)));
+    answers.forEach((x, n) => x.classList.toggle("on", n === i));
+  }),
+);
+
 mountPlans();
 
 /* ---------- menu and the beta form ---------- */

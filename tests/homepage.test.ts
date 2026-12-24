@@ -131,6 +131,11 @@ test("the sentences say what the numbers say", () => {
   assert.ok(RANKED.every((s) => s === chatgpt || (s.visitors > chatgpt.visitors && s.newMrr < chatgpt.newMrr)));
   says(`Who is ${aliasOf(PEOPLE[0]!.id).name}?`);
   says("Sample data from our demo account");
+  // The answers in the MCP section, and the sentences that say which is highest.
+  says("ChatGPT did. It brought in $1,289 in new MRR from 607 visitors. Google came second with $1,036, and it needed 3,925 visitors to get there.");
+  says("$24,102 , from 298 customers. That's $9,776 more than 13 weeks ago.");
+  assert.equal(PAGES[0]!.path, "/compare/acme-vs-spreadsheets");
+  assert.ok(html.includes('id="ask"') && html.split("data-ask=").length === html.split('class="answer').length - 1, "an answer for every question");
 });
 
 test("the plan cards show the same lines, and Companies says it's coming until it's out", () => {
