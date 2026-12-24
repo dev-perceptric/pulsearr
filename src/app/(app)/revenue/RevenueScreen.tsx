@@ -5,18 +5,16 @@ import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MetricChart, MrrChart } from "@/components/Chart";
-import { Plug, Refresh, StripeIcon } from "@/components/Icons";
+import { Plug } from "@/components/Icons";
 import { StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadSeries, loadSummary, setQuery, useRange, useSources } from "@/components/revenue";
-import { isAdmin } from "@/components/shellState";
-import { dashboardState, importProgress, lastSynced, type Source } from "@/components/sourceState";
-import { ToolIntro } from "@/components/ToolIntro";
-import { buttonClass, Button, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useHeld, useLoad, WIDE } from "@/components/ui";
+import { dashboardState, lastSynced, type Source } from "@/components/sourceState";
+import { LoadError, StripeGate } from "@/components/StripeGate";
+import { buttonClass, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useHeld, useLoad, WIDE } from "@/components/ui";
 import { fmtAgo } from "@/lib/format";
 import { changeTone, DASHBOARD_METRICS, fmtDelta, fmtPlotted, fmtTick, metricOf, MOVEMENTS, plotValue, type Metric, type MetricId, type Point, type Summary } from "@/lib/metrics";
 import { openPeriod } from "@/lib/chart";
-import { plainError } from "@/lib/plainError";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 
 // Revenue (docs/m1-plan.md section 5): before Stripe is connected, the first screen with "Connect Stripe";
@@ -31,70 +29,10 @@ export function RevenueScreen() {
 
   return (
     <Page title="Revenue" actions={state === "live" ? <RangePicker range={range} now={now} onChange={setRange} /> : undefined}>
-      {!src.data ? (
-        src.error ? (
-          <Retry message={src.error} onRetry={src.reload} />
-        ) : (
-          <Skeleton />
-        )
-      ) : state === "none" ? (
-        <ToolIntro
-          scene="chart"
-          title="Connect Stripe to see your MRR"
-          lead={isAdmin(workspace.role) ? "Read-only access. First numbers in about 60 seconds." : "Ask an owner or admin to connect Stripe."}
-          action={isAdmin(workspace.role) ? (
-            <Link href="/setup/stripe" className={buttonClass()}>
-              <StripeIcon />
-              Connect Stripe
-            </Link>
-          ) : undefined}
-        />
-      ) : state === "importing" ? (
-        <Importing sources={src.data.sources} />
-      ) : state === "error" ? (
-        <Empty
-          scene="unplugged"
-          title="Stripe needs a look"
-          action={
-            <Link href="/settings/sources" className={buttonClass("primary")}>
-              <Plug size={16} />
-              Open Sources
-            </Link>
-          }
-        >
-          {plainError(src.data.sources.find((s) => s.last_error)?.last_error ?? "", "The import stopped. Open Sources to connect again.")}
-        </Empty>
-      ) : (
-        <Live range={range} now={now} currency={src.data.currency} sources={src.data.sources} />
-      )}
+      <StripeGate src={src} scene="chart" title="Connect Stripe to see your MRR" lead="Read-only access. First numbers in about 60 seconds." skeleton={<Skeleton />}>
+        {(data) => <Live range={range} now={now} currency={data.currency} sources={data.sources} />}
+      </StripeGate>
     </Page>
-  );
-}
-
-function Retry({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div className={`${WIDE} space-y-3`}>
-      <ErrorNote message={message} />
-      <Button variant="secondary" onClick={onRetry}>
-        <Refresh size={16} />
-        Retry
-      </Button>
-    </div>
-  );
-}
-
-function Importing({ sources }: { sources: Source[] }) {
-  const busy = sources.filter((s) => s.status === "importing" || s.status === "connecting");
-  const text = busy
-    .map((s) => importProgress(s.backfill).text)
-    .filter(Boolean)
-    .join(", ");
-  return (
-    <Empty scene="coins" title="Importing from Stripe">
-      <p className="num" role="status">
-        {text || "Reading your Stripe account"}
-      </p>
-    </Empty>
   );
 }
 
@@ -147,7 +85,7 @@ function Live({ range, now, currency, sources }: { range: Range; now: string; cu
       ) : null}
       {!data ? (
         error ? (
-          <Retry message={error} onRetry={reload} />
+          <LoadError message={error} onRetry={reload} />
         ) : (
           <Skeleton />
         )

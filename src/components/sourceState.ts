@@ -140,6 +140,7 @@ export type FeedItem = {
   id: string;
   at: string;
   kind: FeedKind;
+  source_id: string;
   customer_id: string;
   customer_name: string | null;
   customer_email: string | null;
@@ -175,6 +176,7 @@ export function parseFeed(rows: unknown): FeedItem[] {
         id: r.id,
         at: r.at,
         kind: r.kind as FeedKind,
+        source_id: typeof r.source_id === "string" ? r.source_id : "",
         customer_id: typeof r.customer_id === "string" ? r.customer_id : "",
         customer_name: typeof r.customer_name === "string" && r.customer_name ? r.customer_name : null,
         customer_email: typeof r.customer_email === "string" && r.customer_email ? r.customer_email : null,

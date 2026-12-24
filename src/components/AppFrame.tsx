@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bell, Building, Coin, House, Menu, Settings, Share, Users } from "./Icons";
+import { Bell, Building, Coin, Contact, Grid, House, Menu, Settings, Share, Users } from "./Icons";
 import { Lockup } from "./Logo";
 import { Sheet } from "./Overlay";
 import type { NavId } from "./shellState";
@@ -17,6 +17,8 @@ type NavItem = { id: NavId; href: string; label: string; Icon: typeof House };
 export const NAV: readonly NavItem[] = [
   { id: "overview", href: "/overview", label: "Overview", Icon: House },
   { id: "revenue", href: "/revenue", label: "Revenue", Icon: Coin },
+  { id: "customers", href: "/customers", label: "Customers", Icon: Contact },
+  { id: "cohorts", href: "/cohorts", label: "Cohorts", Icon: Grid },
   { id: "visitors", href: "/visitors", label: "Visitors", Icon: Users },
   { id: "channels", href: "/channels", label: "Channels", Icon: Share },
   { id: "feed", href: "/feed", label: "Feed", Icon: Bell },
@@ -27,8 +29,8 @@ export const NAV: readonly NavItem[] = [
 export const NAV_COMPANIES: readonly NavItem[] = NAV.flatMap((n) => (n.id === "visitors" ? [n, { id: "companies" as const, href: "/companies", label: "Companies", Icon: Building }] : [n]));
 
 export const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV_COMPANIES.map((n) => [n.id, n.label]));
-/** A phone's tab bar has room for five. With Companies there, the feed is in the menu. */
-const inTabs = (items: readonly NavItem[]) => items.filter((n) => n.id !== "settings" && (n.id !== "feed" || items.length <= NAV.length));
+/** A phone's tab bar has room for five. Customers and Cohorts are in the menu, and with Companies there, so is the feed. */
+const inTabs = (items: readonly NavItem[]) => items.filter((n) => n.id !== "settings" && n.id !== "customers" && n.id !== "cohorts" && (n.id !== "feed" || items.length <= NAV.length));
 
 export function AppFrame({
   items = NAV,

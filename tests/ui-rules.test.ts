@@ -198,5 +198,5 @@ test("spacing and sizes are whole steps of 4px", () => {
 
 test("money that was added up is whole, and only one payment shows cents", () => {
   const exact = app.filter((f) => /fmtMoneyExact|fmtMoneySigned/.test(read(f))).map((f) => f.split("/").at(-1));
-  assert.deepEqual(exact.sort(), ["FeedScreen.tsx", "MetricScreen.tsx", "MomentCard.tsx", "VisitorScreen.tsx"], "use fmtMoney or wholeMoney for anything summed or averaged");
+  assert.deepEqual(exact.sort(), ["CustomerScreen.tsx", "FeedScreen.tsx", "MetricScreen.tsx", "MomentCard.tsx", "VisitorScreen.tsx"], "use fmtMoney or wholeMoney for anything summed or averaged");
 });

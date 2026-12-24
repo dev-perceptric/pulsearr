@@ -8,7 +8,7 @@ This is the one exception to "no sample data" (`CLAUDE.md`). A new workspace sti
 
 1. **The story** (`worker/demo/story.ts`) works out every visit and every Stripe object from the time it's asked for, and nothing else. The same moment gives the same story, down to the ids. Visitors are fixed to their calendar day, and customers to how long ago they paid, so the last 30 days always read the same.
 2. **The job** (`demo.refresh`, `worker/demo/refresh.ts`) writes it every 6 hours, and again after a deploy that raises `DEMO_VERSION` in `worker/schedule.ts`. One transaction swaps the old rows for the new ones, which takes about 15 seconds. MRR, the feed and the matching to visitors come from the same engine a real team's do. Two runs at once, or one that stops halfway, end with the same rows.
-3. **The one way in** (`demo_read`, `supabase/migrations/014_demo.sql`) has Acme's workspace written into it. It knows a short list of reads by name and changes nothing. Only the server may call it.
+3. **The one way in** (`demo_read`, `supabase/migrations/014_demo.sql`, last replaced in `019_demo_customers.sql`) has Acme's workspace written into it. It knows a short list of reads by name and changes nothing. Only the server may call it.
 4. **The API** (`/api/demo/rest/v1`, `src/lib/demoReads.ts`) checks each question against `DEMO_READS` in `src/lib/demo.ts` before asking the database. It keeps answers for 5 minutes, and limits new questions to 300 every 5 minutes for each visitor and 3,000 for everyone.
 5. **The screens** are the app's own. `DemoShell` gives them a client that talks to that API and a member's role, so buttons that change things stay hidden. Links go through `src/components/AppLink.tsx`, which adds `/demo`.
 

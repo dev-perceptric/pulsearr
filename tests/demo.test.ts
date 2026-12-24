@@ -13,7 +13,7 @@ process.env.SUPABASE_URL = "https://db.example.com";
 process.env.SUPABASE_SECRET_KEY = "sb_secret_x";
 process.env.SECRETS_KEY = "k";
 
-const SQL = readFileSync(join(import.meta.dirname, "..", "supabase", "migrations", "014_demo.sql"), "utf8").replace(/--[^\n]*/g, "");
+const SQL = readFileSync(join(import.meta.dirname, "..", "supabase", "migrations", "019_demo_customers.sql"), "utf8").replace(/--[^\n]*/g, "");
 
 test("the database function reads the same workspace, as the same member, and knows the same questions", () => {
   assert.deepEqual([...new Set(SQL.match(/[0-9a-f]{8}-[0-9a-f-]{27}/g))].sort(), [DEMO.user, DEMO.workspace].sort());

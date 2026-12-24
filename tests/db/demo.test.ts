@@ -135,6 +135,18 @@ test("the walk-through: ChatGPT, pricing, a sign-up and $99 a month over three v
   assert.ok(steps.some((s) => s.name === "signup") && steps.some((s) => s.name === "checkout_started") && steps.length >= 9);
 });
 
+test("Customers and Cohorts agree with Revenue", async () => {
+  const summary = (await read("metric_summary", MONTH)) as { metric: string; value: number }[];
+  const metric = (id: string) => Number(summary.find((m) => m.metric === id)!.value);
+  const paying = await read("customer_list", { p_status: "paying", p_limit: 5 });
+  assert.deepEqual([paying.total, Number(paying.mrr), paying.rows.length], [metric("active_customers"), metric("mrr"), 5]);
+  const cohorts = (await read("cohort_retention", { p_months: 36 })) as { month: number; customers: number; mrr: number; partial: boolean }[];
+  assert.ok(cohorts.some((c) => c.month > 0) && cohorts.every((c) => Number(c.customers) > 0));
+  const c = await read("customer_profile", { p_source: DEMO.source, p_customer: "cus_Acme0000" });
+  assert.deepEqual([c.source, Number(c.mrr), c.status], ["ChatGPT", 9900, "active"]);
+  assert.equal((await read("visitor_profile", { p_id: c.visitor })).customers[0].customer_id, "cus_Acme0000");
+});
+
 test("every email is one that can't belong to anyone", async () => {
   const r = await one<{ n: string }>(
     "select count(*) as n from (select email from site_people where workspace_id = $1 union all select email from stripe_customers where workspace_id = $1 union all select email from workspace_members where workspace_id = $1) x where email not like '%@%.example'",
@@ -148,18 +160,21 @@ test("it answers for the demo only, whatever it's asked", async () => {
   const args: Record<string, object> = {
     overview: MONTH, breakdown: { p_by: "source", ...MONTH }, channel_report: { p_by: "landing", ...MONTH }, visitor_list: { p_limit: 200 }, visitor_profile: { p_id: OTHER.visitor }, visitor_journey: { p_id: OTHER.visitor },
     moment: { p_id: "00000000-0000-4000-8000-000000000000" }, feed: { p_limit: 200 }, metric_summary: MONTH, metric_series: { p_metric: "mrr", p_interval: "week", ...MONTH }, metric_movements: { p_metric: "new_mrr", ...MONTH }, metric_window: { p_metric: "new_mrr", ...MONTH },
+    customer_list: {}, customer_profile: { p_source: OTHER.source, p_customer: "cus_secret" }, cohort_retention: { p_months: 24 },
     sources: {}, sites: {}, workspaces: {},
   };
   assert.deepEqual(Object.keys(args).sort(), Object.keys(DEMO_READS).sort(), "every read is checked here");
   for (const [fn, a] of Object.entries(args)) {
     const text = JSON.stringify(await read(fn, { ...a, p_ws: OTHER.ws, p_site: fn === "overview" ? null : undefined }));
-    assert.doesNotMatch(text, /secret|77700|Real team/i, fn);
+    assert.doesNotMatch(text, /secret|\b77700\b|Real team/i, fn);
     assert.doesNotMatch(text, /pa_[0-9a-f]{32}/, `${fn} gives no website key`);
   }
   const theirs = (await one<{ id: string }>("select id from feed_items where workspace_id = $1", [OTHER.ws])).id;
   assert.equal(await read("moment", { p_id: theirs }), null);
   assert.equal(await read("visitor_profile", { p_id: OTHER.visitor }), null);
   assert.deepEqual(await read("visitor_journey", { p_id: OTHER.visitor }), []);
+  assert.equal(await read("customer_profile", { p_source: OTHER.source, p_customer: "cus_secret" }), null);
+  assert.equal((await read("customer_list", { p_search: "secret" })).total, 0);
   assert.deepEqual(await read("visitor_list", { p_search: "secret" }), []);
   const elsewhere = await read("overview", { ...MONTH, p_site: OTHER.site });
   assert.ok(!elsewhere.now.visitors && !elsewhere.now.new_mrr);

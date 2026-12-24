@@ -1,5 +1,5 @@
 // The public demo (docs/demo.md): one made-up company, Acme, on the real screens. These ids are also written out in
-// supabase/migrations/014_demo.sql, which only ever reads that one workspace; tests/demo.test.ts keeps them the same.
+// supabase/migrations/019_demo_customers.sql, which only ever reads that one workspace; tests/demo.test.ts keeps them the same.
 // Pure, so the web app, the worker and the tests share it.
 
 export const DEMO = {
@@ -20,7 +20,7 @@ export const DEMO_API = "/api/demo";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}[T ][\d:.]{5,15}(Z|[+-]\d{2}(:?\d{2})?)$/;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-type Kind = "date" | "time" | "uuid" | "text" | "count" | "filters";
+type Kind = "date" | "time" | "uuid" | "text" | "count" | "rows" | "filters";
 const isDate = (v: string) => DATE.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 const FITS: Record<Kind, (v: unknown) => boolean> = {
   date: (v) => typeof v === "string" && isDate(v),
@@ -28,6 +28,8 @@ const FITS: Record<Kind, (v: unknown) => boolean> = {
   uuid: (v) => typeof v === "string" && UUID.test(v),
   text: (v) => typeof v === "string" && v.length <= 200,
   count: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 200,
+  // A list that grows by a page at a time.
+  rows: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 5000,
   filters: (v) => typeof v === "object" && v !== null && !Array.isArray(v) && JSON.stringify(v).length <= 2000,
 };
 
@@ -46,6 +48,9 @@ export const DEMO_READS: Record<string, Record<string, Kind>> = {
   metric_series: { p_metric: "text", ...range, p_interval: "text" },
   metric_movements: { p_metric: "text", ...range },
   metric_window: { p_metric: "text", ...range },
+  customer_list: { p_search: "text", p_status: "text", p_sort: "text", p_limit: "rows" },
+  customer_profile: { p_source: "uuid", p_customer: "text" },
+  cohort_retention: { p_months: "count" },
   sources: {},
   sites: {},
   workspaces: {},

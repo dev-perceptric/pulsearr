@@ -6,6 +6,7 @@ import { useShell } from "@/components/AppShell";
 import { HoverTip } from "@/components/Floating";
 import { Refresh, StripeIcon } from "@/components/Icons";
 import { EventIcon } from "@/components/Marks";
+import { customerPath } from "@/components/customerState";
 import { useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { dashboardState, FEED_LABEL, feedTone, mergeFeed, olderCursor, parseFeed, type FeedItem } from "@/components/sourceState";
@@ -18,7 +19,8 @@ import { retryResult } from "@/lib/retry";
 
 // The live feed (docs/m1-plan.md section 5): every new customer, upgrade, downgrade, cancel, reactivation, failed payment
 // and refund, newest first. The newest page is read again every 15 seconds and new rows flash ice once; older pages
-// load on "Load older". A new or canceled customer opens as a big moment of its own (feed/[id]).
+// load on "Load older". A new or canceled customer opens as a big moment of its own (feed/[id]), and anything else opens
+// the customer.
 
 const LIMIT = 50;
 const EVERY = 15_000;
@@ -197,13 +199,9 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
         {FEED_LABEL[f.kind]}
       </span>
       <span className="min-w-0 max-md:col-start-1 max-md:row-start-2">
-        {f.kind === "signup" || f.kind === "cancel" ? (
-          <Link href={`/feed/${f.id}`} className="block rounded-xs text-body font-medium wrap-anywhere text-ink hover:text-brand">
-            {who}
-          </Link>
-        ) : (
-          <span className="block text-body font-medium wrap-anywhere text-ink">{who}</span>
-        )}
+        <Link href={f.kind === "signup" || f.kind === "cancel" ? `/feed/${f.id}` : customerPath(f.source_id, f.customer_id)} className="block rounded-xs text-body font-medium wrap-anywhere text-ink hover:text-brand">
+          {who}
+        </Link>
         {f.customer_name && f.customer_email ? <span className="block text-small wrap-anywhere text-muted"><Email>{f.customer_email}</Email></span> : null}
       </span>
       <span className="num text-right text-body font-semibold text-ink max-md:col-start-2 max-md:row-start-2">
