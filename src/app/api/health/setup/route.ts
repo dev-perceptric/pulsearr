@@ -1,5 +1,5 @@
 // Is each setting present, and does the database answer with the server key. Booleans only, never values.
-import { billingOn, companiesReady, setupReport, timeOnPage } from "../../../../lib/env.ts";
+import { billingOn, collectMore, companiesReady, setupReport } from "../../../../lib/env.ts";
 import { geoReady } from "../../../../lib/network.ts";
 import { keyIsValid } from "../../../../lib/seal.ts";
 import { adminClient } from "../../../../lib/serverAuth.ts";
@@ -32,5 +32,5 @@ export async function GET() {
   const companies = companiesReady();
   // The country files (scripts/geo.mjs). Without them countries read "Unknown", so it's worth knowing.
   const geo = await geoReady();
-  return Response.json({ ok, db, secretsKeyValid, stripe, billing, companies, timeOnPage: timeOnPage(), geo, env }, { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ok, db, secretsKeyValid, stripe, billing, companies, collectMore: collectMore(), geo, env }, { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

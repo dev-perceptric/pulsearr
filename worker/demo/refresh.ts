@@ -45,7 +45,7 @@ async function website(db: Db, s: Story, now: Date) {
   for (const t of ["site_customers", "site_visitor_days", "site_events", "site_visitors", "site_people"]) await db.query(`delete from public.${t} where workspace_id = $1`, [ws]);
   const first = s.events.reduce((a, e) => Math.min(a, e.at), Infinity);
   await db.query(
-    "insert into public.sites (id, workspace_id, domain, created_at, last_event_at) values ($1, $2, $3, $4, $5) on conflict (id) do update set domain = excluded.domain, created_at = excluded.created_at, last_event_at = excluded.last_event_at, limited_at = null",
+    "insert into public.sites (id, workspace_id, domain, created_at, last_event_at, has_languages) values ($1, $2, $3, $4, $5, true) on conflict (id) do update set domain = excluded.domain, created_at = excluded.created_at, last_event_at = excluded.last_event_at, limited_at = null, has_languages = true",
     [site, ws, DEMO.domain, iso(first), now.toISOString()],
   );
   const own = { site_id: site, workspace_id: ws };
@@ -57,7 +57,7 @@ async function website(db: Db, s: Story, now: Date) {
     {
       id: "uuid", site_id: "uuid", workspace_id: "uuid", vid: "uuid", person_id: "uuid", first_seen: "timestamptz", last_seen: "timestamptz", sessions: "int", pageviews: "int",
       first_channel: "text", first_source: "text", first_medium: "text", first_campaign: "text", first_landing: "text", last_channel: "text", last_source: "text", last_campaign: "text",
-      device: "text", browser: "text", os: "text", country: "text",
+      device: "text", browser: "text", os: "text", country: "text", language: "text",
     },
     s.visitors.map(seen),
   );

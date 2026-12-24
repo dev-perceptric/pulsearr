@@ -8,7 +8,7 @@ import { useShell } from "@/components/AppShell";
 import { Swatch, TrafficChart } from "@/components/Chart";
 import { MomentCard } from "@/components/MomentCard";
 import { Otto, type Mood } from "@/components/Otto";
-import { filterKey, filtersFromQuery, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
+import { dimsOf, filterKey, filtersFromQuery, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
 import { bestPeriod, celebrate, insight, kpis, plainLine, quietScene, type KpiId, type Moment, type Overview } from "@/components/overviewState";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
@@ -56,7 +56,7 @@ export function OverviewScreen() {
         ready && !empty ? (
           <>
             {picker}
-            <FilterButton range={range} site={site} filters={filters} pick={pick} />
+            <FilterButton range={range} site={site} filters={filters} dims={dimsOf(sites.data)} pick={pick} />
             <RangePicker range={range} now={now} onChange={setRange} />
           </>
         ) : undefined
@@ -160,7 +160,7 @@ function Numbers({ range, now, site, filters, pick, sources, sites, currency }: 
           <Nothing gap={gap} sites={mine} />
         </div>
       ) : (
-        <Breakdowns range={range} site={site} filters={filters} pick={pick} currency={currency} stripe={stripe} />
+        <Breakdowns range={range} site={site} filters={filters} dims={dimsOf(sites)} pick={pick} currency={currency} stripe={stripe} />
       )}
     </div>
   );

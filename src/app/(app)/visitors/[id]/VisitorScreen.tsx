@@ -246,7 +246,7 @@ function Facts({ p, currency }: { p: Profile; currency: string }) {
           {p.browsers.map((b) => (
             <li key={b.id} className="space-y-2">
               <span className="grid grid-cols-2 gap-x-3 gap-y-2">
-                {(["browser", "os", "country", "device"] as const).map((by) =>
+                {(["browser", "os", "country", "device", "language"] as const).map((by) =>
                   b[by] ? (
                     <span key={by} className="flex min-w-0 items-center gap-2">
                       <DimIcon by={by} value={b[by]} size={16} />

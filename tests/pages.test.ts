@@ -2,7 +2,7 @@
 // database in tests/db/visitors.test.ts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hasTime, keyNumbers, pageCell, pageCols, parseHours, parseOnNow, parsePage, parsePages, sortFromQuery, sortPages } from "../src/components/pagesState.ts";
+import { hasTime, keyNumbers, pageCell, pageCols, parseHours, parseLinks, parseOnNow, parsePage, parsePages, sortFromQuery, sortPages } from "../src/components/pagesState.ts";
 import { rangeFromQuery, SHORT_PRESETS } from "../src/lib/ranges.ts";
 
 const row = (o: object = {}) => ({ path: "/", visitors: 4, views: 10, seconds: null, stops: 8, lefts: 2, customers: 0, new_mrr: 0, ...o });
@@ -39,6 +39,11 @@ test("busiest hours and who's on now", () => {
   assert.deepEqual([h.busiest, h.max, h.grid[0]![0], h.grid[6]![15]], ["Sunday, 3 PM", 9, 3, 9]);
   assert.equal(parseHours([]).busiest, null);
   assert.deepEqual(parseOnNow({ total: 2, paying: 1, rows: [{ id: "a", name: "Ada", mrr: "4900", path: "/" }, {}] }), { total: 2, paying: 1, rows: [{ id: "a", name: "Ada", email: null, user_id: null, mrr: 4900, path: "/" }] });
+});
+
+test("links: a row without an address drops out", () => {
+  assert.deepEqual(parseLinks({ total: "3", rows: [{ to: "g2.com/a", visitors: "4", clicks: 6, new_mrr: "4900" }, { to: null }] }), { total: 3, rows: [{ to: "g2.com/a", visitors: 4, clicks: 6, new_mrr: 4900 }] });
+  assert.equal(parseLinks(null), null);
 });
 
 test("7 days is a range, and Behavior stops at 90", () => {

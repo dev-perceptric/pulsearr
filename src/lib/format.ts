@@ -65,6 +65,15 @@ export function countryName(code: string): string {
   }
 }
 
+/** A language's name: "German" for "de". */
+export function languageName(code: string): string {
+  try {
+    return new Intl.DisplayNames("en-US", { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** Any other date shape, still in US English: fmtParts(d, { month: "long", year: "numeric" }) is "March 2025". */
 export const fmtParts = (v: When, o: Intl.DateTimeFormatOptions) => fmt(v, o);
 

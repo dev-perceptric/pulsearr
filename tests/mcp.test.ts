@@ -118,6 +118,13 @@ test("pages: shares in percent, time in seconds, and nothing older than what's k
   assert.ok(old.error && /90 days/.test(old.text) && !asked.length);
 });
 
+test("links: money in whole units, and nothing older than what's kept", async () => {
+  const read: Read = async () => ({ total: 1, rows: [{ to: "g2.com/a", visitors: 4, clicks: 6, customers: 1, new_mrr: 4950 }] });
+  const l = JSON.parse((await call("get_links", {}, read)).text);
+  assert.deepEqual([l.links, l.more], [[{ link: "g2.com/a", visitors: 4, clicks: 6, new_customers: 1, new_mrr: 49.5 }], false]);
+  assert.ok((await call("get_links", { from: "2020-01-01", to: "2020-02-01" }, read)).error);
+});
+
 test("a broken read never shows its own words", async (t) => {
   t.mock.method(console, "error", () => {});
   const r = await call("get_feed", {}, async () => {

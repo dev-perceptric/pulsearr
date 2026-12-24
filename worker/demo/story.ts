@@ -70,6 +70,7 @@ const EVERYDAY = (Object.keys(from) as From[]).map((k) => [k, from[k].weight] as
 const COUNTRIES: Weighted<string> = [["US", 38], ["GB", 10], ["DE", 8], ["CA", 7], ["IN", 6], ["FR", 5], ["AU", 5], ["NL", 4], ["BR", 4], ["ES", 3], ["SE", 2], ["PL", 2], ["SG", 2], ["JP", 2], ["MX", 2]];
 const COMPUTERS: Weighted<[string, string]> = [[["Chrome", "Windows"], 34], [["Chrome", "macOS"], 27], [["Safari", "macOS"], 17], [["Edge", "Windows"], 12], [["Firefox", "Windows"], 6], [["Chrome", "Linux"], 4]];
 const PHONES: Weighted<[string, string]> = [[["Safari", "iOS"], 54], [["Chrome", "Android"], 36], [["Samsung Internet", "Android"], 6], [["Chrome", "iOS"], 4]];
+const SPOKEN: Record<string, string> = { DE: "de", FR: "fr", NL: "nl", BR: "pt", ES: "es", SE: "sv", PL: "pl", JP: "ja", MX: "es" };
 // Hours of the day in UTC, busiest while Europe's afternoon meets America's morning.
 const HOURS: Weighted<number> = [2, 2, 2, 2, 2, 3, 4, 6, 8, 9, 10, 10, 11, 13, 15, 15, 14, 13, 11, 9, 8, 6, 5, 3].map((w, h) => [h, w] as const);
 
@@ -89,10 +90,10 @@ function person(n: number) {
 export type Visitor = {
   id: string; vid: string; person_id: string | null; first_seen: number; last_seen: number; sessions: number; pageviews: number;
   first_channel: string; first_source: string; first_medium: string | null; first_campaign: string | null; first_landing: string;
-  last_channel: string; last_source: string; last_campaign: string | null; device: string; browser: string; os: string; country: string | null;
+  last_channel: string; last_source: string; last_campaign: string | null; device: string; browser: string; os: string; country: string | null; language: string;
 };
 export type Person = { id: string; user_id: string; email: string; name: string; traits: Record<string, string>; first_seen: number; last_seen: number };
-export type VisitEvent = { visitor_id: string; eid: string; sid: string; at: number; kind: "pageview" | "goal" | "identify"; name: string | null; path: string; source: string | null; props: Record<string, string>; seconds: number | null };
+export type VisitEvent = { visitor_id: string; eid: string; sid: string; at: number; kind: "pageview" | "goal" | "identify" | "link"; name: string | null; path: string; source: string | null; props: Record<string, string>; seconds: number | null };
 export type StripeEvent = { id: string; type: string; created: number; object_id: string; customer_id: string; changed: string[] };
 export type Story = {
   visitors: Visitor[]; people: Person[]; events: VisitEvent[]; days: { visitor_id: string; day: string }[];
@@ -102,15 +103,18 @@ export type Story = {
 type Step = { kind: "pageview" | "goal" | "identify"; path: string; name?: string; props?: Record<string, string> };
 type Visit = { at: number; from: From; steps: Step[] };
 type Who = { name: string; email: string; company: string; plan?: string };
-type Browser = { device: string; browser: string; os: string; country: string | null };
+type Browser = { device: string; browser: string; os: string; country: string | null; language: string };
 
 function browserOf(r: () => number, phone: number): Browser {
   const [a, b, c] = [r(), r(), r()];
   const device = a < phone ? "Phone" : a > 0.965 ? "Tablet" : "Computer";
   const [browser, os] = device === "Computer" ? pick(b, COMPUTERS) : device === "Phone" ? pick(b, PHONES) : (["Safari", "iOS"] as const);
-  return { device, browser, os, country: c > 0.98 ? null : pick(c / 0.98, COUNTRIES) };
+  const country = c > 0.98 ? null : pick(c / 0.98, COUNTRIES);
+  return { device, browser, os, country, language: SPOKEN[country ?? ""] ?? "en" };
 }
 
+/** Where each page's link to another website goes, and how many in a hundred use it. */
+const LINKS: Record<string, [string, number]> = { "/": ["video.example/acme-tour", 4], "/pricing": ["calendar.example/acme/demo", 7], [COMPARE]: ["reviews.example/acme", 11], "/customers": ["foxglovebakery.example/story", 5], "/help": ["status.example/acme", 12] };
 /** How long each page takes to read, beside an average one. */
 const READ: Record<string, number> = { "/": 0.5, "/signup": 0.4, "/customers": 0.8, "/help": 1.3, [COMPARE]: 1.8 };
 
@@ -125,6 +129,7 @@ function keep(out: Story, now: number, key: string, b: Browser, visits: Visit[],
   let p: Person | null = null;
   let e = 0;
   visits.forEach((visit, i) => {
+    let last: VisitEvent | null = null;
     const o: Origin = from[visit.from];
     const sid = demoId(`visit:${key}:${i}`);
     let at = visit.at;
@@ -156,10 +161,17 @@ function keep(out: Story, now: number, key: string, b: Browser, visits: Visit[],
       }
       if (p) p.last_seen = at;
       // On screen for as long as it takes to read, and never past the next step.
-      const last = out.events.at(-1);
-      if (last?.sid === sid && last.kind === "pageview") last.seconds = Math.min(last.seconds!, at - last.at);
+      if (last) last.seconds = Math.min(last.seconds!, at - last.at);
       const stay = Math.round((6 + (parseInt(md5(`${key}:${n}`).slice(4, 8), 16) % 110)) * (READ[s.path] ?? (s.path.startsWith("/blog/") ? 2.4 : 1)));
-      out.events.push({ visitor_id: id, eid: demoId(`event:${key}:${n}`), sid, at, kind: s.kind, name: s.name ?? null, path: s.path, source: start ? o.source : null, props: s.props ?? {}, seconds: s.kind === "pageview" ? Math.min(stay, now - at) : null });
+      const event: VisitEvent = { visitor_id: id, eid: demoId(`event:${key}:${n}`), sid, at, kind: s.kind, name: s.name ?? null, path: s.path, source: start ? o.source : null, props: s.props ?? {}, seconds: s.kind === "pageview" ? Math.min(stay, now - at) : null };
+      out.events.push(event);
+      last = s.kind === "pageview" ? event : null;
+      const [to, share] = LINKS[s.path] ?? ["", 0];
+      if (last && at + 5 <= now && parseInt(md5(`${key}:${n}`).slice(8, 12), 16) % 100 < share) {
+        out.events.push({ ...event, eid: demoId(`link:${key}:${n}`), at: at + 5, kind: "link", source: null, props: { to }, seconds: null });
+        v.last_seen = at + 5;
+        if (p) p.last_seen = at + 5;
+      }
     });
   });
 }

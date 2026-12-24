@@ -6,7 +6,7 @@ import { useShell } from "@/components/AppShell";
 import { setCompanies } from "@/components/companies";
 import { askConfirm } from "@/components/Dialogs";
 import { Figure } from "@/components/Figure";
-import { ArrowRight, Building, Globe, Plus, Radar, Refresh, Trash } from "@/components/Icons";
+import { ArrowRight, Building, External, Globe, Plus, Radar, Refresh, Trash } from "@/components/Icons";
 import { SiteIcon } from "@/components/Marks";
 import { rpcWrite } from "@/components/rpcWrite";
 import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
@@ -146,12 +146,18 @@ function SiteCard({ s, admin, onDelete }: { s: Site; admin: boolean; onDelete: (
         <span className="min-w-0 text-body font-medium wrap-anywhere text-ink">{s.domain}</span>
         <Badge tone={status.tone}>{status.label}</Badge>
         {s.last_event_at ? <span className="num text-small text-muted">{fmtAgo(s.last_event_at)}</span> : null}
-        <span className="ml-auto flex items-center gap-1">
+        <span className="ml-auto flex flex-wrap items-center gap-2">
           {admin && !s.last_event_at ? (
             <Link href={`/setup/website?step=script&site=${s.id}`} className={buttonClass()}>
               Finish setup
               <ArrowRight size={16} />
             </Link>
+          ) : null}
+          {s.last_event_at ? (
+            <a href={`https://${s.domain}/?pulsearr=ignore`} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
+              Leave out my visits
+              <External size={16} />
+            </a>
           ) : null}
           <Button variant="secondary" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
             {open ? "Hide code" : "Show code"}

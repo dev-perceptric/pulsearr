@@ -4,14 +4,14 @@
 // asking first (no CORS preflight). The address is never kept: it gives the country and whether it's a rented server,
 // and a salted hash of it counts for the limit. When the team names companies, it also goes to that lookup
 // (src/lib/companies.ts), unless the browser asked not to be tracked. A page view is answered 202 when this server takes
-// time on page, and only then does the script send how long the page was on screen.
+// more (COLLECT_MORE), and only then does the script send time on page and clicks on links that lead off the site.
 import { nameCompanyLater, saidNo } from "../../../lib/companies.ts";
-import { timeOnPage } from "../../../lib/env.ts";
+import { collectMore } from "../../../lib/env.ts";
 import { networkOf } from "../../../lib/network.ts";
 import { clientIp, ipHash } from "../../../lib/rate.ts";
 import { retryResult } from "../../../lib/retry.ts";
 import { adminClient } from "../../../lib/serverAuth.ts";
-import { isBot, readEvent, readTime } from "../../../lib/visits.ts";
+import { isBot, languageOf, readEvent, readTime } from "../../../lib/visits.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -34,14 +34,16 @@ export async function POST(request: Request) {
   } catch {}
   const ip = clientIp(request.headers);
   if ((body as { kind?: unknown } | null)?.kind === "time") return time(body, request.headers.get("origin"), ip);
-  const e = readEvent(body, request.headers.get("origin"), ua, await networkOf(ip));
+  const more = collectMore();
+  const e = readEvent(body, request.headers.get("origin"), ua, { ...(await networkOf(ip)), language: more ? languageOf(request.headers.get("accept-language")) : null });
   if (!e) return done(400);
+  if (e.event.kind === "link" && !more) return done(204);
   try {
     // Safe to try again: an event is stored once by its id.
     const { data, error } = await retryResult(() => adminClient().rpc("collect", { p_key: e.key, p_host: e.host, p_ip_hash: ipHash(ip), p_event: e.event }), { tries: 3, baseMs: 100 });
     if (error) throw new Error(error.message);
     if (data === "look" && !saidNo(request.headers)) nameCompanyLater(e.key, String(e.event.vid), ip);
-    return done(data === "unknown" ? 404 : data === "busy" ? 429 : e.event.kind === "pageview" && timeOnPage() ? 202 : 204);
+    return done(data === "unknown" ? 404 : data === "busy" ? 429 : e.event.kind === "pageview" && more ? 202 : 204);
   } catch (err) {
     console.error("collect failed:", err instanceof Error ? err.message : err);
     return done(503); // the script sends it again
@@ -50,7 +52,7 @@ export async function POST(request: Request) {
 
 async function time(body: unknown, origin: string | null, ip: string) {
   // Switched off since this page was opened: dropped, and nothing to try again.
-  if (!timeOnPage()) return done(204);
+  if (!collectMore()) return done(204);
   const t = readTime(body, origin);
   if (!t) return done(400);
   try {

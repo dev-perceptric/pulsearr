@@ -167,6 +167,11 @@ test("Pages has times, money and visits that agree with each other", async () =>
   const one = await read("page", { p_path: "/pricing", ...MONTH });
   assert.deepEqual([one.visitors, one.views, one.customers, Number(one.new_mrr)], [pricing.visitors, pricing.views, pricing.customers, Number(pricing.new_mrr)]);
   assert.ok(pricing.customers > 0);
+  const links = (await read("links", MONTH)) as { total: number; rows: { to: string; clicks: number; new_mrr: number }[] };
+  assert.ok(links.total === 5 && links.rows.every((l) => l.clicks > 10 && l.to.includes(".example/")) && links.rows.some((l) => l.new_mrr > 0), "every made-up link is used");
+  const spoken = (await read("breakdown", { p_by: "language", ...MONTH })) as { label: string }[];
+  assert.ok(spoken.length > 5 && spoken.every((l) => l.label), "languages");
+  assert.equal(((await read("sites", {})) as { has_languages: boolean }[])[0]!.has_languages, true);
   const hours = (await read("busy_hours", MONTH)) as { visits: number }[];
   assert.ok(hours.length > 100);
 });
@@ -186,7 +191,7 @@ test("it answers for the demo only, whatever it's asked", async () => {
     moment: { p_id: "00000000-0000-4000-8000-000000000000" }, feed: { p_limit: 200 }, metric_summary: MONTH, metric_series: { p_metric: "mrr", p_interval: "week", ...MONTH }, metric_movements: { p_metric: "new_mrr", ...MONTH }, metric_window: { p_metric: "new_mrr", ...MONTH },
     customer_list: {}, customer_profile: { p_source: OTHER.source, p_customer: "cus_secret" }, cohort_retention: { p_months: 24 },
     explore: { p_by: "source", ...MONTH }, explore_customers: MONTH,
-    pages: MONTH, page: { p_path: "/pricing", ...MONTH }, on_now: {}, busy_hours: MONTH,
+    pages: MONTH, page: { p_path: "/pricing", ...MONTH }, links: MONTH, on_now: {}, busy_hours: MONTH,
     sources: {}, sites: {}, workspaces: {},
   };
   assert.deepEqual(Object.keys(args).sort(), Object.keys(DEMO_READS).sort(), "every read is checked here");

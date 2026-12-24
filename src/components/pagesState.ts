@@ -4,8 +4,8 @@ import { isDay } from "../lib/ranges.ts";
 import { parseBuyers, type Buyer } from "./exploreState.ts";
 import { wholeMoney } from "./overviewState.ts";
 
-// What people do on each page (023_pages.sql): the days as a whole, every page, one page, the busiest hours, and who's
-// on the website now. Pure, so the tests run it directly.
+// What people do on each page (023_pages.sql): the days as a whole, every page, one page, the busiest hours, who's on
+// the website now, and the links that take people off it (026_links.sql). Pure, so the tests run it directly.
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -120,3 +120,10 @@ export type Here = { id: string; name: string | null; email: string | null; user
 export type OnNow = { total: number; paying: number; rows: Here[] };
 export const parseOnNow = (v: unknown): OnNow | null =>
   isObj(v) ? { total: num(v.total), paying: num(v.paying), rows: list(v.rows).flatMap((r) => (text(r.id) ? [{ id: text(r.id)!, name: text(r.name), email: text(r.email), user_id: text(r.user_id), mrr: num(r.mrr), path: text(r.path) }] : [])) } : null;
+
+// ---------- Links to other websites ----------
+
+export type LinkRow = { to: string; visitors: number; clicks: number; new_mrr: number };
+export type Links = { total: number; rows: LinkRow[] };
+export const parseLinks = (v: unknown): Links | null =>
+  isObj(v) ? { total: num(v.total), rows: list(v.rows).flatMap((r) => (text(r.to) ? [{ to: text(r.to)!, visitors: num(r.visitors), clicks: num(r.clicks), new_mrr: num(r.new_mrr) }] : [])) } : null;

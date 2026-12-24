@@ -29,11 +29,11 @@ export function FilterChips({ filters, pick }: { filters: Filters; pick: Pick })
 
 const ITEM = `flex w-full items-center gap-2 rounded-xs px-2 py-1 text-left hover:bg-hover ${CONTROL}`;
 
-export function FilterButton({ range, site, filters, pick }: { range: Range; site: string | null; filters: Filters; pick: Pick }) {
+export function FilterButton({ range, site, filters, dims, pick }: { range: Range; site: string | null; filters: Filters; dims: Dim[]; pick: Pick }) {
   const box = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [by, setBy] = useState<Dim | null>(null);
-  const left = (Object.keys(DIMS) as Dim[]).filter((d) => !(d in filters));
+  const left = dims.filter((d) => !(d in filters));
   const close = () => setOpen(false);
   if (!left.length) return null;
   return (

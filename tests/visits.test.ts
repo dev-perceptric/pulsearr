@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import { json, stubFetch } from "./helpers/serverOnly.ts";
-import { cleanPath, cleanProps, deviceOf, isBot, readEvent, readTime, sameSite, TAGS, touchOf } from "../src/lib/visits.ts";
+import { cleanPath, cleanProps, deviceOf, isBot, languageOf, readEvent, readTime, sameSite, TAGS, touchOf } from "../src/lib/visits.ts";
 
 process.env.SUPABASE_URL = "https://db.example.test";
 process.env.SUPABASE_PUBLISHABLE_KEY = "pk_test";
@@ -174,6 +174,10 @@ function browser(href: string, o: { referrer?: string; jar?: Map<string, string>
   const on: Record<string, ((e: unknown) => void)[]> = {};
   const listen = (k: string, f: (e: unknown) => void) => void (on[k] ??= []).push(f);
   const timers: (() => void)[] = [];
+  // Enough of an element for the note in the corner.
+  type El = { tag: string; textContent: string; style: object; children: El[]; onclick?: () => void; setAttribute(): void; appendChild(c: El): void };
+  const make = (tag: string): El => ({ tag, textContent: "", style: {}, children: [], setAttribute() {}, appendChild(c) { this.children.push(c); } });
+  const page = make("body");
   const clock = { now: 1_000_000 };
   const attrs: Record<string, string> = { "data-site": SITE, ...o.attrs };
   const document = {
@@ -182,6 +186,8 @@ function browser(href: string, o: { referrer?: string; jar?: Map<string, string>
     visibilityState: "visible",
     addEventListener: listen,
     querySelector: () => null,
+    createElement: make,
+    body: page,
     get cookie() {
       return [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
     },
@@ -221,7 +227,7 @@ function browser(href: string, o: { referrer?: string; jar?: Map<string, string>
     document.visibilityState = state;
     on.visibilitychange?.forEach((f) => f({}));
   };
-  return { sent, jar, domains, wait, tab, pulsearr: win.pulsearr as ((...a: unknown[]) => void) & { visitorId(): string }, go: (to: string) => history.pushState(null, "", to), fire: (k: string, e: unknown) => on[k]?.forEach((f) => f(e)), settle };
+  return { sent, jar, domains, wait, tab, page, pulsearr: win.pulsearr as ((...a: unknown[]) => void) & { visitorId(): string }, go: (to: string) => history.pushState(null, "", to), fire: (k: string, e: unknown) => on[k]?.forEach((f) => f(e)), settle };
 }
 
 test("script: a page view carries the visitor, the visit and where it came from, without private query values", async () => {
@@ -373,7 +379,7 @@ test("script: a page left before the answer, one kept open for hours, one opened
   assert.equal(two.sent.at(-1)!.vid, two.sent[0]!.vid);
 });
 
-test("the route asks for time only with TIME_ON_PAGE=on, and keeps it through collect_time()", async () => {
+test("the route asks for time only with COLLECT_MORE=on, and keeps it through collect_time()", async () => {
   const s = stubFetch((u) => (u.pathname.includes("/rpc/collect") ? json("ok") : json({}, 404)));
   const time = { site: SITE, kind: "time", vid: V, eid: V, seconds: 42 };
   try {
@@ -381,7 +387,7 @@ test("the route asks for time only with TIME_ON_PAGE=on, and keeps it through co
     const n = s.calls.length;
     assert.equal((await post(time)).status, 204);
     assert.equal(s.calls.length, n, "off: dropped before the database");
-    process.env.TIME_ON_PAGE = "on";
+    process.env.COLLECT_MORE = "on";
     assert.equal((await post(body())).status, 202);
     assert.equal((await post(body({ kind: "goal", name: "x" }))).status, 204, "only a page view is asked");
     assert.equal((await post(time)).status, 204);
@@ -390,7 +396,104 @@ test("the route asks for time only with TIME_ON_PAGE=on, and keeps it through co
     assert.deepEqual(JSON.parse(sent.body).p_time, { vid: V, eid: V, seconds: 42 });
     for (const bad of [{ seconds: -1 }, { seconds: 1801 }, { seconds: 1.5 }, { seconds: "9" }, { eid: "x" }]) assert.equal((await post({ ...time, ...bad })).status, 400);
   } finally {
-    delete process.env.TIME_ON_PAGE;
+    delete process.env.COLLECT_MORE;
+    s.restore();
+  }
+});
+
+/** A link as a click finds it. */
+const link = (href: string) => ({ target: { closest: (q: string) => (q.startsWith("a[") ? new URL(href) : null) } });
+
+test("script: links to other websites are sent only when asked, without what's after the ?", async () => {
+  const off = browser("https://www.acme.com/", { status: [204] });
+  await off.settle();
+  off.fire("click", link("https://g2.com/products/acme"));
+  assert.equal(off.sent.length, 1, "not asked, not sent");
+
+  const b = browser("https://www.acme.com/pricing", { status: [202] });
+  await b.settle();
+  for (const own of ["https://acme.com/docs", "https://app.acme.com/signup", "mailto:a@b.co", "tel:123", "javascript:void(0)"]) b.fire("click", link(own));
+  assert.equal(b.sent.length, 1, "the team's own pages, mail and phone links aren't other websites");
+  b.fire("click", link("https://notacme.com/"));
+  b.fire("click", link("https://www.g2.com/products/acme/?email=a@b.co#x"));
+  b.fire("auxclick", { ...link("https://g2.com/middle"), button: 1 });
+  b.fire("auxclick", { ...link("https://g2.com/right"), button: 2 });
+  b.fire("click", { target: null });
+  const sent = b.sent.slice(1);
+  assert.deepEqual(sent.map((e) => [e.kind, e.href]), [["link", "https://notacme.com/"], ["link", "https://www.g2.com/products/acme/"], ["link", "https://g2.com/middle"]]);
+  assert.equal(sent[1]!.sid, b.sent[0]!.sid, "in the same visit");
+  assert.deepEqual(readEvent(sent[1], "https://www.acme.com", UA)!.event.props, { to: "g2.com/products/acme" }, "the server takes what the script sends");
+  assert.deepEqual(readEvent(sent[0], "https://www.acme.com", UA)!.event.props, { to: "notacme.com" });
+  b.pulsearr("revoke");
+  b.fire("click", link("https://g2.com/after"));
+  assert.equal(b.sent.length, 4, "nothing after they say no");
+});
+
+test("a link is cleaned as our own pages are, and only a web address counts", () => {
+  const to = (href: unknown) => readEvent(body({ kind: "link", href, props: { x: "1" } }), "https://acme.com", UA)?.event.props;
+  assert.deepEqual(to("https://cal.com/ada@b.co/0b1c2d3e-0000-4000-8000-000000000000?k=1#s"), { to: "cal.com/:email/:id" });
+  assert.deepEqual([to("javascript:alert(1)"), to("nope"), to(undefined), to("ftp://a.com/x")], [undefined, undefined, undefined, undefined]);
+  assert.ok((to(`https://a.com/${"x-y/".repeat(400)}`)!.to as string).length <= 500);
+});
+
+test("the language is the first one asked for, without its region", () => {
+  assert.deepEqual(["pt-BR,pt;q=0.9,en;q=0.8", "en", "DE", " fr;q=1", "fil-PH", "*", "", "x", "english", null].map(languageOf), ["pt", "en", "de", "fr", "fil", null, null, null, null, null]);
+});
+
+test("script: opened with ?pulsearr=ignore, this browser is left out until it's counted again", async () => {
+  const jar = new Map<string, string>();
+  browser("https://acme.com/", { jar });
+  assert.ok(jar.has("pulsearr_visitor_id"));
+  const b = browser("https://acme.com/?pulsearr=ignore", { jar, status: [202] });
+  await b.settle();
+  assert.deepEqual([b.sent.length, [...jar.keys()]], [0, ["pulsearr_ignore"]], "nothing sent, everything else forgotten");
+  assert.equal(b.pulsearr.visitorId(), "");
+  const [text, button] = b.page.children[0]!.children;
+  assert.deepEqual([text!.textContent, button!.textContent], ["PulseARR leaves out your visits in this browser.", "Count them"]);
+
+  const next = browser("https://app.acme.com/", { jar, queue: [["identify", { user_id: "u1" }]] });
+  next.go("/two");
+  next.pulsearr("goal", "x");
+  next.fire("click", link("https://g2.com/"));
+  await next.settle();
+  assert.deepEqual([next.sent.length, [...jar.keys()], next.page.children.length], [0, ["pulsearr_ignore"], 0], "on every page, and the note shows once");
+  assert.ok(next.domains.every((d) => d === "acme.com"), "on all of the website's subdomains");
+
+  button!.onclick!();
+  assert.deepEqual([jar.size, text!.textContent, button!.textContent], [0, "PulseARR counts your visits in this browser.", "Leave them out"]);
+  assert.equal(browser("https://acme.com/", { jar }).sent.length, 1);
+  browser("https://acme.com/?pulsearr=ignore", { jar });
+  assert.equal(browser("https://acme.com/?pulsearr=count", { jar }).sent.length, 1, "the address counts them again too");
+  assert.equal(browser("https://acme.com/?pulsearr=nope", { jar }).page.children.length, 0);
+});
+
+test("script: being left out works before any consent, and wins over it", () => {
+  const jar = new Map<string, string>();
+  const attrs = { "data-consent": "wait" };
+  browser("https://acme.com/?pulsearr=ignore", { jar, attrs });
+  const b = browser("https://acme.com/", { jar, attrs });
+  b.pulsearr("consent");
+  assert.equal(b.sent.length, 0);
+});
+
+test("the route keeps language and links only with COLLECT_MORE=on", async () => {
+  const s = stubFetch((u) => (u.pathname.endsWith("/rpc/collect") ? json("ok") : json({}, 404)));
+  const german = { "Accept-Language": "de-AT,de;q=0.9" };
+  const kept = () => JSON.parse(s.calls.at(-1)!.body).p_event as Record<string, unknown>;
+  try {
+    await post(body(), german);
+    assert.equal(kept().language, undefined);
+    const n = s.calls.length;
+    assert.equal((await post(body({ kind: "link", href: "https://g2.com" }), german)).status, 204);
+    assert.equal(s.calls.length, n, "off: dropped before the database");
+    process.env.COLLECT_MORE = "on";
+    await post(body(), german);
+    assert.equal(kept().language, "de");
+    assert.equal((await post(body({ kind: "link", href: "https://g2.com/a" }), german)).status, 204);
+    assert.deepEqual([kept().kind, kept().props], ["link", { to: "g2.com/a" }]);
+    assert.equal((await post(body({ kind: "link" }))).status, 400);
+  } finally {
+    delete process.env.COLLECT_MORE;
     s.restore();
   }
 });

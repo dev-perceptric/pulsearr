@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { DIMS, filterKey, filtersFromQuery, withFilter, type Dim, type Filters } from "@/components/breakdownState";
+import { DIMS, dimsOf, filterKey, filtersFromQuery, withFilter, type Dim, type Filters } from "@/components/breakdownState";
 import { cellText, changeOf, colsFor, openView, rowsShown, sortRows, standout, tableText, viewFromQuery, type ColId, type Row, type View } from "@/components/exploreState";
 import { ArrowDown, ArrowUp, ChevronRight, Filter, Refresh } from "@/components/Icons";
 import { DimIcon, PICTURED } from "@/components/Marks";
@@ -72,7 +72,7 @@ export function ExploreScreen() {
         ready ? (
           <>
             {picker}
-            <FilterButton range={range} site={site} filters={filters} pick={pick} />
+            <FilterButton range={range} site={site} filters={filters} dims={dimsOf(sites.data)} pick={pick} />
             <Views onOpen={(v) => setSearch(openView(window.location.search, v))} />
             <RangePicker range={range} now={now} onChange={setRange} />
           </>
@@ -87,6 +87,7 @@ export function ExploreScreen() {
             range={range}
             site={site}
             filters={filters}
+            every={dimsOf(sites.data)}
             view={view}
             change={change}
             currency={src.data.currency}
@@ -107,7 +108,7 @@ type Shared = { range: Range; site: string | null; filters: Filters; view: View;
 const same = (a: string | null) => (a === null ? "none" : `=${a}`);
 const only = (values: Filters) => Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v ?? ""]));
 
-function Table({ range, site, filters, view, change, currency, stripe }: Omit<Shared, "onBuyers">) {
+function Table({ range, site, filters, every, view, change, currency, stripe }: Omit<Shared, "onBuyers"> & { every: Dim[] }) {
   const { sb, workspace } = useShell();
   const [buyers, setBuyers] = useState<Filters | null>(null);
   const [all, setAll] = useState("");
@@ -131,7 +132,7 @@ function Table({ range, site, filters, view, change, currency, stripe }: Omit<Sh
   const by = (id: ColId, up: boolean) => change({ sort: id === "new_mrr" && !up ? null : `${id}${up ? ".up" : ""}` });
   const shared: Shared = { range, site, filters, view: { ...view, sort }, currency, stripe, change, onBuyers: setBuyers };
   const says = stripe ? standout(held.rows, total, currency) : null;
-  const dims = (not: Dim) => (Object.keys(DIMS) as Dim[]).filter((d) => d === not || !(d in filters)).map((d) => ({ value: d, label: DIMS[d] }));
+  const dims = (not: Dim) => (Object.keys(DIMS) as Dim[]).filter((d) => d === not || (every.includes(d) && !(d in filters))).map((d) => ({ value: d, label: DIMS[d] }));
 
   return (
     <div className={`${WIDE} space-y-6`} aria-busy={stale}>

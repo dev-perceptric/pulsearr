@@ -42,7 +42,7 @@ const PROCESSING = [
   ["Nature of processing", "Collection, storage, organization, matching, analysis, display and deletion"],
   ["Duration", "The term of these Terms and the retention periods stated in the Privacy Policy"],
   ["Data subjects", "Visitors to Customer's websites, Customer's own customers and Customer's personnel"],
-  ["Categories of Personal Data", "Identifiers and contact details; subscription, invoice and payment records, which may include the brand, last four digits, expiry date and country of a payment card; pages viewed and the length of time for which each was visible, referring website, campaign parameters, events, country, device, browser and operating system; the network address of a Visitor, processed transiently; the business associated with that network, where Customer enables Company Identification; and attributes selected by Customer"],
+  ["Categories of Personal Data", "Identifiers and contact details; subscription, invoice and payment records, which may include the brand, last four digits, expiry date and country of a payment card; pages viewed and the length of time for which each was visible, links to other websites selected, browser language, referring website, campaign parameters, events, country, device, browser and operating system; the network address of a Visitor, processed transiently; the business associated with that network, where Customer enables Company Identification; and attributes selected by Customer"],
   ["Special categories of data", "None. Customer shall not submit such data"],
   ["Frequency of transfer", "Continuous"],
 ] as const;

@@ -48,8 +48,9 @@ export const USAGE = {
   // and 19,034 visitors (December 22, 2026): on disk with indexes, and inside a compressed dump. Events stay 90 days,
   // or 13 months for the one visitor in ten who is identified (4 months on average); visitors stay 13 months, and so
   // do the days they came (measured on 194,905 rows; a visitor comes on 1.3 days a month). An event is 364 bytes plus 62 for
-  // the two indexes Pages reads by (41 bytes each, measured December 24, 2026; one page view in two starts a visit). B2 holds 90 nightly dumps.
-  visits: { pageviews: 30000, visitors: 10000, eventBytes: 426, visitorBytes: 763, eventDump: 54, visitorDump: 64, days: 13000, dayBytes: 163, dayDump: 26, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
+  // the two indexes Pages reads by (41 bytes each, measured December 24, 2026; one page view in two starts a visit).
+  // Clicks on links to other websites are a guess: one for every 20 page views. B2 holds 90 nightly dumps.
+  visits: { pageviews: 30000, links: 1500, visitors: 10000, eventBytes: 426, visitorBytes: 763, eventDump: 54, visitorDump: 64, days: 13000, dayBytes: 163, dayDump: 26, eventMonths: 4, visitorMonths: 13, dumps: 90, localDumps: 14 },
   // Companies, an estimate until real sites have it on: the share of teams on that plan, and what one of them looks up.
   // Of 10,000 visitors a month about 7,000 are on a network nobody asked about lately, and 15% of those are a company's;
   // a third of the companies are new and get described.
@@ -105,7 +106,7 @@ const u = USAGE;
 /** Website visits kept at once: GB in the database, and GB in one nightly dump. */
 export function visitsGB(teams) {
   const v = u.visits;
-  const events = v.pageviews * v.eventMonths;
+  const events = (v.pageviews + v.links) * v.eventMonths;
   const visitors = v.visitors * v.visitorMonths;
   const days = v.days * v.visitorMonths;
   return { disk: (teams * (events * v.eventBytes + visitors * v.visitorBytes + days * v.dayBytes)) / 1e9, dump: (teams * (events * v.eventDump + visitors * v.visitorDump + days * v.dayDump)) / 1e9 };
@@ -149,7 +150,7 @@ export const MILESTONES = [
     ["Backups of the public demo on Backblaze B2", () => u.demoDumpGB * u.visits.dumps * PRICES.b2PerGB.price, true],
   ] },
   { name: "Plans and Companies", lines: [["MoltSets, company names (3 in 10 teams, 1,400 records each)", (t) => moltsetsMonthly(t * u.companies.share * u.companies.records), true]] },
-  { name: "Explore, Pages and time on page", lines: [] },
+  { name: "Explore, Pages, time on page, language and links", lines: [] },
   { name: "MCP server", lines: [] },
   { name: "M8 More billing sources", lines: [] },
   { name: "M9 Forecast and Benchmarks", lines: [["Claude: forecast notes on Sonnet", claude(u.forecastNotes), false]] },

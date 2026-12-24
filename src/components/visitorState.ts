@@ -10,11 +10,11 @@ const str = (v: unknown): string | null => (typeof v === "string" && v ? v : nul
 const num = (v: unknown): number => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const when = (v: unknown): string | null => (typeof v === "string" && Number.isFinite(Date.parse(v)) ? v : null);
 
-export type Site = { id: string; key: string; domain: string; last_event_at: string | null; limited_at: string | null };
-export const SITE_COLUMNS = "id, key, domain, last_event_at, limited_at";
+export type Site = { id: string; key: string; domain: string; last_event_at: string | null; limited_at: string | null; has_languages: boolean };
+export const SITE_COLUMNS = "id, key, domain, last_event_at, limited_at, has_languages";
 export function parseSites(rows: unknown): Site[] {
   if (!Array.isArray(rows)) return [];
-  return rows.flatMap((r): Site[] => (isObj(r) && str(r.id) && str(r.key) && str(r.domain) ? [{ id: str(r.id)!, key: str(r.key)!, domain: str(r.domain)!, last_event_at: when(r.last_event_at), limited_at: when(r.limited_at) }] : []));
+  return rows.flatMap((r): Site[] => (isObj(r) && str(r.id) && str(r.key) && str(r.domain) ? [{ id: str(r.id)!, key: str(r.key)!, domain: str(r.domain)!, last_event_at: when(r.last_event_at), limited_at: when(r.limited_at), has_languages: r.has_languages === true }] : []));
 }
 
 /** A website's state in Settings: over its daily limit in the last day, heard from in the last two, quiet, or new. */
@@ -61,7 +61,7 @@ export type Profile = {
   company: { id: string; name: string } | null;
   first_seen: string; channel: string; source: string; medium: string | null; campaign: string | null; landing: string;
   last: { seen: string; channel: string; source: string } | null; sessions: number; pageviews: number;
-  browsers: { id: string; device: string | null; browser: string | null; os: string | null; country: string | null; last_seen: string }[];
+  browsers: { id: string; device: string | null; browser: string | null; os: string | null; country: string | null; language: string | null; last_seen: string }[];
   customers: { customer_id: string; name: string | null; email: string | null; method: "checkout" | "email"; attributed: boolean; mrr: number; canceled: boolean }[];
 };
 export function parseProfile(v: unknown): Profile | null {
@@ -75,7 +75,7 @@ export function parseProfile(v: unknown): Profile | null {
     domain: str(v.domain) ?? "", first_seen: when(v.first_seen)!, channel: str(v.channel) ?? "Direct", source: str(v.source) ?? "Direct", medium: str(v.medium), campaign: str(v.campaign), landing: str(v.landing) ?? "/",
     last: last ? { seen: when(last.seen)!, channel: str(last.channel) ?? "Direct", source: str(last.source) ?? "Direct" } : null,
     sessions: num(v.sessions), pageviews: num(v.pageviews),
-    browsers: (Array.isArray(v.browsers) ? v.browsers : []).filter(isObj).filter((b) => str(b.id) && when(b.last_seen)).map((b) => ({ id: str(b.id)!, device: str(b.device), browser: str(b.browser), os: str(b.os), country: str(b.country), last_seen: when(b.last_seen)! })),
+    browsers: (Array.isArray(v.browsers) ? v.browsers : []).filter(isObj).filter((b) => str(b.id) && when(b.last_seen)).map((b) => ({ id: str(b.id)!, device: str(b.device), browser: str(b.browser), os: str(b.os), country: str(b.country), language: str(b.language), last_seen: when(b.last_seen)! })),
     customers: (Array.isArray(v.customers) ? v.customers : []).filter(isObj).filter((c) => str(c.customer_id)).map((c) => ({ customer_id: str(c.customer_id)!, name: str(c.name), email: str(c.email), method: c.method === "checkout" ? "checkout" : "email", attributed: c.attributed === true, mrr: num(c.mrr), canceled: c.canceled === true })),
   };
 }
@@ -87,7 +87,7 @@ export const customerTag = (customers: { mrr: number; canceled: boolean }[]): { 
 /** How a Stripe customer was matched, in words. */
 export const MATCH_LABEL = { checkout: "Matched by checkout", email: "Matched by email" } as const;
 
-export type StepKind = FeedKind | "pageview" | "goal" | "identify";
+export type StepKind = FeedKind | "pageview" | "goal" | "identify" | "link";
 export type Step = { id: string; at: string; kind: StepKind; label: string; tone: "red" | "amber" | "gray" | "brand"; text: string; source: string | null; props: [string, string][]; amount: number | null; currency: string };
 export function parseJourney(rows: unknown): Step[] {
   if (!Array.isArray(rows)) return [];
@@ -97,6 +97,7 @@ export function parseJourney(rows: unknown): Step[] {
     const base = { id: str(r.id)!, at: when(r.at)!, source: str(r.source), props: isObj(r.props) ? Object.entries(r.props).filter((t): t is [string, string] => typeof t[1] === "string") : [], amount: null, currency: "usd" };
     if (kind === "pageview") return [{ ...base, kind, label: "Page", tone: "gray", text: str(r.path) ?? "/" }];
     if (kind === "goal") return [{ ...base, kind, label: "Goal", tone: "gray", text: str(r.name) ?? "" }];
+    if (kind === "link") return [{ ...base, kind, label: "Link", tone: "gray", text: base.props[0]?.[1] ?? "", props: [] }];
     if (kind === "identify") return [{ ...base, kind, label: "Identified", tone: "gray", text: str(r.path) ?? "/" }];
     if (!(kind in FEED_LABEL)) return [];
     return [{ ...base, kind: kind as FeedKind, label: FEED_LABEL[kind as FeedKind], tone: kind === "signup" || kind === "reactivation" ? "brand" : feedTone(kind as FeedKind), text: "Stripe", amount: num(r.amount), currency: str(r.currency) ?? "usd" }];
