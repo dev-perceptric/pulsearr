@@ -26,6 +26,7 @@ import {
   LogOut as LLogOut,
   Mail as LMail,
   Menu as LMenu,
+  Bot as LBot,
   Plug as LPlug,
   Plus as LPlus,
   RotateCw as LRotateCw,
@@ -90,6 +91,7 @@ export const KeyRound = line(LKeyRound, "KeyRound");
 export const LogOut = line(LLogOut, "LogOut");
 export const Mail = line(LMail, "Mail");
 export const Menu = line(LMenu, "Menu");
+export const Bot = line(LBot, "Bot");
 export const Plug = line(LPlug, "Plug");
 export const Plus = line(LPlus, "Plus");
 export const Refresh = line(LRotateCw, "Refresh");

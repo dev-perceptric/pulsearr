@@ -33,7 +33,7 @@ export const ANALYTICS: Group[] = [
   {
     icon: "plug",
     title: "Setup and team",
-    list: ["One small script, about 3 KB", "Step-by-step guides for nine kinds of website", "A ready-made prompt for your AI coding agent", "Read-only Stripe connection", "Up to 20 websites in one workspace", "Invites, with owner, admin and member roles", "A script that can wait for cookie consent"],
+    list: ["One small script, about 3 KB", "Step-by-step guides for nine kinds of website", "A ready-made prompt for your AI coding agent", "Read-only Stripe connection", "Up to 20 websites in one workspace", "Invites, with owner, admin and member roles", "An MCP server, so Claude, ChatGPT and other AI apps can answer questions about your numbers", "A script that can wait for cookie consent"],
   },
 ];
 

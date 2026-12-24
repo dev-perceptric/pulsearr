@@ -1,25 +1,12 @@
 // The pricing page. `npm run homepage` turns it into site/pricing/index.html (scripts/homepage.mjs). The prices are the app's own
 // (src/lib/plans.ts), and every promise here is one the app keeps (docs/plans.md), so change them together.
-import { HELLO, PLAN_NAMES, SIZES } from "../src/lib/plans.ts";
-import { alias, count, each, face, icon, initials, logo, mark } from "./draw.ts";
+import { TRIAL_DAYS } from "../src/lib/plans.ts";
+import { alias, each, face, icon, initials, logo, mark } from "./draw.ts";
 import { features } from "./features.ts";
+import { picker } from "./plans.ts";
 import { APP, foot, head, HOME, LINKS, PRICING } from "./shell.ts";
 
-const first = SIZES[0]!;
 const NAV = LINKS.map(([h, t]) => (h === "#pricing" ? (["#main", t] as const) : ([`/${h}`, t] as const)));
-
-const ANALYTICS = ["Visitors, channels, campaigns and countries", "New MRR beside every channel, from Stripe", "Real names for people who sign in or pay", "Each customer's path from first visit to payment", "Goals and a live feed", "Invites for your whole team"];
-const COMPANIES = ["Everything in Analytics", `Up to <b data-named>${count(first.named)}</b> companies named a month`, "Each company's industry and size", "The pages every company read, and how often it came back", "A score that puts likely buyers at the top", "An alert when a company you're watching returns"];
-
-const plan = (p: { key: "analytics" | "companies"; name: string; what: string; list: string[]; strong?: boolean }) => `
-<li>
-  <h2>${p.name}</h2>
-  <p class="for">${p.what}</p>
-  <p class="cost"><b data-price="${p.key}">$${first[p.key]}</b> a month</p>
-  <p class="year" data-year="${p.key}">Billed monthly</p>
-  <a class="button big${p.strong ? "" : " line"}" href="${APP}/">Try it free for 14 days</a>
-  <ul class="gets">${each(p.list, (t) => `<li>${icon("check", 18)}<span>${t}</span></li>`)}</ul>
-</li>`;
 
 const ROWS = [
   { id: "4be2c6d8-17f3-49a5-8c0d-e90a7b35f618", source: "ChatGPT", logo: "chatgpt", pages: "/pricing, /compare", company: "Fernhollow Labs", about: "Software, 51–200 people", score: 74 },
@@ -64,21 +51,7 @@ export const pricingPage = (parts: { css: string; js: string }) => `${head({ tit
 <main id="main"><div class="wrap">
 <section aria-labelledby="price-title">
   <div class="price-head"><h1 id="price-title">Pay for the traffic you get</h1><p class="lead">See which channels bring in revenue from $9&nbsp;a&nbsp;month. If you sell to businesses, you can add the names of the companies that visit.</p></div>
-  <div class="offer">
-    <div class="traffic">
-      <div>
-        <label for="events">Up to <output id="events-now" for="events">${count(first.events)}</output> events a month</label>
-        <div class="slide"><input type="range" id="events" min="0" max="${SIZES.length - 1}" step="1" value="0" aria-valuetext="${count(first.events)} events a month" autocomplete="off"></div>
-        <div class="stops" aria-hidden="true">${each(SIZES, (s, i) => `<span${i ? "" : ' class="on"'}>${s.short}</span>`)}</div>
-      </div>
-      <div class="billing" role="group" aria-label="How you pay"><button type="button" data-bill="month" aria-pressed="true">Monthly</button><button type="button" data-bill="year" aria-pressed="false">Yearly, 20% off</button></div>
-    </div>
-    <ul class="pair">
-      ${plan({ key: "analytics", name: PLAN_NAMES.analytics, what: "See where visitors come from and which channels bring in paying customers.", list: ANALYTICS })}
-      ${plan({ key: "companies", name: PLAN_NAMES.companies, what: "Also see which businesses are looking, so you know who to talk to first.", list: COMPANIES, strong: true })}
-    </ul>
-  </div>
-  <p class="after">You don't need a card to try it. If you get more than a million events a month, write to <a href="mailto:${HELLO}">${HELLO}</a>.</p>
+  ${picker({ h: "h2", href: `${APP}/`, go: `Try it free for ${TRIAL_DAYS} days` })}
 </section>
 <section class="everything" id="features" aria-labelledby="all-title">
   <div class="head"><h2 id="all-title">Everything you get</h2><p>MRR is the monthly recurring revenue from your subscriptions. PulseARR puts it next to your traffic, and here's all that comes with it.</p></div>

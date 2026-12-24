@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@supabase/supabase-js": "^2.117.3",
     "lucide-react": "^1.58.0",
     "maxmind": "^5.1.1",

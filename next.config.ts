@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:folder(logos|flags)/:file", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
+      // The page that lets an AI app in is never shown inside another website.
+      { source: "/connect", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }, { key: "X-Frame-Options", value: "DENY" }] },
       { source: "/js/pulse.js", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }, { key: "Access-Control-Allow-Origin", value: "*" }] },
     ];
   },

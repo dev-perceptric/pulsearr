@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { Briefcase, CreditCard, Globe, Plug, UserIcon, Users } from "@/components/Icons";
+import { Bot, Briefcase, CreditCard, Globe, Plug, UserIcon, Users } from "@/components/Icons";
 import { sectionOf, type SettingsSectionId } from "@/components/shellState";
 import { usePlan } from "@/components/usePlan";
 import { Page, TabNav, WIDE } from "@/components/ui";
@@ -12,6 +12,7 @@ const TABS: { value: SettingsSectionId; label: string; icon: React.ReactNode }[]
   { value: "sources", label: "Sources", icon: <Plug /> },
   { value: "website", label: "Website", icon: <Globe /> },
   { value: "team", label: "Team", icon: <Users /> },
+  { value: "ai", label: "AI apps", icon: <Bot /> },
   { value: "plan", label: "Plan", icon: <CreditCard /> },
   { value: "account", label: "Account", icon: <UserIcon /> },
 ];

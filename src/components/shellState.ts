@@ -117,7 +117,7 @@ export function parseTeam(v: unknown): Team {
 }
 
 /** Which settings section an address opens. */
-export const SETTINGS_SECTIONS = ["workspace", "sources", "website", "team", "plan", "account"] as const;
+export const SETTINGS_SECTIONS = ["workspace", "sources", "website", "team", "ai", "plan", "account"] as const;
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number];
 export function sectionOf(path: string): SettingsSectionId {
   const seg = path.replace(/^\/settings\/?/, "").split(/[/?#]/)[0] ?? "";
