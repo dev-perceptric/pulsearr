@@ -17,28 +17,28 @@ import { WorldMap } from "./WorldMap";
 // most money first. Pressing a row counts only visitors like it across the whole Overview; pressing it again stops.
 
 type Pick = (by: Dim, value: string | null | undefined) => void;
-type Props = { range: Range; site: string | null; filters: Filters; pick: Pick; currency: string; stripe: boolean };
+type Props = { range: Range; site: string | null; filters: Filters; pick: Pick; currency: string; stripe: boolean; dims: Dim[] };
 
-const NAMES: Record<Dim, string> = { source: "Sources", channel: "Channels", campaign: "Campaigns", landing: "First pages", country: "Countries", device: "Devices", browser: "Browsers", os: "Systems" };
+const NAMES: Record<Dim, string> = { source: "Sources", channel: "Channels", campaign: "Campaigns", landing: "First pages", country: "Countries", device: "Devices", browser: "Browsers", os: "Systems", language: "Languages" };
 const SHORT = 6;
 
 /** Cards in rows of equal height: the two longest lists side by side, countries beside their map, then the short ones. */
 export const Breakdowns = (props: Props) => (
   <div className="space-y-6">
     <div className="grid gap-6 lg:grid-cols-2">
-      <Block dims={["source", "channel", "campaign"]} {...props} />
-      <Block dims={["landing"]} {...props} />
+      <Block {...props} dims={["source", "channel", "campaign"]} />
+      <Block {...props} dims={["landing"]} />
     </div>
-    <Block dims={["country"]} {...props} />
+    <Block {...props} dims={["country"]} />
     <div className="grid gap-6 xl:grid-cols-3">
-      <Block dims={["device"]} {...props} />
-      <Block dims={["browser"]} {...props} />
-      <Block dims={["os"]} {...props} />
+      <Block {...props} dims={["device"]} />
+      <Block {...props} dims={["browser"]} />
+      <Block {...props} dims={props.dims.includes("language") ? ["os", "language"] : ["os"]} />
     </div>
   </div>
 );
 
-function Block({ dims, range, site, filters, pick, currency, stripe }: { dims: Dim[] } & Props) {
+function Block({ dims, range, site, filters, pick, currency, stripe }: Props) {
   const { sb, workspace } = useShell();
   const [by, setBy] = useState<Dim>(dims[0]!);
   const [all, setAll] = useState(false);

@@ -69,13 +69,18 @@ U is Umami, F is FounderData core, P is FounderData Pro. Two letters mean both h
 
 **Time on page, built and off.** `pulse.js` counts the time a page is visible and sends it as the page is hidden or left, to the same address as today, so no customer edits their website.
 - The script sends time only when our server asks, by answering a page view with 202 instead of 204. Until then nothing about time leaves the browser.
-- **To turn it on:** send the 30-day notice, publish the new privacy policy and terms, wait until `EFFECTIVE` in `homepage/privacy.ts`, then set `TIME_ON_PAGE=on` for `pulsearr-web`. `timeOnPage` in `/api/health/setup` turns true. Removing it stops it again.
+- **To turn it on**, with language and links below: publish the new privacy policy and terms, send the 30-day notice, wait until `EFFECTIVE` in `homepage/privacy.ts`, then set `COLLECT_MORE=on` for `pulsearr-web`. `collectMore` in `/api/health/setup` turns true. Removing it stops all three again.
 - It never counts toward a plan's events or the website's daily limit, and has a limit of its own.
 - A tab in the background doesn't count, and one page stops at 30 minutes.
 - A repeat keeps the longer time. A time for an unknown page view is dropped.
 - Page views without a time show "—" and stay out of averages. The time columns appear with the first time, so views have history and time starts the day it's turned on.
 
-**Still to build in this release:** leave out my own visits, language, and links that lead off the site.
+**Language and links to other websites, built and off** until the same switch (`026_links.sql`, with `027_demo_links.sql` and `028_mcp_links.sql`).
+- Language is the first one the browser asks pages for, without its region ("Portuguese" for `pt-BR`). It joins the filters, Explore and the Overview once a website has some (`sites.has_languages`). Before that everyone's would be unknown.
+- `pulse.js` sends a click on a link to another website: its host and path, never what's after the `?`. The team's own subdomains don't count. `links()` lists them under Pages with the new MRR of people who used one before paying.
+- These clicks never count toward a plan's events, because nobody asked for them. They do count toward the website's daily limit.
+
+**Leave out my visits, built and on.** Settings, Website opens the team's site with `?pulsearr=ignore`. The script then keeps one cookie, forgets its others and sends nothing from that browser, and says so in the corner with a way back. It's for one browser at a time, and visits from before stay until that visitor is deleted. Safari can forget it after a week without a visit, as it does with every cookie a script sets.
 
 **Done when:**
 - Explore's rows add up to Overview's numbers for every pair of splits, as `breakdown()` does today.

@@ -6,7 +6,7 @@ import { METRICS, metricOf, num, plotValue, type MetricId } from "../metrics.ts"
 import { addDays, isDay, today } from "../ranges.ts";
 
 // What an AI app can ask PulseARR (docs/mcp.md). Every question is a read of the connection's own workspace, answered by
-// mcp_read (025_mcp_pages.sql). Money leaves here in whole units of the workspace's currency and rates in percent, so the app
+// mcp_read (028_mcp_links.sql). Money leaves here in whole units of the workspace's currency and rates in percent, so the app
 // never has to know how we store them.
 
 export type Read = (fn: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -21,10 +21,10 @@ const day = (what: string) => z.string().refine(isDay, "Use a date like 2026-12-
 const span = { from: day("First day, like 2026-12-01. Leave both out for the last 30 days."), to: day("Last day, included. Days are in UTC.") };
 const metric = z.enum(METRICS.map((m) => m.id) as [MetricId, ...MetricId[]]).describe(METRICS.map((m) => `${m.id}: ${m.label}`).join(", "));
 const website = z.string().max(253).optional().describe("Only this website, by its domain. Leave out for all of them.");
-const PARTS = ["channel", "source", "campaign", "landing", "country", "device", "browser", "os"] as const;
+const PARTS = ["channel", "source", "campaign", "landing", "country", "device", "browser", "os", "language"] as const;
 const text = z.string().max(500).optional();
 const filters = z.object(Object.fromEntries(PARTS.map((p) => [p, text])) as Record<(typeof PARTS)[number], typeof text>).optional()
-  .describe("Only visitors that match. Use the exact names get_breakdown gives. A country is its two letters.");
+  .describe("Only visitors that match. Use the exact names get_breakdown gives. A country or a language is its letters, like DE or de.");
 
 /** The days asked about, both included. One end alone brings the other with it. */
 export function spanOf(from?: string, to?: string): { p_from: string; p_to: string } {
@@ -199,6 +199,13 @@ export function pulseServer(read: Read, currency: string): McpServer {
       customers: rows(p.rows).map((r) => ({ day: r.day, customer: r.name ?? r.email ?? r.customer_id, email: r.email, new_mrr: cash(r.new_mrr), source: r.source, visitor_id: r.visitor })),
       more: Number(p.customers) > rows(p.rows).length,
     };
+  });
+
+  tool("get_links", "Links to other websites", "The links people used to leave for other websites, most visitors first, with the new customers and new MRR of those who used one before paying. One customer can count on several links, so never add those up. The last 90 days at most.", { ...span, website, filters }, async (a) => {
+    const d = ofPages(a.from, a.to);
+    const p = (await read("links", { ...d, p_website: a.website, p_filters: a.filters })) as Row | null;
+    if (!p) throw new ToolError("PulseARR has no links for that yet.");
+    return { from: d.p_from, to: d.p_to, links: rows(p.rows).slice(0, MOST).map((r) => ({ link: r.to, visitors: r.visitors, clicks: r.clicks, new_customers: r.customers, new_mrr: cash(r.new_mrr) })), more: Number(p.total) > MOST };
   });
 
   tool("list_visitors_now", "On the website now", "Who did something on the website in the last 5 minutes, paying customers first: the page they're on and what they pay. Up to 20, and the totals cover everyone.", { website }, async (a) => {

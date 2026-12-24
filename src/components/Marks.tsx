@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { MovementRow } from "@/lib/metrics";
 import type { Dim } from "./breakdownState";
-import { Again, Building, Coin, CreditCard, FileText, Flag, Globe, Monitor, Pointer, Question, TrendingDown, TrendingUp, Undo, UserCheck, UserMinus, UserPlus, Users } from "./Icons";
+import { Again, Building, Coin, CreditCard, External, FileText, Flag, Globe, Monitor, Pointer, Question, TrendingDown, TrendingUp, Undo, UserCheck, UserMinus, UserPlus, Users } from "./Icons";
 import { flagOf, logoOf, type LogoOf } from "./logos";
 import type { SetupId } from "./setupState";
 import type { FeedKind } from "./sourceState";
@@ -62,7 +62,7 @@ export function DimIcon({ by, value, known = true, size = 18 }: { by: Dim; value
   return <Logo of="os" name={value} size={size} none={<Monitor size={size} className="text-muted" />} />;
 }
 
-const EVENTS: Record<FeedKind | MovementRow["kind"] | "payment" | "pageview" | "goal" | "identify", Icon> = {
+const EVENTS: Record<FeedKind | MovementRow["kind"] | "payment" | "pageview" | "goal" | "identify" | "link", Icon> = {
   signup: UserPlus,
   new: UserPlus,
   upgrade: TrendingUp,
@@ -78,6 +78,7 @@ const EVENTS: Record<FeedKind | MovementRow["kind"] | "payment" | "pageview" | "
   pageview: FileText,
   goal: Flag,
   identify: UserCheck,
+  link: External,
 };
 /** Something that happened: a customer's change in Stripe or a visitor's step. */
 export function EventIcon({ kind, size = 16, className }: { kind: keyof typeof EVENTS; className?: string } & Size) {

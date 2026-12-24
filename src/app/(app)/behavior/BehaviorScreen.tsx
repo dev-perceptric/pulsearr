@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { filterKey, filtersFromQuery, withFilter, type Dim, type Filters } from "@/components/breakdownState";
+import { dimsOf, filterKey, filtersFromQuery, withFilter, type Dim, type Filters } from "@/components/breakdownState";
 import { HoverTip } from "@/components/Floating";
 import { ArrowDown, ArrowUp } from "@/components/Icons";
 import { hasTime, keyNumbers, pageCell, pageCols, sortFromQuery, sortPages, type PageCol } from "@/components/pagesState";
@@ -20,6 +20,7 @@ import { fmtNum } from "@/lib/format";
 import { compareLabel, rangeFor, SHORT_PRESETS, type Range } from "@/lib/ranges";
 import { FilterButton, FilterChips } from "../overview/Filters";
 import { BusyHours } from "./BusyHours";
+import { LinksCard } from "./LinksCard";
 import { PageSheet } from "./PageSheet";
 
 // Behavior (docs/analytics-plan.md, release 1): every page with who saw it, how long it was on screen, how many left
@@ -51,7 +52,7 @@ export function BehaviorScreen() {
         ready ? (
           <>
             {picker}
-            <FilterButton range={range} site={site} filters={filters} pick={pick} />
+            <FilterButton range={range} site={site} filters={filters} dims={dimsOf(sites.data)} pick={pick} />
             <RangePicker range={range} now={now} options={SHORT_PRESETS} onChange={setRange} />
           </>
         ) : undefined
@@ -62,6 +63,7 @@ export function BehaviorScreen() {
         (src.data ? (
           <div className={`${WIDE} space-y-6`}>
             <PagesCard key={workspace.id} range={range} site={site} filters={filters} currency={src.data.currency} stripe={dashboardState(src.data.sources) !== "none"} />
+            <LinksCard range={range} site={site} filters={filters} currency={src.data.currency} stripe={dashboardState(src.data.sources) !== "none"} />
             <BusyHours range={range} site={site} filters={filters} />
           </div>
         ) : src.error ? (

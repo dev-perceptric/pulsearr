@@ -116,6 +116,9 @@ export function touchOf(landing: URL, referrer: string | null | undefined): Touc
 const BOT = /bot\b|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|lighthouse|pingdom|uptime|monitor|preview|facebookexternalhit|curl|wget|python|axios|node-fetch|go-http|okhttp|httpclient|java\/|embedly|whatsapp|bytespider|meta-external|chatgpt-user|claude-user|perplexity-user|vercel-/i;
 export const isBot = (ua: string) => !ua || BOT.test(ua);
 
+/** The first language a browser asks for, without its region: "pt" for "pt-BR,pt;q=0.9". */
+export const languageOf = (accept: string | null): string | null => /^\s*([a-z]{2,3})(?=[-_,;\s]|$)/i.exec(accept ?? "")?.[1]!.toLowerCase() ?? null;
+
 /** Device, browser and system from a user agent, in plain names. Null when it isn't clear. */
 export function deviceOf(ua: string): { device: string; browser: string | null; os: string | null } {
   const pick = (list: [RegExp, string][]) => list.find(([re]) => re.test(ua))?.[1] ?? null;
@@ -129,7 +132,7 @@ export function deviceOf(ua: string): { device: string; browser: string | null; 
 const text = (max: number) => z.union([z.string(), z.number(), z.boolean()]).transform((v) => clean(String(v), max));
 const Body = z.object({
   site: z.string().regex(/^pa_[0-9a-f]{32}$/),
-  kind: z.enum(["pageview", "goal", "identify"]),
+  kind: z.enum(["pageview", "goal", "identify", "link"]),
   vid: z.uuid(),
   sid: z.uuid(),
   eid: z.uuid(),
@@ -141,6 +144,7 @@ const Body = z.object({
   email: text(254).nullish(),
   person: text(200).nullish(),
   props: z.record(z.string(), z.unknown()).nullish(),
+  href: z.string().max(2000).nullish(),
 });
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -169,8 +173,8 @@ export function readTime(body: unknown, origin: string | null): { key: string; h
 export type Collected = { key: string; host: string; event: Record<string, unknown> };
 
 /** One event as collect() takes it, or null when it isn't one of ours. `host` is the website it was sent from, `net`
- *  what the address said (src/lib/network.ts). */
-export function readEvent(body: unknown, origin: string | null, ua: string, net: { country?: string | null; hosting?: boolean } = {}): Collected | null {
+ *  what the address said (src/lib/network.ts) and the browser's language. */
+export function readEvent(body: unknown, origin: string | null, ua: string, net: { country?: string | null; hosting?: boolean; language?: string | null } = {}): Collected | null {
   const parsed = Body.safeParse(body);
   const from = url(origin);
   if (!parsed.success || !from || !/^https?:$/.test(from.protocol)) return null;
@@ -192,8 +196,15 @@ export function readEvent(body: unknown, origin: string | null, ua: string, net:
     ...deviceOf(ua),
   };
   if (net.country) event.country = net.country;
+  if (net.language) event.language = net.language;
   if (net.hosting) event.hosting = true;
   if (b.kind === "goal") event.name = b.name;
+  if (b.kind === "link") {
+    const to = url(b.href);
+    if (!to || !/^https?:$/.test(to.protocol)) return null;
+    // Cleaned as our own pages are, and never what's after the ?.
+    event.props = { to: (bare(to.hostname) + cleanPath(to.pathname)).replace(/\/$/, "").slice(0, 500) };
+  }
   if (b.kind === "identify") {
     event.user_id = EMAIL.test(b.user_id!) ? b.user_id!.toLowerCase() : b.user_id;
     if (email) event.email = email;

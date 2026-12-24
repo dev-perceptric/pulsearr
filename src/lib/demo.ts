@@ -1,5 +1,5 @@
 // The public demo (docs/demo.md): one made-up company, Acme, on the real screens. These ids are also written out in
-// supabase/migrations/024_demo_pages.sql, which only ever reads that one workspace; tests/demo.test.ts keeps them the same.
+// supabase/migrations/027_demo_links.sql, which only ever reads that one workspace; tests/demo.test.ts keeps them the same.
 // Pure, so the web app, the worker and the tests share it.
 
 export const DEMO = {
@@ -43,6 +43,7 @@ export const DEMO_READS: Record<string, Record<string, Kind>> = {
   explore_customers: { ...range, p_site: "uuid", p_filters: "filters" },
   pages: { ...range, p_site: "uuid", p_filters: "filters" },
   page: { p_path: "path", ...range, p_site: "uuid", p_filters: "filters" },
+  links: { ...range, p_site: "uuid", p_filters: "filters" },
   on_now: { p_site: "uuid" },
   busy_hours: { ...range, p_tz: "text", p_site: "uuid", p_filters: "filters" },
   channel_report: { p_by: "text", ...range, p_site: "uuid" },

@@ -1,11 +1,13 @@
-import { countryName } from "../lib/format.ts";
+import { countryName, languageName } from "../lib/format.ts";
 
-// The Overview's breakdowns (013_breakdowns.sql): what visitors can be split and filtered by, and how the picks are kept
+// The Overview's breakdowns (013_breakdowns.sql, and 026_links.sql for languages): what visitors can be split and filtered by, and how the picks are kept
 // in the address (?country=DE&device=Phone; an empty value picks the visitors without one).
 
-export type Dim = "channel" | "source" | "campaign" | "landing" | "country" | "device" | "browser" | "os";
-export const DIMS: Record<Dim, string> = { channel: "Channel", source: "Source", campaign: "Campaign", landing: "First page", country: "Country", device: "Device", browser: "Browser", os: "System" };
+export type Dim = "channel" | "source" | "campaign" | "landing" | "country" | "device" | "browser" | "os" | "language";
+export const DIMS: Record<Dim, string> = { channel: "Channel", source: "Source", campaign: "Campaign", landing: "First page", country: "Country", device: "Device", browser: "Browser", os: "System", language: "Language" };
 const KEYS = Object.keys(DIMS) as Dim[];
+/** What there is to pick from. Languages only once a website has some: before that everyone's would be unknown. */
+export const dimsOf = (sites: { has_languages: boolean }[] | null) => KEYS.filter((k) => k !== "language" || sites?.some((s) => s.has_languages));
 
 /** One value per name. Null: visitors without one, such as those who came by no campaign. */
 export type Filters = Partial<Record<Dim, string | null>>;
@@ -13,7 +15,7 @@ export type Filters = Partial<Record<Dim, string | null>>;
 /** `value` is what a filter takes; `label` what people read. `known` is false for customers no visit was seen for. */
 export type BreakdownRow = { value: string | null; label: string; known: boolean; visitors: number | null; customers: number; new_mrr: number };
 
-export const valueLabel = (by: Dim, value: string | null) => (value == null ? (by === "campaign" ? "None" : "Unknown") : by === "country" ? countryName(value) : value);
+export const valueLabel = (by: Dim, value: string | null) => (value == null ? (by === "campaign" ? "None" : "Unknown") : by === "country" ? countryName(value) : by === "language" ? languageName(value) : value);
 
 type Obj = Record<string, unknown>;
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);

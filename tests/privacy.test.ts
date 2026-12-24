@@ -41,8 +41,11 @@ test("the cookies are the ones the script sets, for as long as it sets them", ()
   says(`expires after ${STATE_TTL_MS / MINUTE_MS} minutes`);
 });
 
-test("the page says what the script can send about time", () => {
-  assert.ok(script.includes('kind: "time"'));
+test("the page says what the script can send about time and links, that language is kept, and what being left out means", () => {
+  assert.ok(script.includes('kind: "time"') && script.includes('event("link"'));
+  assert.ok(script.includes('set(IGNORE, yes ? "1" : "", yes ? YEAR : 0)') && COOKIES.some(([name, , duration]) => name === "pulsearr_ignore" && duration.startsWith("One year")));
+  says("the address of each link to another website that the Visitor selects");
+  says("the preferred language of the browser");
   says("the length of time, in seconds, for which each page was visible");
 });
 

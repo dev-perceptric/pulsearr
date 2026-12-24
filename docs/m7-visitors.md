@@ -10,7 +10,8 @@ Written December 22, 2026. This part of M7 shows who visits a team's website, gi
 
 `public/js/pulse.js`, on the team's own website. Settings → Website gives the code to copy.
 
-- Sends page views (page changes inside an app included), goals and identifies to `/api/collect`. When the server asks (`TIME_ON_PAGE`), it also sends how long each page was on screen (`docs/analytics-plan.md`, release 1).
+- Sends page views (page changes inside an app included), goals and identifies to `/api/collect`. When the server asks (`COLLECT_MORE`), it also sends how long each page was on screen and clicks on links to other websites (`docs/analytics-plan.md`, release 1).
+- `?pulsearr=ignore` on any page leaves that browser out, and `?pulsearr=count` counts it again.
 - Cookies on the team's own domain, shared by its subdomains: `pulsearr_visitor_id` (a random id, a year), `pulsearr_visit` (this visit and where it came from, until 30 minutes after the last page) and `pulsearr_person` (a short hash, so a second person signing in on the same browser becomes a new visitor).
 - `pulsearr("identify", { user_id, email, name, ... })` names the visitor. The same `user_id` on two browsers makes one person.
 - `pulsearr("goal", "trial_started", { plan: "pro" })`, or `data-pulsearr-goal="demo_clicked"` on a button.

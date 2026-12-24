@@ -1,7 +1,7 @@
 // The Overview's breakdowns: what an address says about a visitor, the picks kept in the web address, and the map.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { barOf, filterKey, filtersFromQuery, filterText, parseBreakdown, withFilter } from "../src/components/breakdownState.ts";
+import { barOf, dimsOf, filterKey, filtersFromQuery, filterText, parseBreakdown, withFilter } from "../src/components/breakdownState.ts";
 import { networkOf } from "../src/lib/network.ts";
 import { countryPoint, landDots, ROWS, STEP } from "../src/lib/world.ts";
 
@@ -55,4 +55,10 @@ test("the map has the land where it belongs", () => {
   assert.ok(!dots.has(`${Math.floor(150 / STEP)}:${Math.floor(50 / STEP)}`), "the Atlantic is sea");
   assert.ok(ROWS > 40);
   assert.equal(countryPoint("XX"), null);
+});
+
+test("languages have names, and are offered only once a website has some", () => {
+  assert.deepEqual([filterText("language", "de"), filterText("language", "zzz"), filterText("language", null)], ["Language: German", "Language: zzz", "Language: Unknown"]);
+  assert.deepEqual([dimsOf(null), dimsOf([]), dimsOf([{ has_languages: false }])].map((d) => d.includes("language")), [false, false, false]);
+  assert.ok(dimsOf([{ has_languages: false }, { has_languages: true }]).includes("language"));
 });

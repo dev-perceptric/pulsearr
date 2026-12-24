@@ -29,7 +29,7 @@ async function setup() {
   await q("insert into sources (id, workspace_id, kind, account_id, status) values ($1, $2, 'stripe_key', $3, 'live')", [src, ws, `acct_${n}`]);
   const site = await one<{ id: string; key: string }>("insert into sites (workspace_id, domain) values ($1, $2) returning id, key", [ws, domain]);
 
-  const send = async (o: Obj, host = domain, net: { country?: string; hosting?: boolean } = {}) => {
+  const send = async (o: Obj, host = domain, net: { country?: string; hosting?: boolean; language?: string } = {}) => {
     const e = readEvent({ site: site.key, kind: "pageview", sid: o.vid, eid: randomUUID(), url: `https://${domain}/`, ...o }, `https://${host}`, (o.ua as string) ?? UA, net)!;
     assert.ok(e, "a good event");
     return (await one<{ r: string }>("select collect($1, $2, $3, $4::jsonb) as r", [e.key, e.host, "ip", JSON.stringify(e.event)])).r;
@@ -989,4 +989,62 @@ test("busy hours count visits in the reader's own time, once each", async () => 
   assert.deepEqual(await hours("UTC"), [{ dow: 1, hour: 3, visits: "2" }]);
   assert.deepEqual(await hours("America/New_York").then((x) => x.map((h) => [h.dow, h.visits])), [[7, "2"]], "still Sunday evening there");
   assert.deepEqual(await hours("Etc/Unknown"), await hours("UTC"), "a time zone this database doesn't have is UTC");
+});
+
+test("links to other websites: clicks, people and the MRR of those who used one before paying, and never a plan's events", async () => {
+  const s = await setup();
+  const links = async (f: Obj | null = null) => (await s.read<{ r: { total: number; rows: Obj[] } }>("select links($1, current_date - 6, current_date, null, $2) as r", [s.ws, f && JSON.stringify(f)]))[0]!.r;
+  assert.deepEqual(await links(), { total: 0, rows: [] });
+  const [laptop, phone, other] = [randomUUID(), randomUUID(), randomUUID()];
+  for (const vid of [laptop, phone]) {
+    await s.send({ vid });
+    await s.send({ vid, kind: "identify", user_id: "u1", email: "u1@x.co" });
+  }
+  await s.send({ vid: other, ref: "https://chatgpt.com" });
+  const used = async () => (await one<{ n: string }>("select coalesce(sum(events), 0) as n from usage_months where workspace_id = $1", [s.ws])).n;
+  const before = await used();
+  const click = (vid: string, href: string, eid = randomUUID()) => s.send({ vid, eid, kind: "link", href });
+  const twice = randomUUID();
+  assert.equal(await click(phone, "https://g2.com/acme?x=1", twice), "ok");
+  assert.equal(await click(phone, "https://g2.com/acme?x=1", twice), "duplicate");
+  await click(laptop, "https://www.g2.com/acme/");
+  await click(other, "https://g2.com/acme");
+  await click(other, "https://cal.com/acme");
+  assert.equal(await used(), before, "a plan's count doesn't move");
+  await s.customer("cus_1", { vid: laptop, mrr: 5000 });
+  await click(laptop, "https://late.com"); // after paying
+  const all = await links();
+  assert.equal(all.total, 3);
+  assert.deepEqual(all.rows.map((r) => `${r.to} ${r.visitors} ${r.clicks} ${r.customers} ${r.new_mrr}`), ["g2.com/acme 3 3 1 5000", "cal.com/acme 1 1 0 0", "late.com 1 1 0 0"]);
+  assert.deepEqual((await links({ source: "ChatGPT" })).rows.map((r) => `${r.to} ${r.visitors} ${r.new_mrr}`), ["cal.com/acme 1 0", "g2.com/acme 1 0"]);
+  const p = await pages(s);
+  assert.deepEqual([p.views, (await s.visitor(other)).pageviews], [3, 1], "a click isn't a page view");
+  const steps = await s.read<{ kind: string; props: Obj }>("select kind, props from visitor_journey($1, $2)", [s.ws, (await s.visitor(other)).id]);
+  assert.deepEqual(steps.filter((x) => x.kind === "link").map((x) => x.props.to), ["cal.com/acme", "g2.com/acme"]);
+  await assert.rejects(s.read("select links($1, current_date - 120, current_date)", [s.ws]), /90 days/);
+});
+
+test("languages: split, filtered and explored like the rest, adding up to the same total", async () => {
+  const s = await setup();
+  const has = async () => (await one<{ h: boolean }>("select has_languages as h from sites where id = $1", [s.site.id])).h;
+  const [de, en, old] = [randomUUID(), randomUUID(), randomUUID()];
+  await s.send({ vid: old });
+  assert.equal(await has(), false);
+  await s.send({ vid: de }, s.domain, { language: "de" });
+  assert.equal(await has(), true, "at once, however lately the website was heard from");
+  await s.send({ vid: en }, s.domain, { language: "de" });
+  await s.send({ vid: en }, s.domain, { language: "en" });
+  await s.send({ vid: en }); // the switch went off again
+  assert.equal((await s.visitor(en)).language, "en", "the latest one known");
+  await s.customer("cus_1", { vid: de, mrr: 3000 });
+  const rows = async (fn: string, f: Obj | null = null) =>
+    (await s.read<Obj>(`select label, visitors, new_mrr from ${fn}($1, 'language', current_date - 6, current_date, null, $2)`, [s.ws, f && JSON.stringify(f)])).map((r) => `${r.label}:${r.visitors}:${r.new_mrr}`);
+  assert.deepEqual(await rows("breakdown"), ["de:1:3000", "en:1:0", "null:1:0"]);
+  assert.deepEqual(await rows("explore"), await rows("breakdown"));
+  assert.deepEqual([await rows("breakdown", { language: "de" }), await rows("breakdown", { language: null })], [["de:1:3000"], ["null:1:0"]]);
+  // The other splits still split.
+  assert.deepEqual((await s.read<Obj>("select label from breakdown($1, 'os', current_date - 6, current_date)", [s.ws])).map((r) => r.label), ["macOS"]);
+  const profile = (await s.read<{ r: { browsers: Obj[] } }>("select visitor_profile($1, $2) as r", [s.ws, (await s.visitor(de)).id]))[0]!.r;
+  assert.equal(profile.browsers[0]!.language, "de");
+  await assert.rejects(q("update site_visitors set language = 'german' where site_id = $1", [s.site.id]), /site_visitors_language/);
 });

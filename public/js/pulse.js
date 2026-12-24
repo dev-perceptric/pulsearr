@@ -8,8 +8,11 @@
  *
  * Cookies, on the site's own domain: pulsearr_visitor_id (a random id, a year), pulsearr_visit (this visit and where
  * it came from, 30 minutes after the last page), pulsearr_person (a short hash that tells two people on one browser
- * apart). When the server asks for it, how long each page was on screen is sent as the page is left or hidden. Query
- * strings stay in the browser except campaign tags, and the referrer is cut to its website.
+ * apart), pulsearr_ignore (this browser is left out). When the server asks for it, how long each page was on screen is
+ * sent as the page is left or hidden, and so is a click on a link to another website. Query strings stay in the browser
+ * except campaign tags, and the referrer is cut to its website.
+ *
+ * Opening any page with ?pulsearr=ignore leaves this browser out, and ?pulsearr=count counts it again.
  */
 (function () {
   "use strict";
@@ -19,8 +22,8 @@
   var site = s.getAttribute("data-site");
   var api = s.getAttribute("data-api") || new URL("/api/collect", s.src).href;
   var TAGS = ["utm_source", "utm_medium", "utm_campaign", "ref", "source", "via", "gclid", "gbraid", "wbraid", "msclkid", "ttclid", "twclid", "li_fat_id", "rdt_cid", "ScCid", "epik"];
-  var VISITOR = "pulsearr_visitor_id", VISIT = "pulsearr_visit", PERSON = "pulsearr_person", CONSENT = "pulsearr_consent";
-  var YEAR = 31536000, root = null, on = false, lastPath = null, told = null, arrived = false, view = null;
+  var VISITOR = "pulsearr_visitor_id", VISIT = "pulsearr_visit", PERSON = "pulsearr_person", CONSENT = "pulsearr_consent", IGNORE = "pulsearr_ignore";
+  var YEAR = 31536000, root = null, on = false, lastPath = null, told = null, arrived = false, view = null, asked = false;
   var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
   function get(k) {
@@ -98,9 +101,9 @@
     leave(view);
     lastPath = location.pathname;
     var v = { ms: 0, since: showing(), wanted: false, said: -1 };
-    // 202 is the server asking for this page's time. Without it, nothing about time is ever sent.
+    // 202 is the server asking for time and links. Without it, neither is ever sent.
     var b = event("pageview", null, function (status) {
-      v.wanted = status === 202;
+      asked = v.wanted = status === 202;
       if (v.ms && !v.since) leave(v); // left before the answer came
     });
     v.vid = b.vid; v.eid = b.eid;
@@ -116,6 +119,34 @@
     if (!on || !v.wanted || seconds <= v.said) return;
     v.said = seconds;
     send(JSON.stringify({ site: site, kind: "time", vid: v.vid, eid: v.eid, seconds: seconds }), 1);
+  }
+  // A click on a link to another website: only its address, without what's after the ?.
+  function link(e) {
+    var a = asked && on && e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || !/^https?:$/.test(a.protocol)) return;
+    var own = rootDomain() || location.hostname;
+    if (a.hostname !== own && a.hostname.slice(-own.length - 1) !== "." + own) event("link", { href: (a.origin + a.pathname).slice(0, 2000) });
+  }
+  function ignore(yes) {
+    set(IGNORE, yes ? "1" : "", yes ? YEAR : 0);
+    if (yes) forget();
+  }
+  // What the person who opened the link sees, in the corner of their own website.
+  function say(yes) {
+    var box = d.createElement("div"), text = d.createElement("span"), b = d.createElement("button");
+    box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647;display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 16px;border-radius:8px;background:#0b1220;color:#fff;font:14px/20px system-ui,sans-serif";
+    b.type = "button";
+    b.style.cssText = "margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer";
+    function show() {
+      text.textContent = yes ? "PulseARR leaves out your visits in this browser." : "PulseARR counts your visits in this browser.";
+      b.textContent = yes ? "Count them" : "Leave them out";
+    }
+    b.onclick = function () { yes = !yes; ignore(yes); show(); };
+    show();
+    box.appendChild(text);
+    box.appendChild(b);
+    (d.body || d.documentElement).appendChild(box);
   }
   function forget() { [VISITOR, VISIT, PERSON].forEach(function (k) { set(k, "", 0); }); told = null; }
 
@@ -136,6 +167,7 @@
     reset: function () { forget(); }
   };
   function call(a) {
+    if (get(IGNORE)) return; // left out, whatever a cookie banner says
     var what = a[0];
     if (what === "consent") { set(CONSENT, "1", YEAR); start(); }
     else if (what === "revoke") { set(CONSENT, "", 0); forget(); on = false; lastPath = null; view = null; }
@@ -157,6 +189,10 @@
 
   if (!site || navigator.webdriver || !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
 
+  var mine = new URLSearchParams(location.search).get("pulsearr");
+  if (mine === "ignore" || mine === "count") { ignore(mine === "ignore"); say(mine === "ignore"); }
+  if (get(IGNORE)) return ignore(true); // and for a year from now
+
   ["pushState", "replaceState"].forEach(function (k) {
     var was = history[k];
     history[k] = function () { var r = was.apply(this, arguments); setTimeout(page, 0); return r; };
@@ -169,7 +205,9 @@
   d.addEventListener("click", function (e) {
     var t = e.target && e.target.closest && e.target.closest("[data-pulsearr-goal]");
     if (t) call(["goal", t.getAttribute("data-pulsearr-goal")]);
+    link(e);
   }, true);
+  d.addEventListener("auxclick", function (e) { if (e.button === 1) link(e); }, true);
 
   var early = queued.filter(function (a) { return a[0] === "consent"; }).length;
   if (s.getAttribute("data-consent") === "wait" && !get(CONSENT) && !early) return;
