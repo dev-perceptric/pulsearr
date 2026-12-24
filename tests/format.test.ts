@@ -3,9 +3,13 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fmtAgo, fmtChange, fmtChartDate, fmtDate, fmtMoney, fmtMoneyChange, fmtMoneyExact, fmtMoneySigned, fmtMoneyTick, fmtNum, fmtPercent, fromMinor, MINUS } from "../src/lib/format.ts";
+import { fmtAgo, fmtChange, fmtChartDate, fmtDate, fmtLong, fmtMoney, fmtMoneyChange, fmtMoneyExact, fmtMoneySigned, fmtMoneyTick, fmtNum, fmtPercent, fromMinor, MINUS } from "../src/lib/format.ts";
 
 const m = (s: string) => s.replace(/-/g, MINUS); // write expected negatives with "-" for readability
+
+test("how long something took, rounded to the second before it's split", () => {
+  assert.deepEqual([null, 0, 59.4, 59.6, 112, 3599.7, 3900].map(fmtLong), ["—", "0s", "59s", "1m 00s", "1m 52s", "1h 00m", "1h 05m"]);
+});
 
 test("the minus sign is the real one (U+2212), never a hyphen", () => {
   assert.equal(MINUS, "−");

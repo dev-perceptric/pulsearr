@@ -21,6 +21,7 @@ import { loadVisitorCompanies } from "@/components/companies";
 import { usePlan } from "@/components/usePlan";
 import { hasCompanies } from "@/lib/planStatus";
 import { fmtAgo, fmtDate, fmtNum } from "@/lib/format";
+import { OnNow } from "./OnNow";
 
 // Everyone who came to the team's website (docs/m7-visitors.md): one row per person, all their browsers together, and
 // one per browser nobody has named yet, latest first. ?source= keeps one first source, as the Overview links to it.
@@ -69,7 +70,12 @@ export function VisitorsScreen() {
         )
       }
     >
-      {intro ?? <List key={workspace.id} show={show} search={search} source={source} site={site} />}
+      {intro ?? (
+        <>
+          <OnNow key={`now:${workspace.id}`} site={site} />
+          <List key={workspace.id} show={show} search={search} source={source} site={site} />
+        </>
+      )}
     </Page>
   );
 }

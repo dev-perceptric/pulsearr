@@ -7,11 +7,12 @@ import { retryResult } from "@/lib/retry";
 import { parseBreakdown, type Dim, type Filters } from "./breakdownState";
 import { parseBuyers, parseExplore, parseViews, withTotal, type Buyers } from "./exploreState";
 import { parseMoment, parseOverview } from "./overviewState";
+import { parseHours, parseOnNow, parsePage, parsePages } from "./pagesState";
 import { useLoad } from "./ui";
 import { parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, SITE_COLUMNS, type By, type Show, type Step, type VisitorRow } from "./visitorState";
 
-// What the Overview, Visitors, Channels and Website screens read (011_visitors.sql to 013_breakdowns.sql, and
-// 020_explore.sql), with hiccups tried again.
+// What the Overview, Visitors, Channels and Website screens read (011_visitors.sql to 013_breakdowns.sql, 020_explore.sql
+// and 023_pages.sql), with hiccups tried again.
 
 type Sb = Pick<SupabaseClient, "rpc" | "from">;
 
@@ -70,6 +71,19 @@ export async function loadBuyers(sb: Sb, ws: string, r: { from: string; to: stri
   if (!v) throw new Error("Couldn't load these customers. Try again.");
   return v;
 }
+
+type Days = { from: string; to: string };
+const orThrow = <T>(v: T | null, what: string): T => {
+  if (!v) throw new Error(`Couldn't load ${what}. Try again.`);
+  return v;
+};
+export const loadPages = async (sb: Sb, ws: string, r: Days, site: string | null, filters: Filters) =>
+  orThrow(parsePages(await rpc(sb, "pages", { p_ws: ws, p_from: r.from, p_to: r.to, p_site: site, p_filters: filters })), "your pages");
+export const loadPage = async (sb: Sb, ws: string, path: string, r: Days, site: string | null, filters: Filters) =>
+  orThrow(parsePage(await rpc(sb, "page", { p_ws: ws, p_path: path, p_from: r.from, p_to: r.to, p_site: site, p_filters: filters })), "this page");
+export const loadHours = async (sb: Sb, ws: string, r: Days, tz: string, site: string | null, filters: Filters) =>
+  parseHours(await rpc(sb, "busy_hours", { p_ws: ws, p_from: r.from, p_to: r.to, p_tz: tz, p_site: site, p_filters: filters }));
+export const loadOnNow = async (sb: Sb, ws: string, site: string | null) => orThrow(parseOnNow(await rpc(sb, "on_now", { p_ws: ws, p_site: site })), "who's here now");
 
 export async function loadViews(sb: Sb, ws: string) {
   const r = await retryResult(() => sb.from("saved_views").select("id, name, query, created_by").eq("workspace_id", ws).order("created_at", { ascending: true }));

@@ -1,5 +1,5 @@
 // The public demo (docs/demo.md): one made-up company, Acme, on the real screens. These ids are also written out in
-// supabase/migrations/021_demo_explore.sql, which only ever reads that one workspace; tests/demo.test.ts keeps them the same.
+// supabase/migrations/024_demo_pages.sql, which only ever reads that one workspace; tests/demo.test.ts keeps them the same.
 // Pure, so the web app, the worker and the tests share it.
 
 export const DEMO = {
@@ -20,13 +20,14 @@ export const DEMO_API = "/api/demo";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}[T ][\d:.]{5,15}(Z|[+-]\d{2}(:?\d{2})?)$/;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-type Kind = "date" | "time" | "uuid" | "text" | "count" | "rows" | "filters";
+type Kind = "date" | "time" | "uuid" | "text" | "path" | "count" | "rows" | "filters";
 const isDate = (v: string) => DATE.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 const FITS: Record<Kind, (v: unknown) => boolean> = {
   date: (v) => typeof v === "string" && isDate(v),
   time: (v) => typeof v === "string" && TIME.test(v) && Number.isFinite(Date.parse(v)),
   uuid: (v) => typeof v === "string" && UUID.test(v),
   text: (v) => typeof v === "string" && v.length <= 200,
+  path: (v) => typeof v === "string" && v.length <= 500,
   count: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 200,
   // A list that grows by a page at a time.
   rows: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 5000,
@@ -40,6 +41,10 @@ export const DEMO_READS: Record<string, Record<string, Kind>> = {
   breakdown: { p_by: "text", ...range, p_site: "uuid", p_filters: "filters" },
   explore: { p_by: "text", ...range, p_site: "uuid", p_filters: "filters" },
   explore_customers: { ...range, p_site: "uuid", p_filters: "filters" },
+  pages: { ...range, p_site: "uuid", p_filters: "filters" },
+  page: { p_path: "path", ...range, p_site: "uuid", p_filters: "filters" },
+  on_now: { p_site: "uuid" },
+  busy_hours: { ...range, p_tz: "text", p_site: "uuid", p_filters: "filters" },
   channel_report: { p_by: "text", ...range, p_site: "uuid" },
   visitor_list: { p_show: "text", p_search: "text", p_before: "time", p_before_id: "uuid", p_limit: "count", p_source: "text", p_site: "uuid" },
   visitor_profile: { p_id: "uuid" },

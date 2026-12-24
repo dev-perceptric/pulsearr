@@ -4,7 +4,7 @@ import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { filterKey, filterText, type Dim, type Filters } from "@/components/breakdownState";
 import { customerPath } from "@/components/customerState";
-import type { Buyers as List } from "@/components/exploreState";
+import type { Buyer, Buyers as List } from "@/components/exploreState";
 import { Refresh } from "@/components/Icons";
 import { Modal } from "@/components/Overlay";
 import { wholeMoney } from "@/components/overviewState";
@@ -27,25 +27,7 @@ export function Buyers({ range, site, filters, currency, onClose }: { range: Ran
           <p className="num font-medium">
             {fmtNum(data.total)} {data.total === 1 ? "customer" : "customers"}, {wholeMoney(data.new_mrr, currency)} new MRR
           </p>
-          <ul className="-mx-3">
-            {data.rows.map((r) => (
-              <li key={`${r.source_id}:${r.customer_id}:${r.day}`}>
-                <Link href={customerPath(r.source_id, r.customer_id)} className="row-hover flex min-h-12 items-center gap-3 rounded-xs px-3 py-2">
-                  <Avatar label={r.name} size={32} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-medium wrap-anywhere text-ink">{r.name}</span>
-                    <span className="block text-small wrap-anywhere text-muted">
-                      {r.email ? <Email>{r.email}</Email> : (r.source ?? "No visit seen")}
-                    </span>
-                  </span>
-                  <span className="num text-right">
-                    <span className="block font-semibold text-ink">{wholeMoney(r.new_mrr, currency)}</span>
-                    <span className="block text-small text-muted">{fmtDate(r.day)}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <BuyerRows rows={data.rows} currency={currency} />
           {data.total > data.rows.length ? <p className="num text-muted">The first {fmtNum(data.rows.length)}</p> : null}
         </>
       ) : error ? (
@@ -62,3 +44,24 @@ export function Buyers({ range, site, filters, currency, onClose }: { range: Ran
     </Modal>
   );
 }
+
+/** New customers in a dialog, one a row. Each opens their own page. */
+export const BuyerRows = ({ rows, currency }: { rows: Buyer[]; currency: string }) => (
+  <ul className="-mx-3">
+    {rows.map((r) => (
+      <li key={`${r.source_id}:${r.customer_id}:${r.day}`}>
+        <Link href={customerPath(r.source_id, r.customer_id)} className="row-hover flex min-h-12 items-center gap-3 rounded-xs px-3 py-2">
+          <Avatar label={r.name} size={32} />
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium wrap-anywhere text-ink">{r.name}</span>
+            <span className="block text-small wrap-anywhere text-muted">{r.email ? <Email>{r.email}</Email> : (r.source ?? "No visit seen")}</span>
+          </span>
+          <span className="num text-right">
+            <span className="block font-semibold text-ink">{wholeMoney(r.new_mrr, currency)}</span>
+            <span className="block text-small text-muted">{fmtDate(r.day)}</span>
+          </span>
+        </Link>
+      </li>
+    ))}
+  </ul>
+);

@@ -817,3 +817,176 @@ test("a saved view: a retry saves it once, and only its maker or an admin delete
   const last = await Promise.allSettled([save(people.max, randomUUID()), save(people.mia, randomUUID())]);
   assert.deepEqual(last.map((r) => r.status).sort(), ["fulfilled", "rejected"], "two at once can't both take the last place");
 });
+
+// ---------- Pages, time on page, now and busy hours (023_pages.sql) ----------
+
+type PageRow = { path: string; visitors: number; views: number; seconds: number | null; stops: number; lefts: number; customers: number; new_mrr: number };
+type PagesRead = Record<"views" | "visits" | "visit_views" | "ended" | "one_page" | "total", number> & { before_views: number | null; visit_seconds: number | null; rows: PageRow[] };
+type Flow = { path: string | null; n: number }[];
+type PageRead = Record<"visitors" | "views" | "stops" | "reading" | "customers" | "new_mrr", number> & { seconds: number | null; days: { day: string; views: number }[]; before: Flow; after: Flow; rows: { customer_id: string }[] };
+const pages = async (s: S, from = 6, to = 0, site: string | null = null, filters: Obj | null = null) =>
+  (await s.read<{ r: PagesRead }>("select pages($1, $2, $3, $4, $5::jsonb) as r", [s.ws, await day(from), await day(to), site, filters && JSON.stringify(filters)]))[0]!.r;
+const page = async (s: S, path: string, from = 6, to = 0, filters: Obj | null = null) =>
+  (await s.read<{ r: PageRead }>("select page($1, $2, $3, $4, null, $5::jsonb) as r", [s.ws, path, await day(from), await day(to), filters && JSON.stringify(filters)]))[0]!.r;
+const time = async (s: S, vid: string, eid: string, seconds: number, host = s.domain, key = s.site.key) =>
+  (await one<{ r: string }>("select collect_time($1, $2, 'ip', $3::jsonb) as r", [key, host, JSON.stringify({ vid, eid, seconds })])).r;
+const near = (a: number | null, b: number | null, what: string) => assert.ok(a === b || Math.abs(Number(a) - Number(b)) < 1e-6, `${what}: ${a} is ${b}`);
+
+test("time on page: the longest one stays, whatever the order, and never counts as an event", async () => {
+  const s = await setup();
+  const [vid, eid] = [randomUUID(), randomUUID()];
+  assert.equal(await time(s, vid, eid, 9), "ok", "before its page view arrived: dropped");
+  await s.send({ vid, eid });
+  const used = async () => Number((await one<{ events: string }>("select events from usage_months where workspace_id = $1", [s.ws])).events);
+  const limit = async () => (await q("select * from rate_buckets where bucket = $1", [`collect-site:${s.site.id}`]))[0];
+  const [events, bucket] = [await used(), await limit()];
+  const seconds = async () => (await one<{ seconds: number | null }>("select seconds from site_events where site_id = $1 and eid = $2", [s.site.id, eid])).seconds;
+  assert.equal(await seconds(), null);
+  await Promise.all([30, 12, 45, 45, 3].map((n) => time(s, vid, eid, n)));
+  assert.equal(await seconds(), 45);
+  await time(s, vid, eid, 99_999);
+  assert.equal(await seconds(), 1800, "30 minutes at most");
+  assert.deepEqual([await used(), await limit()], [events, bucket], "a plan's count and the website's daily limit don't move");
+  assert.equal((await s.visitor(vid)).pageviews, 1);
+
+  const next = randomUUID();
+  await s.send({ vid, eid: next });
+  assert.equal(await time(s, vid, next, 7, "evil.com"), "unknown");
+  const other = await setup();
+  assert.equal(await time(s, vid, next, 7, other.domain, other.site.key), "ok", "another website's key finds nothing");
+  await time(s, randomUUID(), next, 7);
+  const goal = randomUUID();
+  await s.send({ vid, eid: goal, kind: "goal", name: "x" });
+  await time(s, vid, goal, 7);
+  assert.equal((await one<{ n: string }>("select count(*) as n from site_events where site_id = $1 and seconds is not null", [s.site.id])).n, "1");
+  await q("delete from site_visitors where site_id = $1", [s.site.id]);
+  assert.equal(await time(s, vid, next, 7), "ok", "after its visitor was deleted: dropped");
+});
+
+test("Pages counts what a second, slower count finds, over random visits that cross midnight", async () => {
+  const s = await setup();
+  let seed = 7;
+  const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const PATHS = ["/", "/pricing", "/blog/a", "/blog/b", "/signup"];
+  const [from, to] = [await day(6), await day(2)];
+  const [t0, t1] = [Date.parse(from), Date.parse(to) + 86_400_000];
+  type V = { visitor: string; source: string; sid: string; at: number; path: string; seconds: number | null };
+  const all: V[] = [];
+  for (let i = 0; i < 120; i++) {
+    const [vid, source] = [randomUUID(), i % 3 ? "Google" : "ChatGPT"];
+    const { id } = await one<{ id: string }>(
+      "insert into site_visitors (site_id, workspace_id, vid, first_channel, first_source, first_landing, last_channel, last_source, first_seen) values ($1, $2, $3, 'x', $4, '/', 'x', $4, now() - interval '20 days') returning id", [s.site.id, s.ws, vid, source]);
+    for (let v = 0; v < 1 + Math.floor(r() * 3); v++) {
+      const sid = randomUUID();
+      // From a day before the range to a day after it, with plenty near midnight.
+      let at = r() < 0.4 ? t0 + 86_400_000 * Math.floor(r() * 6) - 200_000 + r() * 400_000 : t0 - 86_400_000 + r() * (t1 - t0 + 2 * 86_400_000);
+      for (let p = 0; p < 1 + Math.floor(r() * 5); p++) {
+        all.push({ visitor: id, source, sid, at: Math.round(at), path: PATHS[Math.floor(r() * 5)]!, seconds: r() < 0.8 ? Math.floor(r() * 200) : null });
+        at += 5_000 + r() * 120_000;
+      }
+    }
+  }
+  await q(
+    "insert into site_events (site_id, workspace_id, visitor_id, eid, sid, at, kind, path, seconds) select $1, $2, x.visitor, gen_random_uuid(), x.sid, to_timestamp(x.at / 1000.0), 'pageview', x.path, x.seconds from jsonb_to_recordset($3::jsonb) as x (visitor uuid, sid uuid, at numeric, path text, seconds int) order by random()",
+    [s.site.id, s.ws, JSON.stringify(all)]);
+  const inside = (at: number) => at >= t0 && at < t1;
+  for (const source of [null, "ChatGPT"]) {
+    const mine = all.filter((e) => !source || e.source === source).sort((a, b) => a.at - b.at);
+    const visits = [...Map.groupBy(mine, (e) => e.sid).values()];
+    const got = await pages(s, 6, 2, null, source && { source });
+    const began = visits.filter((v) => inside(v[0]!.at));
+    const timed = began.filter((v) => v.every((e) => e.seconds !== null));
+    const seen = mine.filter((e) => inside(e.at));
+    assert.ok(visits.some((v) => inside(v[0]!.at) !== inside(v.at(-1)!.at)), "some visits cross an end of the range");
+    assert.deepEqual([got.views, got.visits, got.visit_views, got.ended, got.one_page], [seen.length, began.length, began.flat().length, began.length, began.filter((v) => v.length === 1).length]);
+    near(got.visit_seconds, timed.flat().reduce((a, e) => a + e.seconds!, 0) / timed.length, "time per visit");
+    assert.equal(got.rows.length, 5);
+    for (const path of PATHS) {
+      const [row, detail] = [got.rows.find((x) => x.path === path)!, await page(s, path, 6, 2, source && { source })];
+      const views = seen.filter((e) => e.path === path);
+      const known = views.filter((e) => e.seconds !== null);
+      const avg = known.length ? known.reduce((a, e) => a + e.seconds!, 0) / known.length : null;
+      const people = new Set(views.map((e) => e.visitor)).size;
+      assert.deepEqual([row.visitors, row.views, detail.visitors, detail.views], [people, views.length, people, views.length], path);
+      near(row.seconds, avg, `${path} time`);
+      near(detail.seconds, avg, `${path} time on its own page`);
+      assert.equal(row.lefts, visits.filter((v) => v.at(-1)!.path === path && inside(v.at(-1)!.at)).length, `${path} left`);
+      assert.deepEqual([detail.days.length, detail.days.reduce((a, d) => a + d.views, 0)], [5, views.length]);
+      // Loading a page again is one stop.
+      const stops = visits.flatMap((v) => {
+        const once = v.filter((e, i) => e.path !== v[i - 1]?.path);
+        return once.flatMap((e, i) => (e.path === path && inside(e.at) ? [{ before: once[i - 1]?.path ?? null, after: once[i + 1]?.path ?? null }] : []));
+      });
+      assert.deepEqual([detail.stops, row.stops], [stops.length, stops.length]);
+      for (const k of ["before", "after"] as const) {
+        assert.ok(detail[k].every((x) => x.path !== path && x.n === stops.filter((y) => y[k] === x.path).length), `${path} ${k}`);
+        assert.equal(detail[k].reduce((a, x) => a + x.n, 0), stops.length, "four other pages and the ends are all of them");
+      }
+    }
+  }
+  assert.equal((await pages(s, 1, 1)).before_views, null, "no visits were counted by day here, so there's nothing to compare with");
+  await assert.rejects(pages(s, 120, 0), /90 days/);
+  await assert.rejects(page(s, "/", 120, 0), /90 days/);
+  await assert.rejects(pages(s, 6, 0, null, { contry: "DE" }), /Unknown filter/);
+});
+
+test("a page's new MRR is from everyone who saw it before paying, on any of their browsers, once each", async () => {
+  const s = await setup();
+  const [laptop, phone] = [randomUUID(), randomUUID()];
+  const at = (path: string) => ({ url: `https://${s.domain}${path}` });
+  await s.send({ vid: phone, ...at("/blog"), ref: "https://chatgpt.com" });
+  await s.send({ vid: phone, kind: "identify", user_id: "u1", email: "u1@x.co" });
+  await s.send({ vid: laptop, ...at("/pricing") });
+  await s.send({ vid: laptop, ...at("/pricing") });
+  await s.send({ vid: laptop, kind: "identify", user_id: "u1", email: "u1@x.co" });
+  await s.customer("cus_1", { vid: laptop, mrr: 5000 });
+  await s.send({ vid: laptop, ...at("/app") }); // after paying
+  await s.send({ vid: randomUUID(), ...at("/pricing") });
+  await s.customer("cus_2", { mrr: 900 }); // never seen
+  const of = async (f: Obj | null = null) => Object.fromEntries((await pages(s, 6, 0, null, f)).rows.map((x) => [x.path, `${x.customers}:${x.new_mrr}`]));
+  assert.deepEqual(await of(), { "/blog": "1:5000", "/pricing": "1:5000", "/app": "0:0" });
+  const detail = await page(s, "/pricing");
+  assert.deepEqual([detail.customers, detail.new_mrr, detail.rows.map((x) => x.customer_id)], [1, 5000, ["cus_1"]]);
+  assert.deepEqual([(await page(s, "/app")).customers, (await page(s, "/nope")).views], [0, 0]);
+  // Everyone here came a moment ago, so nobody has left and nothing says they did.
+  const now = await pages(s);
+  assert.deepEqual([now.ended, now.one_page, now.rows.every((x) => x.lefts === 0)], [0, 0, true]);
+  assert.equal(detail.reading + detail.after.reduce((a, x) => a + x.n, 0), detail.stops);
+
+  // Seen weeks ago, paid today: the page still shows, with nobody on it these days.
+  await q("update site_events set at = at - interval '20 days' where site_id = $1 and path = '/blog'", [s.site.id]);
+  const blog = (await pages(s)).rows.find((x) => x.path === "/blog")!;
+  assert.deepEqual([blog.visitors, blog.views, blog.new_mrr, blog.seconds], [0, 0, 5000, null]);
+});
+
+test("who's on now: one line a person, paying first, gone after 5 minutes", async () => {
+  const s = await setup();
+  const now = async (site: string | null = null) => (await s.read<{ r: { total: number; paying: number; rows: { name: string | null; path: string; mrr: number }[] } }>("select on_now($1, $2) as r", [s.ws, site]))[0]!.r;
+  assert.deepEqual(await now(), { total: 0, paying: 0, rows: [] });
+  const [a, b, c, gone] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  for (const vid of [a, b]) {
+    await s.send({ vid, url: `https://${s.domain}/first` });
+    await s.send({ vid, kind: "identify", user_id: "u1", person: "Ada" });
+  }
+  await s.send({ vid: a, url: `https://${s.domain}/billing` });
+  await s.customer("cus_1", { vid: a, mrr: 4900 });
+  await s.send({ vid: c, url: `https://${s.domain}/pricing` });
+  await s.send({ vid: gone });
+  await q("update site_visitors set last_seen = now() - interval '6 minutes' where vid = $1", [gone]);
+  const r = await now(s.site.id);
+  assert.deepEqual([r.total, r.paying, r.rows.map((x) => `${x.name}:${x.path}:${x.mrr}`)], [2, 1, ["Ada:/billing:4900", "null:/pricing:0"]]);
+});
+
+test("busy hours count visits in the reader's own time, once each", async () => {
+  const s = await setup();
+  const [vid, sid] = [randomUUID(), randomUUID()];
+  await s.send({ vid, sid });
+  await s.send({ vid, sid, url: `https://${s.domain}/two` });
+  await s.send({ vid, sid: randomUUID() });
+  const monday = await one<{ d: string }>("select (date_trunc('week', now() at time zone 'utc') - interval '7 days')::date::text as d");
+  await q("update site_events set at = ($2 || ' 03:30Z')::timestamptz where site_id = $1", [s.site.id, monday.d]);
+  const hours = (tz: string) => s.read("select * from busy_hours($1, $2, $3, $4)", [s.ws, new Date(Date.parse(monday.d) - 3 * 86_400_000).toISOString().slice(0, 10), monday.d, tz]);
+  assert.deepEqual(await hours("UTC"), [{ dow: 1, hour: 3, visits: "2" }]);
+  assert.deepEqual(await hours("America/New_York").then((x) => x.map((h) => [h.dow, h.visits])), [[7, "2"]], "still Sunday evening there");
+  assert.deepEqual(await hours("Etc/Unknown"), await hours("UTC"), "a time zone this database doesn't have is UTC");
+});

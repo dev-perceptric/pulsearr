@@ -6,7 +6,7 @@ import { METRICS, metricOf, num, plotValue, type MetricId } from "../metrics.ts"
 import { addDays, isDay, today } from "../ranges.ts";
 
 // What an AI app can ask PulseARR (docs/mcp.md). Every question is a read of the connection's own workspace, answered by
-// mcp_read (022_mcp_explore.sql). Money leaves here in whole units of the workspace's currency and rates in percent, so the app
+// mcp_read (025_mcp_pages.sql). Money leaves here in whole units of the workspace's currency and rates in percent, so the app
 // never has to know how we store them.
 
 export type Read = (fn: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -151,6 +151,59 @@ export function pulseServer(read: Read, currency: string): McpServer {
       customers: rows(c.rows).map((r) => ({ day: r.day, customer: r.name ?? r.email ?? r.customer_id, email: r.email, new_mrr: cash(r.new_mrr), mrr_now: cash(r.mrr), source: r.source, visitor_id: r.visitor })),
       more: Number(c.total) > rows(c.rows).length,
     };
+  });
+
+  const ofPages = (from?: string, to?: string) => {
+    const d = spanOf(from, to);
+    if (d.p_from < addDays(today(), -89)) throw new ToolError("Pages go back 90 days. Ask for fewer.");
+    return d;
+  };
+  const share = (part: unknown, whole: unknown) => (Number(whole) > 0 ? percent(Number(part) / Number(whole)) : null);
+  const whole = (v: unknown) => (v == null ? null : Math.round(Number(v)));
+
+  tool("get_pages", "Pages", "Every page with its visitors, views, time on screen, how often people left the website there, and the new customers and new MRR of everyone who saw it before paying, most visitors first. One customer can count on several pages, so never add those up. The last 90 days at most, and 200 pages.", { ...span, website, filters }, async (a) => {
+    const d = ofPages(a.from, a.to);
+    const p = (await read("pages", { ...d, p_website: a.website, p_filters: a.filters })) as Row | null;
+    if (!p) throw new ToolError("PulseARR has no pages for that yet.");
+    return {
+      from: d.p_from,
+      to: d.p_to,
+      page_views: p.views,
+      page_views_before: p.before_views,
+      visits: p.visits,
+      pages_per_visit: Number(p.visits) > 0 ? Math.round((Number(p.visit_views) / Number(p.visits)) * 10) / 10 : null,
+      seconds_per_visit: whole(p.visit_seconds),
+      left_after_one_page_percent: share(p.one_page, p.ended),
+      pages: rows(p.rows).slice(0, MOST).map((r) => ({ page: r.path, visitors: r.visitors, views: r.views, seconds_on_page: whole(r.seconds), left_here_percent: share(r.lefts, r.stops), new_customers: r.customers, new_mrr: cash(r.new_mrr) })),
+      more: Number(p.total) > MOST,
+    };
+  });
+
+  tool("get_page", "One page", "One page in depth: its views day by day, the pages people were on before and after it, and the new customers who saw it before paying. A null page before means the visit started there, and after means they left the website.", { page: z.string().min(1).max(500).describe("The page's path, such as /pricing"), ...span, website, filters }, async (a) => {
+    const d = ofPages(a.from, a.to);
+    const p = (await read("page", { ...d, p_path: a.page, p_website: a.website, p_filters: a.filters })) as Row | null;
+    if (!p) throw new ToolError("PulseARR has no pages for that yet.");
+    const ways = (v: unknown) => rows(v).map((r) => ({ page: r.path, percent: share(r.n, p.stops) }));
+    return {
+      page: a.page,
+      from: d.p_from,
+      to: d.p_to,
+      visitors: p.visitors,
+      views: p.views,
+      seconds_on_page: whole(p.seconds),
+      views_by_day: p.days,
+      before: ways(p.before),
+      after: ways(p.after),
+      new_customers: p.customers,
+      new_mrr: cash(p.new_mrr),
+      customers: rows(p.rows).map((r) => ({ day: r.day, customer: r.name ?? r.email ?? r.customer_id, email: r.email, new_mrr: cash(r.new_mrr), source: r.source, visitor_id: r.visitor })),
+      more: Number(p.customers) > rows(p.rows).length,
+    };
+  });
+
+  tool("list_visitors_now", "On the website now", "Who did something on the website in the last 5 minutes, paying customers first: the page they're on and what they pay. Up to 20, and the totals cover everyone.", { website }, async (a) => {
+    const n = ((await read("on_now", { p_website: a.website })) ?? { total: 0, paying: 0, rows: [] }) as Row;
+    return { total: n.total, paying: n.paying, visitors: rows(n.rows).map((r) => ({ visitor_id: r.id, name: r.name, email: r.email, user_id: r.user_id, mrr: cash(r.mrr), page: r.path, last_seen: r.at })) };
   });
 
   tool("list_visitors", "Visitors", "Visitors, last seen first. Someone who hasn't signed in or paid has a made-up name. For the next page, pass back `next`.", {

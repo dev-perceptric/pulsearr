@@ -225,7 +225,7 @@ export function Page({
   return (
     <div className={PAGE}>
       <header className={`${WIDE} mb-4 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-3 md:mb-6 md:min-h-9`}>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+        <div className="flex max-w-full flex-1 flex-wrap items-center gap-x-2 gap-y-1">
           {crumbs.length ? (
             <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-x-2 max-md:basis-full">
               {crumbs.map((c) => (
@@ -243,7 +243,7 @@ export function Page({
           ) : null}
           <span className="flex min-w-0 items-center gap-2">
             {icon ? <span className="flex shrink-0">{icon}</span> : null}
-            <h1 aria-current="page" className="min-w-0 text-title wrap-anywhere">
+            <h1 aria-current="page" className="min-w-0 text-title wrap-break-word">
               {title}
             </h1>
           </span>

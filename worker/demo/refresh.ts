@@ -64,7 +64,7 @@ async function website(db: Db, s: Story, now: Date) {
   await insertMany(
     db,
     "site_events",
-    { site_id: "uuid", workspace_id: "uuid", visitor_id: "uuid", eid: "uuid", sid: "uuid", at: "timestamptz", kind: "text", name: "text", path: "text", source: "text", props: "jsonb" },
+    { site_id: "uuid", workspace_id: "uuid", visitor_id: "uuid", eid: "uuid", sid: "uuid", at: "timestamptz", kind: "text", name: "text", path: "text", source: "text", props: "jsonb", seconds: "smallint" },
     s.events.map((e) => ({ ...e, ...own, at: iso(e.at) })),
   );
   await insertMany(db, "site_visitor_days", { visitor_id: "uuid", day: "date", site_id: "uuid", workspace_id: "uuid" }, s.days.map((d) => ({ ...d, ...own })));

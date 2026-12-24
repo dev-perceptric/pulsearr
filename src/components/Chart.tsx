@@ -166,10 +166,14 @@ export type MetricChartProps = {
   /** A click on a period (opens the customers behind it). */
   onPick?: (i: number) => void;
   picked?: number | null;
+  /** What the values are, in the tooltip. */
+  name?: string;
+  /** Counts of visits are pale blue; money is full blue. */
+  visits?: boolean;
 };
 
 /** One metric over time: bars for a sum per period, a line for a level or a rate. */
-export function MetricChart({ periods, values, compare, comparePeriods, bars, interval, format, tick = format, delta, label, open = -1, height = 280, onPick, picked = null }: MetricChartProps) {
+export function MetricChart({ periods, values, compare, comparePeriods, bars, interval, format, tick = format, delta, label, open = -1, height = 280, onPick, picked = null, name = "This period", visits = false }: MetricChartProps) {
   const [box, width] = useWidth<HTMLDivElement>();
   const n = periods.length;
   const xs = centers(n, width);
@@ -194,7 +198,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
             <g aria-hidden="true">
               {values.map((v, i) =>
                 v == null || v === 0 ? null : (
-                  <path key={i} d={barPath(xs[i]!, bar, y0, y(v))} className="fill-brand" opacity={picked != null && picked !== i ? 0.3 : i === open ? 0.6 : 1} />
+                  <path key={i} d={barPath(xs[i]!, bar, y0, y(v))} className={visits ? "fill-visits" : "fill-brand"} opacity={picked != null && picked !== i ? 0.3 : i === open ? 0.6 : 1} />
                 ),
               )}
             </g>
@@ -216,7 +220,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
       {hover ? (
         <ChartTip hover={hover}>
           <TipDate period={periods[hover.i]!} interval={interval} open={hover.i === open} />
-          <TipRow swatch={<Swatch className={bars && hover.i === open ? "bg-brand opacity-60" : "bg-brand"} />} label="This period" value={format(values[hover.i] ?? null)} />
+          <TipRow swatch={<Swatch className={`${visits ? "bg-visits" : "bg-brand"} ${bars && hover.i === open ? "opacity-60" : ""}`} />} label={name} value={format(values[hover.i] ?? null)} />
           {compare ? (
             <>
               <TipRow swatch={<Swatch className="border-sky" dashed />} label={comparePeriods?.[hover.i] ? periodLabel(comparePeriods[hover.i]!, interval) : "Previous period"} value={format(compare[hover.i] ?? null)} />

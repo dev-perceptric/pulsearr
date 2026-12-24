@@ -21,6 +21,7 @@ export const ENV_NAMES = [
   "STRIPE_BILLING_WEBHOOK_SECRET",
   "COMPANIES",
   "MOLTSETS_API_KEY",
+  "TIME_ON_PAGE",
 ] as const;
 
 export type EnvName = (typeof ENV_NAMES)[number];
@@ -65,6 +66,9 @@ export const billingWebhookSecret = () => envVar("STRIPE_BILLING_WEBHOOK_SECRET"
 /** Plans, trials and limits start once both are set. Until then every workspace has everything (docs/plans.md). */
 export const billingOn = () => billingKey() !== "" && billingWebhookSecret() !== "";
 export const moltsetsKey = () => envVar("MOLTSETS_API_KEY");
+/** Whether websites are asked how long a page was on screen: TIME_ON_PAGE=on, once the privacy notice's 30 days are over
+ *  (docs/analytics-plan.md, section 9). */
+export const timeOnPage = () => envVar("TIME_ON_PAGE").toLowerCase() === "on";
 /** Whether this server names companies at all: the key, and COMPANIES=on said on purpose (docs/plans.md, before it's on). */
 export const companiesReady = () => envVar("COMPANIES").toLowerCase() === "on" && moltsetsKey() !== "";
 

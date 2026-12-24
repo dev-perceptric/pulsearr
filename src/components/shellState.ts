@@ -124,7 +124,7 @@ export function sectionOf(path: string): SettingsSectionId {
   return (SETTINGS_SECTIONS as readonly string[]).includes(seg) ? (seg as SettingsSectionId) : "workspace";
 }
 
-export type NavId = "overview" | "revenue" | "customers" | "cohorts" | "visitors" | "companies" | "channels" | "feed" | "settings";
+export type NavId = "overview" | "revenue" | "customers" | "cohorts" | "visitors" | "companies" | "channels" | "behavior" | "feed" | "settings";
 
 /** Which sidebar item is picked for an address. A metric page sits under Revenue. */
 export function navOf(path: string): NavId | null {
@@ -137,6 +137,7 @@ export function navOf(path: string): NavId | null {
   if (under("/visitors")) return "visitors";
   if (under("/companies")) return "companies";
   if (under("/channels")) return "channels";
+  if (under("/behavior")) return "behavior";
   if (under("/settings")) return "settings";
   return null;
 }

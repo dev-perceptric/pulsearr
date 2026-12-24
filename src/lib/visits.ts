@@ -155,6 +155,17 @@ export function cleanProps(props: Record<string, unknown> | null | undefined): R
   return Object.fromEntries(out);
 }
 
+const Time = z.object({ site: Body.shape.site, kind: z.literal("time"), vid: z.uuid(), eid: z.uuid(), seconds: z.number().int().min(0).max(1800) });
+
+/** How long a page view was on screen, as collect_time() takes it, or null when it isn't one of ours. */
+export function readTime(body: unknown, origin: string | null): { key: string; host: string; time: { vid: string; eid: string; seconds: number } } | null {
+  const parsed = Time.safeParse(body);
+  const from = url(origin);
+  if (!parsed.success || !from || !/^https?:$/.test(from.protocol)) return null;
+  const { site, vid, eid, seconds } = parsed.data;
+  return { key: site, host: bare(from.hostname), time: { vid, eid, seconds } };
+}
+
 export type Collected = { key: string; host: string; event: Record<string, unknown> };
 
 /** One event as collect() takes it, or null when it isn't one of ours. `host` is the website it was sent from, `net`

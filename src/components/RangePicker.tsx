@@ -20,7 +20,7 @@ export function rangeText(r: { from: string; to: string }) {
   return `${fmtDate(localDay(r.from), { year: !sameYear })} – ${fmtDate(localDay(r.to))}`;
 }
 
-export function RangePicker({ range, now, onChange }: { range: Range; now: string; onChange: (p: Preset, custom?: { from: string; to: string }) => void }) {
+export function RangePicker({ range, now, options = PRESETS, onChange }: { range: Range; now: string; options?: typeof PRESETS; onChange: (p: Preset, custom?: { from: string; to: string }) => void }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   return (
@@ -28,7 +28,7 @@ export function RangePicker({ range, now, onChange }: { range: Range; now: strin
       <Select
         ariaLabel="Date range"
         value={range.preset}
-        options={PRESETS}
+        options={options}
         icon={<CalendarDays size={16} />}
         onChange={(p) => (p === "custom" ? setOpen(true) : onChange(p))}
         className={pickerClass}

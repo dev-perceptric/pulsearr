@@ -160,6 +160,7 @@ test("addresses: settings sections and the picked sidebar item", () => {
   assert.equal(navOf("/visitors/11111111-1111-4111-8111-111111111111"), "visitors");
   assert.equal(navOf("/channels?by=source"), null, "navOf takes a path, without its query");
   assert.equal(navOf("/channels"), "channels");
+  assert.equal(navOf("/behavior"), "behavior");
   assert.equal(navOf("/customers/1a000000-0000-4000-8000-000000000001/cus_1"), "customers");
   assert.equal(navOf("/cohorts"), "cohorts");
   assert.equal(sectionOf("/settings/website"), "website");

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bell, Building, Coin, Contact, Grid, House, Menu, Settings, Share, Users } from "./Icons";
+import { Bell, Building, Coin, Contact, Footprints, Grid, House, Menu, Settings, Share, Users } from "./Icons";
 import { Lockup } from "./Logo";
 import { Sheet } from "./Overlay";
 import type { NavId } from "./shellState";
@@ -21,6 +21,7 @@ export const NAV: readonly NavItem[] = [
   { id: "cohorts", href: "/cohorts", label: "Cohorts", Icon: Grid },
   { id: "visitors", href: "/visitors", label: "Visitors", Icon: Users },
   { id: "channels", href: "/channels", label: "Channels", Icon: Share },
+  { id: "behavior", href: "/behavior", label: "Behavior", Icon: Footprints },
   { id: "feed", href: "/feed", label: "Feed", Icon: Bell },
   { id: "settings", href: "/settings/workspace", label: "Settings", Icon: Settings },
 ];
@@ -29,8 +30,8 @@ export const NAV: readonly NavItem[] = [
 export const NAV_COMPANIES: readonly NavItem[] = NAV.flatMap((n) => (n.id === "visitors" ? [n, { id: "companies" as const, href: "/companies", label: "Companies", Icon: Building }] : [n]));
 
 export const SCREEN_NAMES: Record<string, string> = Object.fromEntries(NAV_COMPANIES.map((n) => [n.id, n.label]));
-/** A phone's tab bar has room for five. Customers and Cohorts are in the menu, and with Companies there, so is the feed. */
-const inTabs = (items: readonly NavItem[]) => items.filter((n) => n.id !== "settings" && n.id !== "customers" && n.id !== "cohorts" && (n.id !== "feed" || items.length <= NAV.length));
+/** A phone's tab bar has room for five. Customers, Cohorts and Behavior are in the menu, and with Companies there, so is the feed. */
+const inTabs = (items: readonly NavItem[]) => items.filter((n) => n.id !== "settings" && n.id !== "customers" && n.id !== "cohorts" && n.id !== "behavior" && (n.id !== "feed" || items.length <= NAV.length));
 
 export function AppFrame({
   items = NAV,
