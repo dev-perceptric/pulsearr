@@ -108,7 +108,7 @@ function Importing({ s }: { s: Source }) {
   return (
     <Setup title="Importing from Stripe" lead="It keeps going if you leave this page." scene="coins" step={2} of={2} level={part} next={{ label: "Carry on with setup", run: () => router.push("/setup") }}>
       <div className="goal mb-4" role="progressbar" aria-label="Import" aria-valuemin={0} aria-valuemax={rows.length} aria-valuenow={rows.filter((r) => r.done).length}>
-        <span style={{ width: `max(6px, ${part * 100}%)`, transition: "width var(--dur-panel) var(--ease)" }} />
+        <span style={{ transform: `scaleX(${Math.max(0.02, part)})` }} />
       </div>
       <ul className="card grid sm:grid-cols-2" aria-label="What was read">
         {rows.map((r) => (

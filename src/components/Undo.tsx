@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { leave, messageIn, messageOut } from "@/lib/motion";
 import { plainError } from "@/lib/plainError";
 import { tell } from "./Dialogs";
 
@@ -99,22 +100,32 @@ export function UndoHost() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [last]);
-  const shown = last ? { label: last.label, action: { label: "Undo", run: undoLast } } : notice;
+  const shown = last ? { key: last.key, label: last.label, action: { label: "Undo", run: undoLast } } : notice;
   if (!shown) return null;
+  const { action } = shown;
   return (
-    <div role="status" className="on-dark rise fixed bottom-24 left-5 md:bottom-5 z-[95] flex max-w-[calc(100vw-40px)] items-center gap-4 rounded-md bg-navy-deep py-2 pr-2 pl-4 text-body text-white shadow-pop">
-      <span className="min-w-0 wrap-break-word">{shown.label}</span>
-      {shown.action ? (
-        <button
-          type="button"
-          onClick={() => {
-            const run = shown.action!.run;
-            if (!last) closeNotice();
-            run();
-          }}
-          className="min-h-7 shrink-0 rounded-md px-3 text-body font-medium text-sky transition-colors duration-[var(--dur-hover)] ease-[var(--ease)] hover:bg-slate"
-        >
-          {shown.action.label}
+    <Message
+      key={shown.key}
+      label={shown.label}
+      action={action && { label: action.label, run: () => (last ? null : closeNotice(), action.run()) }}
+    />
+  );
+}
+
+/** It comes up from the bottom, and goes back the same way. */
+function Message({ label, action }: { label: string; action?: { label: string; run: () => void } }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    void messageIn(el);
+    return () => leave(el, messageOut);
+  }, []);
+  return (
+    <div ref={box} role="status" className="on-dark fixed bottom-24 left-5 md:bottom-5 z-[95] flex max-w-[calc(100vw-40px)] items-center gap-4 rounded-md bg-navy-deep py-2 pr-2 pl-4 text-body text-white shadow-pop">
+      <span className="min-w-0 wrap-break-word">{label}</span>
+      {action ? (
+        <button type="button" onClick={action.run} className="btn min-h-7 shrink-0 rounded-md px-3 text-body font-medium text-sky hover:bg-slate max-md:min-h-11">
+          {action.label}
         </button>
       ) : null}
     </div>

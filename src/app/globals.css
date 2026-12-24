@@ -58,11 +58,14 @@
   --focus-light: 0 0 0 2px var(--white), 0 0 0 4px var(--pulse-blue);
 
   /* Motion */
-  --ease: cubic-bezier(0.3, 0.8, 0.3, 1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1); /* what arrives, leaves or answers a press */
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1); /* what's on screen already and moves somewhere else */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* sheets */
   --spring: cubic-bezier(0.3, 1.4, 0.5, 1); /* a small overshoot, for what slides or lifts */
-  --dur-instant: 80ms;
-  --dur-hover: 160ms;
-  --dur-panel: 320ms;
+  --dur-instant: 120ms; /* tooltips, and everything that leaves */
+  --dur-hover: 160ms; /* hover, press */
+  --dur-menu: 180ms; /* menus and pickers */
+  --dur-panel: 280ms; /* dialogs, sheets, messages */
 
   /* Layout */
   --sidebar-width: 220px;
@@ -237,18 +240,28 @@ body {
   }
   a.card,
   button.card {
-    transition: border-color var(--dur-hover), background-color var(--dur-hover);
+    transition: border-color var(--dur-hover), background-color var(--dur-hover), transform var(--dur-hover) var(--ease);
   }
-  a.card:hover,
-  button.card:hover {
-    border-color: var(--sky);
+  a.card:active,
+  button.card:active {
+    transform: scale(0.99);
+  }
+  @media (hover: hover) {
+    a.card:hover,
+    button.card:hover {
+      border-color: var(--sky);
+    }
   }
   .dialog {
     border-radius: 10px;
     overflow: clip;
   }
+  /* Everything that's pressed gives a little under the finger. A button that opens a menu stays put while it's open. */
   .btn {
-    transition: background-color var(--dur-hover), border-color var(--dur-hover), color var(--dur-hover);
+    transition: background-color var(--dur-hover), border-color var(--dur-hover), color var(--dur-hover), transform var(--dur-hover) var(--ease);
+  }
+  .btn:active:not([aria-expanded="true"]) {
+    transform: scale(0.97);
   }
 
   /* What's picked among tabs and key numbers has a blue line on the edge under it. */
@@ -265,9 +278,13 @@ body {
     height: 2px;
     transition: background-color var(--dur-hover);
   }
-  .pick:hover,
   .pick:is([aria-current="page"], [aria-pressed="true"]) {
     color: var(--ink);
+  }
+  @media (hover: hover) {
+    .pick:hover {
+      color: var(--ink);
+    }
   }
   .pick:is([aria-current="page"], [aria-pressed="true"])::after {
     background: var(--pulse-blue);
@@ -280,9 +297,16 @@ body {
     position: absolute;
     top: 0;
     left: 0;
+    width: 1px; /* stretched to the tab with a scale, so nothing is laid out again on the way */
     height: 2px;
     background: var(--pulse-blue);
-    transition: transform var(--dur-panel) var(--ease), width var(--dur-panel) var(--ease);
+    transform-origin: left;
+    transition: transform var(--dur-panel) var(--ease);
+  }
+  /* A row of choices: the picked look lies over the whole row and shows through a window, which slides to the picked one. */
+  .segment-top {
+    clip-path: inset(0 100% 0 0 round 4px);
+    transition: clip-path var(--dur-panel) var(--ease);
   }
   /* A thin progress bar. */
   .goal {
@@ -297,6 +321,8 @@ body {
     height: 100%;
     border-radius: 3px;
     background: var(--pulse-blue);
+    transform-origin: left;
+    transition: transform var(--dur-panel) var(--ease);
   }
   /* Round: people's initials and journey steps. Square: a source without a logo. */
   .tile-round { border-radius: 50%; }
@@ -326,15 +352,56 @@ input[type="radio"] {
 }
 
 /* Table rows: hover on paper, the picked row on ice. */
-tr.row-hover:hover > td {
-  background: var(--paper);
+tr.row-hover > td,
+a.row-hover,
+button.row-hover {
+  transition: background-color var(--dur-hover);
+}
+@media (hover: hover) {
+  tr.row-hover:hover > td,
+  a.row-hover:hover,
+  button.row-hover:hover {
+    background: var(--paper);
+  }
+}
+:is(tr.row-hover:active > td, a.row-hover:active, button.row-hover:active) {
+  background: var(--hover-gray);
+}
+/* The whole row opens what its name opens. */
+tr.row-link {
+  position: relative;
+}
+.row-link a.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row-link a.cover:focus-visible {
+  outline: none;
+}
+.row-link a.cover:focus-visible::after {
+  outline: 2px solid var(--pulse-blue);
+  outline-offset: -2px;
 }
 tr.row-sel > td {
   background: var(--ice);
 }
 
-/* Motion (docs/brand.md section 11): one curve, transform and opacity only. Motion answers what people do or shows
-   a first load. */
+/* Motion (docs/brand.md section 11): transform and opacity only. Motion answers what people do or shows a first load,
+   and stays under 300ms. */
+
+/* The last numbers, while the next ones are on their way. */
+.stale {
+  opacity: 0.5;
+  transition: opacity var(--dur-hover) 120ms;
+}
+
+/* What just left the page: a copy that fades (src/lib/motion.ts). It can't be pressed or read out. */
+.leaving,
+.leaving * {
+  animation: none !important;
+  pointer-events: none !important;
+}
 
 /* The loader: four dots blinking in turn. */
 .loader {
@@ -365,6 +432,7 @@ tr.row-sel > td {
 /* Things arriving: a fade and a 4px rise. */
 .rise { animation: rise var(--dur-panel) var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+@keyframes fade { from { opacity: 0; } }
 
 /* Otto and what stands around him (src/components/otto): thin lines on white plates, the same width at any size. Ink is
    Otto, gray-blue is everything else, and blue marks the one thing that matters. */
@@ -408,7 +476,7 @@ tr.row-sel > td {
 
 /* An icon that draws itself: once when it arrives, or again when the pointer is on its button. */
 .draw-in .lucide > *,
-.draw-hover:hover .lucide > * { animation: draw 700ms var(--ease) both; }
+.draw-hover:hover .lucide > * { animation: draw 600ms var(--ease) both; }
 @keyframes draw { from { stroke-dasharray: 0 80; } to { stroke-dasharray: 80 80; } }
 
 /* A plan that can be picked steps up under the pointer. */
@@ -423,14 +491,20 @@ tr.row-sel > td {
 .flash { animation: flash 600ms var(--ease); }
 @keyframes flash { from { background: var(--ice); } }
 
+/* Less motion: nothing moves or changes size. Colors still ease and things still fade, so changes stay easy to follow. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition: none !important;
+    transition-property: color, background-color, border-color, opacity, stroke, fill !important;
   }
-  .loader > i,
-  .rise,
+  .btn:active,
+  a.card:active,
+  button.card:active,
+  .lift:hover {
+    transform: none !important;
+  }
+  .rise { animation-name: fade !important; }
   .fill,
   .draw-in .lucide > *,
   .draw-hover:hover .lucide > *,

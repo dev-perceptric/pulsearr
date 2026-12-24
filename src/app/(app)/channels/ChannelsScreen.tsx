@@ -10,7 +10,7 @@ import { RangePicker } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
-import { Button, Empty, ErrorNote, Loading, Page, Segmented, Td, Th, useLoad, WIDE } from "@/components/ui";
+import { Button, Empty, ErrorNote, Loading, Page, Segmented, TABLE, Td, Th, useHeld, useLoad, WIDE } from "@/components/ui";
 import { BYS, channelTotal, type By } from "@/components/visitorState";
 import { loadChannels, useSites } from "@/components/visitors";
 import { fmtNum, fmtPercent } from "@/lib/format";
@@ -30,7 +30,8 @@ export function ChannelsScreen() {
   const [by, setBy] = useState<By>(() => BYS.find((b) => b.value === query.get("by"))?.value ?? "channel");
   const key = `${by}:${range.from}:${range.to}:${site ?? ""}`;
   const load = useLoad(() => loadChannels(sb, workspace.id, by, range, site), `${workspace.id}:${key}`, `channels:${workspace.id}:${key}`);
-  const rows = load.data;
+  const [held, stale] = useHeld(load.data, `${workspace.id}:${by}`);
+  const rows = stale && load.error ? null : held;
   const total = channelTotal(rows ?? []);
   const money = (n: number) => wholeMoney(n, currency);
   const pictured = PICTURED.includes(by);
@@ -75,7 +76,7 @@ export function ChannelsScreen() {
         ) : !rows.length ? (
           <Empty scene="quiet" title="No visitors or customers in this range" />
         ) : (
-          <div className={WIDE}>
+          <div className={`${WIDE} ${stale ? "stale" : ""}`} aria-busy={stale}>
           <ul className="card xl:hidden" aria-label={BYS.find((b) => b.value === by)!.label}>
             {[...rows.map((r) => ({ ...r, key: `${r.known}:${r.label}` })), { ...total, label: "Total", known: true, key: "total" }].map((r) => (
               <li key={r.key} className="space-y-1 border-b border-line px-4 py-3 md:px-5 last:border-b-0">
@@ -87,11 +88,12 @@ export function ChannelsScreen() {
                 <p className="num text-small text-muted">
                   {[r.known && r.visitors != null ? `${fmtNum(r.visitors)} ${r.visitors === 1 ? "visitor" : "visitors"}` : "", `${fmtNum(r.customers)} new ${r.customers === 1 ? "customer" : "customers"}`, `${money(r.new_mrr)} new MRR`, r.churned_mrr ? `${money(r.churned_mrr)} churned` : ""].filter(Boolean).join(", ")}
                 </p>
+                {r.key !== "total" && r.mrr > 0 ? <Share part={total.mrr ? r.mrr / total.mrr : null} /> : null}
               </li>
             ))}
           </ul>
-          <div className="card hidden overflow-x-auto xl:block">
-            <table className="w-full min-w-[900px] border-collapse">
+          <div className="card hidden xl:block">
+            <table className={TABLE}>
               <thead>
                 <tr>
                   <Th>{BYS.find((b) => b.value === by)!.label}</Th>
@@ -101,7 +103,7 @@ export function ChannelsScreen() {
                   <Th className="w-28 text-right">New MRR</Th>
                   <Th className="w-32 text-right">Churned MRR</Th>
                   <Th className="w-28 text-right">MRR</Th>
-                  <Th className="w-20 text-right">Share</Th>
+                  <Th className="w-44">Share of MRR</Th>
                 </tr>
               </thead>
               <tbody>
@@ -119,7 +121,9 @@ export function ChannelsScreen() {
                     <Td className="num text-right">{money(r.new_mrr)}</Td>
                     <Td className="num text-right">{money(r.churned_mrr)}</Td>
                     <Td className="num text-right font-semibold text-ink">{money(r.mrr)}</Td>
-                    <Td className="num text-right text-muted">{fmtPercent(total.mrr ? r.mrr / total.mrr : null)}</Td>
+                    <Td>
+                      <Share part={total.mrr ? r.mrr / total.mrr : null} />
+                    </Td>
                   </tr>
                 ))}
               </tbody>
@@ -132,7 +136,9 @@ export function ChannelsScreen() {
                   <Td className="num text-right">{money(total.new_mrr)}</Td>
                   <Td className="num text-right">{money(total.churned_mrr)}</Td>
                   <Td className="num text-right">{money(total.mrr)}</Td>
-                  <Td className="num text-right">{fmtPercent(total.mrr ? 1 : null)}</Td>
+                  <Td className="num">
+                    <span className="block text-right">{fmtPercent(total.mrr ? 1 : null)}</span>
+                  </Td>
                 </tr>
               </tfoot>
             </table>
@@ -142,5 +148,15 @@ export function ChannelsScreen() {
     </Page>
   );
 }
+
+/** A row's part of all MRR, as a bar and a number. */
+const Share = ({ part }: { part: number | null }) => (
+  <span className="flex items-center gap-3">
+    <span className="h-1 flex-1 rounded-xs bg-brand-soft" aria-hidden="true">
+      {part ? <span className="block h-full rounded-xs bg-brand" style={{ width: `max(2px, ${Math.min(1, part) * 100}%)` }} /> : null}
+    </span>
+    <span className="num w-12 text-right text-muted max-xl:text-small">{fmtPercent(part)}</span>
+  </span>
+);
 
 const valueOf = (r: { label: string; known: boolean }) => (r.known && r.label !== "None" ? r.label : null);

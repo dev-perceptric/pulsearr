@@ -10,8 +10,8 @@ import { StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadMovements, loadSeries, setQuery, useRange, useSources } from "@/components/revenue";
 import { lastSynced } from "@/components/sourceState";
-import { Button, buttonClass, CardHead, Email, Empty, ErrorNote, Page, Segmented, Switch, Td, Th, useLoad, WIDE } from "@/components/ui";
-import { localDay, periodLabel } from "@/lib/chart";
+import { Button, buttonClass, CardHead, Email, Empty, ErrorNote, Page, Segmented, Switch, Td, Th, TABLE, useHeld, useLoad, WIDE } from "@/components/ui";
+import { localDay, openPeriod, periodLabel } from "@/lib/chart";
 import { fmtAgo, fmtDate, fmtMoneyExact, fmtMoneySigned, fmtNum, fromMinor } from "@/lib/format";
 import { alignCompare, changeTone, fmtDelta, fmtPlotted, fmtTick, metricOf, MOVEMENT_LABEL, movementTone, plotValue, type MetricId, type MovementRow } from "@/lib/metrics";
 import { retryResult } from "@/lib/retry";
@@ -56,7 +56,8 @@ export function MetricScreen({ id }: { id: MetricId }) {
   const moves = useLoad(async () => (m.movements ? loadMovements(sb, workspace.id, id, range) : []), `${range.from}:${range.to}`, `movements:${workspace.id}:${id}:${range.from}:${range.to}`);
 
   const q = rangeQuery(range);
-  const data = chart.data;
+  const [held, stale] = useHeld(chart.data, `${workspace.id}:${id}:${currency}`);
+  const data = stale && chart.error ? null : held;
   const fmt = (v: number | null) => (currency ? fmtPlotted(m, v, currency) : "—");
   const tone = data ? changeTone(m, data.value, data.previous) : undefined;
   const synced = src.data ? lastSynced(src.data.sources) : null;
@@ -102,7 +103,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
             </div>
           )
         ) : (
-          <section className="card" aria-label={m.label}>
+          <section className={`card ${stale ? "stale" : ""}`} aria-label={m.label} aria-busy={stale}>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-line px-4 py-4 md:px-5">
               <div className="min-w-0 flex-1 basis-72 tabular-nums">
                 <p className="text-muted">{rangeText(range)}</p>
@@ -148,6 +149,7 @@ export function MetricScreen({ id }: { id: MetricId }) {
                 compare={compare ? alignCompare(data.series, data.before) : null}
                 comparePeriods={data.before.map((p) => p.period)}
                 bars={m.flow}
+                open={openPeriod(periods, interval, now)}
                 interval={interval}
                 format={fmt}
                 tick={(v) => (currency ? fmtTick(m, v, currency) : "")}
@@ -230,8 +232,8 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto lg:block">
-            <table className="w-full min-w-[640px] border-collapse">
+          <div className="hidden lg:block">
+            <table className={TABLE}>
               <thead>
                 <tr>
                   <Th className="w-32">Date</Th>

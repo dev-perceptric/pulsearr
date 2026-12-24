@@ -6,12 +6,11 @@ import { useShell } from "@/components/AppShell";
 import { COMPANIES_MOST, COMPANIES_PAGE, loadCompanies, setCompanies } from "@/components/companies";
 import { COMPANY_SHOWS, companyName, sizeRange, stageOf, type CompanyRow, type CompanyShow } from "@/components/companyState";
 import { Bell, Building, Refresh } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { isAdmin } from "@/components/shellState";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { ToolIntro } from "@/components/ToolIntro";
 import { notify } from "@/components/Undo";
-import { Avatar, Badge, Button, buttonClass, Empty, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { Avatar, Badge, Button, buttonClass, Empty, ErrorNote, Loading, Page, Search, Segmented, TABLE, Td, Th, WIDE } from "@/components/ui";
 import { usePlan } from "@/components/usePlan";
 import { useSites } from "@/components/visitors";
 import { fmtAgo, fmtNum } from "@/lib/format";
@@ -63,7 +62,7 @@ export function CompaniesScreen() {
       {block ?? (
         <>
           {status!.named >= status!.namedLimit ? <Full s={status!} /> : null}
-          <List key={`${workspace.id}:${show}:${search}`} show={show} search={search} />
+          <List key={workspace.id} show={show} search={search} />
         </>
       )}
     </Page>
@@ -126,7 +125,11 @@ function Full({ s }: { s: PlanStatus }) {
 
 function List({ show, search }: { show: CompanyShow; search: string }) {
   const { sb, workspace } = useShell();
-  const [rows, setRows] = useState<CompanyRow[] | null>(null);
+  // The last list stays, dimmed, until the next one is here. `of` says which question it answers.
+  const key = `${show}:${search}`;
+  const [list, setList] = useState<{ of: string; rows: CompanyRow[] } | null>(null);
+  const stale = list !== null && list.of !== key;
+  const rows = list && (!stale || list.rows.length) ? list.rows : null;
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -139,7 +142,7 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
     ask(0)
       .then((page) => {
         if (!live) return;
-        setRows(page);
+        setList({ of: key, rows: page });
         setMore(goesOn(page, page.length));
         setError("");
       })
@@ -147,15 +150,16 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
     return () => {
       live = false;
     };
-  }, [ask, run]);
+  }, [ask, key, run]);
 
   async function loadMore() {
-    if (!rows || busy) return;
+    if (!rows || busy || stale) return;
     setBusy(true);
     try {
       const page = await ask(rows.length);
       const have = new Set(rows.map((r) => r.id));
-      setRows([...rows, ...page.filter((r) => !have.has(r.id))]);
+      // Asking something else in the meantime drops this page.
+      setList((now) => (now?.of === key ? { of: key, rows: [...rows, ...page.filter((r) => !have.has(r.id))] } : now));
       setMore(goesOn(page, rows.length + page.length));
     } catch {
       notify("Couldn't load more companies.", { label: "Retry", run: () => void loadMore() });
@@ -163,7 +167,7 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
     setBusy(false);
   }
 
-  if (!rows)
+  if (!rows || (stale && error))
     return error ? (
       <div className={`${WIDE} space-y-3`}>
         <ErrorNote message={error} />
@@ -182,11 +186,11 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
     return <Empty scene="waiting" title="Waiting for the first company">Many people visit from home, where there&apos;s no company to name, so this can take a while.</Empty>;
   }
   return (
-    <div className={WIDE}>
+    <div className={`${WIDE} ${stale ? "stale" : ""}`} aria-busy={stale}>
       <ul className="card xl:hidden" aria-label="Companies">
         {rows.map((r) => (
           <li key={r.id} className="border-b border-line last:border-b-0">
-            <Link href={`/companies/${r.id}`} className="block space-y-2 px-4 py-3 md:px-5">
+            <Link href={`/companies/${r.id}`} className="row-hover block space-y-2 px-4 py-3 md:px-5">
               <Who r={r} />
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 text-small text-muted">
                 <Badge tone={stageOf(r.score, r.customers).tone}>{stageOf(r.score, r.customers).label}</Badge>
@@ -197,8 +201,8 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
           </li>
         ))}
       </ul>
-      <div className="card hidden overflow-x-auto xl:block">
-        <table className="w-full min-w-[960px] border-collapse">
+      <div className="card hidden xl:block">
+        <table className={TABLE}>
           <thead>
             <tr>
               <Th>Company</Th>
@@ -213,9 +217,9 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="row-hover">
+              <tr key={r.id} className="row-hover row-link">
                 <Td>
-                  <Link href={`/companies/${r.id}`} className="block rounded-xs">
+                  <Link href={`/companies/${r.id}`} className="cover block rounded-xs">
                     <Who r={r} />
                   </Link>
                 </Td>
@@ -235,8 +239,7 @@ function List({ show, search }: { show: CompanyShow; search: string }) {
       </div>
       {more ? (
         <div className="flex justify-center pt-4">
-          <Button variant="secondary" onClick={() => void loadMore()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : null}
+          <Button variant="secondary" onClick={() => void loadMore()} busy={busy}>
             Show more
           </Button>
         </div>

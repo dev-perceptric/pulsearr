@@ -3,10 +3,11 @@
 import { readStream } from "@/lib/streamed";
 import { plainError } from "@/lib/plainError";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type SetStateAction } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from "react";
 import { Check, ChevronLeft, Copy, SearchIcon, UserIcon, Warning } from "./Icons";
 import { Scene, type SceneKind } from "./Otto";
 import { HoverTip, Tip, useTip } from "./Floating";
+import { Loader } from "./Loader";
 import { asked, remember, screenGen, seenData } from "./screenCache";
 
 export { clearScreens, prefetch } from "./screenCache";
@@ -136,6 +137,18 @@ export function useCached<T>(fn: () => Promise<T>, key: string) {
   return useLoad(fn, key, key);
 }
 
+/**
+ * What to show while the next answer is on its way: the last one, so a screen never blinks empty when a date or a filter
+ * changes. The second value is true while it's the old one, which then goes under `.stale`. `same` names what may stand
+ * in for what (a workspace, a list): another one's data never shows.
+ */
+export function useHeld<T>(data: T | null, same: string): [T | null, boolean] {
+  const [held, setHeld] = useState<{ same: string; data: T } | null>(null);
+  if (data != null && (held?.data !== data || held.same !== same)) setHeld({ same, data });
+  if (data != null) return [data, false];
+  return held?.same === same ? [held.data, true] : [null, false];
+}
+
 // The signed-in person's access token, from whatever owns the session (the sign-in code calls setTokenSource once).
 let tokenSource: () => Promise<string | null> = async () => null;
 
@@ -234,7 +247,7 @@ export function Page({
               {title}
             </h1>
           </span>
-          {badge ? <span className="ml-1 flex flex-wrap items-center gap-2">{badge}</span> : null}
+          {badge ? <span className="flex md:ml-1 flex-wrap items-center gap-2">{badge}</span> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
       </header>
@@ -294,7 +307,7 @@ export function StripNumber({ label, value, swatch, change, tone, versus, picked
   return (
     <li className="flex min-w-0 bg-panel">
       {onPick ? (
-        <button type="button" aria-pressed={picked} onClick={onPick} className="pick flex min-w-0 flex-1 flex-col px-4 py-4 text-left hover:bg-paper md:px-5">
+        <button type="button" aria-pressed={picked} onClick={onPick} className="pick flex min-w-0 flex-1 flex-col px-4 py-4 text-left hover:bg-paper active:bg-hover md:px-5">
           {body}
         </button>
       ) : (
@@ -396,11 +409,27 @@ export const CONTROL = "min-h-9 max-md:min-h-11";
 
 /**
  * A button with 6px corners. Primary is pulse blue, the one main action on a screen; secondary is white with a thin
- * line; soft is ice for picked or in-place actions; danger is for delete and disconnect, always with askConfirm. A Modal's
- * Enter finds its primary by `data-variant`.
+ * line; soft is ice for picked or in-place actions; danger is for delete and disconnect, always with askConfirm. While
+ * it's `busy` it can't be pressed and shows the loader. A Modal's Enter finds its primary by `data-variant`.
  */
-export function Button({ variant = "primary", className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
-  return <button {...props} data-variant={variant} className={`${buttonClass(variant)} ${className}`} />;
+export function Button({ variant = "primary", className = "", busy, disabled, children, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; busy?: boolean }) {
+  return (
+    <button {...props} disabled={disabled || busy} aria-busy={busy || undefined} data-variant={variant} className={`${buttonClass(variant)} ${busy === undefined ? "" : "relative aria-busy:disabled:opacity-100"} ${className}`}>
+      {busy === undefined ? (
+        children
+      ) : (
+        // The dots stand where the words were, so the button keeps its size.
+        <>
+          <span className={`inline-flex items-center justify-center gap-2 transition-opacity duration-[var(--dur-hover)] ${busy ? "opacity-0" : ""}`}>{children}</span>
+          {busy ? (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <Loader size={4} className={variant === "primary" ? "text-white" : "text-brand"} />
+            </span>
+          ) : null}
+        </>
+      )}
+    </button>
+  );
 }
 
 /** The button look, for a link that acts as a button (`<Link className={buttonClass("secondary")}>`). */
@@ -490,7 +519,7 @@ export function TabNav<T extends string>({ value, tabs, onChange, label }: { val
   }, [value, tabs.length]);
   return (
     <nav ref={nav} className={`relative flex flex-wrap gap-x-4 md:gap-x-6 ${bar ? "one-line" : ""}`} aria-label={label}>
-      {bar ? <span aria-hidden="true" className="tab-line" style={{ width: bar.w, transform: `translate(${bar.x}px, ${bar.y}px)` }} /> : null}
+      {bar ? <span aria-hidden="true" className="tab-line" style={{ transform: `translate(${bar.x}px, ${bar.y}px) scaleX(${bar.w})` }} /> : null}
       {tabs.map((t) => (
         <button key={t.value} type="button" aria-current={value === t.value ? "page" : undefined} onClick={() => onChange(t.value)} className={`pick text-body font-medium ${CONTROL} ${t.icon ? "draw-hover inline-flex items-center gap-2" : ""}`}>
           {t.icon}
@@ -503,27 +532,53 @@ export function TabNav<T extends string>({ value, tabs, onChange, label }: { val
 
 /** A row of choices where one is picked (chart views and filters, never page tabs), the picked one on ice. */
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  // The picked look covers the whole row and shows only over the picked choice, so its color slides with it.
+  useLayoutEffect(() => {
+    const [el, over] = [box.current, top.current];
+    if (!el || !over) return;
+    const measure = () => {
+      const on = el.querySelector<HTMLElement>('[aria-pressed="true"]');
+      const [x, y, w, h] = on ? [on.offsetLeft, on.offsetTop, on.offsetWidth, on.offsetHeight] : [0, 0, 0, 0];
+      over.style.clipPath = `inset(${y}px ${over.offsetWidth - x - w}px ${over.offsetHeight - y - h}px ${x}px round 4px)`;
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [value, options.length]);
+  const row = "flex max-w-full flex-wrap gap-1 p-[3px]";
+  const item = "flex min-h-7 items-center rounded-xs px-2 text-body font-medium max-md:min-h-9 sm:px-3";
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap gap-1 rounded-md border border-line-strong bg-panel p-[3px]">
+    <div ref={box} role="group" aria-label={label} className={`relative inline-flex ${row} rounded-md border border-line-strong bg-panel`}>
       {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          onClick={() => onChange(o.value)}
-          aria-pressed={value === o.value}
-          className={`min-h-7 rounded-xs px-2 text-body font-medium transition-colors duration-[var(--dur-hover)] max-md:min-h-9 sm:px-3 ${value === o.value ? "bg-brand-soft text-brand" : "text-muted hover:text-ink"}`}
-        >
+        <button key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} className={`${item} text-muted transition-colors duration-[var(--dur-hover)] hover:text-ink`}>
           {o.label}
         </button>
       ))}
+      <div ref={top} aria-hidden="true" className={`segment-top pointer-events-none absolute inset-0 bg-brand-soft ${row}`}>
+        {options.map((o) => (
+          <span key={o.value} className={`${item} text-brand`}>
+            {o.label}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
 
+/** Stays at the top of the page while the rows under it scroll. Sticking starts inside the page's own padding, so this
+ *  takes that padding back. */
+export const STICKY = "sticky -top-4 z-10 md:-top-6";
+
+/** A table whose header can stay in place. */
+export const TABLE = "w-full border-separate border-spacing-0";
+
 /** A table header cell: 40px tall, a small label in muted, a line below. */
 export function Th({ children, className = "", style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <th style={style} className={`sticky top-0 z-10 h-10 border-b border-line bg-panel px-3 text-left align-middle text-small font-medium wrap-break-word text-muted first:pl-5 last:pr-5 ${className}`}>
+    <th style={style} className={`${STICKY} h-10 border-b border-line bg-panel px-3 text-left align-middle text-small font-medium wrap-break-word text-muted first:pl-5 last:pr-5 ${className}`}>
       {children}
     </th>
   );
@@ -583,7 +638,7 @@ export function IconButton({
       onFocus={on("onFocus")}
       onBlur={on("onBlur")}
       aria-label={label}
-      className={`relative inline-flex size-9 shrink-0 items-center justify-center rounded-md border transition-colors max-md:size-11 duration-[var(--dur-hover)] ease-[var(--ease)] disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 ${look} ${className}`}
+      className={`btn relative inline-flex size-9 shrink-0 items-center justify-center rounded-md border max-md:size-11 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 ${look} ${className}`}
     >
       {children}
       {hover.on && !props.disabled ? <Tip anchor={ref} text={label} placement={at} /> : null}

@@ -8,13 +8,12 @@ import { isSignup } from "@/lib/signin";
 import { track } from "@/lib/track";
 import { GoogleButton } from "./GoogleButton";
 import { GoogleIcon, LogIn, Mail } from "./Icons";
-import { Loader } from "./Loader";
 import { Lockup } from "./Logo";
 import { Scene } from "./Otto";
 import { Button, ErrorNote, Field, Input } from "./ui";
 
 // The sign-in screen (docs/m0-plan.md section 3.1): a 6-digit code by email (no passwords), plus Google. One screen
-// for everyone: a first sign-in makes the account. A pale page, Otto waving over one white card.
+// for everyone: a first sign-in makes the account. Otto waves beside it.
 
 const RESEND_AFTER = 30;
 
@@ -29,29 +28,31 @@ function returnUrl() {
   return `${window.location.origin}/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 }
 
+/** The form on the left and Otto beside it. On a phone he stands over the form. */
 export function AuthFrame({ children }: { children?: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-paper px-4 py-10">
-      <div className="w-full max-w-[400px]">
-        <div className="mb-6 flex justify-center">
-          <Lockup size={32} />
+    <main className="grid min-h-dvh bg-panel lg:grid-cols-2">
+      <div className="flex flex-col px-5 pt-5 pb-10 md:px-10 md:pt-8">
+        <Lockup size={32} />
+        <div className="mx-auto w-full max-w-[360px] py-6 lg:my-auto">
+          {children ? (
+            <>
+              <div className="mb-2 flex justify-center lg:hidden">
+                <Scene kind="hello" size={200} />
+              </div>
+              {children}
+            </>
+          ) : null}
         </div>
-        {children ? (
-          <>
-            <div className="-mt-4 mb-1 flex justify-center">
-              <Scene kind="hello" size={220} />
-            </div>
-            {children}
-          </>
-        ) : null}
       </div>
+      <div className="hidden items-center justify-center border-l border-line bg-paper lg:flex">{children ? <Scene kind="hello" size={460} /> : null}</div>
     </main>
   );
 }
 
 function Terms() {
   return (
-    <p className="mt-6 text-center text-small text-muted">
+    <p className="mt-8 text-small text-muted">
       By continuing you agree to the{" "}
       <a className="underline underline-offset-2 transition-colors duration-[var(--dur-hover)] hover:text-ink" href="https://pulsearr.com/terms" target="_blank" rel="noopener noreferrer">
         Terms
@@ -141,7 +142,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
   if (sentTo) {
     return (
       <AuthFrame>
-        <div className="card space-y-6 p-8 max-sm:px-6">
+        <div className="space-y-6">
           <div>
             <h1 className="text-title">Check your email</h1>
             <p className="mt-2 text-body text-muted">
@@ -170,8 +171,8 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
                 className="h-14 w-full rounded-md border border-line bg-panel px-3 text-center text-title tracking-[0.3em] text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-[var(--dur-hover)] focus:border-brand focus:shadow-focus"
               />
             </Field>
-            <Button type="submit" className="w-full" disabled={busy || code.length < 6}>
-              {busy ? <Loader size={4} className="text-white" /> : <LogIn size={16} />}
+            <Button type="submit" className="w-full" disabled={code.length < 6} busy={busy}>
+              <LogIn size={16} />
               Sign in
             </Button>
           </form>
@@ -200,7 +201,7 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
 
   return (
     <AuthFrame>
-      <div className="card space-y-6 p-8 max-sm:px-6">
+      <div className="space-y-6">
         <h1 className="text-title">{signup ? "Create your account" : "Sign in to PulseARR"}</h1>
         <form
           onSubmit={(e) => {
@@ -215,8 +216,8 @@ export function AuthScreen({ sb, googleClientId, googleEnabled = false, initialE
           <Field label="Work email">
             <Input type="email" autoComplete="email" autoFocus required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Work email" />
           </Field>
-          <Button type="submit" className="w-full" disabled={busy}>
-            {busy ? <Loader size={4} className="text-white" /> : <Mail size={16} />}
+          <Button type="submit" className="w-full" busy={busy}>
+            <Mail size={16} />
             Continue with email
           </Button>
         </form>

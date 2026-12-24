@@ -109,15 +109,17 @@ export function CompanyScreen({ id }: { id: string }) {
 }
 
 function Pages({ c }: { c: CompanyProfileView }) {
+  const most = Math.max(1, ...c.pages.map((p) => p.views));
   return (
     <section aria-labelledby="pages">
       <CardHead id="pages" title="Pages they read" />
       {c.pages.length ? (
-        <ul>
+        <ul className="space-y-1 border-b border-line p-1 md:p-2">
           {c.pages.map((p) => (
-            <li key={p.path} className="flex min-h-12 items-center gap-x-4 border-b border-line px-4 py-2 md:px-5">
-              <span className="min-w-0 flex-1 wrap-anywhere text-ink">{p.path}</span>
-              <span className="num flex shrink-0 flex-col items-end text-muted sm:flex-row sm:items-center sm:gap-4">
+            <li key={p.path} className="relative flex min-h-11 items-center gap-x-4 rounded-xs px-3 py-2">
+              <span className="absolute inset-y-0 left-0 rounded-xs bg-brand-soft" style={{ width: `${(p.views / most) * 100}%` }} aria-hidden="true" />
+              <span className="relative min-w-0 flex-1 wrap-anywhere text-ink">{p.path}</span>
+              <span className="num relative flex shrink-0 flex-col items-end text-muted sm:flex-row sm:items-center sm:gap-4">
                 {p.views === 1 ? "Once" : `${fmtNum(p.views)} times`}
                 <span className="text-right text-small sm:w-24">{fmtAgo(p.last_seen)}</span>
               </span>

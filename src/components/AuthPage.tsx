@@ -51,7 +51,7 @@ export function AuthPage({ config }: { config: ClientConfig }) {
 export function NotReady() {
   return (
     <AuthFrame>
-      <div role="alert" className="card space-y-2 p-8 max-sm:px-6">
+      <div role="alert" className="space-y-2">
         <h1 className="text-title">PulseARR can&apos;t open right now</h1>
         <p className="text-body text-muted">Try again in a few minutes.</p>
       </div>

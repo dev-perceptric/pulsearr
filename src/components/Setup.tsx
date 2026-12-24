@@ -7,7 +7,6 @@ import { retryResult } from "@/lib/retry";
 import { Link, useRouter } from "./AppLink";
 import { useShell } from "./AppShell";
 import { ArrowLeft } from "./Icons";
-import { Loader } from "./Loader";
 import { Scene, type SceneKind } from "./Otto";
 import { useSources } from "./revenue";
 import { nextItem, setupItems, type SetupId, type SetupItem } from "./setupState";
@@ -51,7 +50,7 @@ export function Setup({ title, lead, step, of, home = false, scene, level = null
   }, [title]);
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto grid min-h-full w-full max-w-[1080px] content-start items-center gap-x-12 px-5 pt-4 pb-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:content-center lg:py-10">
+      <div className="mx-auto grid min-h-full w-full max-w-[1080px] content-start items-start gap-x-12 px-5 pt-4 pb-10 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:pt-[max(40px,12vh)]">
         <div className={`flex justify-center lg:order-2 ${tall ? "lg:sticky lg:top-10 lg:self-start" : ""}`}>
           <Scene key={scene} kind={scene} level={level} done={done} className="rise w-[220px] sm:w-[260px] lg:w-[420px]" />
         </div>
@@ -92,8 +91,7 @@ export function Setup({ title, lead, step, of, home = false, scene, level = null
           {next || more || onBack ? (
             <div className="mt-8 flex flex-wrap items-center gap-2">
               {next ? (
-                <Button type="submit" variant={next.quiet ? "secondary" : "primary"} disabled={next.disabled || next.busy} aria-busy={next.busy}>
-                  {next.busy ? <Loader size={4} className="text-white" /> : null}
+                <Button type="submit" variant={next.quiet ? "secondary" : "primary"} disabled={next.disabled} busy={next.busy ?? false}>
                   {next.label}
                 </Button>
               ) : null}

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { StripeIcon } from "./Icons";
 import { plainError } from "@/lib/plainError";
 import { useShell } from "./AppShell";
-import { Loader } from "./Loader";
 import { postRetry } from "./revenue";
 import { notify } from "./Undo";
 import { Button, type ButtonVariant } from "./ui";
@@ -29,8 +28,8 @@ export function ConnectStripe({ variant = "primary", label = "Connect Stripe" }:
   }
 
   return (
-    <Button variant={variant} onClick={() => void go()} disabled={busy} aria-busy={busy}>
-      {busy ? <Loader size={4} className={variant === "primary" ? "text-white" : "text-brand"} /> : <StripeIcon />}
+    <Button variant={variant} onClick={() => void go()} busy={busy}>
+      <StripeIcon />
       {label}
     </Button>
   );

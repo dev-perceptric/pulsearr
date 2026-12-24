@@ -46,5 +46,9 @@ export const filterKey = (f: Filters) => JSON.stringify(KEYS.filter((k) => k in 
 
 export const filterText = (by: Dim, value: string | null) => `${DIMS[by]}: ${valueLabel(by, value)}`;
 
-/** How long a row's bar is, 0 to 1: its visitors next to the row with the most. */
-export const barOf = (r: BreakdownRow, rows: BreakdownRow[]) => (r.visitors ?? 0) / Math.max(1, ...rows.map((x) => x.visitors ?? 0));
+/** How long a row's bar is, 0 to 1, next to the row with the most. Rows are in order of the money they brought, so bars
+ *  show money too. When none brought any, both go by visitors. */
+export function barOf(r: BreakdownRow, rows: BreakdownRow[]): number {
+  const size = rows.some((x) => x.new_mrr > 0) ? (x: BreakdownRow) => x.new_mrr : (x: BreakdownRow) => x.visitors ?? 0;
+  return Math.max(0, size(r)) / Math.max(1, ...rows.map(size));
+}

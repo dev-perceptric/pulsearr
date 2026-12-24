@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { Figure } from "@/components/Figure";
 import { LogOut } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
 import { Button, Email } from "@/components/ui";
 
@@ -21,13 +20,13 @@ export function AccountSettings() {
         action={
           <Button
             variant="secondary"
-            disabled={busy}
+            busy={busy}
             onClick={async () => {
               setBusy(true);
               await signOut();
             }}
           >
-            {busy ? <Loader size={4} /> : <LogOut size={16} />}
+            <LogOut size={16} />
             Sign out
           </Button>
         }

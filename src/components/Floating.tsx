@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { popIn } from "@/lib/motion";
+import { fadeOut, leave, popIn } from "@/lib/motion";
 import { place, type Placement, type Spot } from "@/lib/place";
 
 export type { Placement } from "@/lib/place";
@@ -39,14 +39,22 @@ export function Floating({ anchor, placement = "bottom-start", gap = 4, onClose,
   const own = useRef<HTMLDivElement>(null);
   const box = innerRef ?? own;
   const [spot, setSpot] = useState<Spot | null>(null);
-  // The first time it's placed, it fades in and rises 4px from the side it opened on (docs/brand.md, Motion).
+  // The first time it's placed, it grows from what opened it (docs/brand.md, Motion). A tooltip right after another one is
+  // there at once.
   const shown = spot !== null;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!shown) return;
-    const a = anchor.current?.getBoundingClientRect();
-    const b = box.current?.getBoundingClientRect();
-    const from = placement.endsWith("-start") && (placement === "right-start" || placement === "left-start") ? "side" : a && b && b.top < a.top ? "above" : "below";
-    void popIn(box.current, from);
+    const el = box.current;
+    if (!passive) {
+      void popIn(el, anchor.current);
+      return () => leave(el, fadeOut);
+    }
+    if (!tipsAreWarm()) void popIn(el, anchor.current, true);
+    tips++;
+    return () => {
+      tips--;
+      tipGone = Date.now();
+    };
     // Only on first showing; later moves (scroll, resize) don't animate.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown]);
@@ -132,6 +140,12 @@ export function Floating({ anchor, placement = "bottom-start", gap = 4, onClose,
     document.body,
   );
 }
+// One tooltip waits a moment, so passing over buttons shows nothing. Once one has shown, the next ones come at once.
+let tips = 0;
+let tipGone = 0;
+const tipsAreWarm = () => tips > 0 || Date.now() - tipGone < 400;
+const tipWait = (delay: number) => (tipsAreWarm() ? 0 : delay);
+
 let opened = 0;
 /** A number above every layer open so far. Any portal layer (Select's list too) marks itself with it. */
 export const nextDepth = () => ++opened;
@@ -149,7 +163,7 @@ export function useTip(delay = 300) {
     onPointerEnter: (e: React.PointerEvent) => {
       if (e.pointerType === "touch") return;
       clear();
-      timer.current = setTimeout(() => setOn(true), delay);
+      timer.current = setTimeout(() => setOn(true), tipWait(delay));
     },
     onPointerLeave: () => (clear(), setOn(false)),
     onPointerDown: () => (clear(), setOn(false)),
@@ -197,7 +211,7 @@ export function HoverTip({ text, placement = "bottom", wrap, delay = 300, classN
     const enter = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       clearTimeout(t);
-      t = setTimeout(() => setOn(true), delay);
+      t = setTimeout(() => setOn(true), tipWait(delay));
     };
     const leave = () => (clearTimeout(t), setOn(false));
     const focus = () => el.matches(":focus-visible") && setOn(true);
