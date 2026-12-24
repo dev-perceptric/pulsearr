@@ -12,9 +12,10 @@ import { loadSeries, loadSummary, setQuery, useRange, useSources } from "@/compo
 import { isAdmin } from "@/components/shellState";
 import { dashboardState, importProgress, lastSynced, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
-import { buttonClass, Button, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useLoad, WIDE } from "@/components/ui";
+import { buttonClass, Button, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useHeld, useLoad, WIDE } from "@/components/ui";
 import { fmtAgo } from "@/lib/format";
 import { changeTone, DASHBOARD_METRICS, fmtDelta, fmtPlotted, fmtTick, metricOf, MOVEMENTS, plotValue, type Metric, type MetricId, type Point, type Summary } from "@/lib/metrics";
+import { openPeriod } from "@/lib/chart";
 import { plainError } from "@/lib/plainError";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 
@@ -64,7 +65,7 @@ export function RevenueScreen() {
           {plainError(src.data.sources.find((s) => s.last_error)?.last_error ?? "", "The import stopped. Open Sources to connect again.")}
         </Empty>
       ) : (
-        <Live range={range} currency={src.data.currency} sources={src.data.sources} />
+        <Live range={range} now={now} currency={src.data.currency} sources={src.data.sources} />
       )}
     </Page>
   );
@@ -101,13 +102,13 @@ type Board = { summary: Summary; series: Partial<Record<MetricId, Point[]>> };
 
 const SERIES: MetricId[] = [...new Set<MetricId>([...DASHBOARD_METRICS, ...MOVEMENTS.map((m) => m.id)])];
 
-function Live({ range, currency, sources }: { range: Range; currency: string; sources: Source[] }) {
+function Live({ range, now, currency, sources }: { range: Range; now: string; currency: string; sources: Source[] }) {
   const { sb, workspace } = useShell();
   const query = useSearchParams();
   const [shown, setShown] = useState<MetricId>(() => DASHBOARD_METRICS.find((id) => id === query.get("show")) ?? "mrr");
   const interval = defaultInterval(range);
   const key = `${range.from}:${range.to}:${interval}`;
-  const { data, error, reload } = useLoad<Board>(
+  const load = useLoad<Board>(
     async () => {
       const [summary, ...lists] = await Promise.all([loadSummary(sb, workspace.id, range), ...SERIES.map((id) => loadSeries(sb, workspace.id, id, range, interval, currency))]);
       return { summary, series: Object.fromEntries(SERIES.map((id, i) => [id, lists[i]])) };
@@ -115,6 +116,9 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
     key,
     `revenue:${workspace.id}:${key}:${currency}`,
   );
+  const { error, reload } = load;
+  const [held, stale] = useHeld(load.data, `${workspace.id}:${currency}`);
+  const data = stale && error ? null : held;
   const broken = sources.filter((s) => s.status === "error");
   const synced = lastSynced(sources);
   const q = rangeQuery(range);
@@ -126,6 +130,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
   const fmt = (v: number | null) => fmtPlotted(m, v, currency);
   const tick = (v: number) => fmtTick(m, v, currency);
   const line = data?.series[shown] ?? [];
+  const open = openPeriod(line.map((p) => p.period), interval, now);
 
   return (
     <div className={`${WIDE} space-y-6`}>
@@ -147,7 +152,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
           <Skeleton />
         )
       ) : (
-        <section className="card" aria-label="Key numbers">
+        <section className={`card ${stale ? "stale" : ""}`} aria-label="Key numbers" aria-busy={stale}>
           <Strip label="Key numbers">
             {DASHBOARD_METRICS.map((id) => (
               <MetricNumber key={id} id={id} board={data} currency={currency} range={range} picked={id === shown} onPick={() => pick(id)} />
@@ -172,6 +177,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
                   // Contraction and churn come back as positive amounts lost; they draw below zero.
                   values: (data.series[mv.id] ?? []).map((p) => (p.value == null ? null : mv.good ? p.value : -p.value)),
                 }))}
+                open={open}
                 net={(data.series.net_new_mrr ?? []).map((p) => p.value)}
                 interval={interval}
                 format={fmt}
@@ -179,7 +185,7 @@ function Live({ range, currency, sources }: { range: Range; currency: string; so
                 label={`${spoken(m, data, currency, range)}, with new, expansion, reactivation, contraction and churn per period.`}
               />
             ) : (
-              <MetricChart key={shown} periods={line.map((p) => p.period)} values={line.map((p) => p.value)} bars={m.flow} interval={interval} format={fmt} tick={tick} height={390} label={`${spoken(m, data, currency, range)}.`} />
+              <MetricChart key={shown} periods={line.map((p) => p.period)} values={line.map((p) => p.value)} bars={m.flow} open={open} interval={interval} format={fmt} tick={tick} height={390} label={`${spoken(m, data, currency, range)}.`} />
             )}
           </div>
           <p className="flex min-h-12 items-center gap-2 border-t border-line px-4 py-2 text-small text-muted md:px-5">

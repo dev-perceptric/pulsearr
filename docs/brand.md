@@ -57,6 +57,8 @@ Labels are sentence case. Digits line up (`.num`).
 - **Cards** (`.card`, 8px corners and a thin line) hold everything with an edge. A card's header is `CardHead`: 48px, the title in 600.
 - **The number strip** (`Strip` and `StripNumber`) holds a screen's key numbers. It's the top of a card and stands on the chart or the list it sums up, with thin lines between the numbers. The change sits beside the number, and what it's compared with shows on hover. When a number picks what the chart draws, the picked one has a blue line under it (`.pick`), like a tab. One strip on a screen.
 - **Buttons, inputs, menus and tooltips**: 6px corners. **Tags and rows**: 4px. Buttons are flat.
+- **Tables** keep their header at the top while the page scrolls. Lists of what happened (the feed, a journey) are grouped by day, with the time on each row.
+- **Bars behind rows** show the number the rows are sorted by.
 - **Round things**: people's initials, journey steps and the status dot.
 - No shadows except on floating layers. No gradients.
 
@@ -90,7 +92,7 @@ People open settings rarely and look for one thing, so icons help them find it, 
 - **Movement**: the line under the tabs slides, icons draw themselves once, usage bars fill from the left and a price rolls to its new number. With reduced motion set, everything is there at once.
 
 ### Charts
-Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel, and their numbers start on the card's text edge. The highest point has its number written on it. The period still going is a lighter bar, and the previous period is a dotted line. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.
+Thin lines and slim blue bars with small round corners at the top and a square foot on the zero line. Gridlines are one pixel, and their numbers start on the card's text edge. The highest point has its number written on it. The period still going isn't final, so it's a lighter bar or the dotted end of a line, and its tooltip says "so far" (`openPeriod`). The previous period is a dotted line. A rate changes by points ("+1.3 pts"), never by a percent of a percent. Net new MRR is a short ink mark on each period's bars. MRR that came in is blue and MRR that went out is red, with the exact numbers in the tooltip and the table.
 
 ---
 
@@ -472,7 +474,7 @@ At most four series in one chart. More than four: switch to a table or let the p
 ### Chart rules
 - Lines 2px, square joins. Area fills at 8% opacity of the line color.
 - Bars square, gap 25% of bar width.
-- MRR movement bars: good movements stack above zero, bad ones below, net line on top in `--ink`.
+- MRR movement bars: good movements stack above zero, bad ones below, and a short `--ink` mark shows the net.
 - Y axis starts at zero for bars. Lines may start above zero only when the axis label says so.
 - No 3D, no pie charts, no donut charts. Use a bar or a table.
 - Every chart has a title, the date range, and the source ("From Stripe, updated 4 min ago").
@@ -506,26 +508,41 @@ At most four series in one chart. More than four: switch to a table or let the p
 
 ## 11. Motion
 
+### In the app
+Motion says where something came from and that a press was felt. It stays under 300ms, so nobody waits for it. The tokens are in `src/app/globals.css` and the moves in `src/lib/motion.ts`.
+
 | Token | Value | Use |
 |---|---|---|
-| `--ease` | `cubic-bezier(0.65, 0.05, 0, 1)` | Everything that enters, leaves or moves |
-| `--dur-reveal` | 0.735s | Section and card entrances on the site |
-| `--dur-panel` | 0.4s | Header fade, sheets, dialogs |
-| `--dur-hover` | 0.2s | Color changes on hover and press |
+| `--ease` | `cubic-bezier(0.23, 1, 0.32, 1)` | What arrives, leaves or answers a press |
+| `--ease-move` | `cubic-bezier(0.77, 0, 0.175, 1)` | What's on screen already and moves somewhere else |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sheets |
+| `--dur-instant` | 120ms | Tooltips, and what closes |
+| `--dur-hover` | 160ms | Hover and press |
+| `--dur-menu` | 180ms | Menus and pickers |
+| `--dur-panel` | 280ms | Dialogs, sheets, messages, the picked tab |
+
+- **Press:** buttons shrink to 97% while held (`.btn`), and cards that are links to 99%. A whole row opens what its name opens (`.row-link`).
+- **Menus and pickers** grow from 97% out of the button that opened them. Opened with the keyboard, they're there at once.
+- **Tooltips** wait 300ms. After one has shown, the next ones come at once.
+- **Dialogs** grow from their middle, sheets slide in from their edge, and messages come up from the bottom. Everything that closes leaves too, quicker than it came (`leave`).
+- **What's picked** slides: the line under tabs, and the fill in a row of choices.
+- **Waiting:** a button keeps its size and shows the loader where its words were (`busy`). When a date or a filter changes, the last numbers stay at half strength until the new ones land (`useHeld`, `.stale`). A skeleton is only for a first load.
+- **Numbers people read don't move.** Rows don't animate when data refreshes. A changed value flashes `--ice` for 0.6s.
+- Hover styles only answer a real pointer, so nothing stays lit after a tap.
+- With reduced motion on, things fade and colors change, and nothing moves or changes size.
+
+### On the website
+| Token | Value | Use |
+|---|---|---|
+| `--dur-reveal` | 0.735s | Section and card entrances |
 | `--dur-number` | 0.8s | Numbers counting to their value |
 
-### What moves
-- **Site entrances:** headlines and paragraphs slide up 16px from a mask and fade in, one after another, 80ms apart.
-- **Header:** clear over the hero, turns `--navy-glass` with 20px blur after 10px of scroll, and the top banner slides up out of view.
-- **Hero:** muted looping video or a scroll-driven frame sequence of the pulse line.
-- **Charts:** lines draw left to right on first load only. Numbers count up on first load only.
-- **App:** menus and dialogs fade and rise 4px. Rows don't animate when data refreshes; the changed value flashes `--ice` for 0.6s.
+Section 15 says what moves there. With reduced motion on: no video autoplay, no scroll sequences and no count-ups. Everything appears in place.
 
-### Rules
-- Motion answers something the person did, or shows a first load. Nothing loops in the app.
-- No bounces, spins, shakes or pulsing dots (except the live dot in the feed).
-- With reduced motion on: no video autoplay, no scroll sequences, no count-ups. Everything appears in place.
-- Loading uses skeleton blocks in `--hover-gray`. No spinners.
+### Rules everywhere
+- Motion answers something the person did, or shows a first load. Nothing loops in the app but the loader and Otto.
+- Only transform and opacity move. No bounces, spins, shakes or pulsing dots.
+- Loading uses skeleton blocks in `--hover-gray`, at the size of what's coming. No spinners.
 
 ---
 

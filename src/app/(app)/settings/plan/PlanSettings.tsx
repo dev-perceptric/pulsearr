@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { PlanTowers } from "@/components/Figure";
 import { Activity, Bell, Building, CalendarClock, Coin, External, Gauge, Layers, Plus, Radar, Refresh, Users } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { setQuery } from "@/components/revenue";
 import { Select } from "@/components/Select";
 import { Rolling, SettingsSection, SettingsTop } from "@/components/SettingsSection";
@@ -121,8 +120,8 @@ function Current({ s, picked, onPick }: { s: PlanStatus; picked: number; onPick?
       }
       action={
         s.manage && isAdmin(workspace.role) ? (
-          <Button variant="secondary" disabled={!!busy} onClick={() => void go("manage", "/api/billing/manage")}>
-            {busy ? <Loader size={4} /> : <External size={16} />}
+          <Button variant="secondary" disabled={!!busy} busy={busy === "manage"} onClick={() => void go("manage", "/api/billing/manage")}>
+            <External size={16} />
             Manage billing
           </Button>
         ) : undefined
@@ -218,8 +217,7 @@ function Choose({ s, events, setEvents }: { s: PlanStatus; events: number; setEv
                   </li>
                 ))}
               </ul>
-              <Button className="mt-auto w-full" variant={same ? "secondary" : "primary"} disabled={same || !!busy} onClick={() => void go(name, "/api/billing/choose", pick)}>
-                {busy === name ? <Loader size={4} className="text-white" /> : null}
+              <Button className="mt-auto w-full" variant={same ? "secondary" : "primary"} disabled={same || !!busy} busy={busy === name} onClick={() => void go(name, "/api/billing/choose", pick)}>
                 {same ? "Your plan" : now ? "Switch to this" : fresh ? "Start with this" : "Choose this"}
               </Button>
             </li>

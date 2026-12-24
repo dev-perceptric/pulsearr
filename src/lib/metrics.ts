@@ -3,7 +3,7 @@
 // functions in 009_mrr.sql: money in minor units (cents) of the workspace currency, rates as fractions. Pure, so it's
 // tested in Node.
 
-import { fmtChange, fmtMoney, fmtMoneyChange, fmtMoneyTick, fmtNum, fmtPercent, fromMinor, MINUS } from "./format.ts";
+import { fmtChange, fmtMoney, fmtMoneyChange, fmtMoneyTick, fmtNum, fmtPercent, fmtPoints, fromMinor, MINUS } from "./format.ts";
 
 export type MetricId =
   | "mrr"
@@ -114,10 +114,12 @@ export const fmtMetric = (m: Metric, raw: unknown, currency: string) => fmtPlott
 export function fmtDelta(m: Metric, value: number | null, previous: number | null, currency: string): string {
   if (value == null || previous == null) return "—";
   const change = value - previous;
+  // A rate changes by points: from 2.0% to 3.3% is +1.3 pts, never "+65%" of a percent.
+  if (m.unit === "percent") return fmtPoints(change, 1);
   if (previous !== 0) return fmtChange(change / Math.abs(previous));
   if (m.unit === "money") return fmtMoneyChange(change, currency.toUpperCase());
-  if (change === 0) return m.unit === "percent" ? "0.0%" : "0";
-  const text = m.unit === "percent" ? fmtPercent(Math.abs(change)) : fmtNum(Math.abs(change), m.unit === "ratio" ? 1 : 0);
+  if (change === 0) return "0";
+  const text = fmtNum(Math.abs(change), m.unit === "ratio" ? 1 : 0);
   return `${change < 0 ? MINUS : "+"}${text}`;
 }
 

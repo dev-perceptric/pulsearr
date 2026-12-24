@@ -269,7 +269,8 @@ test("a change is a percent of the previous value, or the plain difference from 
   assert.equal(fmtDelta(mrr, 1200, 0, "usd"), "+$1,200");
   assert.equal(fmtDelta(mrr, 0, 0, "usd"), "$0");
   assert.equal(fmtDelta(metricOf("active_customers")!, 12, 0, "usd"), "+12");
-  assert.equal(fmtDelta(metricOf("customer_churn_rate")!, 0.02, 0, "usd"), "+2.0%");
+  assert.equal(fmtDelta(metricOf("customer_churn_rate")!, 0.02, 0, "usd"), "+2.0 pts");
+  assert.equal(fmtDelta(metricOf("customer_churn_rate")!, 0.02, 0.033, "usd"), m("-1.3 pts"), "a rate changes by points, never a percent of a percent");
   assert.equal(fmtDelta(metricOf("net_new_mrr")!, -50, -100, "usd"), "+50.0%", "against the size of a negative start");
   assert.equal(fmtDelta(mrr, null, 100, "usd"), "—");
 });

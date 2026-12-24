@@ -191,9 +191,9 @@ export const fmtChange = (ratio: Num) => (bad(ratio) ? EMPTY : pct(ratio, true))
 export const fmtRate = (ratio: Num) => (bad(ratio) ? EMPTY : `${roundAbs(ratio * 100, 2).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`);
 
 /** The change between two rates, in percentage points, signed: "+0.06 pts". */
-export function fmtPoints(change: Num) {
+export function fmtPoints(change: Num, digits = 2) {
   if (bad(change)) return EMPTY;
-  const r = roundAbs(change * 100, 2);
-  const text = `${r.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} pts`;
+  const r = roundAbs(change * 100, digits);
+  const text = `${r.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })} pts`;
   return r === 0 ? text : `${change < 0 ? MINUS : "+"}${text}`;
 }

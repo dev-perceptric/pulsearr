@@ -25,7 +25,9 @@ test("rows read in words; customers without a visit are never zero visitors", ()
     { label: null, known: false, visitors: 0, customers: 1, new_mrr: 4000 },
   ]);
   assert.deepEqual(rows.map((r) => [r.label, r.value, r.visitors, r.new_mrr]), [["Germany", "DE", 12, 9900], ["Unknown", null, 3, 0], ["No visit seen", null, null, 4000]]);
-  assert.deepEqual(rows.map((r) => barOf(r, rows)), [1, 0.25, 0]);
+  assert.deepEqual(rows.map((r) => Math.round(barOf(r, rows) * 100)), [100, 0, 40], "bars go by money, like the order of the rows");
+  const free = rows.map((r) => ({ ...r, new_mrr: 0 }));
+  assert.deepEqual(free.map((r) => barOf(r, free)), [1, 0.25, 0], "and by visitors when nobody brought any");
   assert.equal(parseBreakdown("campaign", [{ label: null, known: true, visitors: 1 }])[0]!.label, "None");
   assert.equal(parseBreakdown("landing", [{ label: "/", known: true, visitors: null }])[0]!.visitors, null, "too old to count");
   assert.deepEqual(parseBreakdown("os", null), []);

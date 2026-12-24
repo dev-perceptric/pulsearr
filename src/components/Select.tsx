@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { fadeOut, leave, popIn } from "@/lib/motion";
 import { nextDepth } from "./Floating";
 import { Check, ChevronsUpDown } from "./Icons";
 import { CONTROL, inputClass } from "./ui";
@@ -77,6 +78,15 @@ export function Select<T extends string | number>({
       window.removeEventListener("scroll", place, true);
     };
   }, [open, options, value]);
+
+  // The list grows from the button, like every menu.
+  const shown = open && pos !== null;
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const el = menu.current;
+    void popIn(el, button.current);
+    return () => leave(el, fadeOut);
+  }, [shown]);
 
   useEffect(() => {
     if (!open) return;

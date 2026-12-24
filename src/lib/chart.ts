@@ -2,7 +2,7 @@
 // series becomes an SVG path, and where the movement bars stack. Pure, so it's tested in Node.
 
 import { fmtChartDate, fmtDate, fmtParts } from "./format.ts";
-import type { Interval } from "./ranges.ts";
+import { periodEnd, type Interval } from "./ranges.ts";
 
 /** A round step near `raw`: 1, 2, 2.5 or 5 times a power of ten. */
 export function niceStep(raw: number): number {
@@ -68,6 +68,13 @@ export function periodLabel(day: string, interval: Interval): string {
   if (interval === "day") return fmtDate(d);
   if (interval === "week") return `Week of ${fmtDate(d)}`;
   return fmtParts(d, { month: "long", year: "numeric" });
+}
+
+/** The period that's still going, as its place in the list, or -1 when they're all over. Its numbers aren't final, so charts
+ *  draw it lighter and never as a fall. */
+export function openPeriod(periods: string[], interval: Interval, now: string): number {
+  const last = periods.length - 1;
+  return last >= 0 && periodEnd(periods[last]!, interval) >= now ? last : -1;
 }
 
 /** A linear scale from a domain onto pixels. */

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { dialogIn, fadeIn, sheetIn } from "@/lib/motion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { dialogIn, dialogOut, fadeIn, fadeOut, leave, sheetIn, sheetOut } from "@/lib/motion";
 import { X } from "./Icons";
 import { IconButton } from "./ui";
 
@@ -23,6 +23,10 @@ const ownsEnter = (t: HTMLElement | null) =>
 function useOverlay(box: React.RefObject<HTMLElement | null>, on: boolean, onClose: () => void, trap: boolean, keys: Keys = {}) {
   const close = useRef(onClose);
   const extra = useRef(keys);
+  // Where focus was before it opened, read before a box inside with autoFocus takes it.
+  const [was, setWas] = useState<{ on: boolean; before: HTMLElement | null }>({ on: false, before: null });
+  if (on !== was.on) setWas({ on, before: on ? (document.activeElement as HTMLElement | null) : null });
+  const { before } = was;
   useLayoutEffect(() => {
     close.current = onClose;
     extra.current = keys;
@@ -32,7 +36,6 @@ function useOverlay(box: React.RefObject<HTMLElement | null>, on: boolean, onClo
     const me = Symbol();
     stack.push(me);
     const node = box.current;
-    const before = document.activeElement as HTMLElement | null;
     // Children with autoFocus have taken focus by now; otherwise the box takes it, so Tab starts inside.
     if (trap && box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
@@ -70,7 +73,7 @@ function useOverlay(box: React.RefObject<HTMLElement | null>, on: boolean, onClo
       const now = document.activeElement;
       if (before?.isConnected && (!now || now === document.body || node?.contains(now))) before.focus({ preventScroll: true });
     };
-  }, [on, trap, box]);
+  }, [on, trap, box, before]);
 }
 
 /**
@@ -84,8 +87,10 @@ export function Modal({ title, onClose, children, footer, wide = false, submit =
   const card = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    void fadeIn(layer.current);
+    const el = layer.current;
+    void fadeIn(el);
     void dialogIn(card.current);
+    return () => leave(el, (copy) => Promise.all([fadeOut(copy), dialogOut(copy.firstElementChild)]));
   }, []);
   // Like a form's Enter, it presses the primary button itself, so the button's own disabled state and handler decide.
   const press = () => {
@@ -128,16 +133,24 @@ export function Modal({ title, onClose, children, footer, wide = false, submit =
  */
 export function Sheet({ open, onClose, side = "right", label, title, over = false, wide = false, peek = false, children }: { open: boolean; onClose: () => void; side?: "left" | "right"; label: string; title?: React.ReactNode; over?: boolean; wide?: boolean | "reader"; peek?: boolean; children: React.ReactNode }) {
   const panel = useRef<HTMLElement>(null);
-  // It slides in from its edge when it opens (brand motion, 400ms).
+  const dim = useRef<HTMLDivElement>(null);
+  // It slides in from its edge when it opens, and back out when it closes.
   useLayoutEffect(() => {
-    if (open) void sheetIn(panel.current, side);
+    if (!open) return;
+    const [behind, el] = [dim.current, panel.current];
+    void fadeIn(behind);
+    void sheetIn(el, side);
+    return () => {
+      leave(behind, fadeOut);
+      leave(el, (copy) => sheetOut(copy, side));
+    };
   }, [open, side]);
   // A `peek` sheet floats over a list without dimming it, so another row can be clicked to swap what it shows.
   useOverlay(panel, open, onClose, over && !peek);
   if (!open) return null;
   return (
     <>
-      <div className={`fixed inset-0 z-40 bg-scrim ${over && !peek ? "" : "lg:hidden"}`} onMouseDown={onClose} aria-hidden />
+      <div ref={dim} className={`fixed inset-0 z-40 bg-scrim ${over && !peek ? "" : "lg:hidden"}`} onMouseDown={onClose} aria-hidden />
       <aside
         ref={panel}
         aria-label={label}

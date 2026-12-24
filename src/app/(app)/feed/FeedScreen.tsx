@@ -5,15 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { HoverTip } from "@/components/Floating";
 import { Refresh, StripeIcon } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { EventIcon } from "@/components/Marks";
 import { useSources } from "@/components/revenue";
 import { isAdmin } from "@/components/shellState";
 import { dashboardState, FEED_LABEL, feedTone, mergeFeed, olderCursor, parseFeed, type FeedItem } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
 import { notify } from "@/components/Undo";
-import { Button, buttonClass, Dot, Email, Empty, ErrorNote, Loading, Page, WIDE } from "@/components/ui";
-import { fmtAgo, fmtDateTime, fmtMoneyExact, fromMinor } from "@/lib/format";
+import { Button, buttonClass, Dot, Email, Empty, ErrorNote, Loading, Page, STICKY, WIDE } from "@/components/ui";
+import { byDay } from "@/lib/days";
+import { fmtDateTime, fmtTime, fmtMoneyExact, fromMinor } from "@/lib/format";
 import { retryResult } from "@/lib/retry";
 
 // The live feed (docs/m1-plan.md section 5): every new customer, upgrade, downgrade, cancel, reactivation, failed payment
@@ -160,15 +160,21 @@ function Feed() {
 
   return (
     <div className={WIDE}>
-      <ul className="card" aria-label="Events" aria-live="polite">
-        {items.map((f) => (
-          <FeedRow key={f.id} f={f} fresh={fresh.has(f.id)} />
+      <div className="card" role="region" aria-label="Events" aria-live="polite">
+        {byDay(items).map((d) => (
+          <section key={d.title} aria-label={d.title}>
+            <h2 className={`${STICKY} flex min-h-10 items-center border-b border-line bg-panel px-4 text-small text-muted md:px-5`}>{d.title}</h2>
+            <ul className="border-b border-line">
+              {d.items.map((f) => (
+                <FeedRow key={f.id} f={f} fresh={fresh.has(f.id)} />
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
       {older ? (
         <div className="flex justify-center pt-4">
-          <Button variant="secondary" onClick={() => void loadOlder()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : null}
+          <Button variant="secondary" onClick={() => void loadOlder()} busy={busy}>
             Load older
           </Button>
         </div>
@@ -185,7 +191,7 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
   const other = f.original_currency.toLowerCase() !== f.currency.toLowerCase();
   const who = f.customer_name ?? f.customer_email ?? f.customer_id;
   return (
-    <li className={`grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 last:border-b-0 max-md:py-3 md:grid-cols-[10rem_minmax(0,1fr)_auto_7rem] md:px-5 md:py-1 ${fresh ? "flash" : ""}`}>
+    <li className={`grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line px-4 py-2 last:border-b-0 max-md:py-3 md:grid-cols-[10rem_minmax(0,24rem)_8rem_minmax(0,1fr)] md:px-5 md:py-1 ${fresh ? "flash" : ""}`}>
       <span className={`flex items-center gap-2 max-md:col-start-1 max-md:row-start-1 ${EVENT_COLOR[feedTone(f.kind)]}`}>
         <EventIcon kind={f.kind} />
         {FEED_LABEL[f.kind]}
@@ -205,7 +211,7 @@ function FeedRow({ f, fresh }: { f: FeedItem; fresh: boolean }) {
         {other ? <span className="block text-small text-muted">{fmtMoneyExact(fromMinor(f.original_amount, f.original_currency), f.original_currency.toUpperCase(), { code: true })}</span> : null}
       </span>
       <span tabIndex={0} className="num rounded-xs text-right text-body text-muted max-md:col-start-2 max-md:row-start-1">
-        {fmtAgo(f.at)}
+        {fmtTime(f.at)}
         <HoverTip text={fmtDateTime(f.at, { year: true })} placement="top-end" />
       </span>
     </li>

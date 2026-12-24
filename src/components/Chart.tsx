@@ -68,6 +68,13 @@ function ChartTip({ hover, children }: { hover: NonNullable<Hover>; children: Re
   );
 }
 
+const TipDate = ({ period, interval, open }: { period: string; interval: Interval; open: boolean }) => (
+  <p className="mb-1 font-medium">
+    {periodLabel(period, interval)}
+    {open ? <span className="font-normal text-muted">, so far</span> : null}
+  </p>
+);
+
 /** One row in a tooltip: a swatch, the name, the value on the right. */
 export function TipRow({ swatch, label, value, tone }: { swatch?: React.ReactNode; label: string; value: string; tone?: "green" | "red" }) {
   return (
@@ -153,6 +160,8 @@ export type MetricChartProps = {
   delta?: (v: number | null, prev: number | null) => { text: string; tone?: "green" | "red" };
   /** The spoken summary. */
   label: string;
+  /** The period that's still going (`openPeriod`), drawn lighter. */
+  open?: number;
   height?: number;
   /** A click on a period (opens the customers behind it). */
   onPick?: (i: number) => void;
@@ -160,7 +169,7 @@ export type MetricChartProps = {
 };
 
 /** One metric over time: bars for a sum per period, a line for a level or a rate. */
-export function MetricChart({ periods, values, compare, comparePeriods, bars, interval, format, tick = format, delta, label, height = 280, onPick, picked = null }: MetricChartProps) {
+export function MetricChart({ periods, values, compare, comparePeriods, bars, interval, format, tick = format, delta, label, open = -1, height = 280, onPick, picked = null }: MetricChartProps) {
   const [box, width] = useWidth<HTMLDivElement>();
   const n = periods.length;
   const xs = centers(n, width);
@@ -185,7 +194,7 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
             <g aria-hidden="true">
               {values.map((v, i) =>
                 v == null || v === 0 ? null : (
-                  <path key={i} d={barPath(xs[i]!, bar, y0, y(v))} className="fill-brand" opacity={picked != null && picked !== i ? 0.3 : i === current ? 0.6 : 1} />
+                  <path key={i} d={barPath(xs[i]!, bar, y0, y(v))} className="fill-brand" opacity={picked != null && picked !== i ? 0.3 : i === open ? 0.6 : 1} />
                 ),
               )}
             </g>
@@ -206,8 +215,8 @@ export function MetricChart({ periods, values, compare, comparePeriods, bars, in
       )}
       {hover ? (
         <ChartTip hover={hover}>
-          <p className="mb-1 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
-          <TipRow swatch={<Swatch className={bars && hover.i === current ? "bg-brand opacity-60" : "bg-brand"} />} label="This period" value={format(values[hover.i] ?? null)} />
+          <TipDate period={periods[hover.i]!} interval={interval} open={hover.i === open} />
+          <TipRow swatch={<Swatch className={bars && hover.i === open ? "bg-brand opacity-60" : "bg-brand"} />} label="This period" value={format(values[hover.i] ?? null)} />
           {compare ? (
             <>
               <TipRow swatch={<Swatch className="border-sky" dashed />} label={comparePeriods?.[hover.i] ? periodLabel(comparePeriods[hover.i]!, interval) : "Previous period"} value={format(compare[hover.i] ?? null)} />
@@ -226,8 +235,9 @@ export type MovementSeries = { key: string; label: string; good: boolean; values
 const SHADE: Record<string, number> = { new: 1, expansion: 0.7, reactivation: 0.45, contraction: 0.55, churn: 1 };
 const shadeOf = (key: string) => SHADE[key] ?? 1;
 
-/** The MRR line over its five movement bars (in above zero, out below) and the net line in ink, one hover for both. */
-export function MrrChart({ periods, mrr, movements, net, interval, format, tick, label }: { periods: string[]; mrr: (number | null)[]; movements: MovementSeries[]; net: (number | null)[]; interval: Interval; format: (v: number | null) => string; tick: (v: number) => string; label: string }) {
+/** The MRR line over its five movement bars (in above zero, out below), with a mark in ink where each period came out. One
+ *  hover for both. */
+export function MrrChart({ periods, mrr, movements, net, open = -1, interval, format, tick, label }: { open?: number; periods: string[]; mrr: (number | null)[]; movements: MovementSeries[]; net: (number | null)[]; interval: Interval; format: (v: number | null) => string; tick: (v: number) => string; label: string }) {
   const [box, width] = useWidth<HTMLDivElement>();
   const n = periods.length;
   const xs = centers(n, width);
@@ -277,11 +287,11 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, tick,
                   height={Math.max(1, Math.abs(y2(s.to) - y2(s.from)))}
                   rx={Math.min(2, bar / 3)}
                   className={good.get(s.key) ? "fill-brand" : "fill-danger"}
-                  opacity={shadeOf(s.key)}
+                  opacity={shadeOf(s.key) * (i === open ? 0.6 : 1)}
                 />
               )),
             )}
-            <path d={linePath(xs, net.map((v) => (v == null ? null : y2(v))))} className="fill-none stroke-ink" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            {net.map((v, i) => (v ? <rect key={i} x={xs[i]! - bar / 2 - 2} y={y2(v) - 1} width={bar + 4} height={2} className="fill-ink" /> : null))}
           </g>
           <XAxis periods={periods} xs={xs} width={width} height={height} interval={interval} />
         </svg>
@@ -306,7 +316,7 @@ export function MrrChart({ periods, mrr, movements, net, interval, format, tick,
       </ul>
       {hover ? (
         <ChartTip hover={hover}>
-          <p className="mb-1 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
+          <TipDate period={periods[hover.i]!} interval={interval} open={hover.i === open} />
           <TipRow swatch={<span aria-hidden="true" className="inline-block h-[2px] w-3 shrink-0 bg-brand" />} label="MRR" value={format(mrr[hover.i] ?? null)} />
           {movements.map((m) => (
             <TipRow key={m.key} swatch={<span aria-hidden="true" className={`inline-block size-[10px] shrink-0 rounded-[2px] ${m.good ? "bg-brand" : "bg-danger"}`} style={{ opacity: shadeOf(m.key) }} />} label={m.label} value={format(m.values[hover.i] ?? null)} />
@@ -329,8 +339,8 @@ function PeakLabel({ x, y, width, children }: { x: number; y: number; width: num
 }
 
 /** Visitors as a line over new MRR as bars, on the same days with one hover for both. The highest point of each
- *  has its number written on it. */
-export function TrafficChart({ periods, visitors, money, best, interval, format, tick, label }: { periods: string[]; visitors: (number | null)[]; money: number[]; best: number; interval: Interval; format: (v: number | null) => string; tick: (v: number) => string; label: string }) {
+ *  has its number written on it. The period still going is dotted, since more visitors are on their way. */
+export function TrafficChart({ periods, visitors, money, best, open = -1, interval, format, tick, label }: { periods: string[]; visitors: (number | null)[]; money: number[]; best: number; open?: number; interval: Interval; format: (v: number | null) => string; tick: (v: number) => string; label: string }) {
   const [box, width] = useWidth<HTMLDivElement>();
   const xs = centers(periods.length, width);
   const { hover, handlers, keys } = useHover(xs, 32);
@@ -346,6 +356,8 @@ export function TrafficChart({ periods, visitors, money, best, interval, format,
   const t2 = ticks(Math.max(0, ...money));
   const y2 = scale(0, t2[t2.length - 1]! || 1, end2, top2);
   const ys = visitors.map((v) => (v == null ? null : y1(v)));
+  const over = ys.map((v, i) => (i === open ? null : v));
+  const going = open > 0 && ys[open] != null && ys[open - 1] != null ? linePath(xs.slice(open - 1, open + 1), ys.slice(open - 1, open + 1)) : "";
   const peak = Math.max(0, ...seen);
   const most = peak > 0 ? visitors.indexOf(peak) : -1;
   const when = (i: number) => (interval === "month" ? `in ${periodLabel(periods[i]!, interval)}` : `${interval === "week" ? "the week of" : "on"} ${axisDate(periods[i]!, interval)}`);
@@ -361,11 +373,13 @@ export function TrafficChart({ periods, visitors, money, best, interval, format,
           <YAxis ticks={t2} y={y2} width={width} format={tick} />
           {hover ? <line x1={hover.x} x2={hover.x} y1={top1} y2={end2} className="stroke-line-strong" strokeWidth={1} aria-hidden="true" /> : null}
           <g aria-hidden="true">
-            <path d={areaPath(xs, ys, end1)} className="fill-visits" opacity={0.14} />
-            <path d={linePath(xs, ys)} className="fill-none stroke-visits" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <path d={areaPath(xs, over, end1)} className="fill-visits" opacity={0.14} />
+            {going ? <path d={going} className="fill-none stroke-visits" strokeWidth={2} strokeDasharray="1 5" strokeLinecap="round" /> : null}
+            {open >= 0 && ys[open] != null ? <circle cx={xs[open]} cy={ys[open]!} r={3} className="fill-white stroke-visits" strokeWidth={2} /> : null}
+            <path d={linePath(xs, over)} className="fill-none stroke-visits" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {/* A day with nothing tracked on either side has no line, so it gets a dot. */}
             {ys.map((y, i) => (y != null && ((ys[i - 1] ?? null) == null) && ((ys[i + 1] ?? null) == null) ? <circle key={i} cx={xs[i]} cy={y} r={4} className="fill-visits" /> : null))}
-            {money.map((v, i) => (v > 0 ? <path key={i} d={barPath(xs[i]!, bar, end2, y2(v))} className="fill-brand" /> : null))}
+            {money.map((v, i) => (v > 0 ? <path key={i} d={barPath(xs[i]!, bar, end2, y2(v))} className="fill-brand" opacity={i === open ? 0.6 : 1} /> : null))}
             {[most, hover?.i ?? -1].map((i, k) => (ys[i] != null ? <circle key={k} cx={xs[i]} cy={ys[i]!} r={4.5} className="fill-visits stroke-white" strokeWidth={2} /> : null))}
             {most >= 0 ? <PeakLabel x={xs[most]!} y={ys[most]! - 11} width={width}>{`${fmtNum(visitors[most], 0)} ${when(most)}`}</PeakLabel> : null}
             {best >= 0 ? <PeakLabel x={xs[best]!} y={y2(money[best]!) - 7} width={width}>{`${format(money[best]!)} ${when(best)}`}</PeakLabel> : null}
@@ -377,7 +391,7 @@ export function TrafficChart({ periods, visitors, money, best, interval, format,
       )}
       {hover ? (
         <ChartTip hover={hover}>
-          <p className="mb-1 font-medium">{periodLabel(periods[hover.i]!, interval)}</p>
+          <TipDate period={periods[hover.i]!} interval={interval} open={hover.i === open} />
           <TipRow swatch={<Swatch className="bg-visits" />} label="Visitors" value={fmtNum(visitors[hover.i], 0)} />
           <TipRow swatch={<Swatch className="bg-brand" />} label="New MRR" value={format(money[hover.i] ?? null)} />
         </ChartTip>

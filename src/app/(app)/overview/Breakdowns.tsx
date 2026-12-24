@@ -7,7 +7,7 @@ import { Refresh } from "@/components/Icons";
 import { DimIcon, PICTURED } from "@/components/Marks";
 import { Modal } from "@/components/Overlay";
 import { wholeMoney } from "@/components/overviewState";
-import { Button, CONTROL, ErrorNote, useLoad } from "@/components/ui";
+import { Button, CONTROL, ErrorNote, useHeld, useLoad } from "@/components/ui";
 import { loadBreakdown } from "@/components/visitors";
 import { fmtNum } from "@/lib/format";
 import type { Range } from "@/lib/ranges";
@@ -43,7 +43,9 @@ function Block({ dims, range, site, filters, pick, currency, stripe }: { dims: D
   const [by, setBy] = useState<Dim>(dims[0]!);
   const [all, setAll] = useState(false);
   const key = `breakdown:${workspace.id}:${by}:${range.from}:${range.to}:${site ?? ""}:${filterKey(filters)}`;
-  const { data: rows, error, reload } = useLoad(() => loadBreakdown(sb, workspace.id, by, range, site, filters), key, key);
+  const { data, error, reload } = useLoad(() => loadBreakdown(sb, workspace.id, by, range, site, filters), key, key);
+  const [held, stale] = useHeld(data, `${workspace.id}:${by}`);
+  const rows = stale && error ? null : held;
   const list = (shown: BreakdownRow[], after?: () => void) => (
     <Rows
       by={by}
@@ -58,7 +60,7 @@ function Block({ dims, range, site, filters, pick, currency, stripe }: { dims: D
     />
   );
   const body = (
-    <div className="flex min-w-0 flex-1 flex-col p-1 pb-2 md:p-2">
+    <div className={`flex min-w-0 flex-1 flex-col p-1 pb-2 md:p-2 ${stale ? "stale" : ""}`} aria-busy={stale}>
       {!rows ? (
         error ? (
           <div className="space-y-3 p-3">

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
-import { Loader } from "@/components/Loader";
 import { Modal } from "@/components/Overlay";
 import { goalProgress, wholeMoney, type Overview } from "@/components/overviewState";
 import { rpcWrite } from "@/components/rpcWrite";
@@ -93,8 +92,7 @@ function GoalDialog({ target, currency, onClose, onChange }: { target: number | 
           <Button variant="secondary" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button onClick={save} disabled={!text.trim() || busy} aria-busy={busy}>
-            {busy ? <Loader size={4} className="text-white" /> : null}
+          <Button onClick={save} disabled={!text.trim()} busy={busy}>
             Save
           </Button>
         </>

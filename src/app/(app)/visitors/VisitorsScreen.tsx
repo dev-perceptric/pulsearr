@@ -4,7 +4,6 @@ import { Link } from "@/components/AppLink";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
-import { Loader } from "@/components/Loader";
 import { Refresh, UserCheck, X } from "@/components/Icons";
 import { SourceIcon } from "@/components/Marks";
 import { wholeMoney } from "@/components/overviewState";
@@ -13,7 +12,7 @@ import { isAdmin } from "@/components/shellState";
 import { useSiteIntro } from "@/components/SiteIntro";
 import { useSitePick } from "@/components/SitePicker";
 import { notify } from "@/components/Undo";
-import { Avatar, Badge, Button, buttonClass, Email, Empty, ErrorNote, Loading, Page, Search, Segmented, Td, Th, WIDE } from "@/components/ui";
+import { Avatar, Badge, Button, buttonClass, Email, Empty, ErrorNote, Loading, Page, Search, Segmented, TABLE, Td, Th, WIDE } from "@/components/ui";
 import { Critter } from "@/components/Critter";
 import { aliasOf } from "@/components/critters";
 import { customerTag, isAnonymous, SHOWS, visitorName, type Show, type VisitorRow } from "@/components/visitorState";
@@ -70,7 +69,7 @@ export function VisitorsScreen() {
         )
       }
     >
-      {intro ?? <List key={`${workspace.id}:${show}:${search}:${source}:${site}`} show={show} search={search} source={source} site={site} />}
+      {intro ?? <List key={workspace.id} show={show} search={search} source={source} site={site} />}
     </Page>
   );
 }
@@ -103,7 +102,11 @@ function Nobody({ show, filtered, site }: { show: Show; filtered: boolean; site:
 function List({ show, search, source, site }: { show: Show; search: string; source: string | null; site: string | null }) {
   const { sb, workspace } = useShell();
   const currency = (useSources(sb, workspace.id).data?.currency ?? "usd").toUpperCase();
-  const [rows, setRows] = useState<VisitorRow[] | null>(null);
+  // The last list stays, dimmed, until the next one is here. `of` says which question it answers.
+  const key = `${show}:${search}:${source}:${site}`;
+  const [list, setList] = useState<{ of: string; rows: VisitorRow[] } | null>(null);
+  const stale = list !== null && list.of !== key;
+  const rows = list && (!stale || list.rows.length) ? list.rows : null;
   const [more, setMore] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,7 +118,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
     ask()
       .then((page) => {
         if (!live) return;
-        setRows(page);
+        setList({ of: key, rows: page });
         setMore(page.length >= VISITORS_PAGE);
         setError("");
       })
@@ -123,7 +126,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
     return () => {
       live = false;
     };
-  }, [ask, run]);
+  }, [ask, key, run]);
 
   // The companies come after the list, so it never waits for them.
   const plan = usePlan().status;
@@ -142,12 +145,13 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
   }, [named, rows, sb, workspace.id]);
 
   async function loadMore() {
-    if (!rows?.length || busy) return;
+    if (!rows?.length || busy || stale) return;
     setBusy(true);
     try {
       const page = await ask(rows.at(-1));
       const have = new Set(rows.map((r) => r.id));
-      setRows([...rows, ...page.filter((r) => !have.has(r.id))]);
+      // Asking something else in the meantime drops this page.
+      setList((now) => (now?.of === key ? { of: key, rows: [...rows, ...page.filter((r) => !have.has(r.id))] } : now));
       setMore(page.length >= VISITORS_PAGE);
     } catch {
       notify("Couldn't load more visitors.", { label: "Retry", run: () => void loadMore() });
@@ -155,7 +159,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
     setBusy(false);
   }
 
-  if (!rows)
+  if (!rows || (stale && error))
     return error ? (
       <div className={`${WIDE} space-y-3`}>
         <ErrorNote message={error} />
@@ -171,11 +175,11 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
 
   const money = (n: number) => wholeMoney(n, currency);
   return (
-    <div className={WIDE}>
+    <div className={`${WIDE} ${stale ? "stale" : ""}`} aria-busy={stale}>
       <ul className="card xl:hidden" aria-label="Visitors">
         {rows.map((r) => (
           <li key={r.id} className="border-b border-line last:border-b-0">
-            <Link href={`/visitors/${r.id}`} className="block space-y-1 px-4 py-3 md:px-5">
+            <Link href={`/visitors/${r.id}`} className="row-hover block space-y-1 px-4 py-3 md:px-5">
               <Who r={r} company={companies.get(r.id)} />
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 pl-11 text-small text-muted">
                 <span className="flex min-w-0 items-center gap-2">
@@ -189,13 +193,13 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
           </li>
         ))}
       </ul>
-      <div className="card hidden overflow-x-auto xl:block">
-        <table className="w-full min-w-[960px] border-collapse">
+      <div className="card hidden xl:block">
+        <table className={TABLE}>
           <thead>
             <tr>
               <Th>Visitor</Th>
               <Th className="w-36">First source</Th>
-              <Th className="w-40">First page</Th>
+              <Th className="w-48">First page</Th>
               <Th className="w-28">First seen</Th>
               <Th className="w-28">Last seen</Th>
               <Th className="w-16 text-right">Visits</Th>
@@ -205,9 +209,9 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="row-hover">
+              <tr key={r.id} className="row-hover row-link">
                 <Td>
-                  <Link href={`/visitors/${r.id}`} className="block rounded-xs">
+                  <Link href={`/visitors/${r.id}`} className="cover block rounded-xs">
                     <Who r={r} company={companies.get(r.id)} />
                   </Link>
                 </Td>
@@ -233,8 +237,7 @@ function List({ show, search, source, site }: { show: Show; search: string; sour
       </div>
       {more ? (
         <div className="flex justify-center pt-4">
-          <Button variant="secondary" onClick={() => void loadMore()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : null}
+          <Button variant="secondary" onClick={() => void loadMore()} busy={busy}>
             Show more
           </Button>
         </div>

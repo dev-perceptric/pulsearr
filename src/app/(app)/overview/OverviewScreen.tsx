@@ -17,9 +17,10 @@ import { isAdmin } from "@/components/shellState";
 import { useSitePick } from "@/components/SitePicker";
 import { dashboardState, importProgress, type Source } from "@/components/sourceState";
 import { ToolIntro } from "@/components/ToolIntro";
-import { Button, buttonClass, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useLoad, WIDE } from "@/components/ui";
+import { Button, buttonClass, Empty, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useHeld, useLoad, WIDE } from "@/components/ui";
 import type { Site } from "@/components/visitorState";
 import { loadBreakdown, loadMoment, loadOverview, useSites } from "@/components/visitors";
+import { openPeriod } from "@/lib/chart";
 import { fmtMoney, fmtMoneyTick, fromMinor } from "@/lib/format";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 import { Breakdowns } from "./Breakdowns";
@@ -86,7 +87,7 @@ export function OverviewScreen() {
           }
         />
       ) : ready ? (
-        <Numbers key={workspace.id} range={range} site={site} filters={filters} pick={pick} {...ready} />
+        <Numbers key={workspace.id} range={range} now={now} site={site} filters={filters} pick={pick} {...ready} />
       ) : error ? (
         <Retry
           message={error}
@@ -112,7 +113,7 @@ const Retry = ({ message, onRetry }: { message: string; onRetry: () => void }) =
   </div>
 );
 
-function Numbers({ range, site, filters, pick, sources, sites, currency }: { range: Range; site: string | null; filters: Filters; pick: (by: Dim, value: string | null | undefined) => void; sources: Source[]; sites: Site[]; currency: string }) {
+function Numbers({ range, now, site, filters, pick, sources, sites, currency }: { range: Range; now: string; site: string | null; filters: Filters; pick: (by: Dim, value: string | null | undefined) => void; sources: Source[]; sites: Site[]; currency: string }) {
   const { sb, workspace } = useShell();
   const every = defaultInterval(range);
   const key = `overview:${workspace.id}:${range.from}:${range.to}:${every}:${site ?? ""}:${filterKey(filters)}`;
@@ -125,12 +126,13 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
     key,
     key,
   );
+  const [board, stale] = useHeld(data, workspace.id);
   const [moment, dismiss] = useCelebration(data?.o?.newest);
   if (moment) return <MomentCard m={moment} back={{ label: "Back to overview", onClick: dismiss }} />;
-  if (!data) return error ? <Retry message={error} onRetry={reload} /> : <Skeleton />;
-  if (!data.o) return <Retry message="Couldn't load the overview." onRetry={reload} />;
+  if (!board || (stale && error)) return error ? <Retry message={error} onRetry={reload} /> : <Skeleton />;
+  if (!board.o) return <Retry message="Couldn't load the overview." onRetry={reload} />;
 
-  const { o } = data;
+  const { o } = board;
   const mine = site ? sites.filter((s) => s.id === site) : sites;
   const gap = quietScene(mine, o.now, filtered);
   // Two empty charts say nothing, so Otto takes their place too.
@@ -145,9 +147,9 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
     return s ? `?${s}` : "";
   };
   return (
-    <div className={`${WIDE} space-y-6`}>
-      <Says face={!gap} sources={sources} stripe={stripe} o={o} rows={filtered ? [] : data.sources} href={(source) => `/visitors${query({ source })}`} />
-      <section className="card" aria-label="Key numbers">
+    <div className={`${WIDE} space-y-6`} aria-busy={stale}>
+      <Says face={!gap} sources={sources} stripe={stripe} o={o} rows={filtered ? [] : board.sources} href={(source) => `/visitors${query({ source })}`} />
+      <section className={`card ${stale ? "stale" : ""}`} aria-label="Key numbers">
         <Strip label="Key numbers">
           {kpis(o, currency, stripe).map((k) => (
             <StripNumber key={k.id} {...k} versus={`vs. ${compareLabel(range)}`} swatch={flat ? undefined : SWATCH[k.id]} />
@@ -155,7 +157,7 @@ function Numbers({ range, site, filters, pick, sources, sites, currency }: { ran
         </Strip>
         {flat ? null : (
           <div className="px-4 py-5 md:px-5">
-            <Traffic o={o} range={range} currency={currency} every={every} />
+            <Traffic o={o} range={range} now={now} currency={currency} every={every} />
           </div>
         )}
         {/* The goal counts everyone, on every website. */}
@@ -277,7 +279,7 @@ function Says({ face, sources, stripe, o, rows, href }: { face: boolean; sources
   );
 }
 
-function Traffic({ o, range, currency, every }: { o: Overview; range: Range; currency: string; every: ReturnType<typeof defaultInterval> }) {
+function Traffic({ o, range, now, currency, every }: { o: Overview; range: Range; now: string; currency: string; every: ReturnType<typeof defaultInterval> }) {
   const code = currency.toUpperCase();
   return (
     <TrafficChart
@@ -285,6 +287,7 @@ function Traffic({ o, range, currency, every }: { o: Overview; range: Range; cur
       visitors={o.series.map((p) => p.visitors)}
       money={o.series.map((p) => fromMinor(p.new_mrr, code) ?? 0)}
       best={bestPeriod(o.series)}
+      open={openPeriod(o.series.map((p) => p.period), every, now)}
       interval={every}
       format={(v) => fmtMoney(v, code)}
       tick={(v) => fmtMoneyTick(v, code)}

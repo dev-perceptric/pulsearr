@@ -6,7 +6,6 @@ import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
 import { Figure } from "@/components/Figure";
 import { Pencil, Trash } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { rpcWrite } from "@/components/rpcWrite";
 import { RoleTag } from "@/components/roles";
 import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
@@ -83,8 +82,7 @@ export function WorkspaceSettings() {
             <div>
               {/* Lines the button up with the box under its label. */}
               <span aria-hidden="true" className="mb-2 block h-5" />
-              <Button type="submit" disabled={busy || !trimmed || trimmed === workspace.name}>
-                {busy ? <Loader size={4} className="text-white" /> : null}
+              <Button type="submit" disabled={!trimmed || trimmed === workspace.name} busy={busy}>
                 Save
               </Button>
             </div>

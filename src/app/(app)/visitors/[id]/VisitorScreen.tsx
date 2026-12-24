@@ -7,7 +7,6 @@ import { valueLabel } from "@/components/breakdownState";
 import { askConfirm } from "@/components/Dialogs";
 import { HoverTip } from "@/components/Floating";
 import { Refresh, Trash } from "@/components/Icons";
-import { Loader } from "@/components/Loader";
 import { DimIcon, EventIcon, SourceIcon, StripeLogo } from "@/components/Marks";
 import { wholeMoney } from "@/components/overviewState";
 import { useSources } from "@/components/revenue";
@@ -21,7 +20,8 @@ import { customerTag, isAnonymous, MATCH_LABEL, visitorName, type Profile, type 
 import { JOURNEY_PAGE, loadJourney, loadProfile } from "@/components/visitors";
 import { usePlan } from "@/components/usePlan";
 import { hasCompanies } from "@/lib/planStatus";
-import { fmtAgo, fmtDate, fmtDateTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
+import { byDay } from "@/lib/days";
+import { fmtAgo, fmtDate, fmtDateTime, fmtTime, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 
 // One visitor (docs/m7-visitors.md): who they are, where they first came from, their Stripe customer and how it was
 // matched, and everything they did newest first, with Stripe's events in between.
@@ -118,16 +118,22 @@ function Journey({ id, first }: { id: string; first: Step[] }) {
       {!steps.length ? (
         <Empty compact scene="quiet" title="No recent events" />
       ) : (
-        <ol className="px-4 py-5 md:px-5">
-          {steps.map((s, i) => (
-            <JourneyStep key={s.id} s={s} last={i === steps.length - 1 && !more} />
+        <div className="space-y-6 px-4 py-5 md:px-5">
+          {byDay(steps).map((d) => (
+            <section key={d.title} aria-label={d.title}>
+              <h3 className="mb-3 text-small text-muted">{d.title}</h3>
+              <ol>
+                {d.items.map((s, i) => (
+                  <JourneyStep key={s.id} s={s} last={i === d.items.length - 1} />
+                ))}
+              </ol>
+            </section>
           ))}
-        </ol>
+        </div>
       )}
       {more ? (
         <div className="flex justify-center border-t border-line p-3">
-          <Button variant="secondary" onClick={() => void older()} disabled={busy} aria-busy={busy}>
-            {busy ? <Loader size={4} /> : null}
+          <Button variant="secondary" onClick={() => void older()} busy={busy}>
             Load older
           </Button>
         </div>
@@ -157,7 +163,7 @@ function JourneyStep({ s, last }: { s: Step; last: boolean }) {
           <span>{stripe ? "Stripe" : s.label}</span>
           {s.source ? <span className="wrap-anywhere">New visit from {s.source}</span> : null}
           <span tabIndex={0} className="num rounded-xs">
-            {fmtAgo(s.at)}
+            {fmtTime(s.at)}
             <HoverTip text={fmtDateTime(s.at, { year: true })} placement="top" />
           </span>
         </span>
@@ -170,6 +176,12 @@ function JourneyStep({ s, last }: { s: Step; last: boolean }) {
     </li>
   );
 }
+
+/** "company_size" as people read it: "Company size". */
+const traitLabel = (k: string) => {
+  const words = k.replace(/[_-]+/g, " ").trim() || k;
+  return words[0]!.toUpperCase() + words.slice(1);
+};
 
 function Facts({ p, currency }: { p: Profile; currency: string }) {
   const companies = hasCompanies(usePlan().status);
@@ -192,8 +204,10 @@ function Facts({ p, currency }: { p: Profile; currency: string }) {
     ["Website", p.domain],
     ["Email", p.person?.email ? <Email key="e">{p.person.email}</Email> : null],
     ["User ID", p.person?.user_id !== p.person?.email ? p.person?.user_id : null],
-    ...(p.person?.traits ?? []),
   ];
+  // What the website sent along, unless a line above says it already.
+  const said = new Set(facts.filter(([, v]) => v).map(([k]) => k));
+  for (const [k, v] of p.person?.traits ?? []) if (!said.has(traitLabel(k))) facts.push([traitLabel(k), v]);
   return (
     <div className="min-w-0 border-line max-lg:border-t lg:border-l">
       <CardHead title="Details" />
