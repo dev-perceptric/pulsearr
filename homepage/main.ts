@@ -4,6 +4,7 @@ import { mountFace, mountScene } from "../src/components/otto/stage.ts";
 import { aliasOf, FACES } from "../src/components/critters.ts";
 import { setReducedMotion } from "../src/lib/hairline/motion.ts";
 import { mk } from "../src/lib/hairline/stage.ts";
+import { mountPlans } from "./plans-main.ts";
 import { mountHero } from "./scene.ts";
 
 const id = <T extends Element = HTMLElement>(name: string) => document.getElementById(name) as unknown as T;
@@ -148,6 +149,8 @@ new IntersectionObserver(
   },
   { threshold: 0.5 },
 ).observe(tale);
+
+mountPlans();
 
 /* ---------- menu and the beta form ---------- */
 

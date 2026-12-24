@@ -3,6 +3,7 @@
 
 import { test } from "node:test";
 import { COMPANIES_OUT } from "../homepage/features.ts";
+import { METRICS } from "../src/lib/metrics.ts";
 import { SIZES } from "../src/lib/plans.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -83,7 +84,7 @@ test("every link goes somewhere real", () => {
   const links = between(html, "<a ", ">").map((tag) => upTo(tag.slice(tag.indexOf('href="') + 'href="'.length), '"'));
   // /demo/... is the app with sample data, so the page behind it has to exist.
   const hasPage = (path: string) => path === "/" || path === "/demo" || existsSync(`src/app/(app)/${path.replace("/demo/", "")}/page.tsx`);
-  const isReal = (link: string) => ["/privacy/", "/terms/"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
+  const isReal = (link: string) => ["/privacy/", "/terms/", "mailto:hello@perceptric.com"].includes(link) || (link.startsWith("#") ? ids.has(link.slice(1)) : link.startsWith(`${APP}/`) && hasPage(link.slice(APP.length)));
   assert.ok(links.includes("#start") && links.includes(`${APP}/demo`));
   assert.deepEqual(
     links.filter((link) => !isReal(link)),
@@ -132,16 +133,22 @@ test("the sentences say what the numbers say", () => {
   says("Sample data from our demo account");
 });
 
-test("the price table shows every price, and Companies says it's coming until it's out", () => {
-  const table = html.slice(html.indexOf('<table class="prices">'), html.indexOf("</table>", html.indexOf('<table class="prices">')));
-  for (const s of SIZES) assert.ok(table.includes(`Up to ${s.events.toLocaleString("en-US")}</th><td>$${s.analytics}</td><td>$${s.companies}</td>`), s.short);
+test("the plan cards show the same lines, and Companies says it's coming until it's out", () => {
+  const cards = between(html, '<ul class="gets">', "</ul>");
+  assert.equal(cards.length, 2);
+  const rows = cards.map((c) => c.split("<li").length - 1);
+  assert.equal(rows[0], rows[1], "both cards answer the same questions");
+  // Only what Companies adds is crossed out, and only on the first card.
+  assert.deepEqual(cards.map((c) => c.split('class="off"').length - 1), [4, 0]);
+  assert.ok(html.includes(`data-price="analytics">$${SIZES[0]!.analytics}<`) && html.includes(`data-price="companies">$${SIZES[0]!.companies}<`));
+  assert.equal(METRICS.length, 17);
+  says("17 subscription metrics");
   // Beside the plan and beside its features.
   assert.equal(html.split('<span class="soon">').length - 1, COMPANIES_OUT ? 0 : 2);
   assert.equal(html.includes("if you turn on Companies"), COMPANIES_OUT);
 });
 
 test("prices and counting rules", () => {
-  says(`Start at $${SIZES[0]!.analytics} a month`);
   assert.ok(html.includes(`Plans start at $${SIZES[0]!.analytics} a month.`));
   const to = Object.fromEntries(RULES.map((r) => [r.what, r.to]));
   assert.equal(to["Annual plans"], `$${YEAR_PLAN / MONTHS}`);
