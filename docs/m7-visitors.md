@@ -10,7 +10,7 @@ Written December 22, 2026. This part of M7 shows who visits a team's website, gi
 
 `public/js/pulse.js`, on the team's own website. Settings → Website gives the code to copy.
 
-- Sends page views (page changes inside an app included), goals and identifies to `/api/collect`.
+- Sends page views (page changes inside an app included), goals and identifies to `/api/collect`. When the server asks (`TIME_ON_PAGE`), it also sends how long each page was on screen (`docs/analytics-plan.md`, release 1).
 - Cookies on the team's own domain, shared by its subdomains: `pulsearr_visitor_id` (a random id, a year), `pulsearr_visit` (this visit and where it came from, until 30 minutes after the last page) and `pulsearr_person` (a short hash, so a second person signing in on the same browser becomes a new visitor).
 - `pulsearr("identify", { user_id, email, name, ... })` names the visitor. The same `user_id` on two browsers makes one person.
 - `pulsearr("goal", "trial_started", { plan: "pro" })`, or `data-pulsearr-goal="demo_clicked"` on a button.
@@ -89,7 +89,7 @@ An estimate: 30,000 page views and 10,000 visitors a team each month, one in ten
 | Claude (nothing calls it here) | $0 | $0 |
 | **This part of M7 adds** | **$0.52 a month** | **$5.18 a month** |
 
-**Disk is the thing to watch.** Visits take about 8.5 GB in the database and 13 GB in local nightly dumps at Beta, on the shared server. At Growth it's about 85 GB and 133 GB, more than a KVM 4's 200 GB (check). Lowering the backup's `KEEP_DAYS` from 14 to 3 before Growth brings the dumps to about 29 GB. B2 still keeps 90 days.
+**Disk is the thing to watch.** Visits take about 8.9 GB in the database and 13 GB in local nightly dumps at Beta, on the shared server. At Growth it's about 89 GB and 133 GB, more than a KVM 4's 200 GB (check). Lowering the backup's `KEEP_DAYS` from 14 to 3 before Growth brings the dumps to about 29 GB. B2 still keeps 90 days.
 
 ## 8. The Overview (`012_overview.sql`)
 

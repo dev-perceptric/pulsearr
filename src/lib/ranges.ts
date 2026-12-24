@@ -4,17 +4,21 @@
 
 import { fmtNum } from "./format.ts";
 
-export type Preset = "30d" | "90d" | "12m" | "ytd" | "custom";
+export type Preset = "7d" | "30d" | "90d" | "12m" | "ytd" | "custom";
 export type Interval = "day" | "week" | "month";
 export type Range = { preset: Preset; from: string; to: string };
 
 export const PRESETS: { value: Preset; label: string }[] = [
+  { value: "7d", label: "Last 7 days" },
   { value: "30d", label: "Last 30 days" },
   { value: "90d", label: "Last 90 days" },
   { value: "12m", label: "Last 12 months" },
   { value: "ytd", label: "Year to date" },
   { value: "custom", label: "Custom" },
 ];
+
+/** What's kept 90 days (page views) offers these. */
+export const SHORT_PRESETS = PRESETS.slice(0, 3);
 
 export const INTERVALS: { value: Interval; label: string }[] = [
   { value: "day", label: "Day" },
@@ -54,6 +58,8 @@ export function addMonths(day: string, n: number): string {
 /** A preset's days, ending today. Custom keeps its own days, put in order and never past today. */
 export function rangeFor(preset: Preset, now: string, custom?: { from: string; to: string }): Range {
   switch (preset) {
+    case "7d":
+      return { preset, from: addDays(now, -6), to: now };
     case "30d":
       return { preset, from: addDays(now, -29), to: now };
     case "90d":

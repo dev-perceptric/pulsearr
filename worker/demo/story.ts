@@ -92,7 +92,7 @@ export type Visitor = {
   last_channel: string; last_source: string; last_campaign: string | null; device: string; browser: string; os: string; country: string | null;
 };
 export type Person = { id: string; user_id: string; email: string; name: string; traits: Record<string, string>; first_seen: number; last_seen: number };
-export type VisitEvent = { visitor_id: string; eid: string; sid: string; at: number; kind: "pageview" | "goal" | "identify"; name: string | null; path: string; source: string | null; props: Record<string, string> };
+export type VisitEvent = { visitor_id: string; eid: string; sid: string; at: number; kind: "pageview" | "goal" | "identify"; name: string | null; path: string; source: string | null; props: Record<string, string>; seconds: number | null };
 export type StripeEvent = { id: string; type: string; created: number; object_id: string; customer_id: string; changed: string[] };
 export type Story = {
   visitors: Visitor[]; people: Person[]; events: VisitEvent[]; days: { visitor_id: string; day: string }[];
@@ -111,7 +111,10 @@ function browserOf(r: () => number, phone: number): Browser {
   return { device, browser, os, country: c > 0.98 ? null : pick(c / 0.98, COUNTRIES) };
 }
 
-const SIGNUP: Step[] = [{ kind: "pageview", path: "/signup" }, { kind: "goal", path: "/signup", name: "signup" }, { kind: "identify", path: "/welcome" }];
+/** How long each page takes to read, beside an average one. */
+const READ: Record<string, number> = { "/": 0.5, "/signup": 0.4, "/customers": 0.8, "/help": 1.3, [COMPARE]: 1.8 };
+
+const SIGNUP: Step[] = [{ kind: "pageview", path: "/signup" }, { kind: "goal", path: "/signup", name: "signup" }, { kind: "pageview", path: "/welcome" }, { kind: "identify", path: "/welcome" }];
 
 const daytime = (r: () => number) => 9 * 3600 + Math.floor(r() * 9 * 3600);
 
@@ -152,7 +155,11 @@ function keep(out: Story, now: number, key: string, b: Browser, visits: Visit[],
         out.people.push(p);
       }
       if (p) p.last_seen = at;
-      out.events.push({ visitor_id: id, eid: demoId(`event:${key}:${n}`), sid, at, kind: s.kind, name: s.name ?? null, path: s.path, source: start ? o.source : null, props: s.props ?? {} });
+      // On screen for as long as it takes to read, and never past the next step.
+      const last = out.events.at(-1);
+      if (last?.sid === sid && last.kind === "pageview") last.seconds = Math.min(last.seconds!, at - last.at);
+      const stay = Math.round((6 + (parseInt(md5(`${key}:${n}`).slice(4, 8), 16) % 110)) * (READ[s.path] ?? (s.path.startsWith("/blog/") ? 2.4 : 1)));
+      out.events.push({ visitor_id: id, eid: demoId(`event:${key}:${n}`), sid, at, kind: s.kind, name: s.name ?? null, path: s.path, source: start ? o.source : null, props: s.props ?? {}, seconds: s.kind === "pageview" ? Math.min(stay, now - at) : null });
     });
   });
 }

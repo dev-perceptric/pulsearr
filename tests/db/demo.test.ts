@@ -159,6 +159,18 @@ test("Explore agrees with the Overview, down to the customers", async () => {
   assert.deepEqual([who.total, Number(who.new_mrr)], [Number(gpt.customers), Number(gpt.new_mrr)]);
 });
 
+test("Pages has times, money and visits that agree with each other", async () => {
+  const p = await read("pages", MONTH);
+  assert.ok(p.views > 1000 && p.visits > 1000 && p.visit_seconds > 10 && p.one_page < p.ended);
+  assert.ok(p.rows.every((r: { views: number; seconds: number | null; visitors: number }) => r.views >= r.visitors && (r.views === 0 || r.seconds !== null)));
+  const pricing = p.rows.find((r: { path: string }) => r.path === "/pricing");
+  const one = await read("page", { p_path: "/pricing", ...MONTH });
+  assert.deepEqual([one.visitors, one.views, one.customers, Number(one.new_mrr)], [pricing.visitors, pricing.views, pricing.customers, Number(pricing.new_mrr)]);
+  assert.ok(pricing.customers > 0);
+  const hours = (await read("busy_hours", MONTH)) as { visits: number }[];
+  assert.ok(hours.length > 100);
+});
+
 test("every email is one that can't belong to anyone", async () => {
   const r = await one<{ n: string }>(
     "select count(*) as n from (select email from site_people where workspace_id = $1 union all select email from stripe_customers where workspace_id = $1 union all select email from workspace_members where workspace_id = $1) x where email not like '%@%.example'",
@@ -174,6 +186,7 @@ test("it answers for the demo only, whatever it's asked", async () => {
     moment: { p_id: "00000000-0000-4000-8000-000000000000" }, feed: { p_limit: 200 }, metric_summary: MONTH, metric_series: { p_metric: "mrr", p_interval: "week", ...MONTH }, metric_movements: { p_metric: "new_mrr", ...MONTH }, metric_window: { p_metric: "new_mrr", ...MONTH },
     customer_list: {}, customer_profile: { p_source: OTHER.source, p_customer: "cus_secret" }, cohort_retention: { p_months: 24 },
     explore: { p_by: "source", ...MONTH }, explore_customers: MONTH,
+    pages: MONTH, page: { p_path: "/pricing", ...MONTH }, on_now: {}, busy_hours: MONTH,
     sources: {}, sites: {}, workspaces: {},
   };
   assert.deepEqual(Object.keys(args).sort(), Object.keys(DEMO_READS).sort(), "every read is checked here");

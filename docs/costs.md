@@ -35,7 +35,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M6 Cancel flow | $4.80 | $48.00 | Weekly cancel summaries on Sonnet. |
 | M7 Revenue by source | $0.97 | $9.69 | Backups of website visits on B2 ($0.52 and $5.18, check; `docs/m7-visitors.md`), of the public demo (under $0.01, `docs/demo.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
 | Plans and Companies | $27.00 | $97.00 | MoltSets company names for 3 in 10 teams, 1,400 records each: 21,000 a month at Beta (the $27 plan) and 210,000 at Growth (the $97 one). Check; `docs/plans.md` section 7. |
-| Explore | $0 | $0 | Same server, and a few kilobytes for saved views (`docs/analytics-plan.md`, release 1). |
+| Explore, Pages and time on page | $0 | $0 | Same server. Time is one more small request a page view, about 1.5 million a month at Beta and 15 million at Growth, and two bytes on a row we already keep. The two indexes Pages reads by add about 0.4 GB at Beta and 4 GB at Growth (`docs/analytics-plan.md`, release 1). |
 | MCP server | $0 | $0 | People's own AI apps pay for the AI; calls run on the same server (`docs/mcp.md`). |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |
@@ -52,4 +52,4 @@ At Growth, revenue is $14,595 a month (an average of $29.19 a team at the prices
 ## Open points
 - The M1 and M3 rows of the milestones table in `docs/build-plan.md` still say $0 / $0 and $20 / $90. The model puts PostHog and currency rates in M1 ($0 / $60) and Resend at Growth at $180, because 200,000 emails a month is past the Scale plan's 100,000.
 - The Growth server is one KVM 4 (`docs/m0-plan.md`). Check its memory again before Growth, once M1's backfills and M4's Ask run on it.
-- Website visits need disk: about 22 GB at Beta (8.5 in the database, 13 in local dumps) on the shared server, and about 218 GB at Growth, more than a KVM 4's 200 GB (check). Lower the backup's `KEEP_DAYS` to 3 before Growth, which brings it to about 114 GB.
+- Website visits need disk: about 22 GB at Beta (8.9 in the database, 13 in local dumps) on the shared server, and about 222 GB at Growth, more than a KVM 4's 200 GB (check). Lower the backup's `KEEP_DAYS` to 3 before Growth, which brings it to about 118 GB.

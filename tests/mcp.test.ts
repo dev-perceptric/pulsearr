@@ -100,6 +100,24 @@ test("a breakdown has the days before, and the customers behind it", async () =>
   assert.deepEqual([c.new_customers, c.new_mrr, c.more, c.customers[0]], [201, 99, true, { day: "2026-12-01", customer: "a@x.co", email: "a@x.co", new_mrr: 99, mrr_now: 49, source: "X", visitor_id: ID }]);
 });
 
+test("pages: shares in percent, time in seconds, and nothing older than what's kept", async () => {
+  const asked: string[] = [];
+  const read: Read = async (fn) => {
+    asked.push(fn);
+    return fn === "pages"
+      ? { views: 30, before_views: null, visits: 12, visit_views: 30, visit_seconds: "61.5", ended: 10, one_page: 4, total: 201, rows: [{ path: "/pricing", visitors: 5, views: 9, seconds: null, stops: 8, lefts: 2, customers: 1, new_mrr: 4950 }] }
+      : { visitors: 5, views: 9, seconds: "12.4", days: [], stops: 8, before: [{ path: null, n: 6 }], after: [{ path: "/signup", n: 2 }], customers: 0, new_mrr: 0, rows: [] };
+  };
+  const p = JSON.parse((await call("get_pages", {}, read)).text);
+  assert.deepEqual([p.pages_per_visit, p.seconds_per_visit, p.left_after_one_page_percent, p.page_views_before, p.more], [2.5, 62, 40, null, true]);
+  assert.deepEqual(p.pages, [{ page: "/pricing", visitors: 5, views: 9, seconds_on_page: null, left_here_percent: 25, new_customers: 1, new_mrr: 49.5 }]);
+  const one = JSON.parse((await call("get_page", { page: "/pricing" }, read)).text);
+  assert.deepEqual([one.seconds_on_page, one.before, one.after], [12, [{ page: null, percent: 75 }], [{ page: "/signup", percent: 25 }]]);
+  asked.length = 0;
+  const old = await call("get_pages", { from: "2020-01-01", to: "2020-02-01" }, read);
+  assert.ok(old.error && /90 days/.test(old.text) && !asked.length);
+});
+
 test("a broken read never shows its own words", async (t) => {
   t.mock.method(console, "error", () => {});
   const r = await call("get_feed", {}, async () => {

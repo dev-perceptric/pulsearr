@@ -139,7 +139,7 @@ Make `.env` (chmod 600) with every web line from the repo's `.env.example`:
 - `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`: from `/docker/sb-pulsearr/.env`, the same kind of key arrowsterr-web uses.
 - `SECRETS_KEY`: `openssl rand -base64 32`, made once. Save a copy in the password manager: it is never rotated without a re-seal script, and the worker gets the same value.
 - `RESEND_API_KEY`, `EMAIL_FROM=PulseARR <hello@pulsearr.com>`, `APP_URL=https://app.pulsearr.com`, `SITE_ORIGINS=https://pulsearr.com,https://www.pulsearr.com`, and `ANTHROPIC_API_KEY` (optional in M0).
-- Leave `STRIPE_BILLING_SECRET_KEY`, `STRIPE_BILLING_WEBHOOK_SECRET`, `MOLTSETS_API_KEY` and `COMPANIES` empty until `docs/plans.md`, section 6. The last two go on the worker as well.
+- Leave `STRIPE_BILLING_SECRET_KEY`, `STRIPE_BILLING_WEBHOOK_SECRET`, `MOLTSETS_API_KEY` and `COMPANIES` empty until `docs/plans.md`, section 6. The last two go on the worker as well. Leave `TIME_ON_PAGE` empty until the privacy notice's 30 days are over (`docs/analytics-plan.md`, release 1).
 
 ```bash
 docker compose pull && docker compose up -d

@@ -8,7 +8,8 @@
  *
  * Cookies, on the site's own domain: pulsearr_visitor_id (a random id, a year), pulsearr_visit (this visit and where
  * it came from, 30 minutes after the last page), pulsearr_person (a short hash that tells two people on one browser
- * apart). Query strings stay in the browser except campaign tags, and the referrer is cut to its website.
+ * apart). When the server asks for it, how long each page was on screen is sent as the page is left or hidden. Query
+ * strings stay in the browser except campaign tags, and the referrer is cut to its website.
  */
 (function () {
   "use strict";
@@ -19,7 +20,7 @@
   var api = s.getAttribute("data-api") || new URL("/api/collect", s.src).href;
   var TAGS = ["utm_source", "utm_medium", "utm_campaign", "ref", "source", "via", "gclid", "gbraid", "wbraid", "msclkid", "ttclid", "twclid", "li_fat_id", "rdt_cid", "ScCid", "epik"];
   var VISITOR = "pulsearr_visitor_id", VISIT = "pulsearr_visit", PERSON = "pulsearr_person", CONSENT = "pulsearr_consent";
-  var YEAR = 31536000, root = null, on = false, lastPath = null, told = null, arrived = false;
+  var YEAR = 31536000, root = null, on = false, lastPath = null, told = null, arrived = false, view = null;
   var UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
   function get(k) {
@@ -82,19 +83,39 @@
     set(VISIT, v.join("|"), 1800);
     return v;
   }
-  function send(body, tries) {
-    var again = function () { if (tries < 3) setTimeout(function () { send(body, tries + 1); }, tries * 1500); };
-    fetch(api, { method: "POST", body: body, keepalive: true, credentials: "omit", mode: "cors" }).then(function (r) { if (r.status >= 500) again(); }, again);
+  function send(body, tries, done) {
+    var again = function () { if (tries < 3) setTimeout(function () { send(body, tries + 1, done); }, tries * 1500); };
+    fetch(api, { method: "POST", body: body, keepalive: true, credentials: "omit", mode: "cors" }).then(function (r) { if (r.status >= 500) again(); else if (done) done(r.status); }, again);
   }
-  function event(kind, more) {
+  function event(kind, more, done) {
     var v = visit(), b = { site: site, kind: kind, vid: visitor(), sid: v[0], eid: uuid(), url: here(false), landing: v[1], ref: v[2] };
     for (var k in more) b[k] = more[k];
-    send(JSON.stringify(b), 1);
+    send(JSON.stringify(b), 1, done);
+    return b;
   }
   function page() {
     if (!on || location.pathname === lastPath) return;
+    leave(view);
     lastPath = location.pathname;
-    event("pageview");
+    var v = { ms: 0, since: showing(), wanted: false, said: -1 };
+    // 202 is the server asking for this page's time. Without it, nothing about time is ever sent.
+    var b = event("pageview", null, function (status) {
+      v.wanted = status === 202;
+      if (v.ms && !v.since) leave(v); // left before the answer came
+    });
+    v.vid = b.vid; v.eid = b.eid;
+    view = v;
+  }
+  // The clock runs only while the page is on screen, and the time goes out each time it stops: the longest one counts.
+  function showing() { return d.visibilityState === "hidden" ? 0 : Date.now(); }
+  function leave(v) {
+    if (!v) return;
+    if (v.since) v.ms += Math.max(0, Date.now() - v.since);
+    v.since = 0;
+    var seconds = Math.min(1800, Math.round(v.ms / 1000));
+    if (!on || !v.wanted || seconds <= v.said) return;
+    v.said = seconds;
+    send(JSON.stringify({ site: site, kind: "time", vid: v.vid, eid: v.eid, seconds: seconds }), 1);
   }
   function forget() { [VISITOR, VISIT, PERSON].forEach(function (k) { set(k, "", 0); }); told = null; }
 
@@ -117,7 +138,7 @@
   function call(a) {
     var what = a[0];
     if (what === "consent") { set(CONSENT, "1", YEAR); start(); }
-    else if (what === "revoke") { set(CONSENT, "", 0); forget(); on = false; lastPath = null; }
+    else if (what === "revoke") { set(CONSENT, "", 0); forget(); on = false; lastPath = null; view = null; }
     else if (!on) queued.push(a);
     else if (does[what]) does[what](a[1], a[2]);
   }
@@ -141,6 +162,8 @@
     history[k] = function () { var r = was.apply(this, arguments); setTimeout(page, 0); return r; };
   });
   w.addEventListener("popstate", page);
+  w.addEventListener("pagehide", function () { leave(view); });
+  d.addEventListener("visibilitychange", function () { if (d.visibilityState === "hidden") leave(view); else if (view && !view.since) view.since = Date.now(); });
   // A page brought back from the browser's memory is a page view again.
   w.addEventListener("pageshow", function (e) { if (e.persisted) { lastPath = null; page(); } });
   d.addEventListener("click", function (e) {

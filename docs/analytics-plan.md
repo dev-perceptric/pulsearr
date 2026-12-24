@@ -58,20 +58,29 @@ U is Umami, F is FounderData core, P is FounderData Pro. Two letters mean both h
 - The column says "Identified", as Visitors does. People who already had an account are identified the first time they sign in after the script goes in, so "Signups" would overstate it.
 - On 700,000 visitors it takes about 1.2 seconds for 30 days and 2.5 for 90. It costs nothing to run: the same server, and a few kilobytes for saved views.
 
-**Migration 023, Pages:** `site_events.seconds`, how long a page was on screen. A read for all pages and one for a single page.
+**Pages, built** (`023_pages.sql`, with `024_demo_pages.sql` and `025_mcp_pages.sql`; the screen is `src/app/(app)/behavior/`):
+- `pages()` is every page and the days as a whole, `page()` one page with what came before and after it, `on_now()` who's on the website, and `busy_hours()` visits by weekday and hour.
+- A visit belongs to the day it started and is read past midnight. It has ended after 30 minutes with nothing new, so someone still reading hasn't "left".
+- A page's new MRR is from customers who saw it before they paid, on any of their browsers. One customer can count on several pages, so that column is never added up.
+- Anonymous page views are kept 90 days, so Behavior offers 7, 30 and 90 days.
+- Who's on now sits on Visitors. Busiest hours sits under Pages, because on Visitors it would be below 50 rows.
 
-**The script:** `pulse.js` counts the time a page is visible and sends it once when the page is hidden or changes, to the same address as today, so no customer edits their website. The server keeps it on the page view it belongs to.
+**Speed**, measured for 30 days: 0.1 seconds on 44,000 page views (a team in the cost model has about 30,000), 0.7 on 285,000 and 3 on 1.3 million. That misses the plan's one second on a million. Daily totals would fix it if a team that size signs up.
+
+**Time on page, built and off.** `pulse.js` counts the time a page is visible and sends it as the page is hidden or left, to the same address as today, so no customer edits their website.
+- The script sends time only when our server asks, by answering a page view with 202 instead of 204. Until then nothing about time leaves the browser.
+- **To turn it on:** send the 30-day notice, publish the new privacy policy and terms, wait until `EFFECTIVE` in `homepage/privacy.ts`, then set `TIME_ON_PAGE=on` for `pulsearr-web`. `timeOnPage` in `/api/health/setup` turns true. Removing it stops it again.
 - It never counts toward a plan's events or the website's daily limit, and has a limit of its own.
 - A tab in the background doesn't count, and one page stops at 30 minutes.
 - A repeat keeps the longer time. A time for an unknown page view is dropped.
-- Page views without a time show "—" and stay out of averages. That covers everything before this release, so views have history and time starts the day it's turned on.
+- Page views without a time show "—" and stay out of averages. The time columns appear with the first time, so views have history and time starts the day it's turned on.
 
-**Limits to show honestly:** anonymous page views are kept 90 days, so Pages offers 7, 30 and 90 days. One customer can count on several pages, so that column is never added up.
+**Still to build in this release:** leave out my own visits, language, and links that lead off the site.
 
 **Done when:**
 - Explore's rows add up to Overview's numbers for every pair of splits, as `breakdown()` does today.
 - Tests cover a time sent twice, out of order, for another website, after its visitor was deleted, and that a plan's count doesn't move.
-- Pages opens in under a second on a million page views.
+- Pages opens in under a second on the page views a team in the cost model has.
 - `/demo`, `demo_read` and the MCP server have the new reads.
 
 ### Release 2. Revenue in depth

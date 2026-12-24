@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import { json, stubFetch } from "./helpers/serverOnly.ts";
-import { cleanPath, cleanProps, deviceOf, isBot, readEvent, sameSite, TAGS, touchOf } from "../src/lib/visits.ts";
+import { cleanPath, cleanProps, deviceOf, isBot, readEvent, readTime, sameSite, TAGS, touchOf } from "../src/lib/visits.ts";
 
 process.env.SUPABASE_URL = "https://db.example.test";
 process.env.SUPABASE_PUBLISHABLE_KEY = "pk_test";
@@ -174,10 +174,12 @@ function browser(href: string, o: { referrer?: string; jar?: Map<string, string>
   const on: Record<string, ((e: unknown) => void)[]> = {};
   const listen = (k: string, f: (e: unknown) => void) => void (on[k] ??= []).push(f);
   const timers: (() => void)[] = [];
+  const clock = { now: 1_000_000 };
   const attrs: Record<string, string> = { "data-site": SITE, ...o.attrs };
   const document = {
     currentScript: { src: "https://app.pulsearr.com/js/pulse.js", getAttribute: (k: string) => attrs[k] ?? null },
     referrer: o.referrer ?? "",
+    visibilityState: "visible",
     addEventListener: listen,
     querySelector: () => null,
     get cookie() {
@@ -198,7 +200,7 @@ function browser(href: string, o: { referrer?: string; jar?: Map<string, string>
   const status = [...(o.status ?? [])];
   const win: Record<string, unknown> = { crypto, addEventListener: listen, pulsearr: o.queue ? { q: o.queue } : undefined };
   const ctx = vm.createContext({
-    window: win, document, location, history, navigator: { webdriver: o.webdriver ?? false }, URL, URLSearchParams, Uint8Array,
+    window: win, document, location, history, navigator: { webdriver: o.webdriver ?? false }, Date: { now: () => clock.now }, URL, URLSearchParams, Uint8Array,
     setTimeout: (f: () => void) => void timers.push(f),
     fetch: (_url: string, init: { body: string }) => {
       sent.push(JSON.parse(init.body));
@@ -213,7 +215,13 @@ function browser(href: string, o: { referrer?: string; jar?: Map<string, string>
       timers.splice(0).forEach((f) => f());
     }
   };
-  return { sent, jar, domains, pulsearr: win.pulsearr as ((...a: unknown[]) => void) & { visitorId(): string }, go: (to: string) => history.pushState(null, "", to), fire: (k: string, e: unknown) => on[k]?.forEach((f) => f(e)), settle };
+  /** Time goes by, then the tab is hidden or shown. */
+  const wait = (seconds: number) => void (clock.now += seconds * 1000);
+  const tab = (state: "hidden" | "visible") => {
+    document.visibilityState = state;
+    on.visibilitychange?.forEach((f) => f({}));
+  };
+  return { sent, jar, domains, wait, tab, pulsearr: win.pulsearr as ((...a: unknown[]) => void) & { visitorId(): string }, go: (to: string) => history.pushState(null, "", to), fire: (k: string, e: unknown) => on[k]?.forEach((f) => f(e)), settle };
 }
 
 test("script: a page view carries the visitor, the visit and where it came from, without private query values", async () => {
@@ -303,6 +311,88 @@ test("script: a failed send goes again with the same id, three times at most, an
   const refused = browser("https://acme.com/", { status: [404] });
   await refused.settle();
   assert.equal(refused.sent.length, 1);
+});
+
+const times = (b: { sent: Sent[] }) => b.sent.filter((e) => e.kind === "time").map((e) => [e.eid, e.seconds]);
+
+test("script: time on page is sent only when the server asks, and counts only while the page shows", async () => {
+  const off = browser("https://acme.com/", { status: [204] });
+  await off.settle();
+  off.wait(40);
+  off.tab("hidden");
+  assert.equal(off.sent.length, 1, "not asked, not sent");
+
+  const b = browser("https://acme.com/", { status: [202, 204, 204, 202] });
+  await b.settle();
+  const first = b.sent[0]!;
+  b.wait(12);
+  b.tab("hidden");
+  b.wait(600); // in the background
+  b.tab("visible");
+  b.wait(8);
+  b.go("/pricing");
+  await b.settle();
+  assert.deepEqual(times(b), [[first.eid, 12], [first.eid, 20]], "again with the longer time once they left the page");
+  const next = b.sent.at(-1)!;
+  b.wait(5);
+  b.fire("pagehide", {});
+  b.tab("hidden");
+  assert.deepEqual(times(b).slice(2), [[next.eid, 5]], "leaving fires twice and is told once");
+  assert.deepEqual(readTime(b.sent.at(-1), "https://www.acme.com"), { key: SITE, host: "acme.com", time: { vid: first.vid, eid: next.eid, seconds: 5 } }, "the server takes what the script sends");
+  assert.deepEqual(Object.keys(b.sent.at(-1)!).toSorted(), ["eid", "kind", "seconds", "site", "vid"], "how long, and nothing about what they did");
+});
+
+test("script: a page left before the answer, one kept open for hours, one opened in the background, and a no", async () => {
+  const quick = browser("https://acme.com/", { status: [202] });
+  quick.wait(2);
+  quick.tab("hidden");
+  assert.equal(times(quick).length, 0);
+  await quick.settle();
+  assert.equal(times(quick)[0]![1], 2);
+
+  const long = browser("https://acme.com/", { status: [202] });
+  await long.settle();
+  long.wait(5 * 3600);
+  long.tab("hidden");
+  assert.equal(times(long)[0]![1], 1800, "30 minutes at most");
+
+  const no = browser("https://acme.com/", { status: [202] });
+  await no.settle();
+  no.wait(9);
+  no.pulsearr("revoke");
+  no.tab("hidden");
+  assert.equal(times(no).length, 0, "nothing after they say no");
+
+  // Someone else signs in on the page: the time still goes to whoever opened it.
+  const two = browser("https://acme.com/", { status: [202] });
+  await two.settle();
+  two.pulsearr("identify", { user_id: "u1" });
+  two.pulsearr("identify", { user_id: "u2" });
+  two.wait(3);
+  two.tab("hidden");
+  assert.equal(two.sent.at(-1)!.vid, two.sent[0]!.vid);
+});
+
+test("the route asks for time only with TIME_ON_PAGE=on, and keeps it through collect_time()", async () => {
+  const s = stubFetch((u) => (u.pathname.includes("/rpc/collect") ? json("ok") : json({}, 404)));
+  const time = { site: SITE, kind: "time", vid: V, eid: V, seconds: 42 };
+  try {
+    assert.equal((await post(body())).status, 204);
+    const n = s.calls.length;
+    assert.equal((await post(time)).status, 204);
+    assert.equal(s.calls.length, n, "off: dropped before the database");
+    process.env.TIME_ON_PAGE = "on";
+    assert.equal((await post(body())).status, 202);
+    assert.equal((await post(body({ kind: "goal", name: "x" }))).status, 204, "only a page view is asked");
+    assert.equal((await post(time)).status, 204);
+    const sent = s.calls.at(-1)!;
+    assert.ok(sent.url.pathname.endsWith("/rpc/collect_time"));
+    assert.deepEqual(JSON.parse(sent.body).p_time, { vid: V, eid: V, seconds: 42 });
+    for (const bad of [{ seconds: -1 }, { seconds: 1801 }, { seconds: 1.5 }, { seconds: "9" }, { eid: "x" }]) assert.equal((await post({ ...time, ...bad })).status, 400);
+  } finally {
+    delete process.env.TIME_ON_PAGE;
+    s.restore();
+  }
 });
 
 test("script: silent on localhost, for automated browsers and without a site", () => {

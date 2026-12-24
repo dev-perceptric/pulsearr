@@ -494,6 +494,7 @@ At most four series in one chart. More than four: switch to a table or let the p
 | Dates | Mon D, YYYY | Nov 10, 2026 |
 | Short dates in charts | Mon D or Mon 'YY | Nov 10, Nov '26 |
 | Time ago | Plain | 4 min ago, yesterday |
+| How long | Largest two units | 45s, 1m 52s, 1h 05m |
 
 - **One rule for cents:** a summary is whole, and a single payment is exact. MRR is a summary, even for one customer. A sum under one dollar still shows its cents, so a small loss is never "$0". New MRR per visitor keeps its cents, because it's a rate.
 - Use the real minus sign (−) for negatives.

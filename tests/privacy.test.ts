@@ -41,6 +41,11 @@ test("the cookies are the ones the script sets, for as long as it sets them", ()
   says(`expires after ${STATE_TTL_MS / MINUTE_MS} minutes`);
 });
 
+test("the page says what the script can send about time", () => {
+  assert.ok(script.includes('kind: "time"'));
+  says("the length of time, in seconds, for which each page was visible");
+});
+
 test("the times are the ones the database enforces", () => {
   const prune = latest("prune_visits");
   assert.ok(prune.includes("interval '90 days'") && prune.includes("interval '13 months'"));

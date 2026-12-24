@@ -91,6 +91,18 @@ export function fmtAgo(v: When, now: number = Date.now()) {
   return future ? `in ${text}` : `${text} ago`;
 }
 
+/** How long something took, to the second: "45s", "1m 52s", "1h 05m". */
+export function fmtLong(seconds: Num) {
+  if (bad(seconds)) return EMPTY;
+  const s = Math.round(seconds);
+  if (s < 60) return `${s}s`;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return s < 3600 ? `${Math.floor(s / 60)}m ${two(s % 60)}s` : `${Math.floor(s / 3600)}h ${two(Math.floor((s % 3600) / 60))}m`;
+}
+
+/** Where this browser's clock is set, as Postgres names it. */
+export const myTimeZone = () => new Intl.DateTimeFormat("en-US").resolvedOptions().timeZone || "UTC";
+
 // ---------- Counts ----------
 
 /** Counts with commas: "1,284". `digits` caps the decimals (default 3, like toLocaleString). */

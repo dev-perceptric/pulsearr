@@ -25,6 +25,7 @@ import {
   CreditCard as LCreditCard,
   FileText as LFileText,
   Flag as LFlag,
+  Footprints as LFootprints,
   House as LHouse,
   KeyRound as LKeyRound,
   ListFilter as LListFilter,
@@ -97,6 +98,7 @@ export const ChevronsUpDown = line(LChevronsUpDown, "ChevronsUpDown");
 export const Coin = line(LCircleDollarSign, "Coin");
 export const Copy = line(LCopy, "Copy");
 export const CreditCard = line(LCreditCard, "CreditCard");
+export const Footprints = line(LFootprints, "Footprints");
 export const House = line(LHouse, "House");
 export const KeyRound = line(LKeyRound, "KeyRound");
 export const LogOut = line(LLogOut, "LogOut");
