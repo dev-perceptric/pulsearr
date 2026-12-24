@@ -1,6 +1,8 @@
 # Everything from Umami and FounderData, once
 
-Written December 24, 2026. Status: a plan, nothing here is built. It goes beside `docs/build-plan.md` and doesn't replace its milestones. Compared with Umami 3.5.1 (commit 71b7be5) and FounderData (commit bec457b).
+Written December 24, 2026, and put in build order the same day. Status: a plan. Customers and Cohorts are built on this branch, nothing else here is. It goes beside `docs/build-plan.md` and doesn't replace its milestones. Compared with Umami 3.5.1 (commit 71b7be5) and FounderData (commit bec457b).
+
+**In one line:** connect Stripe and see how much you're making, why it changed, and which channels bring customers who pay.
 
 **The rule:** every report shows money. A page, an error or a funnel step says what the people behind it pay.
 
@@ -20,54 +22,121 @@ FounderData runs on Cloudflare Workers and D1, and Umami on Prisma. PulseARR run
 
 Visitors, sources, channels, campaigns, first pages, countries, devices and filters. Paid clicks told apart by click id. Rented servers left out. A journey for each person, joined across browsers by sign-in. Delete one visitor. Revenue feed, 17 subscription metrics, customers with CSV export, cohorts, a 30-day goal, a setup checklist, teams with roles, and an MCP server.
 
-## 3. The merged list
+## 3. The build, in order
+
+Eight releases. Each one is a pull request that works by itself, so we can stop after any of them. Releases 1 to 6 make everything in the clickable demo real. Decide on 7 and 8 from what customers ask for.
 
 U is Umami, F is FounderData core, P is FounderData Pro. Two letters mean both have it and we build it once.
 
-### Step 1. Metrics and quick wins
-| Feature | From | With money |
-|---|---|---|
-| 14 missing metrics, monthly breakout table, CSV export of every card | P (and Baremetrics) | It is the money |
-| Notes on charts | U F | On MRR and visitors alike |
-| Who is on the site now | U F | Paying customers stand out |
-| Bounce rate, time on site, busiest hours | U F | New MRR by hour |
-| Language, links that lead off the site | U F | New MRR per row |
-| Leave out my own visits | F | |
+| # | Release | What it answers | Waits for |
+|---|---|---|---|
+| 0 | Customers and Cohorts | Who pays, and do they stay | A yes to merge |
+| 1 | Dig in | Which visitors and pages bring money | Nothing, except the privacy notice for time on page |
+| 2 | Revenue in depth | Why MRR changed, and where it's going | Nothing |
+| 3 | Reports and alerts | What needs a look today | A Resend plan, a Slack app |
+| 4 | Channels and ad spend | What a customer costs from each channel | Google, Meta and X for part of it |
+| 5 | Funnel, errors and speed | Where people get stuck | The privacy notice |
+| 6 | Replays, clicks and A/B tests | Why they get stuck, and what fixes it | The privacy notice |
+| 7 | More places money comes from | The same numbers without Stripe | An account with each |
+| 8 | Share and build | Taking the numbers elsewhere | Nothing, except the phone app |
 
-### Step 2. Channels
+### Release 1. Dig in
 | Feature | From | With money |
 |---|---|---|
-| Goals by channel | U F | Goal to paid |
-| First or last channel gets the credit | U F | Moves MRR between channels |
+| Explore: split anything by anything (source, then first page), sort, copy, compare with before | U | New MRR and MRR per visitor on every row |
+| Press any row to filter, down to the customers behind it | U | Names and MRR |
+| Saved views | U | |
+| Pages: visitors, views, time on page, how many leave there, what came before and after | U F | New MRR from everyone who saw the page |
+| Pages per visit, time per visit, left after one page | U F | |
+| Who is on the site now, busiest hours | U F | Paying customers stand out |
+| Leave out my own visits, language, links that lead off the site | U F | New MRR per row |
+
+**Already there:** filters on the whole Overview, `breakdown()` with filters (the second level is the same read with one more filter), and every page view with its time and visit.
+
+**Migration 020, Explore:** `breakdown()` also counts signups (visitors first identified in the range). A read for the customers behind a set of filters. A `saved_views` table.
+
+**Migration 021, Pages:** `site_events.seconds`, how long a page was on screen. A read for all pages and one for a single page.
+
+**The script:** `pulse.js` counts the time a page is visible and sends it once when the page is hidden or changes, to the same address as today, so no customer edits their website. The server keeps it on the page view it belongs to.
+- It never counts toward a plan's events or the website's daily limit, and has a limit of its own.
+- A tab in the background doesn't count, and one page stops at 30 minutes.
+- A repeat keeps the longer time. A time for an unknown page view is dropped.
+- Page views without a time show "—" and stay out of averages. That covers everything before this release, so views have history and time starts the day it's turned on.
+
+**Limits to show honestly:** anonymous page views are kept 90 days, so Pages offers 7, 30 and 90 days. One customer can count on several pages, so that column is never added up.
+
+**Done when:**
+- Explore's rows add up to Overview's numbers for every pair of splits, as `breakdown()` does today.
+- Tests cover a time sent twice, out of order, for another website, after its visitor was deleted, and that a plan's count doesn't move.
+- Pages opens in under a second on a million page views.
+- `/demo`, `demo_read` and the MCP server have the new reads.
+
+### Release 2. Revenue in depth
+| Feature | From | With money |
+|---|---|---|
+| 14 missing metrics (31 in all), cash and refunds beside MRR | P (and Baremetrics) | It is the money |
+| Month by month table, CSV export of every card | P (and Baremetrics) | |
+| Notes on charts | U F | On MRR and visitors alike |
+| Forecast with sliders and a goal date | Ours (M9) | |
+| Public page with chosen totals | U F | Never a customer's name |
+
+**Build:** migration 022 for notes and public links. Metrics are read from the movements and charges we already store. The forecast is plain arithmetic on them, with no AI and no cost.
+
+**Done when:** each new metric has a fixture test with a number worked out by hand, including refunds, a currency change and webhooks out of order. A public link that's turned off stops working at once.
+
+### Release 3. Reports and alerts
+This is M3 of the build plan, filled in.
+
+| Feature | From | With money |
+|---|---|---|
+| Weekly report by email | F P | MRR, what moved it, who left |
+| Alerts for payments, failed renewals and cancels, by email, Slack, Discord, Telegram or webhook | F P | The amount on each |
+| Alert when a number passes a limit, kept in a list for 90 days | P | |
+| Quiet website or stopped Stripe | F | |
+| What to do next, and whether each noted change worked | P | What it's worth a month |
+
+**Build:** migration 023, jobs on the queue we have, `sendEmail()`. "What to do next" follows written rules with a smallest sample size, so it never invents a tip from three visitors.
+
+**Done when:** a lost job or a repeated webhook sends one alert, never two or none.
+
+### Release 4. Channels and ad spend
+| Feature | From | With money |
+|---|---|---|
+| First or last channel gets the credit, goals by channel | U F | Moves MRR between channels |
 | "How did you hear about us?" | F P | MRR per answer |
-| Saved segments, any two periods side by side | U | |
-| Google Ads, Meta Ads, and other spend by CSV | U P | Cost per customer, return on spend, months to pay back |
+| Ad spend by CSV, then Google Ads and Meta Ads | U P | Cost per customer, return on spend, months to pay back |
 | Search Console: searches, pages losing clicks, two pages on one search | U P | MRR of visitors who landed there |
 | Which X post brought them | P | MRR per post, marked "probable" |
 
-### Step 3. Forecast, reports and alerts
-Forecast is ours (M9 in the build plan). Reports and alerts are M3 there, and this fills them in.
-| Feature | From | With money |
-|---|---|---|
-| Forecast | Ours | |
-| Weekly report, and alerts by email, Slack, Discord, Telegram or webhook | F P | Payments, failed renewals, cancels |
-| Quiet website or stopped Stripe | F | |
-| Alert when a number passes a limit, kept in a list for 90 days | P | |
-| What to do next, and whether each noted change worked | P | What it's worth a month |
+**Build:** migration 024. Credit, the question and CSV spend ship first because they wait for nobody. Google, Meta, Search Console and X follow one at a time as each approval lands, with one-click sign-in.
 
-### Step 4. Behavior and site health
+**Done when:** first and last credit add up to the same total MRR. Spend matches the ad account to the cent, including days Google changes later.
+
+### Release 5. Funnel, errors and speed
 | Feature | From | With money |
 |---|---|---|
 | Funnels | U F | End at "Paid" and "Still paying" |
-| Common paths | U P | |
+| Top paths to paying | U P | New MRR per path |
 | Returning and gone quiet | U P | MRR at risk |
+| Errors | U P | MRR of the people hit |
+| Page speed | U F | New MRR by page |
+
+**Build:** migration 025. Funnel, paths and returning read events we already have. Errors and speed come from a second small file that loads only for teams that turn them on, so `pulse.js` stays small.
+
+**Done when:** a funnel's steps match Channels for the same people. One broken page can't fill the disk: the same error is one row with a count.
+
+### Release 6. Replays, clicks and A/B tests
+| Feature | From | With money |
+|---|---|---|
 | Session replays, with what to fix first | U P | Filter to paying customers |
 | Click and scroll maps | U P | |
-| Page speed | U F | New MRR by speed |
-| Errors | U P | MRR of the people hit |
 | A/B tests and feature flags | P | Judged on MRR per visitor |
 
-### Step 5. More places money comes from
+**Build:** migration 026, and recordings on Backblaze B2 for 30 days. Off by default, all text and typing hidden in the browser before anything is sent.
+
+**Done when:** a test page full of passwords, cards and emails leaves none of them in a recording. Deleting a visitor deletes their recordings. A test never names a winner before it has enough customers.
+
+### Release 7. More places money comes from
 | Feature | From |
 |---|---|
 | Paddle, Lemon Squeezy, Polar, Dodo Payments, Gumroad, RevenueCat, App Store | F (M8 in the build plan) |
@@ -75,13 +144,13 @@ Forecast is ours (M9 in the build plan). Reports and alerts are M3 there, and th
 | History from ChartMogul and RevenueCat | P |
 | Traffic history from Plausible and DataFast, and from Umami | F, and ours |
 
-Core turns these into payments. Our MRR rules need subscriptions, so each source needs its own fixture tests before it shows a number.
+**Build:** one source at a time, starting with the one customers ask for most. FounderData turns these into payments, and our MRR rules need subscriptions, so each source passes its own fixture tests before it shows a number.
 
-### Step 6. Share and build
+### Release 8. Share and build
 | Feature | From |
 |---|---|
 | Custom dashboards | U P |
-| Public links and a badge | U F |
+| A revenue badge for a website | U F |
 | Short links and tracking pixels | U |
 | API keys with only the access they need | U F |
 | Events from the team's server, with any details | U F |
@@ -91,7 +160,20 @@ Core turns these into payments. Our MRR rules need subscriptions, so each source
 
 ## 4. Menu
 
-Two new items: **Behavior** (goals, funnels, paths, returning, replays, maps, tests) and **Site health** (speed, errors). The rest goes into Overview, Metrics, Channels, Feed and Settings.
+One new item, **Behavior**. Everything else is a tab on a page people already know.
+
+| Menu | Tabs |
+|---|---|
+| Overview | Summary, Explore |
+| Revenue | Now, Forecast |
+| Customers | All, Cohorts |
+| Visitors | |
+| Companies (on that plan) | |
+| Channels | Channels, Ads, Searches, X posts, Heard about us |
+| Behavior | Pages, Funnel, Replays, Clicks, A/B tests, Errors, Speed |
+| Feed | |
+
+A tab appears with its release, so nobody sees an empty one.
 
 ## 5. Left to our other apps
 
@@ -113,7 +195,7 @@ Claritia's docs already plan Google, Meta and LinkedIn Ads sign-ins. Look there 
 
 ## 7. Running cost
 
-Estimates on top of `docs/costs.md`. Each step puts its real numbers in `scripts/cost-model.mjs` when it's built.
+Estimates on top of `docs/costs.md`. Each release puts its real numbers in `scripts/cost-model.mjs` when it's built.
 
 | Per month | Beta (50 teams) | Growth (500 teams) | Assumes |
 |---|---:|---:|---|
@@ -121,15 +203,28 @@ Estimates on top of `docs/costs.md`. Each step puts its real numbers in `scripts
 | Reading X posts | $2.25 | $22.50 | 3 in 10 teams, 30 posts each, $0.005 a post (FounderData's docs, check) |
 | Google, Meta and Search Console APIs | $0 | $0 | Free to call (check) |
 | Weekly reports and alert emails | $0 | $0 | Already counted in M3: $20 and $180 |
+| Time on page | $0 | $0 | One more small request a page view: about 1.5 million a month at Beta and 15 million at Growth (6 a second on average) on the same server |
 | **Added** | **$2.34** | **$23.38** | |
 
-**Server space:** maps, speed and errors add about 2 GB at Beta and 21 GB at Growth, before backups. `docs/costs.md` already expects visits to outgrow the server's disk at Growth, so measure real sizes in step 4 first.
+**Server space:** maps, speed and errors add about 2 GB at Beta and 21 GB at Growth, before backups. `docs/costs.md` already expects visits to outgrow the server's disk at Growth, so measure real sizes in release 5 first.
 
 An Apple developer account ($99 a year, check) is needed only for the phone app.
 
-## 8. Before each risky part ships
+## 8. What only the owner can do
 
-- **Replays and maps:** off by default, all text and typing hidden, wait for cookie consent, privacy policy updated and 30 days' notice given first. The code loads only for teams that turn it on.
-- **Google and Meta:** their approval of our app. Apply during step 1.
+| When | What |
+|---|---|
+| Now | Say yes to merging Customers and Cohorts, since release 1 builds on them |
+| Now | Apply to Google (Ads and Search Console) and Meta. Their reviews take longest, and release 4 waits for them. Check Claritia's approvals first |
+| During release 1 | Send one 30-day notice. Billing needs one already (`docs/plans.md`, section 6), so the same email can cover time on page, errors, speed, clicks and replays. Move `EFFECTIVE` in `homepage/privacy.ts` if the email goes out after January 2 |
+| Before release 3 | PulseARR's own Resend plan, and a Slack app |
+| Before release 4 | An X API account, with a spending limit |
+| Before release 6 | A Backblaze B2 bucket for recordings |
+
+## 9. Before each risky part ships
+
+- **Time on page:** goes in the privacy policy and the Data Processing Addendum in the same pull request. It's built in release 1 but stays off on the server until the notice's 30 days are over. It says how long, never what someone did on the page.
+- **Replays and clicks:** off by default, all text and typing hidden, wait for cookie consent, 30 days' notice given first. The code loads only for teams that turn it on.
 - **Sending purchases back to Meta:** shares customers' hashed emails, so off by default with its own consent line.
 - **Public links:** totals only, never a customer's name.
+- **Every release:** full tests, the cost model updated, the demo updated, and screens checked on a phone and a computer before it merges. Merging to `main` puts it live.
