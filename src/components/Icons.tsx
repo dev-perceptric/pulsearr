@@ -16,7 +16,10 @@ import {
   ChevronLeft as LChevronLeft,
   ChevronRight as LChevronRight,
   ChevronsUpDown as LChevronsUpDown,
+  Contact as LContact,
   Copy as LCopy,
+  Download as LDownload,
+  Grid3x3 as LGrid3x3,
   CreditCard as LCreditCard,
   FileText as LFileText,
   Flag as LFlag,
@@ -75,6 +78,9 @@ export const CalendarClock = line(LCalendarClock, "CalendarClock");
 export const Crown = line(LCrown, "Crown");
 export const Gauge = line(LGauge, "Gauge");
 export const Layers = line(LLayers, "Layers");
+export const Contact = line(LContact, "Contact");
+export const Download = line(LDownload, "Download");
+export const Grid = line(LGrid3x3, "Grid");
 export const Pencil = line(LPencilLine, "Pencil");
 export const Radar = line(LRadar, "Radar");
 export const Shield = line(LShield, "Shield");

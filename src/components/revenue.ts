@@ -3,14 +3,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { parseCohorts, type Cohort } from "@/lib/cohorts";
 import { metricOf, parseMovements, parseSeries, parseSummary, type MetricId, type MovementRow, type Point, type Summary } from "@/lib/metrics";
 import { rangeFor, rangeFromQuery, rangeQuery, today, type Interval, type Preset, type Range } from "@/lib/ranges";
 import { isHiccup, retryResult, withRetry } from "@/lib/retry";
+import { parseCustomers, parseProfile, type CustomerList, type Profile, type Sort, type StatusFilter } from "./customerState";
 import { parseSources, SOURCE_COLUMNS, type Source } from "./sourceState";
 import { postJson, useLoad } from "./ui";
 
 // What the dashboard, metric pages and Sources read: the workspace's sources and currency, and the read functions in
-// 009_mrr.sql. Every read retries hiccups (src/lib/retry.ts) and throws a plain error for useLoad to show.
+// 009_mrr.sql and 018_customers.sql. Every read retries hiccups (src/lib/retry.ts) and throws a plain error for useLoad to show.
 
 type Sb = Pick<SupabaseClient, "rpc" | "from">;
 
@@ -60,6 +62,18 @@ export async function loadSeries(sb: Sb, ws: string, id: MetricId, r: { from: st
 export async function loadMovements(sb: Sb, ws: string, id: MetricId, r: { from: string; to: string }): Promise<MovementRow[]> {
   return parseMovements(await rpc(sb, "metric_movements", { p_ws: ws, p_metric: id, p_from: r.from, p_to: r.to }));
 }
+
+/** The customers that match, and the count and MRR of them all. Without a limit, every one of them (the export). */
+export async function loadCustomers(sb: Sb, ws: string, f: { search: string; status: StatusFilter; sort: Sort; limit?: number }): Promise<CustomerList> {
+  const v = parseCustomers(await rpc(sb, "customer_list", { p_ws: ws, p_search: f.search, p_status: f.status === "all" ? null : f.status, p_sort: f.sort, p_limit: f.limit ?? null }));
+  if (!v) throw new Error("Couldn't load your customers. Try again.");
+  return v;
+}
+
+/** One customer's page, or null when they're not in this workspace. */
+export const loadCustomer = async (sb: Sb, ws: string, source: string, customer: string): Promise<Profile | null> => parseProfile(await rpc(sb, "customer_profile", { p_ws: ws, p_source: source, p_customer: customer }));
+
+export const loadCohorts = async (sb: Sb, ws: string, months: number): Promise<Cohort[]> => parseCohorts(await rpc(sb, "cohort_retention", { p_ws: ws, p_months: months }));
 
 /** POST to our API with hiccups tried again; other errors come back at once with the route's own line. */
 export const postRetry = <T>(path: string, body: object) => withRetry(() => postJson<T>(path, body, { timeoutMs: 20_000 }), { tries: 3, retryOn: (e) => isHiccup(e) });

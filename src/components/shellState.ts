@@ -124,13 +124,15 @@ export function sectionOf(path: string): SettingsSectionId {
   return (SETTINGS_SECTIONS as readonly string[]).includes(seg) ? (seg as SettingsSectionId) : "workspace";
 }
 
-export type NavId = "overview" | "revenue" | "visitors" | "companies" | "channels" | "feed" | "settings";
+export type NavId = "overview" | "revenue" | "customers" | "cohorts" | "visitors" | "companies" | "channels" | "feed" | "settings";
 
 /** Which sidebar item is picked for an address. A metric page sits under Revenue. */
 export function navOf(path: string): NavId | null {
   const under = (base: string) => path === base || path.startsWith(`${base}/`);
   if (under("/overview")) return "overview";
   if (under("/revenue") || under("/metrics")) return "revenue";
+  if (under("/customers")) return "customers";
+  if (under("/cohorts")) return "cohorts";
   if (under("/feed")) return "feed";
   if (under("/visitors")) return "visitors";
   if (under("/companies")) return "companies";

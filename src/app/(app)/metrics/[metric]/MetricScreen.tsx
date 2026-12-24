@@ -2,9 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { useRouter } from "@/components/AppLink";
+import { Link, useRouter } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { MetricChart } from "@/components/Chart";
+import { customerPath } from "@/components/customerState";
 import { Refresh, X } from "@/components/Icons";
 import { StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
@@ -219,7 +220,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
           <ul className="lg:hidden" aria-label="Customers">
             {list.slice(0, shown).map((r, i) => (
               <li key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="space-y-1 border-b border-line px-4 py-3 md:px-5 last:border-b-0">
-                <p className="text-body wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</p>
+                <Link href={customerPath(r.source_id, r.customer_id)} className="block rounded-xs text-body wrap-anywhere text-ink hover:text-brand">{r.customer_name ?? r.customer_email ?? r.customer_id}</Link>
                 {r.customer_name && r.customer_email ? <p className="text-small wrap-anywhere text-muted"><Email>{r.customer_email}</Email></p> : null}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span className="num text-small text-muted">{fmtDate(localDay(r.day))}</span>
@@ -248,7 +249,7 @@ function Movements({ rows, error, onRetry, currency, filter, onClear }: { rows: 
                   <tr key={`${r.source_id}:${r.customer_id}:${r.at}:${r.kind}:${i}`} className="row-hover">
                     <Td className="num whitespace-nowrap text-muted">{fmtDate(localDay(r.day))}</Td>
                     <Td>
-                      <span className="block wrap-anywhere text-ink">{r.customer_name ?? r.customer_email ?? r.customer_id}</span>
+                      <Link href={customerPath(r.source_id, r.customer_id)} className="block rounded-xs wrap-anywhere text-ink hover:text-brand">{r.customer_name ?? r.customer_email ?? r.customer_id}</Link>
                       {r.customer_name && r.customer_email ? <span className="block text-small wrap-anywhere text-muted"><Email>{r.customer_email}</Email></span> : null}
                     </Td>
                     <Td>{MOVEMENT_LABEL[r.kind]}</Td>
