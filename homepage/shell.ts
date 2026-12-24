@@ -6,8 +6,9 @@ export const APP = "https://app.pulsearr.com";
 export const HOME = "https://pulsearr.com/";
 export const PRIVACY = "/privacy/";
 export const TERMS = "/terms/";
+/** Not linked from the homepage until it's published (docs/plans.md, Turning it on). */
 export const PRICING = "/pricing/";
-export const LINKS = [["#features", "Features"], ["#setup", "Setup"], ["#count", "How we count"], [PRICING, "Pricing"]] as const;
+export const LINKS = [["#features", "Features"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"]] as const;
 
 // The app's icon, inside the page so it asks for nothing.
 const ICON = `data:image/svg+xml,${encodeURIComponent(readFileSync(new URL("../src/app/icon.svg", import.meta.url), "utf8").trim())}`;

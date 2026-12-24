@@ -6,7 +6,7 @@ import { features } from "./features.ts";
 import { APP, foot, head, HOME, LINKS, PRICING } from "./shell.ts";
 
 const first = SIZES[0]!;
-const NAV = LINKS.map(([h, t]) => (h === PRICING ? (["#main", t] as const) : ([`/${h}`, t] as const)));
+const NAV = LINKS.map(([h, t]) => (h === "#pricing" ? (["#main", t] as const) : ([`/${h}`, t] as const)));
 
 const ANALYTICS = ["Visitors, channels, campaigns and countries", "New MRR beside every channel, from Stripe", "Real names for people who sign in or pay", "Each customer's path from first visit to payment", "Goals and a live feed", "Invites for your whole team"];
 const COMPANIES = ["Everything in Analytics", `Up to <b data-named>${count(first.named)}</b> companies named a month`, "Each company's industry and size", "The pages every company read, and how often it came back", "A score that puts likely buyers at the top", "An alert when a company you're watching returns"];

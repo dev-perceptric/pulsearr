@@ -2,8 +2,8 @@
 import { landDots, ROWS, STEP, TOP, countryPoint } from "../src/lib/world.ts";
 import { alias, count, each, esc, face, flag, icon, initials, logo, mark, money } from "./draw.ts";
 import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, RANKED, REVENUE, RULES, SOURCES, STORY, TOTAL, WEEK_LABELS, WEEKS } from "./sample.ts";
-import { features } from "./features.ts";
-import { APP, foot, head, HOME, LINKS, PRICING, PRIVACY } from "./shell.ts";
+import { COMPANIES_OUT, features, SOON } from "./features.ts";
+import { APP, foot, head, HOME, LINKS, PRIVACY } from "./shell.ts";
 import { PLAN_NAMES, SIZES, TRIAL_DAYS } from "../src/lib/plans.ts";
 
 const TITLE = "PulseARR: see which channels bring in paying customers";
@@ -255,7 +255,7 @@ const rules = () => `
 const SAFE = [
   { icon: "eye", title: "Read-only access to Stripe", text: "PulseARR can look at your billing. It has no way to move money or change anything." },
   { icon: "credit-card", title: "No full card numbers", text: "They stay with Stripe and never reach us." },
-  { icon: "map-pin-off", title: "No visitor addresses", text: "A visitor's IP address tells us their country and, if you turn on Companies, the business they're visiting from. We don't store the address." },
+  { icon: "map-pin-off", title: "No visitor addresses", text: COMPANIES_OUT ? "A visitor's IP address tells us their country and, if you turn on Companies, the business they're visiting from. We don't store the address." : "A visitor's IP address tells us their country, and then we let it go. We never store it." },
   { icon: "cookie", title: "Waits for a yes", text: "If you ask visitors for consent first, the script can hold off until they agree." },
   { icon: "trash", title: "Easy to delete", text: "Remove one visitor or your whole workspace whenever you like, and the data goes with it." },
 ];
@@ -275,17 +275,22 @@ const pricing = () => `
 <section id="pricing" aria-labelledby="pricing-title">
   <div class="head">
     <h2 id="pricing-title">Start at $${SIZES[0]!.analytics} a month</h2>
-    <p>The price follows your traffic, so a small site pays a small amount. You can try everything free for ${TRIAL_DAYS} days first.</p>
+    <p>The price follows your traffic, so a small site pays a small amount. PulseARR is free during the beta. After that, you get ${TRIAL_DAYS} more days to try it before you pick a plan.</p>
   </div>
-  <ul class="plans">${each(["analytics", "companies"] as const, (p) => `<li><h3>${PLAN_NAMES[p]}</h3><p class="price">From <b>$${SIZES[0]![p]}</b> a month</p><p class="muted">${WHAT[p]}</p></li>`)}</ul>
-  <p class="go"><a class="button big" href="${PRICING}">See all prices</a></p>
-  ${features()}
+  <ul class="plans">${each(["analytics", "companies"] as const, (p) => `<li><h3>${PLAN_NAMES[p]}${p === "companies" && !COMPANIES_OUT ? SOON : ""}</h3><p class="price">From <b>$${SIZES[0]![p]}</b> a month</p><p class="muted">${WHAT[p]}</p></li>`)}</ul>
+  <table class="prices">
+    <caption>Prices are for a month, and paying for a year at once takes 20% off. An event is a page view, a goal or a sign-in.</caption>
+    <thead><tr><th scope="col">Events a month</th><th scope="col">${PLAN_NAMES.analytics}</th><th scope="col">${PLAN_NAMES.companies}</th></tr></thead>
+    <tbody>${each(SIZES, (s) => `<tr><th scope="row">Up to ${s.events.toLocaleString("en-US")}</th><td>$${s.analytics}</td><td>$${s.companies}</td></tr>`)}</tbody>
+  </table>
+  <p class="go"><a class="button big" href="#start">Join the beta</a></p>
+  ${features(COMPANIES_OUT)}
 </section>`;
 
 const FAQ = [
   { q: "How is this different from Google Analytics?", a: "Google Analytics is free for most teams, and it's very good at measuring traffic and Google Ads. PulseARR starts from the payment. It matches each Stripe customer to their first visit, so you can compare channels by the monthly revenue they bring. Many teams will want both, and they run side by side without trouble." },
   { q: "How do you know which visitor became a customer?", a: "There are two ways. Your checkout can pass along the visitor's ID, which is the surest match. If it doesn't, PulseARR looks for a signed-in visitor with the same email as the Stripe customer. It never guesses from names or company websites, and each customer's page tells you how they were matched." },
-  { q: `Who is ${alias(PEOPLE[0]!.id)}?`, a: "Someone who hasn't signed in yet. Each new visitor gets a made-up name and an animal's face, picked at random, so you can follow one person's visits in a long list. PulseARR doesn't try to find out who they really are. If you turn on Companies, you'll also see the business they're visiting from when we can find it." },
+  { q: `Who is ${alias(PEOPLE[0]!.id)}?`, a: "Someone who hasn't signed in yet. Each new visitor gets a made-up name and an animal's face, picked at random, so you can follow one person's visits in a long list. PulseARR doesn't try to find out who they really are." + (COMPANIES_OUT ? " If you turn on Companies, you'll also see the business they're visiting from when we can find it." : "") },
   { q: "What will I see on the first day?", a: "Your Stripe history comes in first, so MRR and churn are there from the start. Visits are counted from the moment you add the script. Customers who joined before that show up under Unknown, because we didn't see where they came from." },
   { q: "Does the script slow my website down?", a: "It's about 3 KB, which is tiny next to a single photo, and your page doesn't wait for it to load." },
   { q: "Does it use cookies?", a: "Yes, a few on your own domain, so it can recognize someone who comes back. If your visitors need to agree first, the script can wait for their answer." },
@@ -304,7 +309,7 @@ const end = () => `
   <div class="end-main">
     <svg class="la" id="otto" viewBox="40 34 320 288" width="240" height="216" aria-hidden="true"></svg>
     <h2 id="end-title">Meet your next customer</h2>
-    <p>PulseARR is in private beta, and we'd love to have you. Leave your work email and we'll write when your spot opens. Your first ${TRIAL_DAYS} days are free, and you don't need a card.</p>
+    <p>PulseARR is in private beta, and we'd love to have you. Leave your work email and we'll write when your spot opens. It's free during the beta, and you don't need a card.</p>
     <form id="join" novalidate>
       <label for="email">Work email</label>
       <div><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" aria-describedby="join-note" required><button class="button" type="submit">Join the beta</button></div>
