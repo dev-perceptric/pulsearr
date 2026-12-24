@@ -1,15 +1,14 @@
 "use client";
 
-import { ArrowRight, Globe, Refresh, X } from "@/components/Icons";
+import { ArrowRight, Globe, Refresh } from "@/components/Icons";
 import { Link } from "@/components/AppLink";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useShell } from "@/components/AppShell";
 import { Swatch, TrafficChart } from "@/components/Chart";
-import { DimIcon } from "@/components/Marks";
 import { MomentCard } from "@/components/MomentCard";
 import { Otto, type Mood } from "@/components/Otto";
-import { filterKey, filtersFromQuery, filterText, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
+import { filterKey, filtersFromQuery, withFilter, type BreakdownRow, type Dim, type Filters } from "@/components/breakdownState";
 import { bestPeriod, celebrate, insight, kpis, plainLine, quietScene, type KpiId, type Moment, type Overview } from "@/components/overviewState";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { setQuery, useRange, useSources } from "@/components/revenue";
@@ -24,7 +23,9 @@ import { openPeriod } from "@/lib/chart";
 import { fmtMoney, fmtMoneyTick, fromMinor } from "@/lib/format";
 import { compareLabel, defaultInterval, rangeQuery, type Range } from "@/lib/ranges";
 import { Breakdowns } from "./Breakdowns";
+import { FilterButton, FilterChips } from "./Filters";
 import { Goal } from "./Goal";
+import { OverviewTabs } from "./OverviewTabs";
 
 // The Overview (docs/m7-visitors.md section 8): what Otto noticed, then one card with the four numbers, visitors over
 // new MRR and the goal, then where visitors came from, where they are and what they use. Pressing a row there
@@ -45,7 +46,6 @@ export function OverviewScreen() {
     setFilters((f) => withFilter(f, by, value));
     setQuery(by, value === undefined ? null : (value ?? ""));
   };
-  const picked = Object.entries(filters) as [Dim, string | null][];
   const ready = src.data && sites.data ? { sources: src.data.sources, currency: src.data.currency, sites: sites.data } : null;
   const empty = ready && dashboardState(ready.sources) === "none" && !ready.sites.length;
   const error = (!src.data && src.error) || (!sites.data && sites.error);
@@ -56,21 +56,13 @@ export function OverviewScreen() {
         ready && !empty ? (
           <>
             {picker}
+            <FilterButton range={range} site={site} filters={filters} pick={pick} />
             <RangePicker range={range} now={now} onChange={setRange} />
           </>
         ) : undefined
       }
-      toolbar={
-        ready && !empty && picked.length
-          ? picked.map(([by, value]) => (
-              <button key={by} type="button" onClick={() => pick(by, undefined)} className={buttonClass("soft")} aria-label={`Stop filtering by ${filterText(by, value)}`}>
-                <DimIcon by={by} value={value} size={16}  />
-                {filterText(by, value)}
-                <X size={16} className="shrink-0" />
-              </button>
-            ))
-          : undefined
-      }
+      tabs={ready && !empty ? <OverviewTabs value="summary" /> : undefined}
+      toolbar={ready && !empty && Object.keys(filters).length ? <FilterChips filters={filters} pick={pick} /> : undefined}
     >
       {empty ? (
         <ToolIntro

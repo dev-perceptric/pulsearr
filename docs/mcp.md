@@ -14,7 +14,8 @@ Settings, AI apps lists the connections and ends them. Owners and admins see eve
 
 | What | Where |
 |---|---|
-| Tables, tokens and the reads | `supabase/migrations/017_mcp.sql` |
+| Tables and tokens | `supabase/migrations/017_mcp.sql` |
+| The reads (`mcp_read`) | `supabase/migrations/022_mcp_explore.sql` |
 | Rules for a request to connect | `src/lib/mcp/oauth.ts` |
 | The tools | `src/lib/mcp/tools.ts` |
 | The server | `src/app/mcp/route.ts` |

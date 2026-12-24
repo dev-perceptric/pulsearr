@@ -659,3 +659,161 @@ test("a browser on a rented server doesn't count until someone signs in there", 
   assert.deepEqual([v.first_source, v.pageviews, v.country], ["Claude", 1, "US"]);
   assert.deepEqual(lines(await breakdown(s, "source")), ["Claude:1:0:0"]);
 });
+
+// ---------- Explore and saved views (020_explore.sql) ----------
+
+type Cell = { label: string | null; known: boolean } & Record<"visitors" | "people" | "customers" | "new_mrr" | "before_visitors" | "before_people" | "before_customers" | "before_new_mrr" | "tracked_customers" | "tracked_mrr", string | null>;
+type Buyers = { total: number; new_mrr: number; rows: { customer_id: string; new_mrr: number; source: string | null; visitor: string | null }[] };
+const explore = (s: S, by: string, from = 6, to = 0, site: string | null = null, filters: Obj | null = null) =>
+  s.read<Cell>("select * from explore($1, $2, (now() at time zone 'utc')::date - $3::int, (now() at time zone 'utc')::date - $4::int, $5, $6::jsonb)", [s.ws, by, from, to, site, filters && JSON.stringify(filters)]);
+const buyers = async (s: S, from: number, to: number, filters: Obj | null = null, site: string | null = null) =>
+  (await s.read<{ r: Buyers }>("select explore_customers($1, $2, $3, $4, $5::jsonb) as r", [s.ws, await day(from), await day(to), site, filters && JSON.stringify(filters)]))[0]!.r;
+const added = (rows: Cell[], k: keyof Cell) => (rows.some((r) => r[k] === null) ? null : rows.reduce((a, r) => a + Number(r[k]), 0));
+
+test("Explore adds up for every pair of splits, now and before, down to the customers", async () => {
+  const s = await setup();
+  const plan = [
+    { ref: "https://chatgpt.com", country: "DE", back: 1, mrr: 1000, signed: 1 },
+    { ref: "https://www.google.com", country: "DE", ua: PHONE, back: 2, mrr: 5000, signed: 5 },
+    { ref: "https://www.google.com", country: "US", back: 5, mrr: 2500, signed: null },
+    { landing: "utm", back: 8, mrr: 0, signed: 2 },
+    { ref: "", back: 8, mrr: 0, signed: null },
+    { ref: "", back: 0, mrr: 0, signed: null },
+  ];
+  for (const [i, p] of plan.entries()) {
+    const vid = randomUUID();
+    const net = p.country ? { country: p.country } : {};
+    await s.send({ vid, ...(p.ref ? { ref: p.ref } : {}), ...(p.ua ? { ua: p.ua } : {}), ...(p.landing ? { landing: `https://${s.domain}/pricing?utm_source=x&utm_campaign=launch` } : {}) }, undefined, net);
+    if (p.signed !== null) {
+      await s.send({ vid, kind: "identify", user_id: `u${i}`, email: `u${i}@x.co` }, undefined, net);
+      await q("update site_people set first_seen = now() - make_interval(days => $2::int) where site_id = $1 and user_id = $3", [s.site.id, p.signed, `u${i}`]);
+    }
+    if (p.mrr) {
+      await s.customer(`cus_${i}`, { vid, mrr: p.mrr });
+      await movePaid(s, `cus_${i}`, p.back);
+    }
+    await moveVisit(vid, p.back);
+  }
+  await s.customer("cus_x", { mrr: 4000 }); // nobody saw them come
+  await s.customer("cus_y", { mrr: 300 });
+  await movePaid(s, "cus_y", 4);
+
+  const o = (await s.read<{ r: Report }>("select overview($1, $2, $3) as r", [s.ws, await day(3), await day(0)]))[0]!.r;
+  for (const by of DIMS) {
+    const rows = await explore(s, by, 3, 0);
+    assert.deepEqual([added(rows, "visitors"), added(rows, "customers"), added(rows, "new_mrr")], [o.now.visitors, o.now.customers, o.now.new_mrr], by);
+    assert.deepEqual([added(rows, "before_visitors"), added(rows, "before_customers"), added(rows, "before_new_mrr")], [o.before.visitors, o.before.customers, o.before.new_mrr], `${by}, before`);
+    assert.deepEqual([added(rows, "people"), added(rows, "before_people")], [2, 1], `${by}, people`);
+    assert.deepEqual([added(rows, "tracked_customers"), added(rows, "tracked_mrr")], [o.now.tracked_customers, o.now.tracked_mrr], `${by}: rates count the customers the Overview's do`);
+    const old = await breakdown(s, by, 3, 0);
+    const now = rows.filter((r) => Number(r.visitors) + Number(r.customers) > 0);
+    assert.deepEqual(lines(now as unknown as Part[]).sort(), lines(old).sort(), `${by} is the same split the Overview shows`);
+    for (const r of rows) {
+      if (!r.known) continue;
+      const only = { [by]: r.label };
+      const who = await buyers(s, 3, 0, only);
+      assert.deepEqual([who.total, who.new_mrr, who.rows.reduce((a, x) => a + x.new_mrr, 0)], [Number(r.customers), Number(r.new_mrr), Number(r.new_mrr)], `customers behind ${by} ${r.label}`);
+      for (const then of DIMS) {
+        const parts = await explore(s, then, 3, 0, null, only);
+        assert.ok(parts.every((x) => x.known));
+        for (const k of ["visitors", "people", "customers", "new_mrr", "before_visitors", "before_people", "before_customers", "before_new_mrr"] as const) assert.equal(added(parts, k), Number(r[k]), `${by} ${r.label} then ${then}: ${k}`);
+      }
+    }
+  }
+  const all = await buyers(s, 3, 0);
+  assert.deepEqual([all.total, all.new_mrr], [o.now.customers, o.now.new_mrr]);
+  assert.deepEqual(all.rows.map((r) => [r.customer_id, r.source, r.visitor !== null]), [["cus_1", "Google", true], ["cus_x", null, false], ["cus_0", "ChatGPT", true]], "most new MRR first");
+});
+
+test("before is unknown when it began ahead of the first visit, and a row that's only from before waits for it", async () => {
+  const s = await setup();
+  const vid = randomUUID();
+  await s.send({ vid, ref: "https://chatgpt.com" });
+  await moveVisit(vid, 3);
+  await s.send({ vid: randomUUID(), ref: "https://t.co" });
+  const names = async (from: number) => (await explore(s, "source", from, 0)).map((r) => `${r.label}:${r.visitors}:${r.before_visitors}`);
+  assert.deepEqual(await names(1), ["X:1:0", "ChatGPT:0:1"]);
+  assert.deepEqual(await names(2), ["X:1:null"]);
+  await s.customer("cus_old", { mrr: 5000 });
+  await movePaid(s, "cus_old", 10);
+  await s.customer("cus_late", { mrr: 700 });
+  const [o, late] = [await overview(s, 29, 0), await explore(s, "source", 29, 0)];
+  assert.deepEqual([added(late, "customers"), added(late, "tracked_customers"), added(late, "tracked_mrr")], [2, 1, 700], "someone from before the first visit isn't in a rate");
+  assert.deepEqual([o.now.customers, o.now.tracked_customers, o.now.tracked_mrr], [2, 1, 700]);
+  await q("update sites set created_at = now() - interval '2 years' where id = $1", [s.site.id]);
+  assert.ok((await explore(s, "source", 500, 0)).every((r) => r.visitors === null), "older than what's kept has no count");
+});
+
+test("a person counts once in Explore, by their first browser, however often they're named", async () => {
+  const s = await setup();
+  const [phone, laptop] = [randomUUID(), randomUUID()];
+  await s.send({ vid: phone, ref: "https://chatgpt.com" });
+  await s.send({ vid: laptop, ref: "https://t.co" });
+  for (const vid of [laptop, phone, laptop]) await s.send({ vid, kind: "identify", user_id: "u1" });
+  assert.deepEqual((await explore(s, "source", 0, 0)).map((r) => [r.label, r.people]).sort(), [["ChatGPT", "1"], ["X", "0"]]);
+  assert.deepEqual((await explore(s, "device", 0, 0, null, { source: "X" })).map((r) => r.people), ["0"]);
+});
+
+test("Explore keeps to one website, and refuses what it doesn't know", async () => {
+  const s = await setup();
+  const other = await one<{ id: string; key: string }>("insert into sites (workspace_id, domain) values ($1, $2) returning id, key", [s.ws, `other-${s.domain}`]);
+  const [a, b] = [randomUUID(), randomUUID()];
+  await s.send({ vid: a, ref: "https://chatgpt.com" });
+  await s.send({ vid: b, site: other.key, url: `https://other-${s.domain}/`, ref: "https://t.co" }, `other-${s.domain}`);
+  await s.customer("cus_a", { vid: a, mrr: 1000 });
+  await s.customer("cus_b", { vid: b, mrr: 2000 });
+  await s.customer("cus_x", { mrr: 4000 });
+  assert.deepEqual((await explore(s, "source", 0, 0, other.id)).map((r) => `${r.label}:${r.visitors}:${r.new_mrr}`), ["X:1:2000"]);
+  assert.deepEqual((await buyers(s, 0, 0, null, other.id)).rows.map((r) => r.customer_id), ["cus_b"]);
+  await assert.rejects(explore(s, "email"), /break down by/);
+  await assert.rejects(explore(s, "source", 6, 0, null, { contry: "DE" }), /Unknown filter/);
+  await assert.rejects(buyers(s, 6, 0, { contry: "DE" }), /Unknown filter/);
+});
+
+test("a saved view: a retry saves it once, and only its maker or an admin deletes it", async () => {
+  const s = await setup();
+  const people = Object.fromEntries(await Promise.all(["member", "member", "admin"].map(async (role, i) => {
+    const id = randomUUID();
+    await q("insert into auth.users (id, email) values ($1, $2)", [id, `${id}@o.co`]);
+    await q("insert into workspace_members (workspace_id, user_id, role, email) values ($1, $2, $3, $4)", [s.ws, id, role, `${id}@o.co`]);
+    return [["max", "mia", "ada"][i]!, id];
+  }))) as Record<"max" | "mia" | "ada", string>;
+  const as = async (user: string, sql: string, params: unknown[]) => {
+    const c = await pool.connect();
+    try {
+      await c.query("begin");
+      await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: user, role: "authenticated" })]);
+      await c.query("set local role authenticated");
+      const { rows } = await c.query(sql, params);
+      await c.query("commit");
+      return rows as Obj[];
+    } catch (e) {
+      await c.query("rollback");
+      throw e;
+    } finally {
+      c.release();
+    }
+  };
+  const save = (user: string, id: string, name = "Pages that sell") => as(user, "select save_view($1, $2, $3, 'by=landing')", [s.ws, id, name]);
+  const drop = (user: string, id: string) => as(user, "select delete_view($1)", [id]);
+  const seen = async (user: string) => (await as(user, "select name from saved_views where workspace_id = $1 order by created_at", [s.ws])).map((r) => r.name);
+  const [a, b, stranger] = [randomUUID(), randomUUID(), randomUUID()];
+  await q("insert into auth.users (id, email) values ($1, 'cat@o.co')", [stranger]);
+  await Promise.all([save(people.max, a, " Pages that sell "), save(people.max, a), save(people.max, a)]);
+  await save(people.max, b, "Second");
+  assert.deepEqual(await seen(people.mia), ["Pages that sell", "Second"]);
+  assert.deepEqual(await seen(stranger), []);
+  await assert.rejects(save(stranger, randomUUID()), /Not allowed/);
+  await assert.rejects(save(people.max, randomUUID(), "  "), /up to 80/);
+  await assert.rejects(as(people.max, "insert into saved_views (id, workspace_id, name, query) values (gen_random_uuid(), $1, 'x', '')", [s.ws]), /permission denied/);
+  await assert.rejects(drop(people.mia, a), /Ask whoever saved it/);
+  await drop(stranger, a);
+  assert.equal((await seen(people.mia)).length, 2, "someone outside changes nothing");
+  await drop(people.max, a);
+  await drop(people.max, a);
+  await drop(people.ada, b);
+  assert.deepEqual(await seen(people.mia), []);
+  await q("insert into saved_views (id, workspace_id, name, query) select gen_random_uuid(), $1, 'v', '' from generate_series(1, 49)", [s.ws]);
+  const last = await Promise.allSettled([save(people.max, randomUUID()), save(people.mia, randomUUID())]);
+  assert.deepEqual(last.map((r) => r.status).sort(), ["fulfilled", "rejected"], "two at once can't both take the last place");
+});

@@ -1,6 +1,6 @@
 # Running cost
 
-What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 23, 2026.
+What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 24, 2026.
 
 Stages: Beta is 50 teams, Growth is 500 teams. Every number is a monthly total. A price marked "check" couldn't be confirmed on the vendor's own page.
 
@@ -35,6 +35,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M6 Cancel flow | $4.80 | $48.00 | Weekly cancel summaries on Sonnet. |
 | M7 Revenue by source | $0.97 | $9.69 | Backups of website visits on B2 ($0.52 and $5.18, check; `docs/m7-visitors.md`), of the public demo (under $0.01, `docs/demo.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
 | Plans and Companies | $27.00 | $97.00 | MoltSets company names for 3 in 10 teams, 1,400 records each: 21,000 a month at Beta (the $27 plan) and 210,000 at Growth (the $97 one). Check; `docs/plans.md` section 7. |
+| Explore | $0 | $0 | Same server, and a few kilobytes for saved views (`docs/analytics-plan.md`, release 1). |
 | MCP server | $0 | $0 | People's own AI apps pay for the AI; calls run on the same server (`docs/mcp.md`). |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |

@@ -109,7 +109,7 @@ test("reads stay in the connection's workspace, whatever is asked for", async ()
   assert.equal(await read(c.access, "visitor_profile", { p_id: visitor }), null);
   assert.deepEqual(await read(c.access, "visitor_journey", { p_id: visitor }), []);
   assert.deepEqual(await read(c.access, "visitor_list", { p_ws: b.ws, p_limit: 10 }), []);
-  for (const [fn, args] of [["metric_summary", days], ["metric_series", { ...days, p_metric: "mrr", p_interval: "month" }], ["metric_movements", { ...days, p_metric: "mrr" }], ["breakdown", { ...days, p_by: "source" }], ["feed", { p_limit: 5 }]] as const) await read(c.access, fn, args);
+  for (const [fn, args] of [["metric_summary", days], ["metric_series", { ...days, p_metric: "mrr", p_interval: "month" }], ["metric_movements", { ...days, p_metric: "mrr" }], ["breakdown", { ...days, p_by: "source" }], ["explore_customers", days], ["feed", { p_limit: 5 }]] as const) await read(c.access, fn, args);
   await assert.rejects(read(c.access, "team_members"), /Unknown read/);
   // Every table and row of B's is out of reach, and B's own connection does see it.
   const d = await connect(b.ws, b.owner);

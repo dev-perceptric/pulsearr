@@ -6,7 +6,7 @@ import { METRICS, metricOf, num, plotValue, type MetricId } from "../metrics.ts"
 import { addDays, isDay, today } from "../ranges.ts";
 
 // What an AI app can ask PulseARR (docs/mcp.md). Every question is a read of the connection's own workspace, answered by
-// mcp_read (017_mcp.sql). Money leaves here in whole units of the workspace's currency and rates in percent, so the app
+// mcp_read (022_mcp_explore.sql). Money leaves here in whole units of the workspace's currency and rates in percent, so the app
 // never has to know how we store them.
 
 export type Read = (fn: string, args?: Record<string, unknown>) => Promise<unknown>;
@@ -120,7 +120,8 @@ export function pulseServer(read: Read, currency: string): McpServer {
     };
   });
 
-  tool("get_breakdown", "Traffic and revenue by channel", "Visitors, new customers and new MRR split by channel, source, campaign, first page, country, device, browser or system. Best new MRR first. Use it to see what brings in paying customers.", { by: z.enum(PARTS), ...span, website, filters }, async (a) => {
+  const part = (r: Row, when: "" | "before_") => ({ visitors: r.known === false ? null : r[`${when}visitors`], identified: r.known === false ? null : r[`${when}people`], new_customers: r[`${when}customers`], new_mrr: cash(r[`${when}new_mrr`]) });
+  tool("get_breakdown", "Traffic and revenue by channel", "Visitors, people identified for the first time, new customers and new MRR split by channel, source, campaign, first page, country, device, browser or system, each beside the same number of days before. Best new MRR first. Use it to see what brings in paying customers. To split a row again, ask with that row as a filter.", { by: z.enum(PARTS), ...span, website, filters }, async (a) => {
     const d = spanOf(a.from, a.to);
     const all = rows(await read("breakdown", { ...d, p_by: a.by, p_website: a.website, p_filters: a.filters }));
     return {
@@ -128,8 +129,27 @@ export function pulseServer(read: Read, currency: string): McpServer {
       from: d.p_from,
       to: d.p_to,
       // Stripe customers whose first visit wasn't seen have no label of any kind.
-      rows: all.slice(0, MOST).map((r) => ({ [a.by]: r.label, ...(r.known === false ? { first_visit_not_seen: true } : {}), visitors: r.known === false ? null : r.visitors, new_customers: r.customers, new_mrr: cash(r.new_mrr) })),
+      rows: all.slice(0, MOST).map((r) => ({
+        [a.by]: r.label,
+        ...(r.known === false ? { first_visit_not_seen: true } : {}),
+        ...part(r, ""),
+        before: r.before_customers == null ? null : part(r, "before_"),
+      })),
       more: all.length > MOST,
+    };
+  });
+
+  tool("list_new_customers", "New customers", "The new customers behind get_overview's or get_breakdown's numbers, most new MRR first: who they are, what they started paying and where they first came from. Up to 200, and the totals cover all of them.", { ...span, website, filters }, async (a) => {
+    const d = spanOf(a.from, a.to);
+    const c = (await read("explore_customers", { ...d, p_website: a.website, p_filters: a.filters })) as Row | null;
+    if (!c) throw new ToolError("PulseARR has no numbers for that yet.");
+    return {
+      from: d.p_from,
+      to: d.p_to,
+      new_customers: c.total,
+      new_mrr: cash(c.new_mrr),
+      customers: rows(c.rows).map((r) => ({ day: r.day, customer: r.name ?? r.email ?? r.customer_id, email: r.email, new_mrr: cash(r.new_mrr), mrr_now: cash(r.mrr), source: r.source, visitor_id: r.visitor })),
+      more: Number(c.total) > rows(c.rows).length,
     };
   });
 

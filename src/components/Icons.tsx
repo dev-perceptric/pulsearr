@@ -9,7 +9,9 @@ import {
   Layers as LLayers,
   PencilLine as LPencilLine,
   Radar as LRadar,
+  ArrowDown as LArrowDown,
   ArrowLeft as LArrowLeft,
+  ArrowUp as LArrowUp,
   CalendarDays as LCalendarDays,
   Check as LCheck,
   CircleDollarSign as LCircleDollarSign,
@@ -25,6 +27,7 @@ import {
   Flag as LFlag,
   House as LHouse,
   KeyRound as LKeyRound,
+  ListFilter as LListFilter,
   LogIn as LLogIn,
   LogOut as LLogOut,
   Mail as LMail,
@@ -70,6 +73,8 @@ function line(I: LucideIcon, name: string) {
   return Icon;
 }
 
+export const ArrowDown = line(LArrowDown, "ArrowDown");
+export const ArrowUp = line(LArrowUp, "ArrowUp");
 export const ArrowLeft = line(LArrowLeft, "ArrowLeft");
 export const Bell = line(LBell, "Bell");
 export const Activity = line(LActivity, "Activity");
@@ -107,6 +112,7 @@ export const Share = line(LShare2, "Share");
 export const Globe = line(LGlobe, "Globe");
 export const FileText = line(LFileText, "FileText");
 export const Flag = line(LFlag, "Flag");
+export const Filter = line(LListFilter, "Filter");
 export const LogIn = line(LLogIn, "LogIn");
 export const Warning = line(LTriangleAlert, "Warning");
 export const Trash = line(LTrash, "Trash");

@@ -147,6 +147,18 @@ test("Customers and Cohorts agree with Revenue", async () => {
   assert.equal((await read("visitor_profile", { p_id: c.visitor })).customers[0].customer_id, "cus_Acme0000");
 });
 
+test("Explore agrees with the Overview, down to the customers", async () => {
+  const o = await read("overview", MONTH);
+  const rows = (await read("explore", { p_by: "source", ...MONTH })) as Record<string, number | string | boolean>[];
+  const sum = (k: string) => rows.reduce((a, r) => a + Number(r[k]), 0);
+  assert.deepEqual([sum("visitors"), sum("customers"), sum("new_mrr")], [o.now.visitors, o.now.customers, o.now.new_mrr]);
+  assert.deepEqual([sum("before_visitors"), sum("before_new_mrr")], [o.before.visitors, o.before.new_mrr]);
+  assert.ok(sum("people") > 0);
+  const gpt = rows.find((r) => r.label === "ChatGPT")!;
+  const who = await read("explore_customers", { ...MONTH, p_filters: { source: "ChatGPT" } });
+  assert.deepEqual([who.total, Number(who.new_mrr)], [Number(gpt.customers), Number(gpt.new_mrr)]);
+});
+
 test("every email is one that can't belong to anyone", async () => {
   const r = await one<{ n: string }>(
     "select count(*) as n from (select email from site_people where workspace_id = $1 union all select email from stripe_customers where workspace_id = $1 union all select email from workspace_members where workspace_id = $1) x where email not like '%@%.example'",
@@ -161,6 +173,7 @@ test("it answers for the demo only, whatever it's asked", async () => {
     overview: MONTH, breakdown: { p_by: "source", ...MONTH }, channel_report: { p_by: "landing", ...MONTH }, visitor_list: { p_limit: 200 }, visitor_profile: { p_id: OTHER.visitor }, visitor_journey: { p_id: OTHER.visitor },
     moment: { p_id: "00000000-0000-4000-8000-000000000000" }, feed: { p_limit: 200 }, metric_summary: MONTH, metric_series: { p_metric: "mrr", p_interval: "week", ...MONTH }, metric_movements: { p_metric: "new_mrr", ...MONTH }, metric_window: { p_metric: "new_mrr", ...MONTH },
     customer_list: {}, customer_profile: { p_source: OTHER.source, p_customer: "cus_secret" }, cohort_retention: { p_months: 24 },
+    explore: { p_by: "source", ...MONTH }, explore_customers: MONTH,
     sources: {}, sites: {}, workspaces: {},
   };
   assert.deepEqual(Object.keys(args).sort(), Object.keys(DEMO_READS).sort(), "every read is checked here");

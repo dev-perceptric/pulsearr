@@ -576,9 +576,9 @@ export const STICKY = "sticky -top-4 z-10 md:-top-6";
 export const TABLE = "w-full border-separate border-spacing-0";
 
 /** A table header cell: 40px tall, a small label in muted, a line below. */
-export function Th({ children, className = "", style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+export function Th({ children, className = "", ...rest }: React.ThHTMLAttributes<HTMLTableCellElement> & { children: React.ReactNode; className?: string }) {
   return (
-    <th style={style} className={`${STICKY} h-10 border-b border-line bg-panel px-3 text-left align-middle text-small font-medium wrap-break-word text-muted first:pl-5 last:pr-5 ${className}`}>
+    <th {...rest} className={`${STICKY} h-10 border-b border-line bg-panel px-3 text-left align-middle text-small font-medium wrap-break-word text-muted first:pl-5 last:pr-5 ${className}`}>
       {children}
     </th>
   );
