@@ -1,4 +1,4 @@
--- Leak tests for website visitors (011_visitors.sql to 013_breakdowns.sql). Ann owns Acme, Max is a member there; Cat owns Other. Each
+-- Leak tests for website visitors (011_visitors.sql to 013_breakdowns.sql, 020_explore.sql). Ann owns Acme, Max is a member there; Cat owns Other. Each
 -- workspace has one row in every table. Ann reads only Acme's rows, writes nothing directly, can't run the server's
 -- functions, and every read function gives her nothing for Other. Max can't add or delete. anon gets nothing.
 \set ON_ERROR_STOP on
@@ -53,6 +53,7 @@ begin
   insert into sources (id, workspace_id, kind, account_id, status) values (src, ws, 'stripe_key', 'acct_' || n, 'live');
   insert into stripe_customers (source_id, workspace_id, id, email, raw) values (src, ws, 'cus_' || n, n || '@x.co', '{}');
   insert into site_customers (source_id, customer_id, workspace_id, visitor_id, person_id, method, attributed) values (src, 'cus_' || n, ws, visitor, person, 'email', true);
+  insert into saved_views (id, workspace_id, name, query) values (visitor, ws, 'View ' || n, '');
 end $$;
 select pg_temp.fill('11111111-0000-0000-0000-000000000001', '1');
 select pg_temp.fill('22222222-0000-0000-0000-000000000001', '2');
@@ -60,7 +61,7 @@ select pg_temp.fill('22222222-0000-0000-0000-000000000001', '2');
 do $$
 declare
   t text;
-  tables text[] := array['sites', 'site_people', 'site_visitors', 'site_events', 'site_visitor_days', 'site_customers'];
+  tables text[] := array['sites', 'site_people', 'site_visitors', 'site_events', 'site_visitor_days', 'site_customers', 'saved_views'];
   other text := '22222222-0000-0000-0000-000000000001';
   acme text := '11111111-0000-0000-0000-000000000001';
   q text;
@@ -71,7 +72,7 @@ begin
   set role anon;
   perform pg_temp.as_user('');
   foreach t in array tables loop perform pg_temp.check(pg_temp.err(format('select 1 from public.%I', t)) like 'permission denied%', 'anon reads ' || t); end loop;
-  foreach q in array array['create_site(%L, ''a.com'')', 'delete_visitor(%L, gen_random_uuid())', 'channel_report(%L, ''channel'', current_date, current_date)', 'visitor_list(%L)', 'visitor_profile(%L, gen_random_uuid())', 'visitor_journey(%L, gen_random_uuid())', 'set_goal(%L, 1)', 'overview(%L, current_date, current_date)', 'moment(%L, gen_random_uuid())', 'breakdown(%L, ''country'', current_date, current_date)'] loop
+  foreach q in array array['create_site(%L, ''a.com'')', 'delete_visitor(%L, gen_random_uuid())', 'channel_report(%L, ''channel'', current_date, current_date)', 'visitor_list(%L)', 'visitor_profile(%L, gen_random_uuid())', 'visitor_journey(%L, gen_random_uuid())', 'set_goal(%L, 1)', 'overview(%L, current_date, current_date)', 'moment(%L, gen_random_uuid())', 'breakdown(%L, ''country'', current_date, current_date)', 'explore(%L, ''country'', current_date, current_date)', 'explore_customers(%L, current_date, current_date)', 'save_view(%L, gen_random_uuid(), ''v'', '''')'] loop
     perform pg_temp.check(pg_temp.err('select public.' || format(q, acme)) like 'permission denied%', 'anon runs ' || q);
   end loop;
 
@@ -95,6 +96,11 @@ begin
   perform pg_temp.check((select sum(visitors) from breakdown(acme::uuid, 'device', current_date, current_date)) = 1, 'Ann reads Acme''s breakdown');
   perform pg_temp.check((select count(*) from breakdown(other::uuid, 'device', current_date, current_date)) = 0, 'Ann reads Other''s breakdown');
   perform pg_temp.check((select count(*) from breakdown(acme::uuid, 'device', current_date, current_date, '20000000-0000-4000-8000-0000000000a1')) = 0, 'Ann reads Other''s devices through Acme');
+  perform pg_temp.check((select sum(visitors) from explore(acme::uuid, 'device', current_date, current_date)) = 1, 'Ann explores Acme');
+  perform pg_temp.check((select count(*) from explore(other::uuid, 'device', current_date, current_date)) = 0, 'Ann explores Other');
+  perform pg_temp.check((select count(*) from explore(acme::uuid, 'device', current_date, current_date, '20000000-0000-4000-8000-0000000000a1')) = 0, 'Ann explores Other''s site through Acme');
+  perform pg_temp.check(explore_customers(other::uuid, current_date, current_date) is null, 'Ann reads Other''s new customers');
+  perform pg_temp.check(pg_temp.err(format('select save_view(%L, gen_random_uuid(), ''v'', '''')', other)) = 'Not allowed', 'Ann saves a view in Other');
   perform pg_temp.check((overview(acme::uuid, current_date, current_date, 'day', '20000000-0000-4000-8000-0000000000a1') #>> '{now,visitors}') is null, 'Ann reads Other''s site through Acme');
   perform pg_temp.check((select count(*) from channel_report(acme::uuid, 'channel', current_date, current_date, '20000000-0000-4000-8000-0000000000a1')) = 0, 'Ann reads Other''s channels through Acme');
   perform pg_temp.check((select count(*) from visitor_list(p_ws => acme::uuid, p_site => '20000000-0000-4000-8000-0000000000a1')) = 0, 'Ann lists Other''s visitors through Acme');

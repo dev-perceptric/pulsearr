@@ -5,11 +5,13 @@ import { useEffect } from "react";
 import type { Interval } from "@/lib/ranges";
 import { retryResult } from "@/lib/retry";
 import { parseBreakdown, type Dim, type Filters } from "./breakdownState";
+import { parseBuyers, parseExplore, parseViews, withTotal, type Buyers } from "./exploreState";
 import { parseMoment, parseOverview } from "./overviewState";
 import { useLoad } from "./ui";
 import { parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, SITE_COLUMNS, type By, type Show, type Step, type VisitorRow } from "./visitorState";
 
-// What the Overview, Visitors, Channels and Website screens read (011_visitors.sql to 013_breakdowns.sql), with hiccups tried again.
+// What the Overview, Visitors, Channels and Website screens read (011_visitors.sql to 013_breakdowns.sql, and
+// 020_explore.sql), with hiccups tried again.
 
 type Sb = Pick<SupabaseClient, "rpc" | "from">;
 
@@ -59,5 +61,20 @@ export const loadOverview = async (sb: Sb, ws: string, r: { from: string; to: st
 
 export const loadBreakdown = async (sb: Sb, ws: string, by: Dim, r: { from: string; to: string }, site: string | null = null, filters: Filters = {}) =>
   parseBreakdown(by, await rpc(sb, "breakdown", { p_ws: ws, p_by: by, p_from: r.from, p_to: r.to, p_site: site, p_filters: filters }));
+
+export const loadExplore = (sb: Sb, ws: string, by: Dim, r: { from: string; to: string }, site: string | null, filters: Filters) =>
+  withTotal(by, async (d) => parseExplore(d, await rpc(sb, "explore", { p_ws: ws, p_by: d, p_from: r.from, p_to: r.to, p_site: site, p_filters: filters })));
+
+export async function loadBuyers(sb: Sb, ws: string, r: { from: string; to: string }, site: string | null, filters: Filters): Promise<Buyers> {
+  const v = parseBuyers(await rpc(sb, "explore_customers", { p_ws: ws, p_from: r.from, p_to: r.to, p_site: site, p_filters: filters }));
+  if (!v) throw new Error("Couldn't load these customers. Try again.");
+  return v;
+}
+
+export async function loadViews(sb: Sb, ws: string) {
+  const r = await retryResult(() => sb.from("saved_views").select("id, name, query, created_by").eq("workspace_id", ws).order("created_at", { ascending: true }));
+  if (r.error) throw new Error(r.error.message);
+  return parseViews(r.data);
+}
 
 export const loadMoment = async (sb: Sb, ws: string, id: string) => parseMoment(await rpc(sb, "moment", { p_ws: ws, p_id: id }));

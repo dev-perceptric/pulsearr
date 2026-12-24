@@ -53,9 +53,12 @@ U is Umami, F is FounderData core, P is FounderData Pro. Two letters mean both h
 
 **Already there:** filters on the whole Overview, `breakdown()` with filters (the second level is the same read with one more filter), and every page view with its time and visit.
 
-**Migration 020, Explore:** `breakdown()` also counts signups (visitors first identified in the range). A read for the customers behind a set of filters. A `saved_views` table.
+**Explore, built** (`020_explore.sql`, with `021_demo_explore.sql` and `022_mcp_explore.sql` for the demo and AI apps; the screen is `src/app/(app)/overview/explore/`):
+- `explore()` is `breakdown()` with people identified for the first time and the same number of days before. `explore_customers()` is who's behind a number. `saved_views` keeps up to 50 views for a workspace.
+- The column says "Identified", as Visitors does. People who already had an account are identified the first time they sign in after the script goes in, so "Signups" would overstate it.
+- On 700,000 visitors it takes about 1.2 seconds for 30 days and 2.5 for 90. It costs nothing to run: the same server, and a few kilobytes for saved views.
 
-**Migration 021, Pages:** `site_events.seconds`, how long a page was on screen. A read for all pages and one for a single page.
+**Migration 023, Pages:** `site_events.seconds`, how long a page was on screen. A read for all pages and one for a single page.
 
 **The script:** `pulse.js` counts the time a page is visible and sends it once when the page is hidden or changes, to the same address as today, so no customer edits their website. The server keeps it on the page view it belongs to.
 - It never counts toward a plan's events or the website's daily limit, and has a limit of its own.
@@ -80,7 +83,7 @@ U is Umami, F is FounderData core, P is FounderData Pro. Two letters mean both h
 | Forecast with sliders and a goal date | Ours (M9) | |
 | Public page with chosen totals | U F | Never a customer's name |
 
-**Build:** migration 022 for notes and public links. Metrics are read from the movements and charges we already store. The forecast is plain arithmetic on them, with no AI and no cost.
+**Build:** a migration for notes and public links. Metrics are read from the movements and charges we already store. The forecast is plain arithmetic on them, with no AI and no cost.
 
 **Done when:** each new metric has a fixture test with a number worked out by hand, including refunds, a currency change and webhooks out of order. A public link that's turned off stops working at once.
 
@@ -95,7 +98,7 @@ This is M3 of the build plan, filled in.
 | Quiet website or stopped Stripe | F | |
 | What to do next, and whether each noted change worked | P | What it's worth a month |
 
-**Build:** migration 023, jobs on the queue we have, `sendEmail()`. "What to do next" follows written rules with a smallest sample size, so it never invents a tip from three visitors.
+**Build:** a migration, jobs on the queue we have, `sendEmail()`. "What to do next" follows written rules with a smallest sample size, so it never invents a tip from three visitors.
 
 **Done when:** a lost job or a repeated webhook sends one alert, never two or none.
 
@@ -108,7 +111,7 @@ This is M3 of the build plan, filled in.
 | Search Console: searches, pages losing clicks, two pages on one search | U P | MRR of visitors who landed there |
 | Which X post brought them | P | MRR per post, marked "probable" |
 
-**Build:** migration 024. Credit, the question and CSV spend ship first because they wait for nobody. Google, Meta, Search Console and X follow one at a time as each approval lands, with one-click sign-in.
+**Build:** a migration. Credit, the question and CSV spend ship first because they wait for nobody. Google, Meta, Search Console and X follow one at a time as each approval lands, with one-click sign-in.
 
 **Done when:** first and last credit add up to the same total MRR. Spend matches the ad account to the cent, including days Google changes later.
 
@@ -121,7 +124,7 @@ This is M3 of the build plan, filled in.
 | Errors | U P | MRR of the people hit |
 | Page speed | U F | New MRR by page |
 
-**Build:** migration 025. Funnel, paths and returning read events we already have. Errors and speed come from a second small file that loads only for teams that turn them on, so `pulse.js` stays small. Speed uses [web-vitals](https://github.com/GoogleChrome/web-vitals) (Apache-2.0), Google's own measurements.
+**Build:** a migration. Funnel, paths and returning read events we already have. Errors and speed come from a second small file that loads only for teams that turn them on, so `pulse.js` stays small. Speed uses [web-vitals](https://github.com/GoogleChrome/web-vitals) (Apache-2.0), Google's own measurements.
 
 **Done when:** a funnel's steps match Channels for the same people. One broken page can't fill the disk: the same error is one row with a count.
 
@@ -132,7 +135,7 @@ This is M3 of the build plan, filled in.
 | Click and scroll maps | U P | |
 | A/B tests and feature flags | P | Judged on MRR per visitor |
 
-**Build:** migration 026, and recordings on Backblaze B2 for 30 days. Recording uses [rrweb](https://github.com/rrweb-io/rrweb) (MIT), and picking and judging a test's versions starts from [GrowthBook](https://github.com/growthbook/growthbook)'s open code (MIT, never its enterprise folders). Off by default, all text and typing hidden in the browser before anything is sent.
+**Build:** a migration, and recordings on Backblaze B2 for 30 days. Recording uses [rrweb](https://github.com/rrweb-io/rrweb) (MIT), and picking and judging a test's versions starts from [GrowthBook](https://github.com/growthbook/growthbook)'s open code (MIT, never its enterprise folders). Off by default, all text and typing hidden in the browser before anything is sent.
 
 **Done when:** a test page full of passwords, cards and emails leaves none of them in a recording. Deleting a visitor deletes their recordings. A test never names a winner before it has enough customers.
 

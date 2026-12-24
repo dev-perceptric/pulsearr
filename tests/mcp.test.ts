@@ -83,6 +83,23 @@ test("money comes out in whole units, rates in percent, and unknown stays unknow
   assert.equal(yen.metrics[0].value, 4950, "yen has no cents");
 });
 
+test("a breakdown has the days before, and the customers behind it", async () => {
+  const read: Read = async (fn) =>
+    fn === "explore_customers"
+      ? { total: 201, new_mrr: 9900, rows: [{ customer_id: "cus_1", name: null, email: "a@x.co", day: "2026-12-01", new_mrr: 9900, mrr: 4900, source: "X", visitor: ID }] }
+      : [
+          { label: "X", known: true, visitors: 10, people: 2, customers: 1, new_mrr: 9900, before_visitors: 5, before_people: 1, before_customers: 0, before_new_mrr: 0 },
+          { label: null, known: false, visitors: 0, people: 0, customers: 1, new_mrr: 100, before_visitors: null, before_people: null, before_customers: null, before_new_mrr: null },
+        ];
+  const { rows } = JSON.parse((await call("get_breakdown", { by: "source" }, read)).text);
+  assert.deepEqual(rows, [
+    { source: "X", visitors: 10, identified: 2, new_customers: 1, new_mrr: 99, before: { visitors: 5, identified: 1, new_customers: 0, new_mrr: 0 } },
+    { source: null, first_visit_not_seen: true, visitors: null, identified: null, new_customers: 1, new_mrr: 1, before: null },
+  ]);
+  const c = JSON.parse((await call("list_new_customers", {}, read)).text);
+  assert.deepEqual([c.new_customers, c.new_mrr, c.more, c.customers[0]], [201, 99, true, { day: "2026-12-01", customer: "a@x.co", email: "a@x.co", new_mrr: 99, mrr_now: 49, source: "X", visitor_id: ID }]);
+});
+
 test("a broken read never shows its own words", async (t) => {
   t.mock.method(console, "error", () => {});
   const r = await call("get_feed", {}, async () => {
