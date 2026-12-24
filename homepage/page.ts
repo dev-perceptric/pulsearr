@@ -227,6 +227,70 @@ const bento = () => {
 </section>`;
 };
 
+/* ---------- the MCP server ---------- */
+
+/** Questions an AI app can answer through PulseARR's MCP server, with the sample account's numbers. */
+const top = (list: readonly { newMrr: number }[]) => list[0]!.newMrr;
+const [first, second] = [SOURCES[0]!, SOURCES[1]!];
+const ASKS = [
+  {
+    icon: "share-2",
+    q: "Which channel brought in the most new revenue?",
+    a: `${first.name} did. It brought in <b>${money(first.newMrr)}</b> in new MRR from ${count(first.visitors)} visitors. ${second.name} came second with ${money(second.newMrr)}, and it needed ${count(second.visitors)} visitors to get there.`,
+    rows: SOURCES.slice(0, 4).map((s) => ({ name: sourceName(s), value: money(s.newMrr), share: s.newMrr / top(SOURCES) })),
+  },
+  {
+    icon: "file-text",
+    q: "What do paying customers read first?",
+    a: `Your comparison page brings in the most new revenue. It added <b>${money(PAGES[0]!.newMrr)}</b> in new MRR from ${count(PAGES[0]!.visitors)} visitors.`,
+    rows: PAGES.map((p) => ({ name: `<span>${p.path}</span>`, value: money(p.newMrr), share: p.newMrr / top(PAGES) })),
+  },
+  {
+    icon: "circle-dollar-sign",
+    q: "How has our MRR changed?",
+    a: `Your MRR is <b>${money(REVENUE.mrr)}</b>, from ${REVENUE.customers} customers. That's ${money(REVENUE.net)} more than ${WEEKS.new.length} weeks ago.`,
+    rows: (["new", "expansion", "reactivation", "contraction", "churn"] as const).map((k) => {
+      const sum = WEEKS[k].reduce((a, b) => a + b, 0);
+      return { name: `<span>${{ new: "New", expansion: "Expansion", reactivation: "Reactivation", contraction: "Contraction", churn: "Churn" }[k]}</span>`, value: sum < 0 ? `−${money(-sum)}` : money(sum), share: 0 };
+    }),
+  },
+  {
+    icon: "target",
+    q: "How close are we to our 30-day goal?",
+    a: `You've added <b>${money(TOTAL.newMrr)}</b> of your ${money(GOAL)} goal for new MRR, so there's ${money(GOAL - TOTAL.newMrr)} to go.`,
+    rows: [
+      { name: "<span>So far</span>", value: money(TOTAL.newMrr), share: TOTAL.newMrr / GOAL },
+      { name: "<span>Goal</span>", value: money(GOAL), share: 0 },
+    ],
+  },
+];
+
+const ask = () => `
+<section class="ask" id="ask" aria-labelledby="ask-title">
+  <div class="ask-text">
+    <h2 id="ask-title">Ask Claude or ChatGPT about your numbers</h2>
+    <p class="ask-lead">PulseARR has an MCP server, which is a standard way for AI apps to read from other tools. Connect yours once, and you can ask questions in your own words. Try one of these.</p>
+    <div class="questions">${each(ASKS, (x, i) => `<button type="button" data-ask="${i}" aria-pressed="${!i}" aria-controls="answers">${icon(x.icon, 20)}<span>${x.q}</span></button>`)}</div>
+  </div>
+  <div class="chat">
+    <div class="answers" id="answers" aria-live="polite">${each(
+      ASKS,
+      (x, i) => `<div class="answer${i ? "" : " on"}">
+        <p class="asked">${x.q}</p>
+        <p class="used">${mark(16)}Read from PulseARR</p>
+        <p>${x.a}</p>
+        <ul class="rows bars">${each(x.rows, (r) => `<li>${r.share ? bar(r.share) : ""}${r.name}<b class="n">${r.value}</b></li>`)}</ul>
+      </div>`,
+    )}</div>
+    <p class="chat-note">Sample data. Your AI app writes its own answers, so the wording will vary.</p>
+  </div>
+  <ul class="ask-facts">
+    <li><h3>Works with the app you use</h3><p class="apps"><span class="with">${logo("claude")}Claude</span><span class="with">${logo("chatgpt")}ChatGPT</span><span class="muted">and other apps that support MCP</span></p></li>
+    <li><h3>No keys to copy</h3><p>Paste one address into your AI app, sign in to PulseARR and choose the workspace it can see.</p></li>
+    <li><h3>It can only look</h3><p>Your AI app can't change or delete anything, and you can disconnect it in Settings whenever you like.</p></li>
+  </ul>
+</section>`;
+
 /* ---------- setup, rules, data ---------- */
 
 const BUILDERS = [["wordpress", "WordPress"], ["webflow", "Webflow"], ["framer", "Framer"], ["shopify", "Shopify"], ["nextjs", "Next.js"], ["html", "Any HTML"]] as const;
@@ -347,6 +411,7 @@ ${panel()}
 ${story()}
 ${ranks()}
 ${bento()}
+${ask()}
 ${setup()}
 ${rules()}
 ${safe()}
