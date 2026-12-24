@@ -121,7 +121,7 @@ This is M3 of the build plan, filled in.
 | Errors | U P | MRR of the people hit |
 | Page speed | U F | New MRR by page |
 
-**Build:** migration 025. Funnel, paths and returning read events we already have. Errors and speed come from a second small file that loads only for teams that turn them on, so `pulse.js` stays small.
+**Build:** migration 025. Funnel, paths and returning read events we already have. Errors and speed come from a second small file that loads only for teams that turn them on, so `pulse.js` stays small. Speed uses [web-vitals](https://github.com/GoogleChrome/web-vitals) (Apache-2.0), Google's own measurements.
 
 **Done when:** a funnel's steps match Channels for the same people. One broken page can't fill the disk: the same error is one row with a count.
 
@@ -132,7 +132,7 @@ This is M3 of the build plan, filled in.
 | Click and scroll maps | U P | |
 | A/B tests and feature flags | P | Judged on MRR per visitor |
 
-**Build:** migration 026, and recordings on Backblaze B2 for 30 days. Off by default, all text and typing hidden in the browser before anything is sent.
+**Build:** migration 026, and recordings on Backblaze B2 for 30 days. Recording uses [rrweb](https://github.com/rrweb-io/rrweb) (MIT), and picking and judging a test's versions starts from [GrowthBook](https://github.com/growthbook/growthbook)'s open code (MIT, never its enterprise folders). Off by default, all text and typing hidden in the browser before anything is sent.
 
 **Done when:** a test page full of passwords, cards and emails leaves none of them in a recording. Deleting a visitor deletes their recordings. A test never names a winner before it has enough customers.
 
@@ -227,4 +227,5 @@ An Apple developer account ($99 a year, check) is needed only for the phone app.
 - **Replays and clicks:** off by default, all text and typing hidden, wait for cookie consent, 30 days' notice given first. The code loads only for teams that turn it on.
 - **Sending purchases back to Meta:** shares customers' hashed emails, so off by default with its own consent line.
 - **Public links:** totals only, never a customer's name.
-- **Every release:** full tests, the cost model updated, the demo updated, and screens checked on a phone and a computer before it merges. Merging to `main` puts it live.
+- **Outside code:** a library is added in the release that uses it, never earlier, with its licence in `THIRD_PARTY_NOTICES.md`.
+- **Every release:** a security review with the skills in `.claude/skills`, full tests, the cost model updated, the demo updated, and screens checked on a phone and a computer before it merges. Merging to `main` puts it live.
