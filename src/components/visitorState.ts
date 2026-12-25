@@ -129,3 +129,45 @@ export const channelTotal = (rows: ChannelRow[]): ChannelTotal =>
     }),
     { visitors: 0, people: 0, customers: 0, new_mrr: 0, churned_mrr: 0, mrr: 0 },
   );
+
+/** The row's own value, for its picture. Null for None and Unknown. */
+export const valueOf = (r: { label: string; known: boolean }) => (r.known && r.label !== "None" ? r.label : null);
+
+/** How far into a customer's life "Who stays" looks. */
+export const AGES = [1, 3, 6, 12] as const;
+export type Age = (typeof AGES)[number];
+/** Customers who started at least that long ago: how many, how many were still paying, and their money (minor units). */
+export type Aged = { old: number; kept: number; start_mrr: number; mrr: number; earned: number };
+export type QualityRow = { label: string; known: boolean; customers: number; after: Record<Age, Aged> };
+/** Under this many customers, one of them leaving moves the numbers too much to rank a channel by. */
+export const ENOUGH = 5;
+
+const aged = (v: unknown): Aged => {
+  const o = isObj(v) ? v : {};
+  return { old: num(o.old), kept: num(o.kept), start_mrr: num(o.start_mrr), mrr: num(o.mrr), earned: num(o.earned) };
+};
+/** channel_quality's rows (031_channel_quality.sql), checked. */
+export function parseQuality(v: unknown): QualityRow[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter(isObj).map((r) => {
+    const after = isObj(r.after) ? r.after : {};
+    return { label: r.known === true ? (str(r.label) ?? "None") : "Unknown", known: r.known === true, customers: num(r.customers), after: Object.fromEntries(AGES.map((a) => [a, aged(after[a])])) as Record<Age, Aged> };
+  });
+}
+/** What one customer's MRR added up to over that time. Null when nobody has been here that long. */
+export const worth = (a: Aged): number | null => (a.old ? a.earned / a.old : null);
+/** Where to start: three months say more than one, once two places have had enough customers for that long. */
+export const firstAge = (rows: QualityRow[]): Age => (rows.filter((r) => r.known && r.after[3].old >= ENOUGH).length > 1 ? 3 : 1);
+/** Best first. After them the ones with too few customers to rank, then the customers nobody saw arrive. */
+export function rankQuality(rows: QualityRow[], age: Age): QualityRow[] {
+  const group = (r: QualityRow) => (!r.known ? 2 : r.after[age].old < ENOUGH ? 1 : 0);
+  return [...rows].sort((a, b) => group(a) - group(b) || (group(a) === 0 ? worth(b.after[age])! - worth(a.after[age])! : b.after[age].old - a.after[age].old) || b.customers - a.customers || (a.label < b.label ? -1 : 1));
+}
+export const qualityTotal = (rows: QualityRow[], age: Age): { customers: number } & Aged =>
+  rows.reduce(
+    (t, r) => {
+      const a = r.after[age];
+      return { customers: t.customers + r.customers, old: t.old + a.old, kept: t.kept + a.kept, start_mrr: t.start_mrr + a.start_mrr, mrr: t.mrr + a.mrr, earned: t.earned + a.earned };
+    },
+    { customers: 0, old: 0, kept: 0, start_mrr: 0, mrr: 0, earned: 0 },
+  );

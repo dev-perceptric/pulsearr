@@ -9,7 +9,7 @@ import { parseBuyers, parseExplore, parseViews, withTotal, type Buyers } from ".
 import { parseMoment, parseOverview } from "./overviewState";
 import { parseHours, parseLinks, parseOnNow, parsePage, parsePages } from "./pagesState";
 import { useLoad } from "./ui";
-import { parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, SITE_COLUMNS, type By, type Show, type Step, type VisitorRow } from "./visitorState";
+import { parseChannels, parseJourney, parseProfile, parseQuality, parseSites, parseVisitors, SITE_COLUMNS, type By, type Show, type Step, type VisitorRow } from "./visitorState";
 
 // What the Overview, Visitors, Channels and Website screens read (011_visitors.sql to 013_breakdowns.sql, 020_explore.sql,
 // 023_pages.sql and 026_links.sql), with hiccups tried again.
@@ -56,6 +56,8 @@ export const JOURNEY_PAGE = 100;
 export const loadJourney = async (sb: Sb, ws: string, id: string, before?: Step) => parseJourney(await rpc(sb, "visitor_journey", { p_ws: ws, p_id: id, p_before: before?.at ?? null, p_limit: JOURNEY_PAGE }));
 
 export const loadChannels = async (sb: Sb, ws: string, by: By, r: { from: string; to: string }, site: string | null = null) => parseChannels(await rpc(sb, "channel_report", { p_ws: ws, p_by: by, p_from: r.from, p_to: r.to, p_site: site }));
+
+export const loadQuality = async (sb: Sb, ws: string, by: By, site: string | null = null) => parseQuality(await rpc(sb, "channel_quality", { p_ws: ws, p_by: by, p_site: site }));
 
 export const loadOverview = async (sb: Sb, ws: string, r: { from: string; to: string }, every: Interval, site: string | null = null, filters: Filters = {}) =>
   parseOverview(await rpc(sb, "overview", { p_ws: ws, p_from: r.from, p_to: r.to, p_interval: every, p_site: site, p_filters: filters }));

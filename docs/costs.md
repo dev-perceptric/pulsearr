@@ -36,6 +36,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M7 Revenue by source | $0.97 | $9.69 | Backups of website visits on B2 ($0.52 and $5.18, check; `docs/m7-visitors.md`), of the public demo (under $0.01, `docs/demo.md`) and unsure matches checked on Haiku ($0.45 and $4.50, not built yet). |
 | Plans and Companies | $27.00 | $97.00 | MoltSets company names for 3 in 10 teams, 1,400 records each: 21,000 a month at Beta (the $27 plan) and 210,000 at Growth (the $97 one). Check; `docs/plans.md` section 7. |
 | Explore, Pages, time on page, language and links | $0 | $0 | Same server. Time is one more small request a page view, about 1.5 million a month at Beta and 15 million at Growth, and two bytes on a row we already keep. The two indexes Pages reads by add about 0.4 GB at Beta and 4 GB at Growth, and clicks on links to other websites about 0.1 GB and 1 GB (`docs/analytics-plan.md`, release 1). |
+| Who stays, on Channels | $0 | $0 | Same server: under a second with 10,000 customers and 130,000 visitors, asked when someone opens it (`docs/m7-visitors.md`). |
 | MCP server | $0 | $0 | People's own AI apps pay for the AI; calls run on the same server (`docs/mcp.md`). |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |
