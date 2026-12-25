@@ -448,7 +448,10 @@ tr.row-sel > td {
 .la .la-wide { stroke: var(--art); stroke-width: 3px; }
 .la .la-row { stroke: var(--line-strong); stroke-width: 4px; }
 .la .la-sign { stroke: var(--art); stroke-width: 1.5px; }
-.la .la-cup { stroke: var(--art); stroke-width: 1px; }
+.la .la-web { fill: var(--ice); stroke: var(--ink); stroke-width: 1.4px; }
+.la .la-pale { fill: var(--ice); }
+.la .la-cup { fill: var(--white); stroke: var(--art); stroke-width: 1px; }
+.la .la-freckle { fill: var(--sky); }
 .la .la-face { stroke: var(--ink); stroke-width: 1.9px; }
 .la .la-eye { fill: var(--ink); }
 .la .la-shine { fill: var(--white); }
@@ -490,6 +493,86 @@ tr.row-sel > td {
 /* A value that changed flashes ice for 0.6s. */
 .flash { animation: flash 600ms var(--ease); }
 @keyframes flash { from { background: var(--ice); } }
+
+/* Otto's sea (src/components/ocean): flat bands of the brand's blue, darker as they go down, with Hairline's thin lines on
+   everything that stands in them. These blues are the sea's alone. */
+.sea {
+  --sea-air: var(--paper);
+  --sea-1: #cfe0fc;
+  --sea-2: #a5c3f7;
+  --sea-3: #6f9aeb;
+  --sea-4: #3a6fd6;
+  --sea-5: #154fbd;
+  --sea-6: #083c98;
+  --sea-deep: #062c74;
+  --sea-floor: #0a2057;
+  --sea-foam: var(--white);
+  --sea-edge: #8fb2f3;
+  --sea-dim: #4d7cd6;
+  --sea-rock: #0d3f9e;
+  --sea-top: #2a62cc;
+  background: var(--sea-air);
+  touch-action: pan-y;
+  user-select: none;
+}
+.sea :is(path, ellipse, circle) { stroke-linejoin: round; stroke-linecap: round; }
+.sea .sea-depth-1 { fill: var(--sea-1); }
+.sea .sea-depth-2 { fill: var(--sea-2); }
+.sea .sea-depth-3 { fill: var(--sea-3); }
+.sea .sea-depth-4 { fill: var(--sea-4); }
+.sea .sea-depth-5 { fill: var(--sea-5); }
+.sea .sea-depth-6 { fill: var(--sea-6); }
+.sea .sea-line { fill: none; stroke: var(--sea-foam); stroke-width: 1.1; opacity: 0.35; }
+.sea .sea-foam { stroke: var(--visits); stroke-width: 1.5; opacity: 1; }
+.sea .sea-rays path { fill: var(--sea-foam); fill-opacity: 0.1; }
+.sea .sea-boat { fill: var(--white); stroke: var(--ink); stroke-width: 1.5; }
+.sea .sea-pick { fill: var(--pulse-blue); }
+.sea .sea-hill-far { fill: var(--sea-5); stroke: var(--sea-4); stroke-width: 1.2; }
+.sea .sea-hill { fill: var(--sea-6); stroke: var(--sea-dim); stroke-width: 1.2; }
+.sea .sea-crease { fill: none; stroke: var(--sea-dim); stroke-width: 1.1; }
+.sea .sea-side { fill: var(--sea-rock); stroke: var(--sea-edge); stroke-width: 1.4; }
+.sea .sea-soft { fill: var(--sea-5); }
+.sea .sea-lid { fill: var(--sea-top); stroke: var(--sea-edge); stroke-width: 1.4; }
+.sea .sea-hole { fill: var(--sea-floor); stroke: var(--sea-edge); stroke-width: 1.2; }
+.sea .sea-pit { fill: none; stroke: var(--sea-edge); stroke-width: 1; opacity: 0.55; }
+.sea .sea-sand { fill: var(--sea-deep); }
+.sea .sea-shadow { fill: var(--sea-floor); }
+.sea .sea-coral-edge { fill: none; stroke: var(--sea-edge); }
+.sea .sea-coral { fill: none; stroke: var(--sea-4); }
+.sea .sea-coral-back .sea-coral { stroke: var(--sea-5); }
+.sea .sea-coral-back .sea-coral-edge { stroke: var(--sea-dim); }
+.sea .sea-bud { fill: var(--sea-1); }
+.sea .sea-fan { fill: var(--sea-5); stroke: var(--sea-edge); stroke-width: 1.4; }
+.sea .sea-star { fill: var(--sea-2); stroke: var(--ink); stroke-width: 1.5; }
+.sea .sea-star ~ .sea-pit { stroke: var(--pulse-blue); opacity: 1; }
+.sea .sea-coin { fill: var(--ice); stroke: var(--pulse-blue); stroke-width: 1.2; }
+.sea .sea-eye { fill: var(--ink); }
+.sea .sea-white { fill: var(--white); stroke: var(--ink); stroke-width: 1.4; }
+.sea .sea-leg { fill: none; stroke: var(--sea-2); stroke-width: 3; }
+.sea .sea-whale path { fill: var(--sea-4); stroke: var(--sea-1); stroke-width: 1.4; }
+.sea .sea-whale .sea-far-fin { fill: var(--sea-5); }
+.sea .sea-whale .sea-belly { fill: var(--sea-1); }
+.sea .sea-whale .sea-crease { fill: none; stroke: var(--sea-3); stroke-width: 1.1; }
+.sea .sea-school path { fill: var(--white); stroke: var(--sea-5); stroke-width: 1; }
+.sea .sea-bell { fill: var(--ice); fill-opacity: 0.5; stroke: var(--white); stroke-width: 1.6; }
+.sea .sea-jelly .sea-crease { stroke: var(--white); opacity: 0.6; }
+.sea .sea-thread { fill: none; stroke: var(--white); stroke-width: 1.1; opacity: 0.75; }
+.sea .sea-frill { fill: var(--ice); fill-opacity: 0.45; stroke: var(--white); stroke-width: 1; }
+.sea .sea-skin { fill: var(--ice); stroke: var(--ink); stroke-width: 1.5; }
+.sea .sea-back { fill: var(--sea-2); stroke: var(--ink); stroke-width: 1.5; }
+.sea .sea-under { fill: var(--sea-1); stroke: var(--ink); stroke-width: 1.5; }
+.sea .sea-shell { fill: var(--sea-3); stroke: var(--ink); stroke-width: 1.6; }
+.sea .sea-turtle .sea-crease { stroke: var(--ink); opacity: 0.5; }
+.sea .sea-bubble { fill: var(--white); fill-opacity: 0.16; stroke: var(--white); stroke-width: 1.4; }
+.sea .sea-shine { fill: none; stroke: var(--white); stroke-width: 1.7; }
+.sea .sea-dust { fill: var(--white); opacity: 0.4; }
+.sea .sea-ink { fill: var(--navy-deep); }
+.sea .kelp-leaf { stroke-width: 1; }
+.sea .kelp-stem { fill: none; stroke-width: 2.6; }
+.sea .kelp-far :is(.kelp-leaf, .kelp-stem) { stroke: var(--sea-dim); }
+.sea .kelp-far .kelp-leaf { fill: var(--sea-5); }
+.sea .kelp-near .kelp-leaf { fill: var(--sea-floor); stroke: var(--sea-dim); }
+.sea .kelp-near .kelp-stem { stroke: var(--sea-floor); stroke-width: 5; }
 
 /* Less motion: nothing moves or changes size. Colors still ease and things still fade, so changes stay easy to follow. */
 @media (prefers-reduced-motion: reduce) {
