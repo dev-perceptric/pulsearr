@@ -1,7 +1,7 @@
 // What the Visitors, Channels and Website screens make of the database's answers.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { channelTotal, parseChannels, parseJourney, parseProfile, parseSites, parseVisitors, siteStatus, visitorName } from "../src/components/visitorState.ts";
+import { channelTotal, firstAge, qualityTotal, rankQuality, worth, parseChannels, parseJourney, parseProfile, parseQuality, parseSites, parseVisitors, siteStatus, visitorName } from "../src/components/visitorState.ts";
 
 const ID = "3f9a1111-1111-4111-8111-111111111111";
 const AT = "2026-12-01T10:00:00.123456+00:00";
@@ -49,4 +49,25 @@ test("channels: customers nobody saw arrive are Unknown, a missing campaign is N
   assert.deepEqual(rows.map((r) => r.label), ["Launch", "None", "Unknown"]);
   assert.deepEqual([channelTotal(rows).mrr, channelTotal(rows).visitors], [150, 4]);
   assert.equal(channelTotal(parseChannels([{ label: "A", known: true, visitors: null, mrr: "1" }])).visitors, null, "unknown, never zero");
+});
+
+test("who stays: best first, few customers after, unknown last, and a young channel has no number", () => {
+  const age = (old: number, kept: number, earned: number) => ({ "3": { old, kept, start_mrr: old * 1000, mrr: kept * 1000, earned } });
+  const rows = parseQuality([
+    { label: "Google", known: true, customers: "40", after: age(30, 15, 60000) },
+    { label: "One big one", known: true, customers: 1, after: age(1, 1, 900000) },
+    { label: "New", known: true, customers: 9, after: {} },
+    { label: null, known: false, customers: 90, after: age(90, 80, 9000000) },
+    { label: null, known: true, customers: 6, after: age(6, 6, 18000) },
+    "nope",
+  ]);
+  assert.deepEqual(rankQuality(rows, 3).map((r) => r.label), ["None", "Google", "One big one", "New", "Unknown"]);
+  assert.equal(worth(rows[0]!.after[3]), 2000);
+  assert.equal(worth(rows[2]!.after[3]), null, "not known yet, never zero");
+  assert.deepEqual(qualityTotal(rows, 3), { customers: 146, old: 127, kept: 102, start_mrr: 127000, mrr: 102000, earned: 9978000 });
+  assert.equal(qualityTotal(rows, 12).old, 0);
+  assert.equal(firstAge(rows), 3);
+  assert.equal(firstAge(rows.slice(0, 4)), 1, "one place to look at is no comparison yet");
+  assert.equal(firstAge([]), 1);
+  assert.deepEqual(parseQuality(null), []);
 });

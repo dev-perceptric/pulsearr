@@ -72,7 +72,7 @@ begin
   set role anon;
   perform pg_temp.as_user('');
   foreach t in array tables loop perform pg_temp.check(pg_temp.err(format('select 1 from public.%I', t)) like 'permission denied%', 'anon reads ' || t); end loop;
-  foreach q in array array['create_site(%L, ''a.com'')', 'delete_visitor(%L, gen_random_uuid())', 'channel_report(%L, ''channel'', current_date, current_date)', 'visitor_list(%L)', 'visitor_profile(%L, gen_random_uuid())', 'visitor_journey(%L, gen_random_uuid())', 'set_goal(%L, 1)', 'overview(%L, current_date, current_date)', 'moment(%L, gen_random_uuid())', 'breakdown(%L, ''country'', current_date, current_date)', 'explore(%L, ''country'', current_date, current_date)', 'explore_customers(%L, current_date, current_date)', 'save_view(%L, gen_random_uuid(), ''v'', '''')', 'pages(%L, current_date, current_date)', 'page(%L, ''/'', current_date, current_date)', 'links(%L, current_date, current_date)', 'on_now(%L)', 'busy_hours(%L, current_date, current_date)'] loop
+  foreach q in array array['create_site(%L, ''a.com'')', 'delete_visitor(%L, gen_random_uuid())', 'channel_report(%L, ''channel'', current_date, current_date)', 'channel_quality(%L, ''channel'')', 'visitor_list(%L)', 'visitor_profile(%L, gen_random_uuid())', 'visitor_journey(%L, gen_random_uuid())', 'set_goal(%L, 1)', 'overview(%L, current_date, current_date)', 'moment(%L, gen_random_uuid())', 'breakdown(%L, ''country'', current_date, current_date)', 'explore(%L, ''country'', current_date, current_date)', 'explore_customers(%L, current_date, current_date)', 'save_view(%L, gen_random_uuid(), ''v'', '''')', 'pages(%L, current_date, current_date)', 'page(%L, ''/'', current_date, current_date)', 'links(%L, current_date, current_date)', 'on_now(%L)', 'busy_hours(%L, current_date, current_date)'] loop
     perform pg_temp.check(pg_temp.err('select public.' || format(q, acme)) like 'permission denied%', 'anon runs ' || q);
   end loop;
 
@@ -91,6 +91,8 @@ begin
   perform pg_temp.check((select count(*) from visitor_list(other::uuid)) = 0, 'Ann lists Other''s visitors');
   perform pg_temp.check((select count(*) from channel_report(acme::uuid, 'channel', current_date, current_date)) = 1, 'Ann reads Acme''s channels');
   perform pg_temp.check((select count(*) from channel_report(other::uuid, 'channel', current_date, current_date)) = 0, 'Ann reads Other''s channels');
+  perform pg_temp.check(channel_quality(acme::uuid, 'channel') is not null and channel_quality(other::uuid, 'channel') is null, 'Ann reads who stays in Other');
+  perform pg_temp.check(channel_quality(acme::uuid, 'channel', '20000000-0000-4000-8000-0000000000a1') = '[]', 'Ann reads who stays on Other''s site through Acme');
   perform pg_temp.check((overview(acme::uuid, current_date, current_date) #>> '{now,visitors}') = '1', 'Ann reads Acme''s overview');
   perform pg_temp.check(overview(other::uuid, current_date, current_date) is null, 'Ann reads Other''s overview');
   perform pg_temp.check((select sum(visitors) from breakdown(acme::uuid, 'device', current_date, current_date)) = 1, 'Ann reads Acme''s breakdown');

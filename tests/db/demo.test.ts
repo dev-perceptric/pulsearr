@@ -187,7 +187,7 @@ test("every email is one that can't belong to anyone", async () => {
 
 test("it answers for the demo only, whatever it's asked", async () => {
   const args: Record<string, object> = {
-    overview: MONTH, breakdown: { p_by: "source", ...MONTH }, channel_report: { p_by: "landing", ...MONTH }, visitor_list: { p_limit: 200 }, visitor_profile: { p_id: OTHER.visitor }, visitor_journey: { p_id: OTHER.visitor },
+    overview: MONTH, breakdown: { p_by: "source", ...MONTH }, channel_report: { p_by: "landing", ...MONTH }, channel_quality: { p_by: "landing" }, visitor_list: { p_limit: 200 }, visitor_profile: { p_id: OTHER.visitor }, visitor_journey: { p_id: OTHER.visitor },
     moment: { p_id: "00000000-0000-4000-8000-000000000000" }, feed: { p_limit: 200 }, metric_summary: MONTH, metric_series: { p_metric: "mrr", p_interval: "week", ...MONTH }, metric_movements: { p_metric: "new_mrr", ...MONTH }, metric_window: { p_metric: "new_mrr", ...MONTH },
     customer_list: {}, customer_profile: { p_source: OTHER.source, p_customer: "cus_secret" }, cohort_retention: { p_months: 24 },
     explore: { p_by: "source", ...MONTH }, explore_customers: MONTH,
@@ -229,6 +229,15 @@ test("nothing else gets through, and nothing is written", async () => {
   for (const role of ["anon", "authenticated"]) await assert.rejects(read("workspaces", {}, role), /permission denied/, role);
   const f = await one<{ provolatile: string }>("select provolatile from pg_proc where proname = 'demo_read'");
   assert.equal(f.provolatile, "s", "stable, so PostgREST runs it read-only");
+});
+
+test("the demo's channels bring customers worth different amounts, and every customer is counted", async () => {
+  const rows = (await read("channel_quality", { p_by: "source" })) as { label: string; known: boolean; customers: number; after: Record<string, { old: number; kept: number; earned: number }> }[];
+  const all = await one<{ n: number }>("select count(distinct customer_id)::int as n from mrr_movements where source_id = $1 and kind = 'new'", [DEMO.source]);
+  assert.equal(rows.reduce((a, r) => a + r.customers, 0), all.n);
+const month = (label: string) => rows.find((r) => r.label === label)!.after["1"]!;
+  assert.ok(month("ChatGPT").old >= 5 && month("X").old >= 5, "enough of each to compare");
+  assert.ok(month("ChatGPT").earned / month("ChatGPT").old > 2 * (month("X").earned / month("X").old), "ChatGPT's customers are worth over twice X's");
 });
 
 test("the demo shows a nightly check of the customers it has", async () => {

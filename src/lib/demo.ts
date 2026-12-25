@@ -47,6 +47,7 @@ export const DEMO_READS: Record<string, Record<string, Kind>> = {
   on_now: { p_site: "uuid" },
   busy_hours: { ...range, p_tz: "text", p_site: "uuid", p_filters: "filters" },
   channel_report: { p_by: "text", ...range, p_site: "uuid" },
+  channel_quality: { p_by: "text", p_site: "uuid" },
   visitor_list: { p_show: "text", p_search: "text", p_before: "time", p_before_id: "uuid", p_limit: "count", p_source: "text", p_site: "uuid" },
   visitor_profile: { p_id: "uuid" },
   visitor_journey: { p_id: "uuid", p_before: "time", p_limit: "count" },

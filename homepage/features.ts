@@ -13,7 +13,7 @@ export const ANALYTICS: Group[] = [
   {
     icon: "share-2",
     title: "Revenue by channel",
-    list: ["New MRR for each source and campaign", "New MRR for each country, device and first page", "New customers and churned MRR by channel", "Conversion rate", "New MRR per visitor", "Stripe customers matched to their first visit"],
+    list: ["New MRR for each source and campaign", "New MRR for each country, device and first page", "New customers and churned MRR by channel", "Conversion rate", "New MRR per visitor", "How many customers from each channel stay", "What a customer from each channel is worth", "Stripe customers matched to their first visit"],
   },
   {
     icon: "users",

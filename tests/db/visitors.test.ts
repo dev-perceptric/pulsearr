@@ -214,6 +214,57 @@ test("the channel report adds up to the dashboard, whichever way it's cut", asyn
   assert.deepEqual([ai.visitors, ai.customers, ai.mrr], ["2", "2", "3002"]);
 });
 
+test("who stays: each customer from its own first day, by hand", async () => {
+  const s = await setup();
+  const google = randomUUID();
+  const chat = randomUUID();
+  await s.send({ vid: google, ref: "https://www.google.com" });
+  await s.send({ vid: chat, ref: "https://chatgpt.com" });
+  /** A customer whose MRR was each `mrr` from its `day` on. */
+  const life = async (id: string, vid: string | undefined, days: [string, number][]) => {
+    await s.customer(id, { vid });
+    for (const [i, [day, mrr]] of days.entries()) {
+      const was = days[i - 1]?.[1] ?? 0;
+      const kind = !i ? "new" : !mrr ? "churn" : !was ? "reactivation" : mrr > was ? "expansion" : "contraction";
+      await q(`insert into mrr_movements (workspace_id, source_id, customer_id, day, at, kind, amount, mrr_before, mrr_after, currency, original_amount, original_currency, rate, cause_type, cause_id)
+               values ($1, $2, $3, $4::date, $4::timestamptz, $5, $7::bigint - $6::bigint, $6, $7, 'usd', $7::bigint - $6::bigint, 'usd', 1, 'invoice', 'in')`, [s.ws, s.src, id, day, kind, was, mrr]);
+      await q("insert into mrr_customer_days (workspace_id, source_id, customer_id, from_day, to_day, mrr, mrr_native, native_currency, rate) values ($1, $2, $3, $4, $5, $6, $6, 'usd', 1)", [s.ws, s.src, id, day, days[i + 1]?.[0] ?? null, mrr]);
+    }
+  };
+  await life("cus_stay", google, [["2026-01-10", 10000]]);
+  await life("cus_leave", google, [["2026-02-01", 9000], ["2026-02-15", 0]]); // 14 of February's 28 days
+  await life("cus_back", google, [["2026-01-31", 5000], ["2026-02-10", 0], ["2026-04-20", 7000]]); // a month on is February 28
+  await life("cus_new", google, [["2026-06-01", 4000]]); // a month on is July 1, tomorrow
+  await life("cus_grow", chat, [["2026-03-30", 2000], ["2026-05-01", 3000]]); // three months on is today
+  await life("cus_nobody", undefined, [["2026-01-01", 1000]]);
+
+  type Row = { label: string | null; known: boolean; customers: number; after: Record<string, { old: number; kept: number; start_mrr: number; mrr: number; earned: number }> };
+  const stays = async (by: string, today = "2026-06-30", site: string | null = null, user = USER) => (await s.read<{ r: Row[] | null }>("select channel_quality($1, $2, $3, $4) as r", [s.ws, by, site, today], user))[0]!.r;
+  const rows = (await stays("source"))!;
+  assert.deepEqual(rows.map((r) => [r.label, r.known, r.customers]), [["Google", true, 4], ["ChatGPT", true, 1], [null, false, 1]]);
+  const [g, c, none] = rows as [Row, Row, Row];
+  // One month. stay: 10000. leave: 9000 for 14 of 28 days = 4500. back: 5000 for 10 of 28 days = 1785.71.
+  assert.deepEqual(g.after["1"], { old: 3, kept: 1, start_mrr: 24000, mrr: 10000, earned: 16286 });
+  // Three months. stay: 30000. leave: 9000 x 14 of 89 days x 3 = 4247.19. back, to April 30: (5000 x 10 + 7000 x 10) of 89 days x 3 = 4044.94.
+  assert.deepEqual(g.after["3"], { old: 3, kept: 2, start_mrr: 24000, mrr: 17000, earned: 38292 });
+  // Nobody has been here six months.
+  assert.deepEqual(Object.keys(g.after), ["1", "3"]);
+  // ChatGPT, to today: 2000 for 32 days, then 3000 for 60, of 92 days, x 3 = 7956.52.
+  assert.deepEqual(c.after["3"], { old: 1, kept: 1, start_mrr: 2000, mrr: 3000, earned: 7957 });
+  assert.equal(none.after["3"]!.earned, 3000);
+
+  assert.equal((await stays("source", "2026-07-01"))![0]!.after["1"]!.old, 4, "the day the month is up, the new one counts");
+  assert.deepEqual((await stays("source", "2026-01-15"))!.map((r) => [r.label, r.customers, r.after]), [["Google", 1, {}], [null, 1, {}]], "nobody from after that day");
+  for (const by of ["channel", "campaign", "landing"]) {
+    const all = (await stays(by))!;
+    for (const k of ["old", "kept", "start_mrr", "mrr"] as const) assert.equal(all.reduce((a, r) => a + (r.after["3"]?.[k] ?? 0), 0), rows.reduce((a, r) => a + (r.after["3"]?.[k] ?? 0), 0), `${by} ${k}: cut another way, the same customers`);
+  }
+  assert.deepEqual((await stays("source", "2026-06-30", s.site.id))!.map((r) => r.label), ["Google", "ChatGPT"], "one website: only customers first seen on it");
+  assert.deepEqual(await stays("source", "2026-06-30", randomUUID()), []);
+  assert.equal(await stays("source", "2026-06-30", null, randomUUID()), null, "someone else gets nothing");
+  await assert.rejects(stays("country"), /Pick channel/);
+});
+
 test("the list pages through every row once, people and browsers together, even when they share a moment", async () => {
   const s = await setup();
   for (let i = 0; i < 23; i++) {
