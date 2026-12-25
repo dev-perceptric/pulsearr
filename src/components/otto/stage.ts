@@ -13,7 +13,8 @@ export type Actor = { update(o: { level?: number | null; done?: boolean; mood?: 
 export const SCENE_BOX = { x: 40, y: 34, w: 320, h: 288 };
 export const FACE_BOX = { x: 28, y: 12, w: 144, h: 144 };
 
-function pointer(svg: SVGSVGElement, view: { x: number; y: number; w: number; h: number }, on: (p: Vec2 | null, inside: boolean) => void): () => void {
+/** Where the pointer is, in the drawing's units, and whether it's over it. `view` is read each time, so it can change. */
+export function pointer(svg: SVGSVGElement, view: { x: number; y: number; w: number; h: number }, on: (p: Vec2 | null, inside: boolean) => void): () => void {
   let left = 0;
   const move = (e: PointerEvent) => {
     const r = svg.getBoundingClientRect();
@@ -91,7 +92,7 @@ export function mountScene(svg: SVGSVGElement, kind: SceneKind, first: { level?:
 
 /** His face alone, small: it turns to the pointer, blinks now and then, and otherwise rests. */
 export function mountFace(svg: SVGSVGElement, mood: Mood): Actor {
-  const o = otto(svg, { x: 100, y: 162, scale: 1, face: true });
+  const o = otto(svg, { x: 100, y: 166, scale: 1, face: true });
   let now = mood;
   let ptr: Vec2 | null = null;
   let t = 0;

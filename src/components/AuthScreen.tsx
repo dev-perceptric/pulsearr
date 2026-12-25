@@ -9,11 +9,11 @@ import { track } from "@/lib/track";
 import { GoogleButton } from "./GoogleButton";
 import { GoogleIcon, LogIn, Mail } from "./Icons";
 import { Lockup } from "./Logo";
-import { Scene } from "./Otto";
+import { Ocean } from "./Ocean";
 import { Button, ErrorNote, Field, Input } from "./ui";
 
 // The sign-in screen (docs/m0-plan.md section 3.1): a 6-digit code by email (no passwords), plus Google. One screen
-// for everyone: a first sign-in makes the account. Otto waves beside it.
+// for everyone: a first sign-in makes the account. Otto waves from his reef beside it.
 
 const RESEND_AFTER = 30;
 
@@ -28,24 +28,18 @@ function returnUrl() {
   return `${window.location.origin}/signin${next ? `?next=${encodeURIComponent(next)}` : ""}`;
 }
 
-/** The form on the left and Otto beside it. On a phone he stands over the form. */
+/** The form on the left and Otto's sea beside it, the whole height. On a phone it's a strip over the form. */
 export function AuthFrame({ children }: { children?: React.ReactNode }) {
   return (
     <main className="grid min-h-dvh bg-panel lg:grid-cols-2">
       <div className="flex flex-col px-5 pt-5 pb-10 md:px-10 md:pt-8">
         <Lockup size={32} />
+        {children ? <Ocean className="-mx-5 mt-5 block h-60 md:-mx-10 lg:hidden" /> : null}
         <div className="mx-auto w-full max-w-[360px] py-6 lg:my-auto">
-          {children ? (
-            <>
-              <div className="mb-2 flex justify-center lg:hidden">
-                <Scene kind="hello" size={200} />
-              </div>
-              {children}
-            </>
-          ) : null}
+          {children}
         </div>
       </div>
-      <div className="hidden items-center justify-center border-l border-line bg-paper lg:flex">{children ? <Scene kind="hello" size={460} /> : null}</div>
+      <div className="relative hidden bg-paper lg:block">{children ? <Ocean className="absolute inset-0 block h-full w-full" /> : null}</div>
     </main>
   );
 }

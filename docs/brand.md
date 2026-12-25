@@ -63,7 +63,7 @@ Labels are sentence case. Digits line up (`.num`).
 - No shadows except on floating layers. No gradients.
 
 ### Otto
-Otto is an octopus with eight arms and three hearts, drawn in ink lines with blue hearts and a white body. His arms bend from the body to whatever they reach for, and his face turns with his head. `src/components/Otto.tsx` has two parts:
+Otto is an octopus with eight arms and three hearts, drawn in ink lines with blue hearts and a white body. His arms bend from the body to whatever they reach for, with suckers on the pale side underneath and skin between them. His eyes move first and his head follows. Freckles on his crown swell slowly, one after another. `src/components/Otto.tsx` has two parts:
 
 - `Otto` is his face, 40px on the Overview, beside one fixed sentence with counted numbers.
 - `Scene` is Otto doing something on a small tilted platform: stacking a chart, watching people walk by, pulling channels in, plugging Stripe in. Each empty screen and each setup has the scene that fits it (`SceneKind` in `src/components/otto/scenes.ts`).
@@ -71,6 +71,17 @@ Otto is an octopus with eight arms and three hearts, drawn in ink lines with blu
 The things around him are thin pale lines (`--art`) filled white, with one blue edge on the part that matters. Movement is slow and springy, and starts from a pose that already reads. He looks at the pointer and hops when pressed. With reduced motion set, he holds that pose. Drawings stop moving when they're off the screen.
 
 He cheers good news and looks worried when something needs fixing. One Otto on a screen: when a scene shows, his face steps aside. He never carries meaning alone, so the words always say what happened. The name is a working name: check it for trademarks before using it in public.
+
+### The sea
+Sign-in shows Otto at home (`Ocean`, `src/components/ocean`). It fills its half of the screen, and on a phone it's a strip over the form.
+
+- **Depth is flat bands** of our blue, each darker than the one above. No gradients. The sea's blues (`--sea-*`) live inside `.sea` and nothing else uses them.
+- **What stands in it** is drawn as [Hairline](https://github.com/lucasmarkes/hairline) solids: the rock, the sponges and the chest, seen from the same side as everything around Otto. The animals are outlines that swim with a wave down their own body.
+- **It answers the pointer.** Fish open round it, kelp leans away, sponges stretch, the anemone closes, the chest opens and the crab hurries off. Pressing the water leaves bubbles, and pressing Otto makes him hop in a puff of ink.
+- **Otto waves**, then swims up and glides back every 20 seconds.
+- With reduced motion set, it's a still picture.
+
+It's for sign-in only. Inside the app Otto keeps his small platform, so the numbers stay the loudest thing on the screen.
 
 ### Icons
 A picture is for something people know by its picture: a company's logo, a country's flag. The name is always written next to it. Everything else is words. Labels, tabs, details, channels, pages, campaigns and key numbers have no icon. All of the pictures come from `src/components/Marks.tsx`. Settings are the exception, below.
