@@ -9,9 +9,9 @@ import { Plug } from "@/components/Icons";
 import { StripeLogo } from "@/components/Marks";
 import { RangePicker, rangeText } from "@/components/RangePicker";
 import { loadSeries, loadSummary, setQuery, useRange, useSources } from "@/components/revenue";
-import { dashboardState, lastSynced, type Source } from "@/components/sourceState";
+import { checkResult, dashboardState, lastSynced, type Source } from "@/components/sourceState";
 import { LoadError, StripeGate } from "@/components/StripeGate";
-import { buttonClass, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useHeld, useLoad, WIDE } from "@/components/ui";
+import { Badge, buttonClass, ErrorNote, Page, Strip, StripNumber, StripSkeleton, useHeld, useLoad, WIDE } from "@/components/ui";
 import { fmtAgo } from "@/lib/format";
 import { changeTone, DASHBOARD_METRICS, fmtDelta, fmtPlotted, fmtTick, metricOf, MOVEMENTS, plotValue, type Metric, type MetricId, type Point, type Summary } from "@/lib/metrics";
 import { openPeriod } from "@/lib/chart";
@@ -41,7 +41,7 @@ type Board = { summary: Summary; series: Partial<Record<MetricId, Point[]>> };
 const SERIES: MetricId[] = [...new Set<MetricId>([...DASHBOARD_METRICS, ...MOVEMENTS.map((m) => m.id)])];
 
 function Live({ range, now, currency, sources }: { range: Range; now: string; currency: string; sources: Source[] }) {
-  const { sb, workspace } = useShell();
+  const { sb, workspace, demo } = useShell();
   const query = useSearchParams();
   const [shown, setShown] = useState<MetricId>(() => DASHBOARD_METRICS.find((id) => id === query.get("show")) ?? "mrr");
   const interval = defaultInterval(range);
@@ -59,6 +59,7 @@ function Live({ range, now, currency, sources }: { range: Range; now: string; cu
   const data = stale && error ? null : held;
   const broken = sources.filter((s) => s.status === "error");
   const synced = lastSynced(sources);
+  const check = checkResult(sources);
   const q = rangeQuery(range);
   const m = metricOf(shown)!;
   const pick = (id: MetricId) => {
@@ -126,10 +127,19 @@ function Live({ range, now, currency, sources }: { range: Range; now: string; cu
               <MetricChart key={shown} periods={line.map((p) => p.period)} values={line.map((p) => p.value)} bars={m.flow} open={open} interval={interval} format={fmt} tick={tick} height={390} label={`${spoken(m, data, currency, range)}.`} />
             )}
           </div>
-          <p className="flex min-h-12 items-center gap-2 border-t border-line px-4 py-2 text-small text-muted md:px-5">
-            <StripeLogo size={16} />
-            From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}
-          </p>
+          <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-t border-line px-4 py-2 text-small text-muted md:px-5">
+            <p className="flex items-center gap-2">
+              <StripeLogo size={16} />
+              From Stripe{synced ? `, updated ${fmtAgo(synced)}` : ""}
+            </p>
+            {!check ? null : demo ? (
+              <Badge tone={check.tone}>{check.label}</Badge>
+            ) : (
+              <Link href="/settings/sources" className="tap rounded-xs hover:underline">
+                <Badge tone={check.tone}>{check.label}</Badge>
+              </Link>
+            )}
+          </div>
         </section>
       )}
     </div>

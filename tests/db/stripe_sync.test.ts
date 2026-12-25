@@ -547,12 +547,44 @@ test("the whole import over every fixture: backfill, finish, poll and sync give 
   const logs: string[] = [];
   const hLog = makeHandlers({ db: pool, fetch: s.fetch, retry: FAST, log: (m) => logs.push(m), today: () => fx0.asOf });
   await hLog["stripe.check"]!(check(), signal);
-  assert.ok(logs.some((l) => / 0 rebuilt$/.test(l)), `nothing off: ${logs.join(" | ")}`);
-  await q("update public.mrr_customer_days set mrr = mrr + 5000 where source_id = $1 and to_day is null", [src0]);
+  assert.ok(logs.some((l) => / 0 off, 0 skipped$/.test(l)), `nothing off: ${logs.join(" | ")}`);
+  type Last = { at: string; checked: number; skipped: number; found: number; still: number; off: { customer: string; name: string | null; ours: number; stripe: number; fixed: boolean }[] };
+  const last = async () => (await one<{ c: Last }>("select last_check as c from public.sources where id = $1", [src0])).c;
+  const clean = await last();
+  assert.deepEqual([clean.skipped, clean.found, clean.still, clean.off], [0, 0, 0, []]);
+  assert.ok(clean.checked > 0 && Number.isFinite(Date.parse(clean.at)));
+  const drift = () => q("update public.mrr_customer_days set mrr = mrr + 5000 where source_id = $1 and to_day is null", [src0]);
+  const rebuilds = async () => Number((await one<{ n: string }>("select count(*)::text as n from public.jobs where kind = 'mrr.rebuild_customer' and starts_with(key, $1) and status = 'queued'", [src0])).n);
+  await drift();
   logs.length = 0;
   await hLog["stripe.check"]!(check(), signal);
   assert.ok(logs.some((l) => /off -5000 cents\); rebuilding/.test(l)), logs.join(" | "));
-  assert.equal((await one<{ n: string }>("select count(*)::text as n from public.jobs where kind = 'mrr.rebuild_customer' and key like $1 || ':%' and status = 'queued'", [src0])).n, "1");
+  const drifted = await last();
+  assert.deepEqual([drifted.found, drifted.still, drifted.off.length], [1, 0, 1]);
+  assert.deepEqual([drifted.off[0]!.ours - drifted.off[0]!.stripe, drifted.off[0]!.fixed], [5000, true], "what we had, what Stripe has, and that it's fixed");
+  assert.equal(await rebuilds(), 0, "fixed on the spot, so nothing is left to do");
+  await hLog["stripe.check"]!(check(), signal);
+  assert.equal((await last()).found, 0, "the next check finds nothing");
+
+  // A change whose own rebuild is waiting, or finished while the check ran, is no difference.
+  const cus = drifted.off[0]!.customer;
+  await drift();
+  await q("select public.enqueue_job($1, 'mrr.rebuild_customer', $2, $3::jsonb)", [ws0, `${src0}:${cus}`, JSON.stringify({ workspace_id: ws0, source_id: src0, customer_id: cus })]);
+  await hLog["stripe.check"]!(check(), signal);
+  assert.equal((await last()).found, 0);
+  await drain(() => h0, ["mrr.rebuild_customer"]);
+
+  // A rebuild that can't be saved is told as still different, and tried again from the queue.
+  await drift();
+  const refusing = { query: (text: string, params?: unknown[]) => (text.includes("replace_customer_mrr") ? Promise.reject(new Error("database busy")) : pool.query(text, params)) } as unknown as typeof pool;
+  await makeHandlers({ db: refusing, fetch: s.fetch, retry: FAST, log: () => {}, today: () => fx0.asOf })["stripe.check"]!(check(), signal);
+  assert.deepEqual([(await last()).found, (await last()).still, (await last()).off[0]!.fixed], [1, 1, false]);
+  assert.equal(await rebuilds(), 1);
+
+  // A customer whose MRR can't be worked out is counted as not checked, never as a match.
+  const blind = { query: (text: string, params?: unknown[]) => (text.includes("stripe_invoices") && !text.includes("insert") ? Promise.reject(new Error("no rows today")) : pool.query(text, params)) } as unknown as typeof pool;
+  await makeHandlers({ db: blind, fetch: s.fetch, retry: FAST, log: () => {}, today: () => fx0.asOf })["stripe.check"]!(check(), signal);
+  assert.deepEqual([(await last()).checked, (await last()).skipped], [0, clean.checked]);
   await drain(() => h0, ["mrr.rebuild_customer"]);
   const fixed = await one<{ mrr: string }>("select mrr::text as mrr from public.mrr_customer_days where source_id = $1 and to_day is null", [src0]);
   assert.equal(Number(fixed.mrr), fx0.expected.mrr, "rebuilt to the right number");

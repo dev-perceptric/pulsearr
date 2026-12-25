@@ -1,6 +1,6 @@
 # Running cost
 
-What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 24, 2026.
+What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 25, 2026.
 
 Stages: Beta is 50 teams, Growth is 500 teams. Every number is a monthly total. A price marked "check" couldn't be confirmed on the vendor's own page.
 
@@ -29,7 +29,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | M0 Foundation | $1.67 | $14.78 | Shared VPS at Beta. The KVM 4 at Growth is the move to PulseARR's own server. |
 | M1 Stripe metrics core | $0 | $60.00 | PostHog beyond the free events ($50, check) and a paid currency rates plan ($10, check). |
 | M2 Customers and segments | $0 | $0 | Same server. |
-| M3 Reports and alerts | $20.00 | $180.00 | PulseARR's own Resend plan: Pro at Beta (20,000 emails); Scale plus 100,000 extra at Growth (200,000 emails). Check. |
+| M3 Reports and alerts | $20.00 | $180.00 | PulseARR's own Resend plan: Pro at Beta (20,000 emails); Scale plus 100,000 extra at Growth (200,000 emails). Check. The weekly email is about 13 of each team's 400: 650 a month at Beta and 6,500 at Growth, so on its own it adds $0 to the plan the other apps already use. |
 | M4 Pulse AI analyst | $63.90 | $639.05 | Briefs on Haiku ($0.0019 each), Ask on Sonnet ($0.0304 a question), alert reasons on Haiku. |
 | M5 Recover | $16.60 | $166.00 | Twilio SMS at $0.0083 a text, before carrier fees (check). |
 | M6 Cancel flow | $4.80 | $48.00 | Weekly cancel summaries on Sonnet. |

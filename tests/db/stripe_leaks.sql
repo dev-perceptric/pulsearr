@@ -89,6 +89,7 @@ select pg_temp.check(not has_function_privilege('authenticated', 'public.rebuild
 select pg_temp.check(not has_column_privilege('authenticated', 'public.sources', 'access_token', 'select')
   and not has_column_privilege('authenticated', 'public.sources', 'refresh_token', 'select')
   and not has_column_privilege('authenticated', 'public.sources', 'api_key', 'select')
+  and has_column_privilege('authenticated', 'public.sources', 'last_check', 'select')
   and has_column_privilege('authenticated', 'public.sources', 'status', 'select'), 'sealed source columns are readable');
 select pg_temp.check(pg_temp.err($q$insert into sources (workspace_id, kind, account_id, access_token) values ('11111111-0000-0000-0000-000000000001', 'stripe_app', 'acct_plain', 'sk_live_plain')$q$) like '%check constraint%',
   'an unsealed token was stored');

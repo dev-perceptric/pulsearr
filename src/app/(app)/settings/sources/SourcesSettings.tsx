@@ -4,21 +4,22 @@ import { Link } from "@/components/AppLink";
 import { useShell } from "@/components/AppShell";
 import { askConfirm } from "@/components/Dialogs";
 import { Figure } from "@/components/Figure";
-import { KeyRound, Plug, Refresh, StripeIcon, Trash } from "@/components/Icons";
+import { Check, KeyRound, Plug, Refresh, StripeIcon, Trash } from "@/components/Icons";
 import { Loader } from "@/components/Loader";
 import { StripeLogo } from "@/components/Marks";
+import { customerPath } from "@/components/customerState";
 import { postRetry, useSources } from "@/components/revenue";
 import { ART, SettingsSection, SettingsTop } from "@/components/SettingsSection";
 import { isAdmin } from "@/components/shellState";
-import { importProgress, STATUS_LABEL, statusTone, type Source } from "@/components/sourceState";
+import { checkResult, importProgress, STATUS_LABEL, statusTone, type Source } from "@/components/sourceState";
 import { notify } from "@/components/Undo";
 import { announceChange, Badge, Button, buttonClass, Empty, ErrorNote, IconButton, Loading, Td, Th } from "@/components/ui";
-import { fmtAgo, fmtNum } from "@/lib/format";
+import { fmtAgo, fmtMoneyExact, fmtNum, fromMinor } from "@/lib/format";
 import { isHiccup } from "@/lib/retry";
 import { plainError } from "@/lib/plainError";
 
 // Settings → Sources: the Stripe accounts this workspace reads, each with its status, import progress and last sync,
-// and disconnect. Connecting has its own setup (/setup/stripe), with the restricted-key fallback in /setup/key.
+// disconnect, and what the nightly check against Stripe found. Connecting has its own setup (/setup/stripe), with the restricted-key fallback in /setup/key.
 
 export function SourcesSettings() {
   const { sb, workspace } = useShell();
@@ -126,7 +127,49 @@ export function SourcesSettings() {
           )}
         </div>
       </SettingsSection>
+      {data && live.some((s) => s.last_check) ? (
+        <SettingsSection icon={Check} title="Nightly check" sub="Every night we read your subscriptions from Stripe again and compare each customer's MRR">
+          <ul className="space-y-4">
+            {live.map((s) => (s.last_check ? <CheckCard key={s.id} s={s} currency={data.currency} named={live.length > 1} /> : null))}
+          </ul>
+        </SettingsSection>
+      ) : null}
     </>
+  );
+}
+
+/** What the last check of one account found, and each customer whose MRR was different. */
+function CheckCard({ s, currency, named }: { s: Source; currency: string; named: boolean }) {
+  const c = s.last_check!;
+  const result = checkResult([s]);
+  const money = (n: number) => fmtMoneyExact(fromMinor(n, currency), currency);
+  const more = c.found - c.off.length;
+  return (
+    <li className="card">
+      <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 md:px-5">
+        {named ? <span className="min-w-0 wrap-anywhere text-ink">{s.account_name ?? s.account_id}</span> : null}
+        {result ? <Badge tone={result.tone}>{result.label}</Badge> : null}
+        <span className="num text-muted">
+          {fmtNum(c.checked)} {c.checked === 1 ? "customer" : "customers"} checked {fmtAgo(c.at)}
+        </span>
+      </div>
+      {c.off.length ? (
+        <ul aria-label="Customers whose MRR was different">
+          {c.off.map((o) => (
+            <li key={o.customer} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 md:px-5">
+              <Link href={customerPath(s.id, o.customer)} className="min-w-0 flex-1 basis-48 wrap-anywhere tap rounded-xs font-medium text-brand hover:underline">
+                {o.name ?? o.customer}
+              </Link>
+              <span className="num text-muted">
+                We had {money(o.ours)}, Stripe has {money(o.stripe)}
+              </span>
+              <Badge tone={o.fixed ? "green" : "amber"}>{o.fixed ? "Fixed" : "Still different"}</Badge>
+            </li>
+          ))}
+          {more > 0 ? <li className="num border-t border-line px-4 py-3 text-muted md:px-5">{fmtNum(more)} more</li> : null}
+        </ul>
+      ) : null}
+    </li>
   );
 }
 

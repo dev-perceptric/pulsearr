@@ -23,12 +23,12 @@ export const ANALYTICS: Group[] = [
   {
     icon: "circle-dollar-sign",
     title: "Subscriptions",
-    list: ["MRR, ARR and net new MRR", "New, expansion and reactivation MRR", "Contraction and churned MRR", "Customer churn and revenue churn", "NRR and GRR, the revenue you keep", "Customer lifetime value and ARPU", "Quick ratio", "Active and new customers", "The customers behind each change"],
+    list: ["MRR, ARR and net new MRR", "New, expansion and reactivation MRR", "Contraction and churned MRR", "Customer churn and revenue churn", "NRR and GRR, the revenue you keep", "Customer lifetime value and ARPU", "Quick ratio", "Active and new customers", "The customers behind each change", "A check against Stripe every night"],
   },
   {
     icon: "bell",
-    title: "Goals and feed",
-    list: ["A 30-day goal for new MRR", "Your own goals, such as a trial started", "New customers and upgrades as they happen", "Downgrades and cancellations, with the reason given in Stripe", "Failed payments and refunds"],
+    title: "Goals, feed and reports",
+    list: ["A 30-day goal for new MRR", "Your own goals, such as a trial started", "New customers and upgrades as they happen", "Downgrades and cancellations, with the reason given in Stripe", "Failed payments and refunds", "A weekly email with your MRR, what moved it and who left"],
   },
   {
     icon: "plug",

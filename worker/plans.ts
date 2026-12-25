@@ -23,7 +23,7 @@ export type PlanDeps = {
 };
 
 /** Send to each; one refused address never stops the others. A busy sender is thrown, so the job runs again. */
-async function sendEach(d: PlanDeps, to: { email: string; key: string }[], mail: Omit<Email, "to" | "idempotencyKey">) {
+export async function sendEach(d: PlanDeps, to: { email: string; key: string }[], mail: Omit<Email, "to" | "idempotencyKey">) {
   let busy: unknown = null;
   for (const t of to) {
     try {

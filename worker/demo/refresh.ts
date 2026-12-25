@@ -102,6 +102,12 @@ async function stripe(db: Db, s: Story, now: Date) {
   const today = now.toISOString().slice(0, 10);
   for (const c of s.customers) await rebuildCustomer(db, { workspace_id: ws, source_id: id, customer_id: c.id }, today, { daily: false });
   await db.query("select public.rebuild_mrr_daily($1)", [ws]);
+  // What the nightly check leaves behind: these numbers were just worked out from the same subscriptions.
+  await db.query(
+    `update public.sources s set last_check = jsonb_build_object('at', $2::text, 'skipped', 0, 'found', 0, 'still', 0, 'off', '[]'::jsonb,
+       'checked', (select count(*) from public.mrr_customer_days d where d.source_id = s.id and d.to_day is null and d.mrr > 0)) where s.id = $1`,
+    [id, now.toISOString()],
+  );
 }
 
 /** Rebuild the demo as it should look at `now`. */

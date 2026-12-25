@@ -39,7 +39,8 @@ export const USAGE = {
   cancelSummaries: { count: 4, model: "sonnet", in: 8000, out: 800 }, // weekly summary of written cancel answers
   matchingHelp: { count: 20, model: "haiku", in: 3000, out: 300 }, // M7: unsure CRM matches checked by Claude
   forecastNotes: { count: 4, model: "sonnet", in: 10000, out: 1000 }, // M9
-  emails: 400, // reports, Recover, cancel follow-ups
+  // Reports, Recover, cancel follow-ups. The weekly email is about 13 of them: 3 people, 4.3 Mondays a month.
+  emails: 400,
   smsShare: 0.5, // half of teams turn SMS on
   sms: 80, // per team with SMS on
   posthogEventsM0: 500, // sign-in, settings
