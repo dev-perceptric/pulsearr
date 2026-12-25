@@ -231,6 +231,14 @@ test("nothing else gets through, and nothing is written", async () => {
   assert.equal(f.provolatile, "s", "stable, so PostgREST runs it read-only");
 });
 
+test("the demo shows a nightly check of the customers it has", async () => {
+  const [s] = (await read("sources", {})) as { last_check: { checked: number; found: number; still: number; off: unknown[]; at: string } }[];
+  const paying = await one<{ n: number }>("select count(*)::int as n from mrr_customer_days where source_id = $1 and to_day is null and mrr > 0", [DEMO.source]);
+  assert.ok(paying.n > 0);
+  assert.deepEqual([s!.last_check.checked, s!.last_check.found, s!.last_check.still, s!.last_check.off], [paying.n, 0, 0, []]);
+  assert.ok(Number.isFinite(Date.parse(s!.last_check.at)));
+});
+
 test("no Stripe job picks the demo up, and the refresh is queued once for each part of the day", async () => {
   const at = new Date(`${day(0)}T13:00:00Z`);
   await scheduleWork(db, at);

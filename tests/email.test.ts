@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { EmailError, esc, inviteEmail, sendEmail, type Email } from "../src/lib/email.ts";
+import { EmailError, esc, inviteEmail, sendEmail, weeklyEmail, worthSending, type Email, type WeeklyReport } from "../src/lib/email.ts";
 
 const mail: Email = { to: "ada@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi", idempotencyKey: "inv-1" };
 const fast = { baseMs: 1, maxMs: 4 };
@@ -82,6 +82,38 @@ test("the invite email has one serif line, one button and a plain-text version",
   const anon = inviteEmail({ workspaceName: "Acme", inviterEmail: null, appUrl: "https://app.pulsearr.com" });
   assert.ok(anon.text.startsWith("Join Acme on PulseARR"));
   assert.ok(anon.text.includes("Someone on your team invited you"));
+});
+
+const WEEK: WeeklyReport = {
+  name: "Acme <Labs>", currency: "usd", mrr: 4821300, mrr_before: 4697300, visitors: 1840, visitors_before: 1510,
+  moves: { new: { amount: 142000, customers: 6 }, churn: { amount: -18000, customers: 7 } },
+  left: [{ name: "Birch <b>Co</b>", amount: -9900 }], left_total: 7,
+  sources: [{ label: "Google", known: true, customers: 4, new_mrr: 98000 }, { label: null, known: false, customers: 2, new_mrr: 44000 }],
+};
+const weekly = (r: Partial<WeeklyReport> = {}) => weeklyEmail({ report: { ...WEEK, ...r }, from: "2026-12-14", to: "2026-12-20", appUrl: "https://app.pulsearr.com/" });
+
+test("the weekly email leads with the number, and says what moved, who left and where they came from", () => {
+  const m = weekly();
+  assert.equal(m.subject, "MRR $48,213, up $1,240 last week");
+  for (const line of ["Acme <Labs>, Dec 14 to Dec 20", "New customers (6): +$1,420", "Canceled (7): −$180", "Birch <b>Co</b>: −$99.00", "6 more", "Google (4 customers): +$980", "No visit seen (2 customers): +$440", "1,840 people visited your website, compared with 1,510 the week before."]) assert.ok(m.text.includes(line), line);
+  assert.ok(m.text.includes("https://app.pulsearr.com/revenue?range=custom&from=2026-12-14&to=2026-12-20"));
+  assert.ok(m.html.includes('href="https://app.pulsearr.com/settings/account"'), "a way to turn it off");
+  assert.ok(!m.html.includes("<Labs>") && !m.html.includes("<b>Co"), "names from Stripe are escaped");
+  assert.ok(!/[\u{1F300}-\u{1FAFF}☀-➿]|!|—/u.test(m.text + m.subject));
+});
+
+test("a week that went down, stood still, or has no website", () => {
+  assert.equal(weekly({ mrr: 4600000 }).subject, "MRR $46,000, down $973 last week");
+  const still = weekly({ mrr: 4697300, moves: {}, left: [], left_total: 0, sources: [], visitors: null });
+  assert.equal(still.subject, "MRR $46,973, no change last week");
+  assert.ok(still.text.includes("Nobody joined, left or changed plan."));
+  assert.ok(!/What moved it|Who left|came from|visited/.test(still.text));
+  assert.ok(!weekly({ sources: [{ label: null, known: false, customers: 6, new_mrr: 142000 }] }).text.includes("came from"));
+  assert.equal(weekly({ currency: "jpy", mrr: 4200, mrr_before: 4000 }).subject, "MRR ¥4,200, up ¥200 last week");
+  const many = weekly({ sources: Array.from({ length: 8 }, (_, i) => ({ label: `s${i}`, known: true, customers: 1, new_mrr: 1000 })) }).text;
+  assert.ok(many.includes("Everything else (3 customers): +$30") && !many.includes("s5"));
+  assert.equal(worthSending({ ...WEEK, mrr: 0, mrr_before: 0, moves: {} }), false);
+  assert.equal(worthSending({ ...WEEK, mrr: 0, mrr_before: 0 }), true);
 });
 
 test("Resend's address appears only in src/lib/email.ts", () => {

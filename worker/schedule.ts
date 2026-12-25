@@ -4,6 +4,8 @@
 //   fx.load             once a day, from 16:30 UTC, after the ECB publishes (key `${day}`)
 //   visits.prune        once a day, from 04:00 UTC, after the backup (key `${day}`)
 //   plan.email          limits passed and trials ending soon, once each (due_plan_emails)
+//   weekly.email        each workspace with live Stripe data, on Monday from 12:00 UTC, about the week before (key: that
+//                       week's Monday). Still sent on Tuesday, if the worker was down
 //   demo.refresh        the public demo, every 6 hours and after its story changes (key `${day}:${0 to 3}:${DEMO_VERSION}`)
 // ensureRates runs on worker start: when no rate is less than 5 days old (weekends and holidays have none), fx.load
 // runs now. enqueue_job_once keeps each daily job to one, however many workers tick.
@@ -13,9 +15,10 @@ import type { Db } from "./pg.ts";
 export const CHECK_FROM_UTC_MIN = 3 * 60;
 export const PRUNE_FROM_UTC_MIN = 4 * 60;
 export const FX_FROM_UTC_MIN = 16 * 60 + 30;
+export const WEEKLY_FROM_UTC_MIN = 12 * 60;
 
 /** Raise this with every change to the demo's story (worker/demo/), so the next deploy shows it right away. */
-export const DEMO_VERSION = 1;
+export const DEMO_VERSION = 2;
 
 const once = (db: Db, ws: string | null, kind: string, key: string, payload: object) =>
   db.query("select public.enqueue_job_once($1, $2, $3, $4::jsonb)", [ws, kind, key, JSON.stringify(payload)]);
@@ -33,6 +36,17 @@ export async function scheduleWork(db: Db, now = new Date()): Promise<{ polls: n
       await once(db, s.workspace_id, "stripe.check", `${s.id}:${day}`, { source_id: s.id });
       checks++;
     }
+  }
+  const sinceMonday = (now.getUTCDay() + 6) % 7;
+  if (sinceMonday === 1 || (sinceMonday === 0 && minute >= WEEKLY_FROM_UTC_MIN)) {
+    const monday = new Date(Date.parse(day) - sinceMonday * 86_400_000);
+    const from = new Date(monday.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
+    // Not a team that connected Stripe after the others got theirs: its first email comes next Monday.
+    const { rows: teams } = await db.query<{ workspace_id: string }>(
+      "select distinct workspace_id from public.sources where status = 'live' and created_at < $1::timestamptz and public.plan_state(workspace_id) <> 'ended'",
+      [new Date(monday.getTime() + WEEKLY_FROM_UTC_MIN * 60_000).toISOString()],
+    );
+    for (const t of teams) await once(db, t.workspace_id, "weekly.email", from, { from });
   }
   if (minute >= PRUNE_FROM_UTC_MIN) await once(db, null, "visits.prune", day, {});
   await once(db, null, "demo.refresh", `${day}:${Math.floor(minute / 360)}:${DEMO_VERSION}`, {});

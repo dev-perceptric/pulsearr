@@ -207,7 +207,7 @@ export async function runBackfillFinish(deps: StripeDeps & { today: () => string
   await deps.db.query("select public.rebuild_mrr_daily($1, null)", [source.workspace_id]);
   await saveState(deps.db, source.id, "rebuild", { run, cursor: null, customers: count, done: true, finished_at: new Date((deps.now ?? Date.now)()).toISOString() });
   if (run === "final") {
-    await deps.db.query("update public.sources set status = 'live', last_error = null, updated_at = now() where id = $1 and status = 'importing'", [source.id]);
+    await deps.db.query("update public.sources set status = 'live', last_error = null, last_check = null, updated_at = now() where id = $1 and status = 'importing'", [source.id]);
   }
   return { customers: count, deferred };
 }

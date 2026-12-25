@@ -4,6 +4,7 @@
 // text always included.
 
 import { appUrl as defaultAppUrl, emailFrom, isProduction, resendApiKey } from "./env.ts";
+import { fmtDate, fmtMoney, fmtMoneyChange, fmtMoneySigned, fmtNum, fromMinor } from "./format.ts";
 import { fetchWithRetry, type RetryOptions } from "./retry.ts";
 
 const RESEND = "https://api.resend.com/emails";
@@ -74,9 +75,20 @@ const C = { navyDeep: "#000522", ink: "#0E0E0E", muted: "#5D6275", blue: "#131FA
 const SERIF = "Newsreader, 'Source Serif 4', Georgia, serif";
 const SANS = "Inter, Arial, sans-serif";
 
+/** A titled list of names and amounts, such as the week's changes. */
+export type Part = { title: string; rows: [string, string][] };
+
 /** The shared frame: navy header strip with the name, an eyebrow, one serif line, short lines, one button. */
-export function layout(o: { eyebrow: string; title: string; lines: string[]; button: { label: string; url: string }; footer?: string }): string {
+export function layout(o: { eyebrow: string; title: string; lines: string[]; parts?: Part[]; button: { label: string; url: string }; footer?: string; footerLink?: { label: string; url: string } }): string {
   const lines = o.lines.map((l) => `<p style="margin:0 0 12px;font:400 15px/22px ${SANS};color:${C.ink}">${esc(l)}</p>`).join("");
+  const cell = `padding:8px 0;border-top:1px solid ${C.line};font:400 15px/22px ${SANS};color:${C.ink};vertical-align:top`;
+  const parts = (o.parts ?? [])
+    .map(
+      (p) => `<h2 style="margin:24px 0 8px;font:600 15px/22px ${SANS};color:${C.ink}">${esc(p.title)}</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${p.rows.map(([name, value]) => `<tr><td style="${cell};word-break:break-word">${esc(name)}</td><td align="right" style="${cell};padding-left:16px;white-space:nowrap">${esc(value)}</td></tr>`).join("")}</table>`,
+    )
+    .join("");
+  const link = o.footerLink ? ` <a href="${esc(o.footerLink.url)}" style="color:${C.blue}">${esc(o.footerLink.label)}</a>` : "";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(o.title)}</title></head>
 <body style="margin:0;padding:0;background:${C.white}">
@@ -86,10 +98,10 @@ export function layout(o: { eyebrow: string; title: string; lines: string[]; but
 <tr><td style="padding:32px 32px 8px">
 <p style="margin:0 0 12px;font:500 11px/14px ${SANS};letter-spacing:.12em;text-transform:uppercase;color:${C.blue}">${esc(o.eyebrow)}</p>
 <h1 style="margin:0 0 16px;font:500 28px/32px ${SERIF};color:${C.ink}">${esc(o.title)}</h1>
-${lines}
+${lines}${parts}
 <p style="margin:20px 0 24px"><a href="${esc(o.button.url)}" style="display:inline-block;background:${C.blue};color:${C.white};font:500 15px/20px ${SANS};padding:12px 20px;border-radius:8px;text-decoration:none">${esc(o.button.label)}</a></p>
 </td></tr>
-${o.footer ? `<tr><td style="padding:16px 32px 32px;border-top:1px solid ${C.line};font:400 12px/16px ${SANS};color:${C.muted}">${esc(o.footer)}</td></tr>` : ""}
+${o.footer ? `<tr><td style="padding:16px 32px 32px;border-top:1px solid ${C.line};font:400 12px/16px ${SANS};color:${C.muted}">${esc(o.footer)}${link}</td></tr>` : ""}
 </table></td></tr></table>
 </body></html>`;
 }
@@ -161,4 +173,75 @@ export function companyEmail(o: { company: string; id: string; pages: { path: st
     { label: `See ${o.company}`, url: linkTo(`/companies/${o.id}`, o.appUrl) },
     `You get this because you're watching ${o.company} in ${o.workspaceName}. You can stop on its page.`,
   );
+}
+
+/** What weekly_report() (029_check_and_report.sql) answers. Money is in the currency's minor units. */
+export type WeeklyReport = {
+  name: string;
+  currency: string;
+  mrr: number | null;
+  mrr_before: number | null;
+  /** Null when we don't have every visit of that week, which isn't the same as none. */
+  visitors: number | null;
+  visitors_before: number | null;
+  moves: Partial<Record<"new" | "expansion" | "reactivation" | "contraction" | "churn", { amount: number; customers: number }>>;
+  left: { name: string; amount: number }[];
+  left_total: number;
+  sources: { label: string | null; known: boolean; customers: number; new_mrr: number }[];
+};
+
+const MOVES = [
+  ["new", "New customers"],
+  ["expansion", "Upgrades"],
+  ["reactivation", "Came back"],
+  ["contraction", "Downgrades"],
+  ["churn", "Canceled"],
+] as const;
+const people = (n: number) => `${fmtNum(n)} ${n === 1 ? "customer" : "customers"}`;
+/** Sources named in the email. The rest are added up on one line. */
+const SOURCES_SHOWN = 5;
+
+/** Whether there's anything to tell: a team with no revenue and no changes gets no email. */
+export const worthSending = (r: WeeklyReport) => Boolean(r.mrr || r.mrr_before || Object.keys(r.moves).length);
+
+/** To each person in a workspace, on Monday: last week's MRR, what moved it, who left and where new customers came from. */
+export function weeklyEmail(o: { report: WeeklyReport; from: string; to: string; appUrl?: string }): Mail {
+  const r = o.report;
+  const cur = r.currency.toUpperCase();
+  const whole = (minor: number) => fmtMoney(fromMinor(minor, cur), cur);
+  const change = (minor: number) => fmtMoneyChange(fromMinor(minor, cur), cur);
+  const mrr = Number(r.mrr ?? 0);
+  const diff = mrr - Number(r.mrr_before ?? 0);
+  const ws = r.name.trim() || "Your workspace";
+  const title = `MRR ${whole(mrr)}, ${diff ? `${diff > 0 ? "up" : "down"} ${whole(Math.abs(diff))}` : "no change"} last week`;
+
+  const moved = MOVES.flatMap(([kind, label]): [string, string][] => {
+    const m = r.moves[kind];
+    return m ? [[`${label} (${fmtNum(m.customers)})`, change(Number(m.amount))]] : [];
+  });
+  const left = r.left.map((l): [string, string] => [l.name, fmtMoneySigned(fromMinor(Number(l.amount), cur), cur)]);
+  if (r.left_total > r.left.length) left.push([`${fmtNum(r.left_total - r.left.length)} more`, ""]);
+  // Without a website there's nothing to say about where they came from.
+  const named = r.sources.some((x) => x.known) ? r.sources : [];
+  const from = named.slice(0, SOURCES_SHOWN).map((x): [string, string] => [`${x.known ? (x.label ?? "Unknown") : "No visit seen"} (${people(x.customers)})`, change(Number(x.new_mrr))]);
+  const rest = named.slice(SOURCES_SHOWN);
+  if (rest.length) from.push([`Everything else (${people(rest.reduce((n, x) => n + x.customers, 0))})`, change(rest.reduce((n, x) => n + Number(x.new_mrr), 0))]);
+  const parts: Part[] = [
+    { title: "What moved it", rows: moved },
+    { title: "Who left", rows: left },
+    { title: "Where new customers came from", rows: from },
+  ].filter((p) => p.rows.length);
+
+  const lines = ["MRR is the money your subscriptions bring in each month."];
+  if (!moved.length) lines.push("Nobody joined, left or changed plan.");
+  if (r.visitors != null) lines.push(`${fmtNum(r.visitors)} ${r.visitors === 1 ? "person" : "people"} visited your website${r.visitors_before != null ? `, compared with ${fmtNum(r.visitors_before)} the week before` : ""}.`);
+  const button = { label: "See the week", url: linkTo(`/revenue?range=custom&from=${o.from}&to=${o.to}`, o.appUrl) };
+  const footer = `You get this every Monday because you're in ${ws} on PulseARR.`;
+  const footerLink = { label: "Turn it off in your settings", url: linkTo("/settings/account", o.appUrl) };
+  const eyebrow = `${ws}, ${fmtDate(o.from, { year: false })} to ${fmtDate(o.to, { year: false })}`;
+  return {
+    subject: title,
+    html: layout({ eyebrow, title, lines, parts, button, footer, footerLink }),
+    text: [eyebrow, "", title, "", ...lines, ...parts.flatMap((p) => ["", p.title, ...p.rows.map(([a, b]) => (b ? `${a}: ${b}` : a))]), "", `${button.label}: ${button.url}`, "", footer, `${footerLink.label}: ${footerLink.url}`].join("\n"),
+  };
 }

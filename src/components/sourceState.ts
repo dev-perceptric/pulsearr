@@ -5,6 +5,9 @@ import { fmtNum } from "../lib/format.ts";
 
 export type SourceStatus = "connecting" | "importing" | "live" | "error" | "disconnected";
 export type Backfill = Record<string, { cursor?: string | null; done?: boolean; count?: number }>;
+/** What the last nightly check found (sources.last_check, written by worker/stripe/sync.ts). MRR is in the workspace's
+ *  currency, in minor units. `still`: customers whose MRR is off even after a rebuild. `off` holds up to 50 of `found`. */
+export type Check = { at: string; checked: number; skipped: number; found: number; still: number; off: { customer: string; name: string | null; ours: number; stripe: number; fixed: boolean }[] };
 export type Source = {
   id: string;
   kind: "stripe_app" | "stripe_key";
@@ -15,14 +18,24 @@ export type Source = {
   backfill: Backfill;
   last_synced_at: string | null;
   last_error: string | null;
+  last_check: Check | null;
   created_at: string;
 };
 
 /** The columns members may read (008_stripe.sql): never select *, the sealed token columns aren't granted. */
-export const SOURCE_COLUMNS = "id, kind, account_id, account_name, livemode, status, backfill, last_synced_at, last_error, created_at";
+export const SOURCE_COLUMNS = "id, kind, account_id, account_name, livemode, status, backfill, last_synced_at, last_error, last_check, created_at";
 
 const STATUSES = new Set<string>(["connecting", "importing", "live", "error", "disconnected"]);
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+function parseCheck(v: unknown): Check | null {
+  if (!isObj(v) || typeof v.at !== "string" || !Number.isFinite(Date.parse(v.at))) return null;
+  const n = (x: unknown) => (Number.isFinite(Number(x)) ? Number(x) : 0);
+  const off = (Array.isArray(v.off) ? v.off : []).flatMap((o): Check["off"] =>
+    isObj(o) && typeof o.customer === "string" ? [{ customer: o.customer, name: typeof o.name === "string" && o.name ? o.name : null, ours: n(o.ours), stripe: n(o.stripe), fixed: o.fixed === true }] : [],
+  );
+  return { at: v.at, checked: n(v.checked), skipped: n(v.skipped), found: n(v.found), still: n(v.still), off };
+}
 
 /** Rows from the sources table, checked; anything malformed drops out. */
 export function parseSources(rows: unknown): Source[] {
@@ -44,6 +57,7 @@ export function parseSources(rows: unknown): Source[] {
         backfill,
         last_synced_at: typeof r.last_synced_at === "string" ? r.last_synced_at : null,
         last_error: typeof r.last_error === "string" && r.last_error ? r.last_error : null,
+        last_check: parseCheck(r.last_check),
         created_at: typeof r.created_at === "string" ? r.created_at : "",
       },
     ];
@@ -95,6 +109,21 @@ export function lastSynced(sources: Source[]): string | null {
   let best: string | null = null;
   for (const s of sources) if (s.last_synced_at && (!best || Date.parse(s.last_synced_at) > Date.parse(best))) best = s.last_synced_at;
   return best;
+}
+
+/** A check older than this says nothing about today's numbers: one runs every night. */
+const CHECK_GOOD_MS = 2 * 86_400_000;
+
+/** How the numbers compare with Stripe, for a badge. Null until every live account has had a recent check of its customers. */
+export function checkResult(sources: Source[], now = Date.now()): { tone: "green" | "amber"; label: string } | null {
+  const on = sources.filter((s) => s.status !== "disconnected");
+  if (!on.length || on.some((s) => s.status !== "live" || !s.last_check || now - Date.parse(s.last_check.at) > CHECK_GOOD_MS)) return null;
+  const sum = (k: "checked" | "skipped" | "still") => on.reduce((n, s) => n + s.last_check![k], 0);
+  const people = (n: number) => `${fmtNum(n)} ${n === 1 ? "customer" : "customers"}`;
+  const [still, skipped] = [sum("still"), sum("skipped")];
+  if (still) return { tone: "amber", label: `${people(still)} ${still === 1 ? "differs" : "differ"} from Stripe` };
+  if (skipped) return { tone: "amber", label: `${people(skipped)} not checked` };
+  return sum("checked") ? { tone: "green", label: "Matches Stripe" } : null;
 }
 
 /** The line for a ?error= code the Stripe connect callback sends back. Unknown codes get the general line. */

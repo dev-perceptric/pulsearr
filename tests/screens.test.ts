@@ -26,7 +26,7 @@ import {
 } from "../src/lib/ranges.ts";
 import { areaPath, axisDate, barGeometry, labelIndices, linePath, localDay, nearestIndex, niceStep, niceTicks, periodLabel, stack } from "../src/lib/chart.ts";
 import { alignCompare, changeTone, DASHBOARD_METRICS, fmtDelta, fmtMetric, fmtPlotted, METRICS, metricOf, MOVEMENTS, parseMovements, parseSeries, parseSummary, plotValue } from "../src/lib/metrics.ts";
-import { connectError, dashboardState, importProgress, lastSynced, looksLikeKey, mergeFeed, olderCursor, parseFeed, parseSources, SOURCE_COLUMNS, type FeedItem, type Source } from "../src/components/sourceState.ts";
+import { checkResult, connectError, dashboardState, importProgress, lastSynced, looksLikeKey, mergeFeed, olderCursor, parseFeed, parseSources, SOURCE_COLUMNS, type FeedItem, type Source } from "../src/components/sourceState.ts";
 import { MINUS } from "../src/lib/format.ts";
 
 const m = (s: string) => s.replace(/-/g, MINUS);
@@ -309,9 +309,9 @@ test("sources are read with an explicit column list that leaves out the sealed t
   const cols = SOURCE_COLUMNS.split(",").map((c) => c.trim());
   for (const secret of ["access_token", "refresh_token", "api_key"]) assert.ok(!cols.includes(secret), secret);
   assert.ok(!SOURCE_COLUMNS.includes("*"));
-  // Every column asked for is one members are granted (008_stripe.sql).
-  const sql = readFileSync("supabase/migrations/008_stripe.sql", "utf8");
-  const granted = sql.match(/grant select \(([^)]+)\) on public\.sources to authenticated/)?.[1]?.split(",").map((c) => c.trim()) ?? [];
+  // Every column asked for is one members are granted (008_stripe.sql, 029_check_and_report.sql).
+  const sql = ["008_stripe", "029_check_and_report"].map((f) => readFileSync(`supabase/migrations/${f}.sql`, "utf8")).join("\n");
+  const granted = [...sql.matchAll(/grant select \(([^)]+)\) on public\.sources to authenticated/g)].flatMap((m) => m[1]!.split(",").map((c) => c.trim()));
   for (const c of cols) assert.ok(granted.includes(c), c);
 });
 
@@ -344,6 +344,21 @@ test("the dashboard opens on the numbers as soon as one account is live", () => 
   assert.equal(dashboardState([src({ status: "error" }), src({ status: "importing" })]), "importing");
   assert.equal(dashboardState([src({ status: "error" })]), "error");
   assert.equal(lastSynced([src({ status: "live", last_synced_at: "2026-11-01T00:00:00Z" }), src({ status: "live", last_synced_at: "2026-11-02T00:00:00Z" }), src({ status: "live" })]), "2026-11-02T00:00:00Z");
+});
+
+test("the badge says the numbers match Stripe only when every account was checked, lately and in full", () => {
+  const now = Date.parse("2026-12-25T12:00:00Z");
+  const c = { at: "2026-12-25T03:00:00Z", checked: 120, skipped: 0, found: 0, still: 0, off: [] };
+  const live = (last_check: Source["last_check"], o: Partial<Source> = {}) => src({ status: "live", last_check, ...o });
+  assert.deepEqual(checkResult([live(c)], now), { tone: "green", label: "Matches Stripe" });
+  assert.deepEqual(checkResult([live({ ...c, found: 3 })], now), { tone: "green", label: "Matches Stripe" }, "differences that were fixed");
+  assert.deepEqual(checkResult([live(c), live({ ...c, found: 3, still: 1 })], now), { tone: "amber", label: "1 customer differs from Stripe" });
+  assert.deepEqual(checkResult([live({ ...c, skipped: 2 })], now), { tone: "amber", label: "2 customers not checked" });
+  for (const list of [[], [live(null)], [live(c), live(null)], [live(c), src({ status: "importing" })], [live(c, { status: "error" })], [live({ ...c, checked: 0 })], [live({ ...c, at: "2026-12-22T03:00:00Z" })]]) assert.equal(checkResult(list, now), null);
+  assert.deepEqual(checkResult([live(c), src({ status: "disconnected" })], now)?.label, "Matches Stripe");
+  const parsed = (last_check: unknown) => parseSources([{ id: "a", account_id: "acct_1", status: "live", last_check }])[0]!.last_check;
+  assert.deepEqual(parsed({ ...c, off: [{ customer: "cus_1", ours: 4900, stripe: 9900, fixed: true }, "nope"] })?.off, [{ customer: "cus_1", name: null, ours: 4900, stripe: 9900, fixed: true }]);
+  for (const bad of [null, undefined, {}, { at: "nope" }, "x"]) assert.equal(parsed(bad), null);
 });
 
 test("callback errors become one short line, unknown codes too", () => {

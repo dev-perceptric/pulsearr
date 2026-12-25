@@ -1,7 +1,7 @@
 // What the worker does for each kind of job: email.invite (M0); mrr.rebuild_customer (M1, worker/mrr.ts); the
 // Stripe jobs stripe.backfill, stripe.backfill_finish, stripe.sync_object, stripe.poll_events and stripe.check
 // (worker/stripe/); fx.load (worker/fx.ts); visits.prune; demo.refresh (worker/demo/); and plan.email,
-// company.profiles and company.alert (worker/plans.ts).
+// company.profiles and company.alert (worker/plans.ts); and weekly.email (worker/weekly.ts).
 
 import { EmailError, inviteEmail, sendEmail, type Email, type SendResult } from "../src/lib/email.ts";
 import { appUrl } from "../src/lib/env.ts";
@@ -14,6 +14,7 @@ import type { Db } from "./pg.ts";
 import { runCompanyAlert, runCompanyProfiles, runPlanEmail } from "./plans.ts";
 import { runBackfill, runBackfillFinish } from "./stripe/backfill.ts";
 import { runCheck, runPollEvents, runSyncObject } from "./stripe/sync.ts";
+import { runWeeklyEmail } from "./weekly.ts";
 
 export type HandlerDeps = {
   db: Db;
@@ -103,7 +104,7 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
     /** Nightly: our MRR per customer against Stripe's open subscriptions. Payload { source_id }; key `${source_id}:${day}`. */
     "stripe.check": async (job, signal) => {
       const out = await runCheck(stripe, job, signal);
-      if (out) log(`stripe.check ${String(job.payload.source_id)}: ${out.checked} customers, ${out.off.length} rebuilt`);
+      if (out) log(`stripe.check ${String(job.payload.source_id)}: ${out.checked} customers, ${out.off.length} off, ${out.skipped} skipped`);
     },
 
     /** The ECB's reference rates. No payload; key the day. */
@@ -125,6 +126,7 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
 
     /** A limit was passed, or a trial ends soon. Payload { about, limit?, ends_at? }; key what it's about. */
     "plan.email": (job) => runPlanEmail(plans, job),
+    "weekly.email": (job) => runWeeklyEmail(plans, job),
 
     /** A watched company came back. Payload { company_id, since }; key `${company_id}:${day}`. */
     "company.alert": (job) => runCompanyAlert(plans, job),

@@ -106,7 +106,7 @@ This is M3 of the build plan, filled in.
 
 | Feature | From | With money |
 |---|---|---|
-| Weekly report by email | F P | MRR, what moved it, who left |
+| Weekly report by email (built) | F P | MRR, what moved it, who left, and which source brought new customers |
 | Alerts for payments, failed renewals and cancels, by email, Slack, Discord, Telegram or webhook | F P | The amount on each |
 | Alert when a number passes a limit, kept in a list for 90 days | P | |
 | Quiet website or stopped Stripe | F | |

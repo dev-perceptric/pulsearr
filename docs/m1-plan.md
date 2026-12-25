@@ -23,7 +23,7 @@ Written November 11, 2026. M1 connects a team's Stripe, loads its history, keeps
 - **Each event starts a job** `stripe.sync_object` keyed by object id. The job fetches the object fresh from Stripe, so two copies of an event, or events in the wrong order, end in the same state.
 - **Event poll:** every 5 minutes per source, `stripe.poll_events` reads `/v1/events` after the last seen event. Restricted-key sources have no webhooks, so this is how they stay current. For app sources it fills any webhook that was missed. Stripe keeps events 30 days.
 - **Backfill** (`stripe.backfill`, one job per object type, each page a checkpoint): prices, products, coupons, customers, subscriptions, invoices with lines, charges, refunds, credit notes. The last 12 months of invoices load first so the first numbers show in about a minute; older history follows.
-- **Nightly check** (`stripe.check`): today's MRR per customer from our tables against MRR worked out from Stripe's live subscriptions. A customer off by more than $1 is rebuilt and logged.
+- **Nightly check** (`stripe.check`): today's MRR per customer from our tables against MRR worked out from Stripe's live subscriptions. A customer off by more than $1 is rebuilt and logged. What it found is kept in `sources.last_check`, and shows as "Matches Stripe" on Revenue, with every customer that differed in Settings, Sources. It compares our stored numbers with the same MRR rules run on fresh subscriptions, so it catches a missed or late change. It can't catch a rule we got wrong: the fixtures in `tests/` do that.
 - Every Stripe call goes through `src/lib/retry.ts`. 429 and 5xx wait and retry, and a lost lease picks up at the last checkpoint.
 
 ## 3. The MRR engine
