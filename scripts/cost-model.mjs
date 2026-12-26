@@ -153,6 +153,7 @@ export const MILESTONES = [
   { name: "Plans and Companies", lines: [["MoltSets, company names (3 in 10 teams, 1,400 records each)", (t) => moltsetsMonthly(t * u.companies.share * u.companies.records), true]] },
   { name: "Explore, Pages, time on page, language and links", lines: [] },
   { name: "Who stays, on Channels", lines: [] },
+  { name: "Free plan", lines: [] },
   { name: "MCP server", lines: [] },
   { name: "M8 More billing sources", lines: [] },
   { name: "M9 Forecast and Benchmarks", lines: [["Claude: forecast notes on Sonnet", claude(u.forecastNotes), false]] },

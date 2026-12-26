@@ -5,7 +5,7 @@ import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, RANKED, REVENUE, RULES, 
 import { COMPANIES_OUT, features } from "./features.ts";
 import { picker } from "./plans.ts";
 import { APP, foot, head, HOME, LINKS, PRIVACY } from "./shell.ts";
-import { TRIAL_DAYS } from "../src/lib/plans.ts";
+import { FREE_EVENTS } from "../src/lib/plans.ts";
 
 const TITLE = "PulseARR: see which channels bring in paying customers";
 const ABOUT = "A Google Analytics alternative for SaaS. Connect Stripe and see the new revenue behind your traffic. Plans start at $9 a month.";
@@ -339,9 +339,9 @@ const pricing = () => `
 <section id="pricing" aria-labelledby="pricing-title">
   <div class="head">
     <h2 id="pricing-title">Pay for the traffic you get</h2>
-    <p>Pick your monthly events to see your price. PulseARR is free during the beta, and after that you get ${TRIAL_DAYS} more days to try it before you choose a plan.</p>
+    <p>Pick your monthly events to see your price. PulseARR is free during the beta, and after that you can start on the free plan with ${count(FREE_EVENTS)} events and no time limit.</p>
   </div>
-  ${picker({ h: "h3", href: "#start", go: "Join the beta" })}
+  ${picker({ h: "h3", href: "#start", go: "Join the beta", free: "Join the beta" })}
   ${features(COMPANIES_OUT)}
 </section>`;
 

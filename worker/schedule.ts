@@ -3,7 +3,7 @@
 //   stripe.check        each live source once a day, from 03:00 UTC (key `${source_id}:${day}`)
 //   fx.load             once a day, from 16:30 UTC, after the ECB publishes (key `${day}`)
 //   visits.prune        once a day, from 04:00 UTC, after the backup (key `${day}`)
-//   plan.email          limits passed and trials ending soon, once each (due_plan_emails)
+//   plan.email          limits passed, trials ending soon and free events running out, once each (due_plan_emails)
 //   weekly.email        each workspace with live Stripe data, on Monday from 12:00 UTC, about the week before (key: that
 //                       week's Monday). Still sent on Tuesday, if the worker was down
 //   demo.refresh        the public demo, every 6 hours and after its story changes (key `${day}:${0 to 3}:${DEMO_VERSION}`)

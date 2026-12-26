@@ -14,7 +14,7 @@ import { askPlan, usePlan } from "@/components/usePlan";
 import { Badge, Button, Empty, ErrorNote, Loading, pickerClass, postJson, Segmented, useLoad, type Tone } from "@/components/ui";
 import { fmtDate, fmtMoney, fmtNum } from "@/lib/format";
 import { cents, HELLO, monthly, PLAN_NAMES, SIZES, sizeOf, TRIAL_DAYS, type Choice, type Every, type PlanId } from "@/lib/plans";
-import { currentPick, daysLeft, planName, type PlanStatus } from "@/lib/planStatus";
+import { currentPick, daysLeft, onFree, planName, type PlanStatus } from "@/lib/planStatus";
 
 // Settings → Plan (docs/plans.md): what the workspace is on, what it used this month, and the plans to move to. Paying,
 // changing and canceling happen on Stripe's pages.
@@ -67,6 +67,7 @@ function Plan({ s }: { s: PlanStatus }) {
 }
 
 function badgeOf(s: PlanStatus): { label: string; tone: Tone } {
+  if (s.state === "ended" && onFree(s)) return { label: "Used up", tone: "red" };
   if (s.state === "ended") return { label: "Ended", tone: "red" };
   if (s.status === "past_due") return { label: "Payment failed", tone: "red" };
   if (s.state === "paid" && s.endsAt) return { label: `Ends ${fmtDate(s.endsAt)}`, tone: "amber" };
@@ -129,7 +130,8 @@ function Current({ s, picked, onPick }: { s: PlanStatus; picked: number; onPick?
       art={<PlanTowers picked={picked} used={s.events} onPick={onPick} className="w-36 shrink-0 sm:w-64 md:mr-4 md:w-80" />}
       below={
         <dl className="space-y-5">
-          <Used icon={Activity} label="Events this month" n={s.events} of={s.eventsLimit} note="We're still counting everything. Move to a bigger size when you're ready." />
+          {onFree(s) ? <Used icon={Activity} label="Free events" n={Math.min(s.freeUsed, s.freeEvents)} of={s.freeEvents} /> : null}
+          <Used icon={onFree(s) ? CalendarClock : Activity} label="Events this month" n={s.events} of={s.eventsLimit} note="We're still counting everything. Move to a bigger size when you're ready." />
           {s.companies && s.names ? <Used icon={Building} label="Companies named this month" n={s.named} of={s.namedLimit} /> : null}
         </dl>
       }

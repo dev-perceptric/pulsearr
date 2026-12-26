@@ -159,7 +159,7 @@ test("no email for a team with no revenue, one whose plan ended, or one that's g
   const s = sender();
   await s.run((await team()).ws);
   const ended = await team(MOVES);
-  await q("insert into workspace_plans (workspace_id, trial_ends_at, companies_limit) values ($1, now() - interval '1 day', 500)", [ended.ws]);
+  await q("insert into workspace_plans (workspace_id, trial_ends_at, companies_limit, free_from) values ($1, now() - interval '1 day', 500, -2500)", [ended.ws]);
   await s.run(ended.ws);
   await s.run(randomUUID());
   assert.equal(s.sent.length, 0);

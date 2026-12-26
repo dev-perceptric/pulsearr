@@ -63,7 +63,7 @@ export const stripeWebhookSecret = () => envVar("STRIPE_CONNECT_WEBHOOK_SECRET")
 export const billingKey = () => envVar("STRIPE_BILLING_SECRET_KEY");
 /** The signing secret of that account's webhook at /api/billing/webhook (whsec_...). */
 export const billingWebhookSecret = () => envVar("STRIPE_BILLING_WEBHOOK_SECRET");
-/** Plans, trials and limits start once both are set. Until then every workspace has everything (docs/plans.md). */
+/** Plans and limits start once both are set. Until then every workspace has everything (docs/plans.md). */
 export const billingOn = () => billingKey() !== "" && billingWebhookSecret() !== "";
 export const moltsetsKey = () => envVar("MOLTSETS_API_KEY");
 /** Whether to keep what the privacy policy of February 2027 adds: time on page, language and links that lead off the site.

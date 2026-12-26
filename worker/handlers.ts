@@ -124,7 +124,7 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
       if (gone) log(`visits.prune: ${gone} rows`);
     },
 
-    /** A limit was passed, or a trial ends soon. Payload { about, limit?, ends_at? }; key what it's about. */
+    /** A limit was passed, a trial ends soon, or the free events are nearly or all used. Payload { about, limit?, ends_at? }; key what it's about. */
     "plan.email": (job) => runPlanEmail(plans, job),
     "weekly.email": (job) => runWeeklyEmail(plans, job),
 

@@ -131,8 +131,11 @@ const mail = (eyebrow: string, title: string, lines: string[], button: { label: 
 const linkTo = (path: string, url?: string) => `${(url ?? defaultAppUrl()).replace(/\/+$/, "")}${path}`;
 const whole = (n: number) => n.toLocaleString("en-US");
 
-/** To owners and admins: this month's events passed the plan, its companies are used, or the trial ends soon. */
-export function planEmail(o: { about: "events" | "companies" | "trial"; workspaceName: string; limit?: number; biggest?: boolean; endsAt?: string; appUrl?: string }): Mail {
+export const PLAN_ABOUTS = ["events", "companies", "trial", "free-soon", "free-used"] as const;
+export type PlanAbout = (typeof PLAN_ABOUTS)[number];
+
+/** To owners and admins: this month's events passed the plan, its companies are used, the trial ends soon, or the free events are nearly or all used. */
+export function planEmail(o: { about: PlanAbout; workspaceName: string; limit?: number; biggest?: boolean; endsAt?: string; appUrl?: string }): Mail {
   const ws = o.workspaceName.trim() || "Your workspace";
   const button = { label: "See your plan", url: linkTo("/settings/plan", o.appUrl) };
   if (o.about === "events") {
@@ -152,6 +155,22 @@ export function planEmail(o: { about: "events" | "companies" | "trial"; workspac
       `${ws} used its ${whole(o.limit!)} company names this month`,
       ["Companies you've already seen this month still show up when they come back. New ones start again on the 1st, or as soon as you move to a bigger size.", "Everything else keeps working as usual."],
       button,
+    );
+  }
+  if (o.about === "free-soon") {
+    return mail(
+      "Your free plan",
+      `${ws} is close to its ${whole(o.limit!)} free events`,
+      ["An event is a page view, a goal or a sign-in. Pick a plan before they're used up and your screens stay open.", "If you'd rather wait, that's fine too. We'll keep counting visits, and your data stays where it is."],
+      { label: "Pick a plan", url: button.url },
+    );
+  }
+  if (o.about === "free-used") {
+    return mail(
+      "Your free plan",
+      `${ws} used its ${whole(o.limit!)} free events`,
+      ["Your screens are waiting for a plan now. We're still counting visits, so there's no gap in your data.", "Nothing is deleted. It will all be there when you pick a plan."],
+      { label: "Pick a plan", url: button.url },
     );
   }
   const day = new Date(o.endsAt!).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
