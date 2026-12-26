@@ -15,6 +15,9 @@ export const SIZES: readonly Size[] = [
 ];
 export const PLAN_NAMES: Record<PlanId, string> = { analytics: "Analytics", companies: "Analytics + Companies" };
 
+/** Every workspace starts free: this many events in all, whatever the month, with everything in Analytics on one website. */
+export const FREE_EVENTS = 2_500;
+/** Teams that were here before plans also get this long with everything first, as we told them. */
 export const TRIAL_DAYS = 14;
 /** Companies a trial can name: as many as the smallest paid size. */
 export const TRIAL_NAMED = SIZES[0]!.named;

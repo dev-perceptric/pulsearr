@@ -1,7 +1,7 @@
 // The pricing page. `npm run homepage` turns it into site/pricing/index.html (scripts/homepage.mjs). The prices are the app's own
 // (src/lib/plans.ts), and every promise here is one the app keeps (docs/plans.md), so change them together.
-import { TRIAL_DAYS } from "../src/lib/plans.ts";
-import { alias, each, face, icon, initials, logo, mark } from "./draw.ts";
+import { FREE_EVENTS, SIZES } from "../src/lib/plans.ts";
+import { alias, count, each, face, icon, initials, logo, mark } from "./draw.ts";
 import { features } from "./features.ts";
 import { picker } from "./plans.ts";
 import { APP, foot, head, HOME, LINKS, PRICING } from "./shell.ts";
@@ -28,16 +28,18 @@ const same = () => `
   <p class="same-note">These people and companies are made up.</p>
 </section>`;
 
+const FREE = `${count(FREE_EVENTS)} events`;
 const FAQ = [
   { q: "What counts as an event?", a: "A page view, a goal or a sign-in. Someone who reads three pages and starts a trial makes about four events, so 10,000 events is often a few thousand visitors." },
-  { q: "What if I go over my limit?", a: "We keep counting, so you won't have a gap in your data. We'll email you, and you can move to the next size when you're ready." },
+  { q: `What happens after my first ${FREE}?`, a: "Your screens will ask you to pick a plan. We keep counting visits in the meantime and nothing is deleted, so it's all there when you're ready. The free events are counted once, and don't start again each month." },
+  { q: "What if I go over my limit on a paid plan?", a: "We keep counting, so you won't have a gap in your data. We'll email you, and you can move to the next size when you're ready." },
   { q: "Will I see a company for every visitor?", a: "No, and that's normal. Companies are found through the network someone is on, so visits from an office are the likeliest to match. Home and mobile internet usually won't. A company only counts toward your limit when we find one." },
   { q: "Can you tell me who an anonymous person is?", a: "No. You'll see their company when we can find it. A person's own name shows up once they sign in to your product or pay you." },
   { q: "What about visitors in Europe?", a: "Company names start switched off for visitors in the EU, the UK and Switzerland, because privacy rules are stricter there. Everything in Analytics still works for them." },
   { q: "Can I switch plans or cancel?", a: "Yes, any time. If PulseARR isn't right for you, we'll refund your first payment in full within 14 days." },
 ];
 
-export const pricingPage = (parts: { css: string; js: string }) => `${head({ title: "PulseARR pricing", about: "PulseARR starts at $9 a month for website and revenue analytics. Add company names from $29.", address: `${HOME.slice(0, -1)}${PRICING}`, css: parts.css })}
+export const pricingPage = (parts: { css: string; js: string }) => `${head({ title: "PulseARR pricing", about: `PulseARR is free for your first ${FREE}, then from $9 a month for 20 websites and your whole team. Add company names from $29.`, address: `${HOME.slice(0, -1)}${PRICING}`, css: parts.css })}
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="/" aria-label="PulseARR, to the homepage">${mark(24)}<span>PulseARR</span></a>
@@ -50,8 +52,8 @@ export const pricingPage = (parts: { css: string; js: string }) => `${head({ tit
 </header>
 <main id="main"><div class="wrap">
 <section aria-labelledby="price-title">
-  <div class="price-head"><h1 id="price-title">Pay for the traffic you get</h1><p class="lead">See which channels bring in revenue from $9&nbsp;a&nbsp;month. If you sell to businesses, you can add the names of the companies that visit.</p></div>
-  ${picker({ h: "h2", href: `${APP}/`, go: `Try it free for ${TRIAL_DAYS} days` })}
+  <div class="price-head"><h1 id="price-title">Pay for the traffic you get</h1><p class="lead">For $${SIZES[0]!.analytics}&nbsp;a&nbsp;month you get 20 websites and your whole team, and you see which channels bring in revenue. You can start free.</p></div>
+  ${picker({ h: "h2", href: `${APP}/`, go: "Start free", free: "Start free" })}
 </section>
 <section class="everything" id="features" aria-labelledby="all-title">
   <div class="head"><h2 id="all-title">Everything you get</h2><p>MRR is the monthly recurring revenue from your subscriptions. PulseARR puts it next to your traffic, and here's all that comes with it.</p></div>
@@ -66,8 +68,8 @@ ${same()}
 <section class="end" aria-labelledby="end-title"><div class="end-main">
   <svg class="la" id="otto" viewBox="40 34 320 288" width="240" height="216" aria-hidden="true"></svg>
   <h2 id="end-title">Try it on your own traffic</h2>
-  <p>Add one script, connect Stripe, and have a look around for 14 days. We're happy to help if you get stuck.</p>
-  <a class="button light" href="${APP}/">Try it free for 14 days</a>
+  <p>Add one script, connect Stripe, and have a look around. Your first ${FREE} are free. We're happy to help if you get stuck.</p>
+  <a class="button light" href="${APP}/">Start free</a>
 </div></section>
 </main>
 ${foot("/", "© 2026 PulseARR. Logos belong to their owners, and showing one doesn't mean that company works with us.")}

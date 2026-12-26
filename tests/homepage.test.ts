@@ -139,7 +139,8 @@ test("the sentences say what the numbers say", () => {
 });
 
 test("the plan cards show the same lines, and Companies says it's coming until it's out", () => {
-  const cards = between(html, '<ul class="gets">', "</ul>");
+  // The free plan's own lines come first.
+  const cards = between(html, '<ul class="gets">', "</ul>").slice(1);
   assert.equal(cards.length, 2);
   const rows = cards.map((c) => c.split("<li").length - 1);
   assert.equal(rows[0], rows[1], "both cards answer the same questions");

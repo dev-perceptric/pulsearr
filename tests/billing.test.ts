@@ -6,7 +6,7 @@ import { json, stubFetch } from "./helpers/serverOnly.ts";
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { cents, monthly, namedIn, pickOfKey, PICKS, priceKey, readPick, SIZES, yearly } from "../src/lib/plans.ts";
-import { daysLeft, hasCompanies, planStatus } from "../src/lib/planStatus.ts";
+import { daysLeft, hasCompanies, onFree, planName, planStatus } from "../src/lib/planStatus.ts";
 import { signatureHeader } from "../src/lib/stripe/webhook.ts";
 
 Object.assign(process.env, { SUPABASE_URL: "https://db.test", SUPABASE_PUBLISHABLE_KEY: "pk", SUPABASE_SECRET_KEY: "sk", SECRETS_KEY: "x".repeat(44), APP_URL: "https://app.test", STRIPE_BILLING_SECRET_KEY: "rk_test_1", STRIPE_BILLING_WEBHOOK_SECRET: "whsec_1" });
@@ -132,13 +132,13 @@ test("the first payment: products and prices are made once, and the trial's days
   assert.deepEqual([s.products.size, s.prices.size, s.portals.length], [10, 20, 1], "another server finds them");
 });
 
-test("a trial with under two days left, over, or used up isn't given again", async () => {
+test("a trial with under two days left, over, used up or never given isn't given at checkout", async () => {
   const s = pretend();
   const stripe = billingStripe({ fetch: s.fetch });
-  for (const t of ["2026-12-02T12:00:00Z", "2026-11-01T00:00:00Z"]) await choosePlan(stripe, database(), who, use({ trial_ends_at: t }), pick, NOW);
+  for (const t of ["2026-12-02T12:00:00Z", "2026-11-01T00:00:00Z", null]) await choosePlan(stripe, database(), who, use({ trial_ends_at: t }), pick, NOW);
   s.subs = [subOf(s, { status: "canceled" })];
   await choosePlan(stripe, database(), who, use(), pick, NOW);
-  assert.deepEqual(s.sessions.map((x) => x.body["subscription_data[trial_end]"]), [undefined, undefined, undefined]);
+  assert.deepEqual(s.sessions.map((x) => x.body["subscription_data[trial_end]"]), [undefined, undefined, undefined, undefined]);
 });
 
 test("clicking twice, or two people at once, leaves one page to pay on and one customer", async () => {
@@ -241,5 +241,8 @@ test("the status the screens read: billing off means everything's open, whatever
   const ended = planStatus(row, { billing: true, companies: true });
   assert.deepEqual([ended.state, hasCompanies(ended), ended.events], ["ended", false, 12]);
   assert.equal(hasCompanies(planStatus(row, { billing: false, companies: false })), false);
+  const free = planStatus({ state: "free", names: false, free_events: 2500, free_used: "1200", trial_ends_at: null }, { billing: true, companies: true });
+  assert.deepEqual([free.state, planName(free), free.freeEvents, free.freeUsed, free.eventsLimit, hasCompanies(free)], ["free", "Free", 2500, 1200, null, false]);
+  assert.deepEqual([onFree(free), onFree({ ...free, state: "ended" }), onFree(ended), onFree({ ...free, state: "ended", status: "canceled" })], [true, true, false, false]);
   assert.deepEqual([daysLeft("2026-12-11T00:00:00Z", NOW), daysLeft("2026-12-01T01:00:00Z", NOW), daysLeft("2026-11-01T00:00:00Z", NOW)], [10, 1, 0]);
 });

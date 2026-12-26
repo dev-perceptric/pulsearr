@@ -18,7 +18,7 @@ import { PageBoundary } from "./PageBoundary";
 import { Select } from "./Select";
 import { forgetBoot, isAdmin, navOf, parseBoot, readBoot, readPref, sameBoot, saveBoot, savePref, type Boot, type Store, type WorkspaceRef } from "./shellState";
 import { UndoHost } from "./Undo";
-import { PlanEnded, TrialLeft } from "./PlanNotes";
+import { PlanEnded, PlanLeft } from "./PlanNotes";
 import { forgetPlan, PlanProvider } from "./usePlan";
 import { AppCtx, Avatar, Button, clearScreens, CONTROL, Email, Loading, pickerClass, setTokenSource } from "./ui";
 
@@ -246,7 +246,7 @@ export function AppShell({ config, children }: { config: ClientConfig; children:
 function TeamFoot({ shell, onPick }: { shell: Shell; onPick: () => void }) {
   return (
     <div className="mt-auto space-y-2 border-t border-line p-3">
-      <TrialLeft onPick={onPick} />
+      <PlanLeft onPick={onPick} />
       {shell.workspaces.length > 1 ? (
         <Select
           ariaLabel="Workspace"

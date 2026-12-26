@@ -7,7 +7,7 @@ import { ANALYTICS, COMPANIES } from "../homepage/features.ts";
 import { pricing } from "../scripts/homepage.mjs";
 import { GUIDES } from "../src/components/installGuides.ts";
 import { METRICS } from "../src/lib/metrics.ts";
-import { cents, HELLO, SIZES, TRIAL_DAYS } from "../src/lib/plans.ts";
+import { cents, FREE_EVENTS, HELLO, SIZES } from "../src/lib/plans.ts";
 import { between, latest, read, wordsOf } from "./doc.ts";
 
 const html = read("site/pricing/index.html");
@@ -36,9 +36,19 @@ test("the prices are the agreed ones, and a year is 20% off", () => {
   says(`${count(SIZES[0]!.events)} events a month`);
   assert.equal(between(html, "<span", "</span>").filter((s) => SIZES.some((x) => s.endsWith(`>${x.short}`))).length, SIZES.length);
   says("Yearly, 20% off");
-  assert.equal(TRIAL_DAYS, 14);
-  says("Try it free for 14 days");
   assert.ok(html.includes(`mailto:${HELLO}`));
+});
+
+test("the free plan is the one the app gives, and nothing offers a trial", () => {
+  assert.equal(FREE_EVENTS, 2_500);
+  assert.ok(read("src/lib/planServer.ts").includes("p_free: FREE_EVENTS"));
+  const home = wordsOf(read("site/index.html").split("<script>")[0]!);
+  for (const page of [words, home]) {
+    for (const t of ["Your first 2,500 events", "1 website", "Everything in Analytics", "No time limit", "No card needed"]) assert.ok(page.includes(t), t);
+    assert.ok(!/free trial|free for \d+ days|more days to try/i.test(page));
+  }
+  assert.ok(latest("create_site").includes("The free plan covers one website"));
+  says("you get 20 websites and your whole team");
 });
 
 test("the promises are what the app does", () => {

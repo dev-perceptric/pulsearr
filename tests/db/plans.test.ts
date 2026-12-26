@@ -49,6 +49,9 @@ async function setup() {
       c.release();
     }
   };
+  /** A team that was here before billing, or one that has had every event the free plan gives. */
+  const old = () => q("update workspaces set created_at = now() - interval '3 days' where id = $1", [ws]);
+  const usedUp = () => q("update workspace_plans set free_from = -2500 where workspace_id = $1", [ws]);
   const usage = () => val<Obj>("select plan_usage($1)", [ws]);
   const take = (vid: string, net: string) => val<string>("select take_company($1, $2, $3)", [key, vid, net]);
   const answer = (net: string, dom: string | null) => q("select answer_company($1, $2)", [net, dom]);
@@ -63,13 +66,13 @@ async function setup() {
     return { vid, net, r };
   };
   const on = (europe = false) => as("select set_companies($1, true, $2)", [ws, europe]);
-  return { ws, user, mate, domain, key, send, as, usage, take, answer, visit, on };
+  return { ws, user, mate, domain, key, send, as, usage, take, answer, visit, on, old, usedUp };
 }
 type Team = Awaited<ReturnType<typeof setup>>;
 
 const sub = (o: Obj = {}) => ({ id: "sub_1", status: "active", plan: "companies", events_limit: 100_000, companies_limit: 2000, every: "month", period_end: "2026-12-31T00:00:00Z", ends_at: null, ...o });
 async function pay(t: Team, o: Obj = {}, asked = new Date().toISOString()) {
-  await q("select start_trial($1, 14, 500)", [t.ws]);
+  await q("select start_plan($1, 2500, 14, 500)", [t.ws]);
   const customer = await val<string>("select billing_customer($1, $2)", [t.ws, `cus_${t.ws}`]);
   return val<boolean>("select save_subscription($1, $2, $3::jsonb)", [customer, asked, JSON.stringify(sub(o))]);
 }
@@ -97,19 +100,92 @@ test("each month starts at zero", async () => {
   assert.equal((await t.usage()).events, 1);
 });
 
-test("a workspace is open until billing starts, then has one trial, and ends without a plan", async () => {
+test("a team from before billing has everything for 14 days, once, and ends without a plan", async () => {
   const t = await setup();
   assert.deepEqual([(await t.usage()).state, (await t.usage()).names], ["open", true]);
-  await Promise.all(Array.from({ length: 5 }, () => q("select start_trial($1, 14, 500)", [t.ws])));
+  await t.old();
+  await Promise.all(Array.from({ length: 5 }, () => q("select start_plan($1, 2500, 14, 500)", [t.ws])));
   const first = await t.usage();
   assert.deepEqual([first.state, first.names, first.companies_limit], ["trial", true, 500]);
-  await q("select start_trial($1, 90, 500)", [t.ws]);
+  await q("select start_plan($1, 9000, 90, 500)", [t.ws]);
   assert.equal((await t.usage()).trial_ends_at, first.trial_ends_at, "asking again never makes it longer");
+  await t.usedUp();
   await q("update workspace_plans set trial_ends_at = now() - interval '1 second' where workspace_id = $1", [t.ws]);
   assert.deepEqual([(await t.usage()).state, (await t.usage()).names], ["ended", false]);
   assert.equal(await t.send({ vid: randomUUID() }), "ok", "visits are still counted");
   await pay(t, { plan: "analytics", companies_limit: 0 });
   assert.deepEqual([(await t.usage()).state, (await t.usage()).names], ["paid", false]);
+});
+
+test("a new workspace starts on the free plan: 2,500 events in all, whatever the month, then it needs a plan", async () => {
+  const t = await setup();
+  await Promise.all(Array.from({ length: 5 }, () => q("select start_plan($1, 2500, 14, 500)", [t.ws])));
+  const first = await t.usage();
+  assert.deepEqual([first.state, first.names, first.trial_ends_at, first.free_events, first.free_used], ["free", false, null, 2500, 0]);
+  await q("insert into usage_months (workspace_id, month, events) values ($1, (this_month() - interval '1 month')::date, 1500), ($1, this_month(), 997)", [t.ws]);
+  await t.send({ vid: randomUUID() });
+  const eid = randomUUID();
+  const vid = randomUUID();
+  await Promise.all(Array.from({ length: 5 }, () => t.send({ vid, eid })));
+  assert.deepEqual([(await t.usage()).free_used, (await t.usage()).state], [2499, "free"], "one event sent five times is one");
+  await Promise.all([t.send({ vid: randomUUID() }), t.send({ vid: randomUUID() })]);
+  assert.deepEqual([(await t.usage()).free_used, (await t.usage()).state], [2501, "ended"], "both kept, and the screens ask for a plan");
+  assert.equal(await t.send({ vid: randomUUID() }), "ok", "visits are still counted");
+  await t.as("select delete_site(id) from sites where workspace_id = $1", [t.ws]);
+  assert.equal((await t.usage()).state, "ended", "deleting the website gives none back");
+  await q("select start_plan($1, 9000, 90, 500)", [t.ws]);
+  assert.equal((await t.usage()).state, "ended", "opening it again doesn't either");
+  await pay(t);
+  assert.equal((await t.usage()).state, "paid");
+});
+
+test("the beta's own events never use up the free ones", async () => {
+  const t = await setup();
+  await t.old();
+  await q("insert into usage_months (workspace_id, month, events) values ($1, (this_month() - interval '1 month')::date, 90000), ($1, this_month(), 5000)", [t.ws]);
+  await q("select start_plan($1, 2500, 14, 500)", [t.ws]);
+  await t.send({ vid: randomUUID() });
+  assert.deepEqual([(await t.usage()).state, (await t.usage()).free_used], ["trial", 1]);
+  await q("update workspace_plans set trial_ends_at = now() - interval '1 second' where workspace_id = $1", [t.ws]);
+  assert.equal((await t.usage()).state, "free", "what's left of the free plan comes after the 14 days");
+});
+
+test("the free plan has one website, even when two are added at once, and a paid one has more", async () => {
+  const t = await setup();
+  await t.as("select delete_site(id) from sites where workspace_id = $1", [t.ws]);
+  await q("select start_plan($1, 2500, 14, 500)", [t.ws]);
+  const add = (d: string) => t.as("select create_site($1, $2)", [t.ws, d]);
+  const got = await Promise.allSettled(["a", "b", "c"].map((x) => add(`${x}.${t.domain}`)));
+  assert.equal(got.filter((r) => r.status === "fulfilled").length, 1);
+  for (const r of got) if (r.status === "rejected") assert.match(String(r.reason), /free plan covers one website/);
+  await pay(t);
+  await add(`d.${t.domain}`);
+  assert.equal(await val("select count(*)::int from sites where workspace_id = $1", [t.ws]), 2);
+});
+
+test("the free events are told near the end and at the end, once each", async () => {
+  const t = await setup();
+  await q("select start_plan($1, 2500, 14, 500)", [t.ws]);
+  const due = () => q("select due_plan_emails()").then(() => q<{ key: string }>("select key from jobs where workspace_id = $1 and kind = 'plan.email' order by key", [t.ws])).then((r) => r.map((j) => j.key));
+  const used = (n: number) => q("insert into usage_months (workspace_id, month, events) values ($1, this_month(), $2) on conflict (workspace_id, month) do update set events = $2", [t.ws, n]);
+  await used(1999);
+  assert.deepEqual(await due(), []);
+  await used(2000);
+  await Promise.all([due(), due(), due()]);
+  assert.deepEqual(await due(), ["free-soon"]);
+  await used(2500);
+  await Promise.all([due(), due(), due()]);
+  assert.deepEqual(await due(), ["free-soon", "free-used"]);
+  // A quiet week that jumps past both says only the last, and someone whose plan was canceled isn't told about free events.
+  const fast = await setup();
+  await q("select start_plan($1, 2500, 14, 500)", [fast.ws]);
+  await fast.usedUp();
+  const gone = await setup();
+  await pay(gone, { status: "canceled" });
+  await gone.usedUp();
+  await due();
+  const keys = (ws: string) => q<{ key: string }>("select key from jobs where workspace_id = $1 and kind = 'plan.email'", [ws]).then((r) => r.map((j) => j.key));
+  assert.deepEqual([await keys(fast.ws), await keys(gone.ws)], [["free-used"], []]);
 });
 
 test("Stripe's answers in the wrong order, or twice, leave the newest one", async () => {
@@ -120,13 +196,13 @@ test("Stripe's answers in the wrong order, or twice, leave the newest one", asyn
   assert.equal((await t.usage()).events_limit, 500_000);
   await pay(t, { events_limit: 500_000, status: "canceled" }, "2026-12-02T10:00:00Z");
   await pay(t, { events_limit: 500_000, status: "active" }, "2026-12-01T10:00:06Z");
-  assert.equal((await t.usage()).state, "trial", "canceled, with trial days left");
+  assert.equal((await t.usage()).state, "free", "canceled, with free events left");
   assert.equal(await val("select save_subscription('cus_nobody', now(), $1::jsonb)", [JSON.stringify(sub())]), false);
 });
 
 test("two people starting to pay at once share one customer", async () => {
   const t = await setup();
-  await q("select start_trial($1, 14, 500)", [t.ws]);
+  await q("select start_plan($1, 2500, 14, 500)", [t.ws]);
   const got = await Promise.all(["a", "b", "c"].map((x) => val<string>("select billing_customer($1, $2)", [t.ws, `cus_${x}_${t.ws}`])));
   assert.equal(new Set(got).size, 1);
 });
@@ -148,7 +224,8 @@ test("each limit is told once, and again only for a bigger plan", async () => {
 
 test("a trial that ends soon is told once", async () => {
   const t = await setup();
-  await q("select start_trial($1, 2, 500)", [t.ws]);
+  await t.old();
+  await q("select start_plan($1, 2500, 2, 500)", [t.ws]);
   await q("select due_plan_emails()");
   await q("select due_plan_emails()");
   assert.equal(await val("select count(*)::int from jobs where workspace_id = $1 and kind = 'plan.email'", [t.ws]), 1);
@@ -303,13 +380,25 @@ test("a watched company that comes back emails its watchers once a day, with wha
   assert.equal(sent.length, 1, "someone who left the team gets nothing");
 });
 
-test("the plan emails go to owners and admins, and a trial email never after paying", async () => {
+test("the plan emails go to owners and admins, and a trial or free plan email never after paying", async () => {
   const t = await setup();
-  await q("select start_trial($1, 2, 500)", [t.ws]);
+  await t.old();
+  await q("select start_plan($1, 2500, 2, 500)", [t.ws]);
   const sent: Email[] = [];
   const run = (payload: Obj) => makeHandlers({ db: pool, send: async (e) => (sent.push(e), { id: "1" }), appUrl: "https://app.test" })["plan.email"]!(job("plan.email", t.ws, "k", payload), new AbortController().signal);
   await run({ about: "trial", ends_at: "2026-12-25T10:00:00Z" });
   assert.deepEqual([sent.length, sent[0]!.to, sent[0]!.subject], [1, `${t.user.slice(0, 8)}@${t.domain}`, "Your PulseARR trial ends on December 25"]);
+  const free = await setup();
+  await q("select start_plan($1, 2500, 14, 500)", [free.ws]);
+  const tell = (about: string) => makeHandlers({ db: pool, send: async (e) => (sent.push(e), { id: "1" }), appUrl: "https://app.test" })["plan.email"]!(job("plan.email", free.ws, about, { about, limit: 2500 }), new AbortController().signal);
+  await tell("free-soon");
+  await tell("free-used"); // not used up yet
+  await free.usedUp();
+  await tell("free-soon"); // too late to say it
+  await tell("free-used");
+  assert.deepEqual(sent.splice(1).map((e) => e.subject), ["W is close to its 2,500 free events", "W used its 2,500 free events"]);
+  await pay(free);
+  await tell("free-used");
   await pay(t);
   await run({ about: "trial", ends_at: "2026-12-25T10:00:00Z" });
   assert.equal(sent.length, 1);

@@ -1,6 +1,6 @@
 # Running cost
 
-What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 25, 2026.
+What PulseARR adds to the monthly bill, from `scripts/cost-model.mjs`. Change `PRICES` or `USAGE` there, run `npm run costs`, and update this page with the new output. Last run: December 26, 2026.
 
 Stages: Beta is 50 teams, Growth is 500 teams. Every number is a monthly total. A price marked "check" couldn't be confirmed on the vendor's own page.
 
@@ -37,6 +37,7 @@ Per team per month: 30 morning briefs, 40 Ask questions, 4 alert reasons, 4 canc
 | Plans and Companies | $27.00 | $97.00 | MoltSets company names for 3 in 10 teams, 1,400 records each: 21,000 a month at Beta (the $27 plan) and 210,000 at Growth (the $97 one). Check; `docs/plans.md` section 7. |
 | Explore, Pages, time on page, language and links | $0 | $0 | Same server. Time is one more small request a page view, about 1.5 million a month at Beta and 15 million at Growth, and two bytes on a row we already keep. The two indexes Pages reads by add about 0.4 GB at Beta and 4 GB at Growth, and clicks on links to other websites about 0.1 GB and 1 GB (`docs/analytics-plan.md`, release 1). |
 | Who stays, on Channels | $0 | $0 | Same server: under a second with 10,000 customers and 130,000 visitors, asked when someone opens it (`docs/m7-visitors.md`). |
+| Free plan | $0 | $0 | Same server: at most 2,500 events a team before it picks a plan, about 1 MB each, and no company names (`docs/plans.md`). Visits after that are still counted. |
 | MCP server | $0 | $0 | People's own AI apps pay for the AI; calls run on the same server (`docs/mcp.md`). |
 | M8 More billing sources | $0 | $0 | Same server. |
 | M9 Forecast and Benchmarks | $6.00 | $60.00 | Forecast notes on Sonnet. |

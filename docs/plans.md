@@ -1,6 +1,6 @@
 # Plans and Companies
 
-Written December 23, 2026. Two plans, priced by how many events a team's websites send in a month. The second one also names the companies that visit. Both are built and both are **off** until the settings in section 6 are filled in.
+Written December 23, 2026, with the free plan added December 26. Two paid plans, priced by how many events a team's websites send in a month. The second one also names the companies that visit. Everything here is built and **off** until the settings in section 6 are filled in.
 
 The prices are in one place, `src/lib/plans.ts`. The pricing page, Settings → Plan and what Stripe charges all read it.
 
@@ -14,6 +14,8 @@ The prices are in one place, `src/lib/plans.ts`. The pricing page, Settings → 
 
 A year costs 20% less, in whole dollars a month, and is paid at once.
 
+**The free plan** is everything in Analytics for 2,500 events in all, on one website, with no time limit and no card. The events are counted once and never start again. Companies isn't in it, because each name costs us money.
+
 ---
 
 ## 1. What the pricing page promises, and where it's kept
@@ -22,7 +24,10 @@ The full feature list on the homepage and the pricing page is `homepage/features
 
 | Promise | Where |
 |---|---|
-| 14 days free, no card, everything included | `start_trial()`, the first time a workspace is opened with billing on |
+| 2,500 events free, no card, no time limit | `start_plan()` (`033_free_plan.sql`), the first time a workspace is opened with billing on. `free_used()` adds up every month since then, so the beta's own events aren't counted, and deleting a website doesn't give any back |
+| One website on the free plan | `create_site()`. A workspace that already has more keeps them |
+| 14 more days with everything for teams from the beta | `start_plan()` too, for a workspace made more than a day before. Whatever is left of its free events comes after that |
+| When the free events run out, visits are still counted | `plan_state()` says "ended" and the screens ask for a plan. `due_plan_emails()` writes once at 80% and once at the end |
 | An event is a page view, a goal or a sign-in | `collect()` adds one to `usage_months`, once per event however often it's sent |
 | Over the limit we keep counting and write to you | Nothing is turned away. `due_plan_emails()` tells the owner once per month and size |
 | A company counts only when it's found | `take_company()` adds one to the month for each new company, once |
@@ -37,12 +42,12 @@ The one thing that does turn events away is the flood limit: 50,000 a day for a 
 `src/lib/billing.ts`. PulseARR charges on its own Stripe account, with its own key. The key that reads customers' Stripe accounts (`STRIPE_SECRET_KEY`) belongs to another account and isn't used here.
 
 - **Products and prices are made by the code** the first time someone picks a plan. Each price's name carries its amount (`pulsearr_companies_100000_month_4900`), so a new price never changes what someone already pays.
-- **Picking a plan** opens Stripe's Checkout. During a trial the card is taken, and the first payment is on the day the trial ends.
+- **Picking a plan** opens Stripe's Checkout. The first payment is taken there. During a beta team's 14 days the card is taken and the first payment waits until they end.
 - **Changing a plan** opens Stripe's own confirm page, which shows the amount before anything is charged.
 - **Canceling, cards and invoices** are on Stripe's customer portal, behind "Manage billing".
 - **What Stripe says is read again each time.** A webhook only tells us which customer changed, and `syncCustomer()` asks Stripe for that customer's subscriptions. Late, repeated and out-of-order webhooks end the same.
 - **A failed payment** keeps the workspace open while Stripe tries again. After Stripe gives up, the plan ends.
-- **When a trial or plan ends**, the screens ask for a plan. Settings stay open, visits are still counted, and nothing is deleted.
+- **When the free events are used, or a trial or plan ends**, the screens ask for a plan. Settings stay open, visits are still counted, and nothing is deleted.
 - **A workspace that still pays can't be deleted** until the plan is canceled, so nobody is charged for something they can't open.
 
 With billing off, every workspace has everything and no screen mentions plans.
@@ -78,7 +83,7 @@ MoltSets' terms don't let a product's customers pull its data out, so there's no
 
 | Table | Holds |
 |---|---|
-| `workspace_plans` | The trial, the plan and what Stripe last said. No row means everything is open |
+| `workspace_plans` | The free events, the trial, the plan and what Stripe last said. No row means everything is open |
 | `usage_months` | Events and companies in each calendar month (UTC) |
 | `company_months` | Which companies were counted in a month, so none counts twice |
 | `company_profiles` | A company's name, industry, size and place. Shared by every workspace, with no visitor in it |
@@ -104,7 +109,7 @@ Do these in order. Companies can wait while Analytics goes on sale. Until `COMPA
 1. **MoltSets says yes in writing.** Its terms can exclude products where the lookup is a main feature, so ask support@moltsets.com whether PulseARR can show company names to its own customers.
 2. **Publish the pricing, terms and privacy pages,** with `EFFECTIVE` in `homepage/privacy.ts` at least 30 days ahead. **Email every account holder the same day.** The current terms promise 30 days' notice of fees and of a new company that handles data.
 3. **Stripe, on PulseARR's own account.** Make a restricted key with write access to Products, Prices, Customers, Checkout Sessions and Customer portal, and read access to Subscriptions. Add a webhook to `https://app.pulsearr.com/api/billing/webhook` with `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`.
-4. **After the 30 days**, add `STRIPE_BILLING_SECRET_KEY` and `STRIPE_BILLING_WEBHOOK_SECRET` to `pulsearr-web`. Every workspace's 14-day trial starts the next time someone opens it.
+4. **After the 30 days**, add `STRIPE_BILLING_SECRET_KEY` and `STRIPE_BILLING_WEBHOOK_SECRET` to `pulsearr-web`. Every workspace from the beta gets 14 days with everything and its free events the next time someone opens it. New ones get the free events.
 5. **Add `MOLTSETS_API_KEY` and `COMPANIES=on`** to `pulsearr-web` and `pulsearr-worker`. Then set `COMPANIES_OUT` in `homepage/features.ts` to true, so the homepage stops saying "Coming soon", and publish the homepage again.
 6. Look at `/api/health/setup`: `billing` and `companies` are true.
 

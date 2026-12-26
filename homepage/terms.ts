@@ -7,7 +7,7 @@
 import { docPage, table, type Section } from "./doc.ts";
 import { CONTACT, EFFECTIVE } from "./privacy.ts";
 import { PRICING, PRIVACY, TERMS } from "./shell.ts";
-import { TRIAL_DAYS } from "../src/lib/plans.ts";
+import { FREE_EVENTS, TRIAL_DAYS } from "../src/lib/plans.ts";
 
 const ABOUT = "The Terms of Service and Data Processing Addendum that govern access to and use of PulseARR, a product of Perceptric LLC.";
 const mailTo = (address: string) => `<a href="mailto:${address}">${address}</a>`;
@@ -97,7 +97,7 @@ const SECTIONS: readonly Section[] = [
     title: "The Service",
     clauses: [
       { name: "Right to use", text: "Subject to these Terms, Perceptric grants you a limited, non-exclusive, non-transferable, non-sublicensable and revocable right, during the term of these Terms, to access and use the Service and to install the Script on Your Websites, in each case for your internal business purposes." },
-      { key: "limits", name: "Usage limits", text: "Each workspace may register up to twenty (20) websites. Each website may transmit up to 50,000 events per day or, if greater, one quarter of the monthly event allowance of your plan per day. Events that exceed this daily limit are not recorded, and the Service indicates when the limit has been reached. We may apply further technical limits that are reasonably necessary to protect the Service." },
+      { key: "limits", name: "Usage limits", text: "Each workspace may register up to twenty (20) websites, or one (1) website on the Free Plan. Each website may transmit up to 50,000 events per day or, if greater, one quarter of the monthly event allowance of your plan per day. Events that exceed this daily limit are not recorded, and the Service indicates when the limit has been reached. We may apply further technical limits that are reasonably necessary to protect the Service." },
       { name: "Changes to the Service", text: "We may modify, add or discontinue features of the Service at any time, provided that we do not materially reduce the core functionality of a paid plan during a period for which you have paid. We will use reasonable efforts to give prior notice of the discontinuation of any material feature." },
       { name: "Availability", text: "We use commercially reasonable efforts to make the Service available, but do not warrant any particular level of availability. The Service may be unavailable from time to time for maintenance, updates or reasons beyond our reasonable control." },
       { name: "Demonstration", text: "The public demonstration contains fictitious data and is provided for evaluation purposes only." },
@@ -108,7 +108,7 @@ const SECTIONS: readonly Section[] = [
     title: "Plans, Fees and Payment",
     clauses: [
       { name: "Plans", text: `The Service is offered under the plans, monthly event allowances and fees published on the <a href="${PRICING}">pricing page</a> of the Website. An "event" is a page view, a goal or an identification of a signed-in Visitor. Fees are stated in United States dollars.` },
-      { name: "Free trial", text: `Each workspace is entitled to one free trial of ${TRIAL_DAYS} days, for which no payment card is required. Upon expiry of the trial, access to the Service, other than its settings, is suspended until you select a paid plan. You will not be charged unless you affirmatively select a paid plan.` },
+      { key: "free", name: "Free plan", text: `Each workspace may use the Service free of charge, without a payment card and without a time limit, until it has recorded ${FREE_EVENTS.toLocaleString("en-US")} events in total (the "Free Plan"). The Free Plan covers one website and does not include the identification of companies. Events recorded before fees apply to the Service are not counted. A workspace created before fees apply also receives ${TRIAL_DAYS} days of full access from the date on which it is first opened after they apply. When the Free Plan is used up and any such period has ended, access to the Service, other than its settings, is suspended until you select a paid plan. You will not be charged unless you affirmatively select a paid plan.` },
       { key: "renewal", name: "Billing and renewal", text: "Fees are payable in advance, monthly or annually according to your selection. Your subscription renews automatically for successive periods of the same length, and you authorize us to charge your payment method at the start of each period, until the subscription is canceled in accordance with [[cancellation]]." },
       { name: "Payment processing", text: "Payments are processed by Stripe, subject to Stripe's own terms. We do not receive or store full payment card numbers." },
       { name: "Usage above your allowance", text: "If your events exceed the monthly allowance of your plan, we will continue to record them, subject to [[limits]], and will notify you by email. No additional fee is charged unless you select a larger plan. Once the monthly number of companies included in your plan has been identified, no further companies are identified until the next calendar month, determined in Coordinated Universal Time." },

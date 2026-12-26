@@ -129,12 +129,12 @@ test("someone who leaves the workspace loses it at once", async () => {
   assert.equal(await renew(c.app, c.refresh), false);
 });
 
-test("an ended trial stops the reads and says so", async () => {
+test("a workspace that needs a plan stops the reads and says so", async () => {
   const t = await team();
   const c = await connect(t.ws, t.owner);
   await c.swap();
-  await pool.query("insert into workspace_plans (workspace_id, trial_ends_at, companies_limit) values ($1, now() - interval '1 day', 500)", [t.ws]);
-  await assert.rejects(read(c.access, "workspace"), /trial has ended/);
+  await pool.query("insert into workspace_plans (workspace_id, trial_ends_at, companies_limit, free_from) values ($1, now() - interval '1 day', 500, -2500)", [t.ws]);
+  await assert.rejects(read(c.access, "workspace"), /needs a plan/);
 });
 
 test("people see and end their own connections; owners everyone's", async () => {

@@ -1,4 +1,4 @@
-// What the workspace is on and what it used this month: POST { workspace_id, fresh? } from any member. The trial starts
+// What the workspace is on and what it used this month: POST { workspace_id, fresh? } from any member. The free plan starts
 // the first time this is asked with billing on. `fresh` (the Plan page) asks Stripe first, so coming back from paying
 // shows the new plan even when the webhook is late.
 import { billingStripe, syncCustomer } from "../../../../lib/billing.ts";

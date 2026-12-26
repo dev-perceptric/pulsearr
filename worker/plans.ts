@@ -1,10 +1,10 @@
 // The worker's part of plans and companies (docs/plans.md):
-//   plan.email         { about: events | companies | trial, limit?, ends_at? } to the workspace's owners and admins
+//   plan.email         { about: events | companies | trial | free-soon | free-used, limit?, ends_at? } to the workspace's owners and admins
 //   company.profiles   names, industries and sizes of companies seen for the first time, 25 a call. One waits at a time
 //   company.alert      { company_id, since } to everyone watching a company that came back, 10 minutes after it did
 // Each person's email carries its own idempotency key, so a job that runs again never writes to someone twice.
 
-import { companyEmail, EmailError, planEmail, type Email, type SendResult } from "../src/lib/email.ts";
+import { companyEmail, EmailError, PLAN_ABOUTS, planEmail, type Email, type PlanAbout, type SendResult } from "../src/lib/email.ts";
 import { JobError, type Job } from "../src/lib/jobs.ts";
 import { MoltsetsBusy, MoltsetsError, PROFILES_AT_ONCE, profilesOf } from "../src/lib/moltsets.ts";
 import { SIZES } from "../src/lib/plans.ts";
@@ -37,8 +37,8 @@ export async function sendEach(d: PlanDeps, to: { email: string; key: string }[]
 }
 
 export async function runPlanEmail(d: PlanDeps, job: Job): Promise<void> {
-  const about = job.payload.about;
-  if ((about !== "events" && about !== "companies" && about !== "trial") || !job.workspace_id) throw new JobError(`plan.email: bad payload ${JSON.stringify(job.payload)}`, { retry: false });
+  const about = job.payload.about as PlanAbout;
+  if (!PLAN_ABOUTS.includes(about) || !job.workspace_id) throw new JobError(`plan.email: bad payload ${JSON.stringify(job.payload)}`, { retry: false });
   const { rows } = await d.db.query<{ name: string; state: string; user_id: string; email: string }>(
     `select w.name, public.plan_state(w.id) as state, m.user_id, u.email
        from public.workspaces w join public.workspace_members m on m.workspace_id = w.id and m.role in ('owner', 'admin') join auth.users u on u.id = m.user_id
@@ -46,7 +46,8 @@ export async function runPlanEmail(d: PlanDeps, job: Job): Promise<void> {
     [job.workspace_id],
   );
   // Gone, or they picked a plan while this waited.
-  if (!rows.length || (about === "trial" && rows[0]!.state !== "trial")) return;
+  const still: Partial<Record<PlanAbout, string>> = { trial: "trial", "free-soon": "free", "free-used": "ended" };
+  if (!rows.length || (still[about] && rows[0]!.state !== still[about])) return;
   const limit = Number(job.payload.limit) || 0;
   const mail = planEmail({ about, workspaceName: rows[0]!.name, limit, biggest: limit >= SIZES.at(-1)!.events, endsAt: String(job.payload.ends_at ?? ""), appUrl: d.appUrl });
   await sendEach(d, rows.map((r) => ({ email: r.email, key: `plan:${job.workspace_id}:${job.key}:${r.user_id}` })), mail);

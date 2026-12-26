@@ -1,10 +1,10 @@
 // The terms are built from homepage/terms.ts into site/terms/index.html. These check that the saved file is the built one, that
-// its links work, and that the limits, the trial and Companies are what the app does.
+// its links work, and that the limits, the free plan and Companies are what the app does.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { terms } from "../scripts/homepage.mjs";
-import { TRIAL_DAYS } from "../src/lib/plans.ts";
+import { FREE_EVENTS, TRIAL_DAYS } from "../src/lib/plans.ts";
 import { checkLegal, checkPage, latest, read, wordsOf } from "./doc.ts";
 
 const html = read("site/terms/index.html");
@@ -28,10 +28,13 @@ test("the limits are the ones the database enforces", () => {
   says("up to 50,000 events per day or, if greater, one quarter of the monthly event allowance");
 });
 
-test("the trial, renewals and refunds are what the app and the pricing page say", () => {
+test("the free plan, renewals and refunds are what the app and the pricing page say", () => {
   assert.equal(TRIAL_DAYS, 14);
-  assert.ok(read("src/lib/planServer.ts").includes("p_days: TRIAL_DAYS"));
-  says("one free trial of 14 days, for which no payment card is required");
+  assert.equal(FREE_EVENTS, 2_500);
+  assert.ok(read("src/lib/planServer.ts").includes("p_free: FREE_EVENTS, p_days: TRIAL_DAYS"));
+  says("without a payment card and without a time limit, until it has recorded 2,500 events in total");
+  says("The Free Plan covers one website and does not include the identification of companies");
+  says("also receives 14 days of full access");
   says("we will continue to record them");
   says("If you request a refund within fourteen (14) days after the first payment");
   assert.ok(wordsOf(read("site/pricing/index.html")).includes("refund your first payment in full within 14 days"));
