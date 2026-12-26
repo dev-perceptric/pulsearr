@@ -424,6 +424,7 @@ details p { max-width: 680px; padding: 0 44px 26px 0; color: var(--muted); }
   .product { margin-top: 0; }
 }
 @media (max-width: 1023px) {
+  .free .gets { grid-template-columns: minmax(0, 1fr); }
   .ask { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .extra .groups ul { columns: 2; }
@@ -525,7 +526,6 @@ details p { max-width: 680px; padding: 0 44px 26px 0; color: var(--muted); }
   .traffic .billing { display: flex; }
   .billing button { flex: 1; padding: 0 8px; white-space: nowrap; }
   .free { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 36px; padding: 28px 20px; }
-  .free .gets { grid-template-columns: minmax(0, 1fr); }
   .cards { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 32px; }
   .cards > li { padding: 28px 20px; }
   .cards .for { min-height: 0; }
