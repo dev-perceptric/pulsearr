@@ -6,6 +6,8 @@ export const APP = "https://app.pulsearr.com";
 export const HOME = "https://pulsearr.com/";
 export const PRIVACY = "/privacy/";
 export const TERMS = "/terms/";
+/** How to connect an AI app: the address the Claude and ChatGPT directories link to. */
+export const MCP = "/mcp/";
 /** Not linked from the homepage until it's published (docs/plans.md, Turning it on). */
 export const PRICING = "/pricing/";
 export const LINKS = [["#features", "Features"], ["#ask", "MCP server"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"]] as const;

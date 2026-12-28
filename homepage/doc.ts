@@ -62,6 +62,16 @@ const curly = (html: string) =>
       .replaceAll("'", "’"),
   );
 
+/** The bar at the top of every page but the homepage. */
+export const top = () => `<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="PulseARR, to the homepage">${mark(LOGO_SIZE)}<span>PulseARR</span></a>
+    <nav class="links" aria-label="Main">${each(LINKS, ([h, t]) => `<a href="${h.startsWith("#") ? "/" : ""}${h}">${t}</a>`)}</nav>
+    <a class="login" href="${APP}/">Log in</a>
+    <a class="button" href="/#start">Join the beta</a>
+  </div>
+</header>`;
+
 export const docPage = (d: Doc) => {
   const { places, numbered } = number(d.sections);
   const clause = (c: Clause & { no: string; id: string }) => `<div class="clause" id="${c.id}">
@@ -76,14 +86,7 @@ export const docPage = (d: Doc) => {
   const body = each(numbered, (s) => `<section aria-labelledby="${s.key}"><h2 id="${s.key}">${s.heading}</h2>${s.body ?? ""}${each(s.clauses, clause)}</section>`);
 
   return `${head({ title: `${d.name}: PulseARR`, about: d.about, address: `${HOME}${d.path.slice(1)}`, css: d.css })}
-<header class="top" id="top">
-  <div class="wrap">
-    <a class="brand" href="/" aria-label="PulseARR, to the homepage">${mark(LOGO_SIZE)}<span>PulseARR</span></a>
-    <nav class="links" aria-label="Main">${each(LINKS, ([h, t]) => `<a href="${h.startsWith("#") ? "/" : ""}${h}">${t}</a>`)}</nav>
-    <a class="login" href="${APP}/">Log in</a>
-    <a class="button" href="/#start">Join the beta</a>
-  </div>
-</header>
+${top()}
 <main id="main" class="wrap doc">
 <div class="doc-head">
   <h1>${d.name}</h1>

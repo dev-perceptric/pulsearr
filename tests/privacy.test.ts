@@ -60,10 +60,18 @@ test("the times are the ones the database enforces", () => {
   says("used for company identification 30 days");
 });
 
+test("the page says what an AI app someone connects can read, and how long a connection lasts", () => {
+  assert.ok(latest("mcp_issue").includes("interval '60 days'"));
+  says("approximately 60 days after its most recent use");
+  assert.ok(latest("mcp_read").includes("- 'company'"));
+  says("It does not include the business identified under");
+  says("names, email addresses, website activity and subscription amounts");
+});
+
 test("a company or tool that's off stays off the page, and one that's on is named", () => {
   assert.ok(read("src/lib/email.ts").includes("api.resend.com"));
-  ["OVHcloud", "Hostinger", "Resend", "Stripe", "MoltSets"].forEach(says);
-  ["PostHog", "Anthropic", "Google"].forEach((name) => assert.ok(!words.includes(name), name));
+  ["OVHcloud", "Resend", "Stripe", "MoltSets"].forEach(says);
+  ["PostHog", "Anthropic", "Google", "Hostinger"].forEach((name) => assert.ok(!words.includes(name), name));
 });
 
 test("the page reads as a legal document", () => checkLegal(words));

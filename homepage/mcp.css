@@ -1,0 +1,16 @@
+/* How to connect an AI app: the legal pages' layout with steps instead of clauses. */
+.guide article section { padding-top: 32px; }
+.guide article section + section { margin-top: 32px; }
+.guide article :is(p, ol, ul, table) + :is(p, ol, ul, table) { margin-top: 16px; }
+.guide .howto { counter-reset: step; }
+.guide .howto li { position: relative; padding-left: 40px; counter-increment: step; }
+.guide .howto li + li { margin-top: 12px; }
+.guide .howto li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--ice); color: var(--pulse-blue); font-size: 14px; font-weight: 600; line-height: 24px; text-align: center; }
+.guide .address code { display: block; padding: 14px 16px; border-radius: 8px; font-size: 15px; }
+.guide .asks li { padding: 12px 0; border-top: 1px solid var(--line-strong); }
+.guide .dots li { position: relative; padding-left: 20px; }
+.guide .dots li + li { margin-top: 10px; }
+.guide .dots li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--pulse-blue); }
+.guide .facts th:first-child { font-weight: 400; }
+.guide .facts code { padding: 0; background: none; }
+.guide b { font-weight: 600; }

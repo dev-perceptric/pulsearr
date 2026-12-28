@@ -27,7 +27,7 @@ export const COOKIES: readonly (readonly [name: string, purpose: string, duratio
 ];
 
 const PURPOSES = [
-  ["Creating and administering accounts and workspaces, and providing the Service", "Account Data", "Performance of a contract (Article 6(1)(b))"],
+  ["Creating and administering accounts and workspaces, and providing the Service", "Account Data and Connection Data", "Performance of a contract (Article 6(1)(b))"],
   ["Administering subscriptions, collecting payment and preventing payment fraud", "Subscription Data and Account Data", "Performance of a contract (Article 6(1)(b))"],
   ["Maintaining accounting and tax records", "Subscription Data", "Legal obligation (Article 6(1)(c))"],
   ["Sending sign-in codes, invitations and service notices", "Account Data", "Performance of a contract (Article 6(1)(b))"],
@@ -38,17 +38,17 @@ const PURPOSES = [
 ] as const;
 
 const PROVIDERS = [
-  ["OVHcloud", "Hosting of the application and its database", "Canada"],
+  ["OVHcloud", "Hosting of the application, its database and pulsearr.com", "Canada"],
   ["Resend", "Delivery of sign-in codes, invitations and other transactional email", "United States"],
   ["Stripe", "Processing of payments for our own plans. Receives the payment and billing details that a subscriber enters at checkout", "United States"],
   ["GetEmails, LLC, doing business as MoltSets", "Identification of the business associated with a Visitor's IP address, only where the Customer enables company identification", "United States"],
-  ["Hostinger", "Hosting of pulsearr.com. Receives the IP address and standard request information of website visitors", "As determined by the provider"],
   ["Titan", "Hosting of our email accounts. Receives correspondence sent to us", "As determined by the provider"],
 ] as const;
 
 const RETENTION = [
   ["Waitlist Data", "Until you request its removal"],
   ["Account Data and sign-in records", "Until you request the closure of your account"],
+  ["Connection Data", "Until the connection is ended, or approximately 60 days after its most recent use"],
   ["Workspace information", "Until the workspace is deleted by its owner"],
   ["Billing records imported from Stripe", "Until the Customer disconnects the Stripe account or deletes the workspace"],
   ["Page views and events of visitors who have not been identified", "90 days"],
@@ -96,6 +96,7 @@ const SECTIONS: readonly Section[] = [
     clauses: [
       { name: "Waitlist Data", text: "When you register for the beta, we collect your email address, the date and source of your registration, and a salted cryptographic hash of your IP address, which we use to prevent abuse. We do not store the IP address itself with your registration." },
       { name: "Account Data", text: "When you create or use an account, we collect your email address, the workspaces to which you belong, your role in each workspace, and invitations sent or received. The Service uses one-time codes sent by email and does not require a password. Your email address and role are visible to other members of your workspace." },
+      { name: "Connection Data", text: "When you connect an artificial intelligence application to a workspace, we store the name of the application and the address to which it returns you, the workspace that you selected, the time of the connection and of its most recent use, and cryptographic hashes of the access credentials issued to the application. We do not receive your conversations with the application. We receive only the requests that it sends to the Service." },
       { name: "Security Data", text: "When you sign in to or use the Service, we collect the time of sign-in, your IP address, information about your browser, hashed IP addresses used to limit the rate of requests, and logs of errors." },
       { name: "Subscription Data", text: "When a workspace subscribes to a paid plan, Stripe collects the payment and billing details on its own pages. We receive and store the plan, its price and billing period, the status of payment, and the identifiers that Stripe assigns to the subscription. We do not receive or store full payment card numbers." },
       { name: "Billing records", text: "When a Customer connects a Stripe account, we obtain, with read-only access, and store copies of:", items: ["customer records, including name, email address, telephone number and postal address where held in Stripe;", "subscriptions, products, prices and coupons;", "invoices, charges and refunds, which may include the brand, last four digits, expiry date and country of a payment card; and", "the name or email address of the Stripe account, and its currency."], after: "We do not receive or store full payment card numbers." },
@@ -111,7 +112,7 @@ const SECTIONS: readonly Section[] = [
     clauses: [
       { name: "Our use of personal data", text: "Where we act as a controller, we process personal data for the purposes and on the legal bases set out below. References to Articles are to Articles of the GDPR.", table: table(["Purpose", "Personal data", "Legal basis"], PURPOSES) },
       { name: "Customer Data", text: "We process Customer Data solely to provide the Service to the relevant Customer, including by matching Visitors to that Customer's own Stripe records by checkout identifier or email address. We do not combine the data of one Customer with the data of another. The result of a network lookup, which consists of a salted cryptographic hash of an IP address and the domain of a business, may be reused for all Customers and does not indicate which website was visited." },
-      { key: "restrictions", name: "Restrictions on our use", text: "We do not sell personal data, use it for advertising, or use it to train artificial intelligence models. We do not disclose personal data to providers of artificial intelligence models." },
+      { key: "restrictions", name: "Restrictions on our use", text: "We do not sell personal data, use it for advertising, or use it to train artificial intelligence models. We do not ourselves disclose personal data to providers of artificial intelligence models. A member of a workspace may choose to connect an artificial intelligence application to it, as described in [[ai-apps]]." },
       { name: "Automated decision-making", text: "We do not make decisions based solely on automated processing that produce legal effects concerning you or similarly significantly affect you." },
     ],
   },
@@ -133,6 +134,7 @@ const SECTIONS: readonly Section[] = [
       { key: "providers", name: "Service providers", text: "We disclose personal data to the following service providers, which process it on our behalf and only to the extent necessary to perform their functions:", table: table(["Provider", "Function", "Location"], PROVIDERS) },
       { name: "Stripe as a source", text: "Stripe provides billing records to us at the Customer's direction. Stripe's processing of personal data is governed by its own agreements and privacy policy." },
       { name: "Within a workspace", text: "Customer Data is accessible to the members of the workspace to which it belongs." },
+      { key: "ai-apps", name: "Artificial intelligence applications that you connect", text: "A member of a workspace may connect a third-party application, such as an artificial intelligence assistant, through our Model Context Protocol server. We then disclose Customer Data from the selected workspace to that application in response to its requests. This may include the names, email addresses, website activity and subscription amounts of Visitors and of the Customer's own customers. It does not include the business identified under [[company-identification]]. Access is read-only, is limited to one workspace and requires the approval of the member. The provider of the application processes the data under its own terms and privacy policy, and is not our service provider. A connection may be ended at any time in the settings of the Service, after which the application can obtain no further data." },
       { name: "Legal requirements", text: "We may disclose personal data where we believe in good faith that disclosure is required by law, regulation or legal process, or is necessary to protect the rights, property or safety of Perceptric, our Customers or others." },
       { name: "Business transfers", text: "We may disclose or transfer personal data in connection with a merger, acquisition, financing, reorganization or sale of all or part of our business, subject to the commitments made in this Privacy Policy." },
       { name: "Professional advisers", text: "We may disclose personal data to our lawyers, accountants, auditors and insurers where necessary, subject to obligations of confidentiality." },

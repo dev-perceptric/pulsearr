@@ -4,7 +4,7 @@ import { alias, count, each, esc, face, flag, icon, initials, logo, mark, money 
 import { COUNTRIES, DEVICES, FEED, GOAL, PAGES, PEOPLE, RANKED, REVENUE, RULES, SOURCES, STORY, TOTAL, WEEK_LABELS, WEEKS } from "./sample.ts";
 import { COMPANIES_OUT, features } from "./features.ts";
 import { picker } from "./plans.ts";
-import { APP, foot, head, HOME, LINKS, PRIVACY } from "./shell.ts";
+import { APP, foot, head, HOME, LINKS, MCP, PRIVACY } from "./shell.ts";
 import { FREE_EVENTS } from "../src/lib/plans.ts";
 
 const TITLE = "PulseARR: see which channels bring in paying customers";
@@ -286,7 +286,7 @@ const ask = () => `
   </div>
   <ul class="ask-facts">
     <li><h3>Works with the app you use</h3><p class="apps"><span class="with">${logo("claude")}Claude</span><span class="with">${logo("chatgpt")}ChatGPT</span><span class="muted">and other apps that support MCP</span></p></li>
-    <li><h3>No keys to copy</h3><p>Paste one address into your AI app, sign in to PulseARR and choose the workspace it can see.</p></li>
+    <li><h3>No keys to copy</h3><p>Paste one address into your AI app, sign in to PulseARR and choose the workspace it can see. <a href="${MCP}">See the steps</a></p></li>
     <li><h3>It can only look</h3><p>Your AI app can't change or delete anything, and you can disconnect it in Settings whenever you like.</p></li>
   </ul>
 </section>`;

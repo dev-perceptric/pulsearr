@@ -133,3 +133,29 @@ test("a broken read never shows its own words", async (t) => {
   assert.ok(r.error);
   assert.doesNotMatch(r.text, /secret|relation/);
 });
+
+test("what a tool says about itself is a plain description, read-only, with no orders to the AI", async () => {
+  const [near, far] = InMemoryTransport.createLinkedPair();
+  const server = pulseServer(async () => null, "usd");
+  await server.connect(far);
+  type Tool = { name: string; title?: string; description?: string; inputSchema: { properties?: Record<string, unknown> }; annotations?: Record<string, unknown> };
+  const waiting = new Map<number, (v: { result: { tools: Tool[] } }) => void>();
+  near.onmessage = (m) => waiting.get((m as { id: number }).id)?.(m as never);
+  await near.start();
+  const send = (id: number, method: string, params: object) =>
+    new Promise<{ result: { tools: Tool[] } }>((done) => {
+      waiting.set(id, done);
+      void near.send({ jsonrpc: "2.0", id, method, params });
+    });
+  await send(1, "initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } });
+  const { tools } = (await send(2, "tools/list", {})).result;
+  await server.close();
+  assert.equal(tools.length, 14);
+  // Matches words that tell the AI what to do, such as "never add" or "call this first".
+  const orders = /\b(never|always|must|do not|don't|make sure|first call|call this|use it to|ask again|pass back|you should)\b/i;
+  for (const t of tools) {
+    assert.ok(t.title && t.description, t.name);
+    assert.doesNotMatch(`${t.description} ${JSON.stringify(t.inputSchema)}`, orders, t.name);
+    assert.deepEqual([t.annotations?.readOnlyHint, t.annotations?.destructiveHint, t.annotations?.openWorldHint], [true, false, false], t.name);
+  }
+});

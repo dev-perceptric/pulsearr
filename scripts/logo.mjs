@@ -101,9 +101,32 @@ const PICTURES = [
   ["public/brand/mark-reverse-56.png", 56, tile({ size: 56, share: 48 / 56, ground: emailHeader, color: white })],
 ];
 
+const ICO_SIZES = [16, 32, 48];
+const ICOS = ["src/app/favicon.ico", "site/favicon.ico"];
+const ico = (pngs) => {
+  const head = Buffer.alloc(6 + 16 * pngs.length);
+  head.writeUInt16LE(1, 2);
+  head.writeUInt16LE(pngs.length, 4);
+  let from = head.length;
+  pngs.forEach((png, i) => {
+    const e = 6 + 16 * i;
+    head.writeUInt8(ICO_SIZES[i], e);
+    head.writeUInt8(ICO_SIZES[i], e + 1);
+    head.writeUInt16LE(1, e + 4);
+    head.writeUInt16LE(32, e + 6);
+    head.writeUInt32LE(png.length, e + 8);
+    head.writeUInt32LE(from, e + 12);
+    from += png.length;
+  });
+  return Buffer.concat([head, ...pngs]);
+};
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { default: sharp } = await import("sharp");
   Object.entries(FILES).forEach(([path, text]) => writeFileSync(at(path), text));
   await Promise.all(PICTURES.map(([path, size, text]) => sharp(Buffer.from(text), { density: 288 }).resize(size, size).flatten().png({ compressionLevel: 9 }).toFile(fileURLToPath(at(path)))));
-  console.log([...Object.keys(FILES), ...PICTURES.map(([path]) => path)].join("\n"));
+  // An .ico is a list of PNGs: search engines and AI apps look for one at /favicon.ico.
+  const pngs = await Promise.all(ICO_SIZES.map((s) => sharp(Buffer.from(FILES["src/app/icon.svg"]), { density: 864 }).resize(s, s).png({ compressionLevel: 9 }).toBuffer()));
+  ICOS.forEach((path) => writeFileSync(at(path), ico(pngs)));
+  console.log([...Object.keys(FILES), ...PICTURES.map(([path]) => path), ...ICOS].join("\n"));
 }

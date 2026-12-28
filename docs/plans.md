@@ -113,7 +113,7 @@ Do these in order. Companies can wait while Analytics goes on sale. Until `COMPA
 5. **Add `MOLTSETS_API_KEY` and `COMPANIES=on`** to `pulsearr-web` and `pulsearr-worker`. Then set `COMPANIES_OUT` in `homepage/features.ts` to true, so the homepage stops saying "Coming soon", and publish the homepage again.
 6. Look at `/api/health/setup`: `billing` and `companies` are true.
 
-**Merging doesn't publish the website.** pulsearr.com is served from Hostinger's web hosting, where the pages are uploaded by hand. The server at 149.56.19.140 also gets every version of `site/` from `main`, so don't point pulsearr.com's DNS at it until step 2 is done. The homepage can be published on its own before then: it shows the new prices, says the beta is free and marks Companies as coming soon. The pricing, terms and privacy pages in `main` wait for step 2.
+**Merging publishes the website.** Since December 2026 pulsearr.com is served from the server at 149.56.19.140, which picks up every version of `site/` from `main` within minutes. The pricing, terms and privacy pages are live, with their effective date in `EFFECTIVE`.
 
 **Turning billing off again** opens every screen. A workspace that already has a plan or a trial keeps its row, so its monthly number of companies still holds. Delete the rows in `workspace_plans` to clear that too, after canceling the subscriptions in Stripe.
 

@@ -1,6 +1,6 @@
-// Builds the website from homepage/: site/index.html and the pricing, privacy and terms pages, each one file with its styles, script,
+// Builds the website from homepage/: site/index.html and the pricing, privacy, terms and MCP pages, each one file with its styles, script,
 // drawings and font inside, so a page asks no other server for anything. `npm run homepage` writes them;
-// tests/homepage.test.ts, tests/pricing.test.ts, tests/privacy.test.ts and tests/terms.test.ts check that the saved files are the built ones.
+// tests/homepage.test.ts, tests/pricing.test.ts, tests/privacy.test.ts, tests/terms.test.ts and tests/mcp-page.test.ts check that the saved files are the built ones.
 import { build, transform } from "esbuild";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -58,8 +58,13 @@ export async function terms() {
   return tidy(termsPage({ css: await styles(read("homepage/doc.css")) }));
 }
 
+export async function mcp() {
+  const { mcpPage } = await import("../homepage/mcp.ts");
+  return tidy(mcpPage({ css: await styles(read("homepage/doc.css"), read("homepage/mcp.css")) }));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  for (const [file, html] of [["site/index.html", await homepage()], ["site/pricing/index.html", await pricing()], ["site/privacy/index.html", await privacy()], ["site/terms/index.html", await terms()]]) {
+  for (const [file, html] of [["site/index.html", await homepage()], ["site/pricing/index.html", await pricing()], ["site/privacy/index.html", await privacy()], ["site/terms/index.html", await terms()], ["site/mcp/index.html", await mcp()]]) {
     mkdirSync(new URL(".", at(file)), { recursive: true });
     writeFileSync(at(file), html);
     console.log(`${file} ${Math.round(html.length / 1024)} KB`);

@@ -278,6 +278,7 @@ html:not(.js) .word > span:not(.on) { display: none; }
 .ask-facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 40px; }
 .ask-facts li { padding-top: 20px; border-top: 1px solid var(--line-strong); }
 .ask-facts p { margin-top: 6px; font-size: 16px; line-height: 26px; color: var(--muted); }
+.ask-facts p a { color: var(--pulse-blue); text-decoration: underline; text-underline-offset: 3px; }
 .apps { display: flex; flex-wrap: wrap; gap: 2px 18px; }
 .apps .with { color: var(--ink); font-weight: 500; }
 

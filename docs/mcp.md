@@ -19,6 +19,11 @@ Settings, AI apps lists the connections and ends them. Owners and admins see eve
 | Rules for a request to connect | `src/lib/mcp/oauth.ts` |
 | The tools | `src/lib/mcp/tools.ts` |
 | The server | `src/app/mcp/route.ts` |
+| How to connect, for customers | `homepage/mcp.ts` (pulsearr.com/mcp/) |
+
+## The directories
+
+Claude's and ChatGPT's directories read each tool's words. A description says what the tool reads, names and emails included, and never tells the AI what to do. `tests/mcp.test.ts` checks it. A new tool goes in the table on pulsearr.com/mcp/ (`tests/mcp-page.test.ts`), and anything new it reads goes in the privacy policy's clause on AI apps.
 
 ## Rules
 
