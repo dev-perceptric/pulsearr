@@ -11,8 +11,9 @@ homepage
 docs
 tests
 deploy
-# The deploy script goes into the web image, so the server can copy the newest one out (deploy/deploy.sh).
+# These two go into the web image, so the server can copy the newest ones out (deploy/deploy.sh, deploy/emails.sh).
 !deploy/deploy.sh
+!deploy/emails.sh
 coverage
 geo
 *.tsbuildinfo
