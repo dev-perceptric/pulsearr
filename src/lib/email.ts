@@ -1,11 +1,11 @@
-// The one place PulseARR sends email: Resend's API, tried again after a hiccup, with an idempotency key so a retry
-// never sends twice. Without RESEND_API_KEY it does nothing outside production (and says so in the log), and fails
-// in production. Templates follow docs/brand.md section 16: navy header strip, one serif line, one button, plain
+// The one place PulseARR sends email: Claritia, our own email service, or Resend while there's no CLARITIA_API_KEY.
+// A hiccup is tried again, with an idempotency key so a retry never sends twice. Without either key it does nothing
+// outside production (and says so in the log), and fails in production. Templates follow docs/brand.md section 16: navy header strip, one serif line, one button, plain
 // text always included.
 
-import { appUrl as defaultAppUrl, emailFrom, isProduction, resendApiKey } from "./env.ts";
+import { appUrl as defaultAppUrl, claritiaApiKey, claritiaUrl, emailFrom, isProduction, resendApiKey } from "./env.ts";
 import { fmtDate, fmtMoney, fmtMoneyChange, fmtMoneySigned, fmtNum, fromMinor } from "./format.ts";
-import { fetchWithRetry, type RetryOptions } from "./retry.ts";
+import { fetchWithRetry, type FetchRetryOptions } from "./retry.ts";
 
 const RESEND = "https://api.resend.com/emails";
 
@@ -15,14 +15,16 @@ export type Email = {
   html: string;
   text: string;
   replyTo?: string;
-  /** The same key within 24 hours sends once (Resend keeps it). Use the record the email is about. */
+  /** The same key within 24 hours sends once. Use the record the email is about. */
   idempotencyKey?: string;
   from?: string;
+  /** The name Claritia's Logs keep it under. Sign-in codes are "signin"; everything else is "product". */
+  kind?: "signin" | "product";
 };
 
 export type SendResult = { id: string; skipped?: false } | { skipped: true };
 
-/** Resend refused the email. `retry` is false when trying again can't help (a bad address, a bad key). */
+/** The email was refused, or the service didn't answer. `retry` is false when trying again can't help (a bad address, a bad key). */
 export class EmailError extends Error {
   status: number;
   retry: boolean;
@@ -34,16 +36,18 @@ export class EmailError extends Error {
   }
 }
 
-export type SendDeps = { fetch?: typeof fetch; apiKey?: string; retry?: RetryOptions };
+export type SendDeps = { fetch?: typeof fetch; apiKey?: string; claritiaKey?: string; retry?: Omit<FetchRetryOptions, "fetch"> };
 
 /** Text made safe to put inside HTML. */
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export async function sendEmail(email: Email, deps: SendDeps = {}): Promise<SendResult> {
+  const claritia = deps.claritiaKey ?? claritiaApiKey();
+  if (claritia) return throughClaritia(email, claritia, deps);
   const key = deps.apiKey ?? resendApiKey();
   if (!key) {
-    if (isProduction()) throw new EmailError("RESEND_API_KEY is not set", 0, true);
-    console.info(`Email skipped (no RESEND_API_KEY): "${email.subject}" to ${[email.to].flat().join(", ")}`);
+    if (isProduction()) throw new EmailError("CLARITIA_API_KEY and RESEND_API_KEY are not set", 0, true);
+    console.info(`Email skipped (no CLARITIA_API_KEY or RESEND_API_KEY): "${email.subject}" to ${[email.to].flat().join(", ")}`);
     return { skipped: true };
   }
   const headers: Record<string, string> = { Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
@@ -56,18 +60,51 @@ export async function sendEmail(email: Email, deps: SendDeps = {}): Promise<Send
     text: email.text,
     ...(email.replyTo ? { reply_to: email.replyTo } : {}),
   });
+  return { id: (await post("Resend", RESEND, headers, body, deps)).id ?? "" };
+}
+
+/** Claritia takes one address at a time. The address it comes from is set there (deploy/emails.sh); its name is ours. */
+async function throughClaritia(email: Email, key: string, deps: SendDeps): Promise<SendResult> {
+  const name = /^\s*"?([^"<]+?)"?\s*</.exec(email.from ?? emailFrom())?.[1];
+  const people = [email.to].flat();
+  let id = "";
+  for (const to of people) {
+    const once = email.idempotencyKey && (people.length > 1 ? `${email.idempotencyKey.slice(0, 100)}:${to}` : email.idempotencyKey).slice(0, 200);
+    const body = JSON.stringify({
+      email: email.kind ?? "product",
+      ...(name ? { from_name: name } : {}),
+      to,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      // A sign-in code that comes twice is better than one that never does.
+      ...(email.kind === "signin" ? { retry_unclear: true } : {}),
+      ...(once ? { idempotency_key: once } : {}),
+      ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+    });
+    const sent = await post("Claritia", `${claritiaUrl()}/api/v1/emails/send`, { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body, deps);
+    id = sent.id ?? "";
+  }
+  return { id };
+}
+
+type Answer = { id?: string; message?: string; name?: string; error?: { message?: string } | string };
+
+async function post(service: string, url: string, headers: Record<string, string>, body: string, deps: SendDeps): Promise<Answer> {
   let res: Response;
   try {
-    res = await fetchWithRetry(RESEND, { method: "POST", headers, body }, { timeoutMs: 10_000, fetch: deps.fetch, ...deps.retry });
+    res = await fetchWithRetry(url, { method: "POST", headers, body }, { timeoutMs: 10_000, fetch: deps.fetch, ...deps.retry });
   } catch (e) {
-    throw new EmailError(`Resend didn't answer: ${e instanceof Error ? e.message : String(e)}`, 0, true);
+    throw new EmailError(`${service} didn't answer: ${e instanceof Error ? e.message : String(e)}`, 0, true);
   }
-  const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string; name?: string };
+  const data = (await res.json().catch(() => ({}))) as Answer;
   if (!res.ok) {
-    const busy = res.status === 429 || res.status === 408 || res.status >= 500;
-    throw new EmailError(`Resend answered ${res.status}: ${data.message ?? data.name ?? "no message"}`, res.status, busy);
+    // 409: the same email is still being sent.
+    const busy = res.status === 429 || res.status === 408 || res.status === 409 || res.status >= 500;
+    const said = data.message ?? (typeof data.error === "string" ? data.error : data.error?.message) ?? data.name ?? "no message";
+    throw new EmailError(`${service} answered ${res.status}: ${said}`, res.status, busy);
   }
-  return { id: data.id ?? "" };
+  return data;
 }
 
 // Brand colors (docs/brand-tokens.css). Email clients can't read CSS variables, so the values are written here.

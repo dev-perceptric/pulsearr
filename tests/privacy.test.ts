@@ -69,8 +69,8 @@ test("the page says what an AI app someone connects can read, and how long a con
 });
 
 test("a company or tool that's off stays off the page, and one that's on is named", () => {
-  assert.ok(read("src/lib/email.ts").includes("api.resend.com"));
-  ["OVHcloud", "Resend", "Stripe", "MoltSets"].forEach(says);
+  assert.ok(read("src/lib/email.ts").includes("claritiaUrl()"));
+  ["OVHcloud", "Amazon Web Services", "Stripe", "MoltSets"].forEach(says);
   ["PostHog", "Anthropic", "Google", "Hostinger"].forEach((name) => assert.ok(!words.includes(name), name));
 });
 

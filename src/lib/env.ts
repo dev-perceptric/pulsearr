@@ -7,6 +7,9 @@ export const ENV_NAMES = [
   "SUPABASE_SECRET_KEY",
   "DATABASE_URL",
   "SECRETS_KEY",
+  "CLARITIA_API_KEY",
+  "CLARITIA_WEBHOOK_SECRET",
+  "SEND_EMAIL_HOOK_SECRET",
   "RESEND_API_KEY",
   "EMAIL_FROM",
   "ANTHROPIC_API_KEY",
@@ -38,6 +41,14 @@ export const supabasePublishableKey = () => envVar("SUPABASE_PUBLISHABLE_KEY");
 export const supabaseSecretKey = () => envVar("SUPABASE_SECRET_KEY");
 export const databaseUrl = () => envVar("DATABASE_URL");
 export const secretsKey = () => envVar("SECRETS_KEY");
+/** Our key at Claritia, our own email service. deploy/emails.sh makes it, with the two secrets below. */
+export const claritiaApiKey = () => envVar("CLARITIA_API_KEY");
+export const claritiaUrl = () => noTrailingSlash(envVar("CLARITIA_URL")) || "https://app.tryclaritia.com";
+/** Signs what Claritia tells /api/email/events about emails that didn't arrive. */
+export const claritiaWebhookSecret = () => envVar("CLARITIA_WEBHOOK_SECRET");
+/** Signs what GoTrue asks /api/email/signin to send (v1,whsec_...). The sign-in stack has the same one. */
+export const emailHookSecret = () => envVar("SEND_EMAIL_HOOK_SECRET");
+/** Used only while there's no Claritia key. */
 export const resendApiKey = () => envVar("RESEND_API_KEY");
 export const emailFrom = () => envVar("EMAIL_FROM") || "Pulse at PulseARR <pulse@pulsearr.com>";
 export const anthropicApiKey = () => envVar("ANTHROPIC_API_KEY");

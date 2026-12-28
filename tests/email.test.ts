@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { signatureHeader } from "../src/lib/stripe/index.ts";
 import { EmailError, esc, inviteEmail, sendEmail, weeklyEmail, worthSending, type Email, type WeeklyReport } from "../src/lib/email.ts";
 
 const mail: Email = { to: "ada@example.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi", idempotencyKey: "inv-1" };
@@ -43,6 +44,22 @@ test("a busy Resend is tried again with the same idempotency key", async () => {
 test("a refused email isn't retried and says it can't be", async () => {
   const { f, calls } = fakeFetch([() => json({ name: "validation_error", message: "Invalid `to` field" }, 422)]);
   await assert.rejects(sendEmail(mail, { fetch: f, apiKey: "re_test", retry: fast }), (e: unknown) => e instanceof EmailError && e.status === 422 && !e.retry);
+  assert.equal(calls.length, 1);
+});
+
+test("with a Claritia key, email goes there, one address at a time, and never to Resend", async () => {
+  const { f, calls } = fakeFetch([() => json({ error: { message: "busy" } }, 503), () => json({ id: "tx_1" }, 202)]);
+  const sent = await sendEmail({ ...mail, to: ["ada@example.com", "lin@example.com"], from: "Pulse at PulseARR <pulse@pulsearr.com>", replyTo: "help@pulsearr.com" }, { fetch: f, apiKey: "re_test", claritiaKey: "ck_1", retry: fast });
+  assert.deepEqual(sent, { id: "tx_1" });
+  assert.ok(calls.every((c) => c.url === "https://app.tryclaritia.com/api/v1/emails/send" && (c.init.headers as Record<string, string>).Authorization === "Bearer ck_1"));
+  const bodies = calls.map((c) => JSON.parse(String(c.init.body)));
+  assert.deepEqual(bodies.map((b) => [b.to, b.idempotency_key]), [["ada@example.com", "inv-1:ada@example.com"], ["ada@example.com", "inv-1:ada@example.com"], ["lin@example.com", "inv-1:lin@example.com"]]);
+  assert.deepEqual([bodies[0].email, bodies[0].from_name, bodies[0].reply_to, bodies[0].retry_unclear], ["product", "Pulse at PulseARR", "help@pulsearr.com", undefined]);
+});
+
+test("what Claritia refuses isn't retried, and doesn't go around it through Resend", async () => {
+  const { f, calls } = fakeFetch([() => json({ error: { type: "validation_error", message: "Check the to address." } }, 422)]);
+  await assert.rejects(sendEmail(mail, { fetch: f, apiKey: "re_test", claritiaKey: "ck_1", retry: fast }), (e: unknown) => e instanceof EmailError && e.status === 422 && !e.retry && /Check the to address/.test(e.message));
   assert.equal(calls.length, 1);
 });
 
@@ -124,4 +141,24 @@ test("Resend's address appears only in src/lib/email.ts", () => {
     });
   const hits = [...files("src"), ...files("worker")].filter((f) => readFileSync(f, "utf8").includes("api.resend.com"));
   assert.deepEqual(hits, [join("src", "lib", "email.ts")]);
+});
+
+test("Claritia's news about an email needs its signature, and only the id is logged", async () => {
+  const { POST } = await import("../src/app/api/email/events/route.ts");
+  const post = (body: string, sig: string) => POST(new Request("https://app.test/api/email/events", { method: "POST", body, headers: { "claritia-signature": sig } }));
+  const body = JSON.stringify({ type: "email.bounced", data: { id: "tx_9", email: "signin", to: "ada@example.com" } });
+  const lines: string[] = [];
+  const error = console.error;
+  console.error = (m: string) => void lines.push(m);
+  try {
+    process.env.CLARITIA_WEBHOOK_SECRET = "whsec_c";
+    assert.equal((await post(body, signatureHeader(body, "whsec_c"))).status, 200);
+    assert.equal((await post(body, signatureHeader(body, "another"))).status, 401);
+    delete process.env.CLARITIA_WEBHOOK_SECRET;
+    assert.equal((await post(body, signatureHeader(body, ""))).status, 401);
+  } finally {
+    console.error = error;
+  }
+  assert.equal(lines.length, 1);
+  assert.ok(lines[0]!.includes("tx_9") && !lines[0]!.includes("ada@"));
 });

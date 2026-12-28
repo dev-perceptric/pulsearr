@@ -80,7 +80,8 @@ services:
       GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
       GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
-      # Sign-in emails go out through Resend's SMTP. RESEND_API_KEY is set in .env; until it is, no email is sent.
+      # deploy/emails.sh adds docker-compose.override.yml next to this file: GoTrue then asks the app to send its emails
+      # (GOTRUE_HOOK_SEND_EMAIL_*), and the SMTP settings below aren't used. Start this project with both files.
       GOTRUE_SMTP_HOST: smtp.resend.com
       GOTRUE_SMTP_PORT: "465"
       GOTRUE_SMTP_USER: resend

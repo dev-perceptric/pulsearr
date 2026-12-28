@@ -64,7 +64,7 @@ export function makeHandlers(deps: HandlerDeps): Record<string, Handler> {
       const mail = inviteEmail({ workspaceName: invite.workspace_name, inviterEmail: invite.inviter_email, appUrl: deps.appUrl ?? appUrl() });
       try {
         const sent = await send({ to: invite.email, ...mail, idempotencyKey: invite.id });
-        if (sent.skipped) log(`email.invite ${invite.id}: skipped, no RESEND_API_KEY`);
+        if (sent.skipped) log(`email.invite ${invite.id}: skipped, no email key`);
       } catch (e) {
         // A refused address or key won't change by trying again; anything else goes back to the queue's schedule.
         if (e instanceof EmailError && !e.retry) throw new JobError(e.message, { retry: false });

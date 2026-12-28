@@ -28,6 +28,26 @@ Setup, once:
    secrets `DEPLOY_SSH_KEY` (the private key file) and `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 149.56.19.140`).
    Then delete the private key from your computer.
 
+## Emails
+
+Claritia, our own email service on the same server, sends every PulseARR email. The app and the worker call its API
+(`src/lib/email.ts`). The sign-in service, `sb-pulsearr`'s GoTrue, sends nothing itself: it asks the app to
+(`/api/email/signin`), which fills the templates in `public/email-templates`. To set it up, run this on the server once
+the app is deployed. It's safe to stop and run again:
+
+```bash
+docker run --rm --entrypoint cat ghcr.io/dev-perceptric/pulsearr-web:latest emails.sh > pulsearr-emails.sh && sudo bash pulsearr-emails.sh
+```
+
+It asks which Claritia account should own the workspace and which address the emails come from, lists the DNS records to
+add and waits for them. Then it saves `CLARITIA_API_KEY`, `CLARITIA_WEBHOOK_SECRET` and `SEND_EMAIL_HOOK_SECRET` in the
+app's `.env` and the key in the worker's, writes `docker-compose.override.yml` next to `sb-pulsearr`'s compose file, and
+restarts those three containers only. Add `new-keys` at the end to replace the key and the secrets.
+
+Bounces and spam reports come to `/api/email/events` and show in the app's log with the email's id. The addresses are in
+Claritia, under Emails, Transactional, Logs. To go back to GoTrue's own SMTP, delete the override file and run
+`docker compose up -d auth` in `/docker/sb-pulsearr`.
+
 ## First setup (written for the Hostinger VPS)
 
 This is the runbook for step 7 of `docs/m0-plan.md`. It changes the shared production server that runs the other apps, so **get a yes before starting**. Every secret goes into a file on the server (chmod 600), never into the repo, chat or a ticket.
@@ -71,7 +91,7 @@ Real use is about 1 GB, so the server peaks near 6.4 GB of 8 GB. Check `free -m`
    - `A` `db` → `45.90.109.7`
    - The apex (`@`) and `www` serve the homepage (`site/`) from the OVH server (`149.56.19.140`), like the app.
    - Check: `dig +short app.pulsearr.com` and `dig +short db.pulsearr.com` both print `45.90.109.7`.
-3. **Resend.** Add `pulsearr.com` as a domain in Resend and put its DKIM, SPF and return-path records in Namecheap. Wait until Resend shows it verified. Make one API key for PulseARR (sending access, this domain only).
+3. **Emails.** Set up once the app runs: Emails, above.
 4. **Google sign-in.** In Google Cloud, create an OAuth client (web) with the redirect address `https://db.pulsearr.com/auth/v1/callback` and `https://app.pulsearr.com` as an allowed origin.
 
 ## 1. The Supabase stack: `/docker/sb-pulsearr`
@@ -88,7 +108,7 @@ cd /docker/sb-pulsearr
    ```
    Then open `/docker/sb-arrowsterr/.env` next to it and **match `/docker/sb-arrowsterr/.env`'s key format**: the same variable names, and the same kind of key (JWTs, or `sb_publishable_`/`sb_secret_` keys the gateway swaps for JWTs). Delete the lines Arrowsterr doesn't have; add any it has that this file lacks, with new values.
 2. **GoTrue settings.** `mkdir -p /opt/sb/pulsearr && cp auth.env.example /opt/sb/pulsearr/auth.env && chmod 600 /opt/sb/pulsearr/auth.env`, then fill it in:
-   - SMTP through Resend: `smtp.resend.com`, port `465`, user `resend`, password = the Resend API key, sender `hello@pulsearr.com`, name `PulseARR`. Sign-in uses a 6-digit code (`GOTRUE_MAILER_OTP_LENGTH=6`).
+   - Emails: nothing to fill in. `emails.sh` sets them up (Emails, above). Sign-in uses a 6-digit code (`GOTRUE_MAILER_OTP_LENGTH=6`).
    - Templates: each `GOTRUE_MAILER_TEMPLATES_*` is an https address GoTrue fetches the HTML from. Use PulseARR's templates from the repo (the sign-in work adds them, served by the app); each shows `{{ .Token }}`. Leave one empty and GoTrue sends its plain default for that kind. Copy the subjects from `auth.env.example`.
    - Google: the client ID and secret from "Before the server".
 3. **The gateway config.** `docker-compose.yml` mounts `/opt/sb/files/envoy/envoy.yaml`, the way the other stacks do. Compare with `/docker/sb-arrowsterr/docker-compose.yml`: if Arrowsterr's api-gw mounts a different path or sets environment variables, copy from `/docker/sb-arrowsterr` and match it. If the Envoy file has a stack's keys written into it, copy it to `/docker/sb-pulsearr/envoy.yaml`, put PulseARR's keys in, and point the volume there.
@@ -138,7 +158,7 @@ Make `.env` (chmod 600) with every web line from the repo's `.env.example`:
 - `SUPABASE_URL=https://db.pulsearr.com`
 - `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`: from `/docker/sb-pulsearr/.env`, the same kind of key arrowsterr-web uses.
 - `SECRETS_KEY`: `openssl rand -base64 32`, made once. Save a copy in the password manager: it is never rotated without a re-seal script, and the worker gets the same value.
-- `RESEND_API_KEY`, `EMAIL_FROM=PulseARR <hello@pulsearr.com>`, `APP_URL=https://app.pulsearr.com`, `SITE_ORIGINS=https://pulsearr.com,https://www.pulsearr.com`, and `ANTHROPIC_API_KEY` (optional in M0).
+- `EMAIL_FROM=PulseARR <pulse@pulsearr.com>`, `APP_URL=https://app.pulsearr.com`, `SITE_ORIGINS=https://pulsearr.com,https://www.pulsearr.com`, and `ANTHROPIC_API_KEY` (optional in M0).
 - Leave `STRIPE_BILLING_SECRET_KEY`, `STRIPE_BILLING_WEBHOOK_SECRET`, `MOLTSETS_API_KEY` and `COMPANIES` empty until `docs/plans.md`, section 6. The last two go on the worker as well. Leave `COLLECT_MORE` empty until the privacy notice's 30 days are over (`docs/analytics-plan.md`, release 1).
 
 ```bash
@@ -153,7 +173,7 @@ scp -r deploy/pulsearr-worker root@45.90.109.7:/docker/
 cd /docker/pulsearr-worker
 ```
 
-Make `.env` (chmod 600): `DATABASE_URL=postgres://postgres:<POSTGRES_PASSWORD from /docker/sb-pulsearr/.env>@db:5432/postgres`, the same `SECRETS_KEY` as the web app, `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL`, and `WORKER_CONCURRENCY` if needed.
+Make `.env` (chmod 600): `DATABASE_URL=postgres://postgres:<POSTGRES_PASSWORD from /docker/sb-pulsearr/.env>@db:5432/postgres`, the same `SECRETS_KEY` as the web app, `EMAIL_FROM`, `APP_URL`, and `WORKER_CONCURRENCY` if needed.
 
 ```bash
 docker compose pull && docker compose up -d

@@ -33,6 +33,8 @@ COPY --from=build /app/geo ./geo
 COPY --from=build /app/next.config.ts ./
 # The newest deploy script, which the server copies out on every deploy (deploy/deploy.sh).
 COPY --from=build /app/deploy/deploy.sh ./deploy.sh
+# Turns emails on (deploy/README.md, Emails). Copied out by hand, once.
+COPY --from=build /app/deploy/emails.sh ./emails.sh
 USER web
 EXPOSE 3000
 CMD ["npx", "next", "start", "-p", "3000"]

@@ -13,9 +13,8 @@ export const PRICES = {
   b2PerGB: { price: 0.006, check: true },
   // pulsearr.com at Namecheap, per year at renewal.
   domainPerYear: { price: 20, check: true },
-  // Resend, per month. M0's sign-in and invite emails fit inside the plan the other apps already pay for. From M3
-  // PulseARR has its own: Pro covers 50,000 emails, Scale 100,000, then about $0.90 per 1,000 more.
-  resend: { pro: { price: 20, emails: 50000, check: true }, scale: { price: 90, emails: 100000, check: true }, extraPer1000: { price: 0.9, check: true } },
+  // Email goes through Claritia, our own service, which pays Amazon SES per 1,000 emails. No plan and no minimum.
+  sesPer1000: { price: 0.1, check: true },
   // Twilio, per text to a US number (one segment), before carrier fees.
   twilioSms: { price: 0.0083, check: true },
   // Claude, per million tokens (the same prices as Omniscient's model).
@@ -87,12 +86,6 @@ const tiers = (n, steps) => {
   return cost;
 };
 
-export function resendMonthly(emails) {
-  const r = PRICES.resend;
-  if (emails <= r.pro.emails) return r.pro.price;
-  return r.scale.price + Math.max(0, Math.ceil((emails - r.scale.emails) / 1000)) * r.extraPer1000.price;
-}
-
 /** The MoltSets plan that holds a month's records, or as many of the biggest as it takes. */
 export function moltsetsMonthly(records) {
   const week = (records * 12) / 52;
@@ -120,7 +113,7 @@ export const MILESTONES = [
     lines: [
       ["Server: shared KVM 2 at Beta, own KVM 4 at Growth", (t) => (isBeta(t) ? PRICES.vps.sharedKvm2.price : PRICES.vps.kvm4.price), true],
       ["Backups on Backblaze B2", (t) => (isBeta(t) ? u.backupGB.beta : u.backupGB.growth) * PRICES.b2PerGB.price, true],
-      ["Resend (inside the plan the other apps use)", () => 0, true],
+      ["Email through Claritia (sign-in codes and invites, counted in M3)", () => 0, true],
       ["PostHog (sign-in and settings events)", (t) => tiers(t * u.posthogEventsM0, PRICES.posthogEvents.tiers), true],
       ["Claude (nothing calls it in M0)", () => 0, false],
       ["Domain pulsearr.com", () => PRICES.domainPerYear.price / 12, true],
@@ -134,7 +127,7 @@ export const MILESTONES = [
     ],
   },
   { name: "M2 Customers and segments", lines: [] },
-  { name: "M3 Reports and alerts", lines: [["Resend, PulseARR's own plan (400 emails a team)", (t) => resendMonthly(t * u.emails), true]] },
+  { name: "M3 Reports and alerts", lines: [["Email through Claritia on Amazon SES (400 emails a team)", (t) => ((t * u.emails) / 1000) * PRICES.sesPer1000.price, true]] },
   {
     name: "M4 Pulse AI analyst",
     lines: [

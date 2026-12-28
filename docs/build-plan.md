@@ -160,7 +160,7 @@ Two plans, priced by events a month: Analytics from $9 and Analytics + Companies
 - **Sign-in:** the same Supabase-style auth the other apps use.
 - **Worker:** a Node worker on the VPS claiming jobs from a Postgres jobs queue (backfills, webhook processing, nightly checks, emails, AI briefs).
 - **AI:** Claude through `@anthropic-ai/sdk`. Haiku for briefs and summaries, Sonnet for Ask. Every call goes through the step cache.
-- **Email:** Resend. **SMS:** Twilio, only once the team turns it on.
+- **Email:** Claritia, our own service, on Amazon SES. **SMS:** Twilio, only once the team turns it on.
 - **Brand:** `docs/brand.md` and `docs/brand-tokens.css` (navy and white, one blue accent, serif headlines over Inter). Shared rules still apply: no browser pop-ups or dropdowns, no hidden text.
 
 ### Data model (first pass)
@@ -221,7 +221,7 @@ Each milestone states what it adds to the monthly bill. Full totals are in secti
 | M0 | Foundation | Repo, auth, workspaces, jobs queue, brand shell, VPS, backups, waitlist page on pulsearr.com | 1 week | $3 / $16 (backups and domain on the shared VPS at Beta; its own KVM 4 at Growth; see `docs/m0-plan.md` section 6) |
 | M1 | Stripe metrics core | Connect Stripe, backfill, webhooks, MRR engine, the fixture tests, dashboard, metric pages, live feed | 3 weeks | $0 / $0 (same servers) |
 | M2 | Customers and segments | Customer pages, segments, cohorts, goals, CSV export | 2 weeks | $0 / $0 |
-| M3 | Reports and alerts | Daily, weekly, monthly emails, Slack alerts | 1 week | $20 / $90 (Resend) |
+| M3 | Reports and alerts | Daily, weekly, monthly emails, Slack alerts | 1 week | $2 / $20 (Amazon SES, check) |
 | M4 | Pulse AI analyst | Morning brief, Ask, alerts with reasons, MCP server | 2 weeks | $63 / $630 (Claude) |
 | M5 | Recover | Emails, SMS, banner and paywall, card page, expiry reminders, report | 3 weeks | $17 / $166 (Twilio SMS) |
 | M6 | Cancel flow | Survey, offers, follow-ups, report | 2 weeks | $3 / $30 (Claude summaries) |
@@ -245,7 +245,7 @@ Assumptions per team per month: 30 morning briefs, 40 Ask questions, 4 alert rea
 | Backups on Backblaze B2 (about 1 GB at Beta, 20 GB at Growth) | $1 (check) | $1 (check) |
 | Backups of website visits on Backblaze B2 (from M7) | $1 (check) | $4 (check) |
 | Domain pulsearr.com (Namecheap, about $20 a year at renewal) | $2 (check) | $2 (check) |
-| Resend (inside the other apps' plan in M0; from M3 its own Pro at Beta, Scale plus extra emails at Growth) | $20 (check) | $180 (check) |
+| Email through Claritia on Amazon SES, $0.10 per 1,000 | $2 (check) | $20 (check) |
 | Twilio SMS ($0.0083 per US text, 25 teams × 80 at Beta, 250 × 80 at Growth) | $17 (check) | $166 (check) |
 | Claude: briefs on Haiku (about $0.002 each, cached) | $3 (check) | $30 (check) |
 | Claude: Ask on Sonnet (about $0.03 a question, schema cached) | $61 (check) | $608 (check) |
@@ -253,7 +253,7 @@ Assumptions per team per month: 30 morning briefs, 40 Ask questions, 4 alert rea
 | MoltSets (company names, 3 in 10 teams) | $27 (check) | $97 (check) |
 | PostHog (product analytics) | $0 | $50 (check) |
 | Currency rates API | $0 (free tier, check) | $10 (check) |
-| **Total** | **about $145 a month** | **about $1,276 a month** |
+| **Total** | **about $127 a month** | **about $1,116 a month** |
 
 Each line is rounded up to the next dollar. The model behind these numbers is `scripts/cost-model.mjs` (`npm run costs`); `docs/costs.md` has its latest output.
 

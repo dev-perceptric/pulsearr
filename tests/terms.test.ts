@@ -52,11 +52,11 @@ test("naming companies is off until it's turned on, and Europe with it", () => {
 
 test("the sub-processors are on the privacy policy too", () => {
   const privacy = wordsOf(read("site/privacy/index.html"));
-  ["OVHcloud", "Resend", "GetEmails, LLC, doing business as MoltSets"].forEach((name) => {
+  ["OVHcloud", "Amazon Web Services", "GetEmails, LLC, doing business as MoltSets"].forEach((name) => {
     says(name);
     assert.ok(privacy.includes(name), name);
   });
-  assert.ok(read("src/lib/email.ts").includes("api.resend.com"));
+  assert.ok(read("src/lib/email.ts").includes("claritiaUrl()"));
 });
 
 test("the page reads as a legal document", () => checkLegal(words));
