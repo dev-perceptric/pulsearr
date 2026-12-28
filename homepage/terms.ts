@@ -58,7 +58,7 @@ const SECURITY = [
 
 const SUBPROCESSORS = [
   ["OVHcloud", "Hosting of the application and its database", "Canada"],
-  ["Resend", "Delivery of transactional email to Users", "United States"],
+  ["Amazon Web Services", "Delivery of transactional email to Users", "United States"],
   ["GetEmails, LLC, doing business as MoltSets", "Identification of the business associated with a Visitor's network address, only where Customer enables Company Identification", "United States"],
 ] as const;
 

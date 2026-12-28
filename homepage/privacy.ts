@@ -39,7 +39,7 @@ const PURPOSES = [
 
 const PROVIDERS = [
   ["OVHcloud", "Hosting of the application, its database and pulsearr.com", "Canada"],
-  ["Resend", "Delivery of sign-in codes, invitations and other transactional email", "United States"],
+  ["Amazon Web Services", "Delivery of sign-in codes, invitations and other transactional email", "United States"],
   ["Stripe", "Processing of payments for our own plans. Receives the payment and billing details that a subscriber enters at checkout", "United States"],
   ["GetEmails, LLC, doing business as MoltSets", "Identification of the business associated with a Visitor's IP address, only where the Customer enables company identification", "United States"],
   ["Titan", "Hosting of our email accounts. Receives correspondence sent to us", "As determined by the provider"],
