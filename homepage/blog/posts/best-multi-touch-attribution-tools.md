@@ -42,7 +42,7 @@ There's also **data-driven attribution**, which has no fixed rule. The tool comp
 This is the question we'd ask before any demo. Multi-touch attribution can only share credit between touches it has seen, so a few basics need to be in place:
 
 - **Most customers have more than one touch.** If people usually find you and buy the same day, every model gives the same answer.
-- **Your links are tagged.** UTM tags are the small labels you add to a link to say which campaign it came from. Without them, lots of touches end up as "direct". Our list of UTM tracking tools can help.
+- **Your links are tagged.** UTM tags are the small labels you add to a link to say which campaign it came from. Without them, lots of touches end up as "direct". Our list of [UTM tracking tools](#best-utm-tracking-tools) can help.
 - **You have a steady number of sales.** With 10 sales a month, one unusual customer can swing the whole report. A good rule is to look at a few months at a time.
 - **You can recognize people when they come back.** Phones, private browsing and cookie choices all break the chain a little.
 

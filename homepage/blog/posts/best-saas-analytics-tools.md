@@ -49,7 +49,7 @@ On its own, "MRR grew by $9,776" sounds like good news, and it is. But the chart
 |---|---|---|---|
 | PulseARR | Revenue by channel, next to your MRR | 2,500 events, no time limit | $9 a month |
 | ChartMogul | Trusted numbers as you grow | Up to $10K MRR | $57 a month, billed yearly |
-| Baremetrics | Winning back failed payments | None listed | $49 a month |
+| Baremetrics | Winning back failed payments | See the pricing note | $49 a month |
 | ProfitWell Metrics | Free subscription reports | Completely free | No paid plan |
 | Stripe Billing | Not adding another tool | Included with Billing | 0.7% of billing volume |
 | Mixpanel | Seeing what people do in your product | 1 million events a month | $0, then by usage |
@@ -164,6 +164,8 @@ Overall, Baremetrics makes sense if failed payments are costing you more than th
 - **Scale:** from $749 a month, above $3.6M
 
 See [Baremetrics' pricing](https://baremetrics.com/pricing).
+
+One thing to ask about: Baremetrics' [integrations page](https://baremetrics.com/integrations) says it's free until you reach $180K in yearly recurring revenue, and the pricing page doesn't mention that. If you're under that size, it's worth checking with them before you pay.
 
 ### 4. ProfitWell Metrics
 

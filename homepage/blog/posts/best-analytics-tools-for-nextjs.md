@@ -254,7 +254,7 @@ A couple of things to weigh up:
 - The free plan keeps 6 months of data and pauses if you go over the limit.
 - On a shared network, two people with the same browser can be counted as one. You can pass a user ID to tell signed-in people apart.
 
-Overall, Umami is a joy for developers who like owning their tools. Our guide to self-hosted analytics tools covers what hosting involves.
+Overall, Umami is a joy for developers who like owning their tools. Our guide to [self-hosted analytics tools](#best-self-hosted-analytics-tools) covers what hosting involves.
 
 #### Umami pricing
 

@@ -241,7 +241,7 @@ Here are Plecto's main features:
 - More than 150 connections (Medium)
 - Achievements and live notifications (Medium)
 - Contests and a reward store (Large)
-- Automatic reports and one-to-one meeting tools (Large)
+- Reports and one-to-one meeting tools (Large)
 
 A couple of things to weigh up:
 

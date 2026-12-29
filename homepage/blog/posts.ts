@@ -17,7 +17,12 @@ const MOST = 6;
 /** The logos on an article's cover: ours first when we're on the list, then the first tools that have one. */
 export function logosOf(slug: string): string[] {
   const tools = [...read(slug).body.matchAll(/\]\(images\/([\w-]+)\.webp\)/g)].map((m) => m[1]!);
-  const file = (tool: string) => (tool.startsWith("pulsearr-") ? "src/app/icon.svg" : ["svg", "png"].map((end) => `homepage/blog/logos/${tool}.${end}`).find((path) => existsSync(here(`../../${path}`))));
+  const logo = (tool: string): string | undefined => {
+    const path = ["svg", "png"].map((end) => `homepage/blog/logos/${tool}.${end}`).find((file) => existsSync(here(`../../${file}`)));
+    // A second picture of a tool is named after it, such as posthog-replay.
+    return path ?? (tool.includes("-") ? logo(tool.slice(0, tool.lastIndexOf("-"))) : undefined);
+  };
+  const file = (tool: string) => (tool.startsWith("pulsearr-") ? "src/app/icon.svg" : logo(tool));
   const found = [...new Set(tools.map(file).filter((path) => path !== undefined))];
   return found.toSorted((a, b) => Number(b === "src/app/icon.svg") - Number(a === "src/app/icon.svg")).slice(0, MOST);
 }

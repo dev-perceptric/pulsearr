@@ -127,7 +127,7 @@ These are the prices when you pay yearly. See [DashThis's pricing](https://dasht
 
 ![A client dashboard in AgencyAnalytics, as shown on its homepage](images/agencyanalytics.webp)
 
-AgencyAnalytics charges by the client, which matches how agencies earn. When you win a client, your bill goes up by $20. When one leaves, you can pay for one fewer at your next change.
+AgencyAnalytics charges by the client, which matches how agencies earn. When you win a client, you know that reporting for them adds about $20 a month, so it's easy to build into your own prices.
 
 There's very little hidden behind a bigger plan, since there's really only one. Every client gets unlimited reports, sources and staff accounts, and can log in to a portal that carries your branding.
 

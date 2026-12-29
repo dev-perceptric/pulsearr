@@ -47,7 +47,7 @@ If you'd like a slower introduction to the numbers, our guide to [SaaS analytics
 |---|---|---|---|
 | PulseARR | Seeing the customers and channels behind each change | 2,500 events, no time limit | $9 a month |
 | ChartMogul | More than one billing system | Up to $10K MRR | $57 a month, billed yearly |
-| Baremetrics | A ready dashboard with forecasting | None listed | $49 a month |
+| Baremetrics | A ready dashboard with forecasting | See the pricing note | $49 a month |
 | ProfitWell Metrics | A full dashboard for free | Completely free | No paid plan |
 | Putler | Subscriptions plus one-time sales | 14-day trial | $20 a month |
 | Metabase | Building your own from a database | Free if you host it | $100 a month |
@@ -160,6 +160,8 @@ Overall, Baremetrics is a strong all-rounder for a company with steady revenue t
 - **Scale:** from $749 a month, above $3.6M
 
 Add-ons for failed payments and cancellation surveys are $129 a month each. See [Baremetrics' pricing](https://baremetrics.com/pricing).
+
+One thing to ask about: Baremetrics' [integrations page](https://baremetrics.com/integrations) says it's free until you reach $180K in yearly recurring revenue, and the pricing page doesn't mention that. If you're under that size, it's worth checking with them before you pay.
 
 ### 4. ProfitWell Metrics
 
@@ -319,7 +321,7 @@ Here are Equals' main features:
 A couple of things to weigh up:
 
 - It costs far more than anything else here, so it only makes sense for companies with a finance team.
-- You'll need to book a demo to get started. The pricing page doesn't make it clear which plan the last two features start on, so that's another good question for the call.
+- You'll need to book a demo to get started. Ask which plan the last two features start on, since the pricing page doesn't make that clear.
 
 Overall, Equals can be good value next to the cost of hiring another analyst, and it's far too much for a two-person startup.
 
@@ -355,10 +357,6 @@ If you only had room for one, we'd suggest net new MRR. It joins what you gained
 ### Can I build a SaaS metrics dashboard in Google Sheets?
 
 Yes. List your customers in rows and months in columns, with each customer's monthly amount in the cells. That works nicely up to about 50 customers. After that, upgrades and refunds make it slow to keep right.
-
-### How often should a SaaS dashboard update?
-
-Once a day is plenty for revenue. MRR rarely changes enough within a day to act on, and watching it live can make you anxious for no benefit.
 
 ### What is a good churn rate for SaaS?
 

@@ -241,7 +241,6 @@ Here are HubSpot's main analytics features:
 - A website traffic dashboard and up to 10 report dashboards (Free)
 - Email reports (Free, with more detail on Professional)
 - Custom reports and campaign reporting (Professional)
-- Contact attribution reports (Professional)
 - Revenue attribution, which links income back to your marketing (Enterprise)
 
 A couple of things to weigh up:

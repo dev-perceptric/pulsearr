@@ -310,7 +310,7 @@ See [RudderStack's pricing](https://www.rudderstack.com/pricing/).
 
 Not every website needs an event for each click. If you run a blog, a small shop or a company site, you may only care about newsletter sign-ups and contact forms. Plausible handles those nicely, and the results sit under your traffic on the same page.
 
-You can track a button by adding a class name to it, which many site builders let you do from their settings. Each event counts toward your monthly pageviews. Plausible works without cookies too, and we have a list of cookieless analytics tools if that matters to you.
+You can track a button by adding a class name to it, which many site builders let you do from their settings. Each event counts toward your monthly pageviews. Plausible works without cookies too, and we have a list of [cookieless analytics tools](#best-cookieless-analytics-tools) if that matters to you.
 
 Here are Plausible's main features:
 
@@ -373,7 +373,7 @@ For most products, PostHog or Mixpanel, since both include 1 million events a mo
 
 ### What's the difference between an event and a conversion?
 
-A conversion is an event you've decided is important, like a purchase or a sign-up. Every conversion is an event, and most events aren't conversions. If conversions are all you're after, have a look at our list of conversion tracking software.
+A conversion is an event you've decided is important, like a purchase or a sign-up. Every conversion is an event, and most events aren't conversions. If conversions are all you're after, have a look at our list of [conversion tracking software](#best-conversion-tracking-software).
 
 ### Do I need a developer to track events?
 

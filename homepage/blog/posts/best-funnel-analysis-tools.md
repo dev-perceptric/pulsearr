@@ -294,7 +294,7 @@ See [Fullstory's plans](https://www.fullstory.com/plans/).
 **Pricing:** Free for 1,000 sessions a month, then from $83 a month, billed yearly
 **Website:** [logrocket.com](https://logrocket.com/)
 
-![LogRocket's product analytics page](images/logrocket.webp)
+![LogRocket's product analytics page](images/logrocket-analytics.webp)
 
 Sometimes the design is fine and the page is broken. A payment button fails on one browser, and all you see is a dip. LogRocket shows funnels beside error reports, so a developer can open a failed visit and see the message the code gave at that moment.
 
@@ -336,7 +336,7 @@ After that, think about what you're missing today:
 - **You suspect something is broken:** LogRocket.
 - **You need to look at past months:** Matomo.
 
-It's also fine to use two. Lots of people count with one tool and watch with another. If recordings are what you're after, we cover more of them in our guide to session replay tools.
+It's also fine to use two. Lots of people count with one tool and watch with another. If recordings are what you're after, we cover more of them in our guide to [session replay tools](#best-session-replay-tools).
 
 One more thing to keep an eye on is who's entering the funnel. A drop at step two is sometimes a visitor problem, because the wrong people arrived. That's where a tool like PulseARR, our own, can sit beside your funnel: it shows which channels brought the customers who ended up paying through Stripe.
 

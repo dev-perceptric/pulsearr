@@ -8,7 +8,7 @@ With open source analytics, you can check exactly what a tool records about your
 
 The tricky part is that "open source" can mean a few different things. Sometimes the free code is the whole product. Sometimes a few good features are saved for the paid version, and you only find out after you've set everything up. That can be a frustrating afternoon.
 
-So for each of these 8 tools, we've noted the license, what the open version leaves out, and what the hosted version costs if you'd rather not run a server. You don't need to be a developer to follow along. If you do plan to install one yourself, our guide to self-hosted analytics tools goes further into servers and upkeep.
+So for each of these 8 tools, we've noted the license, what the open version leaves out, and what the hosted version costs if you'd rather not run a server. You don't need to be a developer to follow along. If you do plan to install one yourself, our guide to [self-hosted analytics tools](#best-self-hosted-analytics-tools) goes further into servers and upkeep.
 
 PulseARR is our own product. It isn't on this list because its code isn't open source, and take our one mention of it with a grain of salt. Prices and features come from each company's own website, checked on December 29, 2026.
 
@@ -369,7 +369,7 @@ This is the question we'd ask first, so here it is in one place:
 - **You want replays too:** Rybbit or OpenPanel.
 - **You also want to catch errors:** Swetrix.
 
-It also helps to be honest about why you want open source. If the reason is trust, a hosted version of an open tool gives you that with far less work. If the reason is keeping data on your own machine, you'll need to host it. And if cookies are the main worry, our list of cookieless analytics tools may be the shorter path.
+It also helps to be honest about why you want open source. If the reason is trust, a hosted version of an open tool gives you that with far less work. If the reason is keeping data on your own machine, you'll need to host it. And if cookies are the main worry, our list of [cookieless analytics tools](#best-cookieless-analytics-tools) may be the shorter path.
 
 ## FAQs
 

@@ -254,7 +254,7 @@ See [Heap's pricing](https://www.heap.io/pricing).
 **Pricing:** Free for 30,000 sessions a month, paid plans are custom
 **Website:** [fullstory.com](https://www.fullstory.com/)
 
-![Fullstory's journey maps page](images/fullstory.webp)
+![Fullstory's session replay page, with an AI summary of a visit](images/fullstory.webp)
 
 Suppose a chart shows that lots of people give up at checkout. Fullstory lets you go from that chart to the recordings and watch what happened to them. It's a humbling experience, and it usually ends with a quick fix.
 

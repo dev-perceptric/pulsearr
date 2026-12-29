@@ -353,7 +353,7 @@ Start with your store platform, since it removes half the list:
 - **A team that argues over numbers:** book a demo with Polar.
 - **Ads are your largest bill:** talk to Northbeam.
 
-Whatever you pick, put Google Analytics next to it if you want to know why people leave without buying. For a closer look at individual visits, our guides to heatmap tools and conversion tracking software are good places to continue.
+Whatever you pick, put Google Analytics next to it if you want to know why people leave without buying. For a closer look at individual visits, our guides to [heatmap tools](#best-heatmap-tools) and [conversion tracking software](#best-conversion-tracking-software) are good places to continue.
 
 And before you compare any reports, enter your product costs and shipping. It's a dull job, we know. It's also what turns a sales report into a profit report.
 

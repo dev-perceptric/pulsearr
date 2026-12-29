@@ -311,7 +311,7 @@ See [Contentsquare's pricing](https://contentsquare.com/pricing/).
 
 Matomo comes closest to doing the whole job in one place. Traffic, goals, funnels, heatmaps, recordings and forms all live in the same tool.
 
-You also choose where the data goes. Matomo's cloud keeps it in Frankfurt, Germany. Or you can run the software on your own server, which takes some technical care. We cover that route in our guide to self-hosted analytics tools.
+You also choose where the data goes. Matomo's cloud keeps it in Frankfurt, Germany. Or you can run the software on your own server, which takes some technical care. We cover that route in our guide to [self-hosted analytics tools](#best-self-hosted-analytics-tools).
 
 Here are Matomo's main features on its cloud plan:
 

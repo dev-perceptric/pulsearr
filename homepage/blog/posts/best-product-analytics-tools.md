@@ -1,7 +1,7 @@
 ---
 title: 8 Best Product Analytics Tools in 2027
 description: Compare 8 product analytics tools for retention, feature use and onboarding, with real prices, free plans and who each one suits best.
-publish: 2027-01-19T13:32:00-05:00
+publish: 2027-01-17T17:11:00-05:00
 ---
 
 A good product analytics tool shows you which features people love, which ones they never find, and what the customers who stay have in common. That makes your next decision about what to build a lot less stressful.
@@ -163,7 +163,7 @@ See [PostHog's pricing](https://posthog.com/pricing).
 **Pricing:** Free up to 500 active users a month, and paid prices aren't public
 **Website:** [pendo.io](https://www.pendo.io/)
 
-![Pendo's analytics page, with a preview of the product](images/pendo.webp)
+![The Pendo homepage](images/pendo.webp)
 
 Finding out that nobody uses a feature is half the work. The other half is telling people it exists. Pendo does both: you see which pages and features get used, then show a tip or a short walkthrough inside your product to the people who missed it.
 
@@ -232,7 +232,7 @@ See [Heap's pricing](https://www.heap.io/pricing).
 **Pricing:** From $299 a month, billed yearly
 **Website:** [userpilot.com](https://userpilot.com/)
 
-![Userpilot's product analytics page](images/userpilot.webp)
+![Userpilot's product analytics page](images/userpilot-analytics.webp)
 
 Userpilot is built around the first few weeks of a customer's life with your product. You can add checklists, tips and short tours without waiting for a developer, then see whether they helped.
 
@@ -365,7 +365,7 @@ It depends on how much you want to measure. Tools with automatic capture can sho
 
 ### Do I need session replay as well?
 
-It's nice to have. Charts show you where people struggle, and recordings help you see why. If that's what you're missing, our guide to session replay tools goes further. Remember to hide private details before you start recording.
+It's nice to have. Charts show you where people struggle, and recordings help you see why. If that's what you're missing, our guide to [session replay tools](#best-session-replay-tools) goes further. Remember to hide private details before you start recording.
 
 ## Where to go from here
 
