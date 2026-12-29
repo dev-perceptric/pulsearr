@@ -10,13 +10,13 @@ export const TERMS = "/terms/";
 export const MCP = "/mcp/";
 /** Not linked from the homepage until it's published (docs/plans.md, Turning it on). */
 export const PRICING = "/pricing/";
-export const LINKS = [["#features", "Features"], ["#ask", "MCP server"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"]] as const;
+export const LINKS = [["#features", "Features"], ["#ask", "MCP server"], ["#setup", "Setup"], ["#count", "How we count"], ["#pricing", "Pricing"], ["/blog/", "Blog"]] as const;
 
 // The app's icon, inside the page so it asks for nothing.
 const ICON = `data:image/svg+xml,${encodeURIComponent(readFileSync(new URL("../src/app/icon.svg", import.meta.url), "utf8").trim())}`;
 
-/** Everything up to the page's own content. `address` is the page's full address. */
-export const head = (p: { title: string; about: string; address: string; css: string }) => `<!doctype html>
+/** Everything up to the page's own content. `address` is the page's full address, `css` its styles and `more` anything else its head needs. */
+export const head = (p: { title: string; about: string; address: string; css?: string; more?: string }) => `<!doctype html>
 <!-- Built from homepage/ by \`npm run homepage\`. Change it there. -->
 <html lang="en">
 <head>
@@ -31,7 +31,7 @@ export const head = (p: { title: string; about: string; address: string; css: st
 <meta property="og:description" content="${p.about}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="${ICON}">
-<style>${p.css}</style>
+${p.more ?? ""}${p.css === undefined ? "" : `<style>${p.css}</style>`}
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>`;

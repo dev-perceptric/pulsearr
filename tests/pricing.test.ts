@@ -65,7 +65,7 @@ test("the promises are what the app does", () => {
 test("every link goes somewhere real", () => {
   const ids = new Set(between(html, ' id="', '"').map((id) => `#${id}`));
   const home = new Set(between(read("site/index.html"), ' id="', '"').map((id) => `/#${id}`));
-  const real = new Set(["/", "/pricing/", "/privacy/", "/terms/", "https://app.pulsearr.com/", "https://app.pulsearr.com/demo", `mailto:${HELLO}`]);
+  const real = new Set(["/", "/blog/", "/pricing/", "/privacy/", "/terms/", "https://app.pulsearr.com/", "https://app.pulsearr.com/demo", `mailto:${HELLO}`]);
   const links = between(html, "<a ", ">").map((tag) => between(tag, 'href="', '"')[0]!);
   assert.deepEqual(links.filter((l) => !real.has(l) && !ids.has(l) && !home.has(l)), []);
 });

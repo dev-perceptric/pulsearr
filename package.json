@@ -15,7 +15,8 @@
     "costs": "node scripts/cost-model.mjs",
     "geo": "node scripts/geo.mjs",
     "logo": "node scripts/logo.mjs",
-    "homepage": "node --experimental-strip-types --no-warnings scripts/homepage.mjs"
+    "homepage": "node --experimental-strip-types --no-warnings scripts/homepage.mjs",
+    "covers": "node --experimental-strip-types --no-warnings scripts/covers.mjs"
   },
   "engines": {
     "node": ">=22.6"
@@ -44,6 +45,7 @@
     "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.2",
+    "marked": "^18.4.5",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
   }

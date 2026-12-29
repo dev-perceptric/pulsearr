@@ -20,7 +20,7 @@ test("every link goes somewhere real, and the homepage leads here", () => {
   const home = read("site/index.html");
   const ids = (page: string, before: string) => between(page, ' id="', '"').map((id) => `${before}${id}`);
   const app = "https://app.pulsearr.com";
-  const real = new Set(["/", "/privacy/", "/terms/", `${app}/`, `${app}/demo`, `${app}/signup`, `mailto:${HELP}`, "https://claude.ai/customize/connectors", "https://chatgpt.com/plugins", ...ids(html, "#"), ...ids(home, "/#")]);
+  const real = new Set(["/", "/blog/", "/privacy/", "/terms/", `${app}/`, `${app}/demo`, `${app}/signup`, `mailto:${HELP}`, "https://claude.ai/customize/connectors", "https://chatgpt.com/plugins", ...ids(html, "#"), ...ids(home, "/#")]);
   assert.deepEqual(between(html, "<a ", ">").map((tag) => between(tag, 'href="', '"')[0]!).filter((link) => !real.has(link)), []);
   assert.ok(home.includes('href="/mcp/"'));
   assert.ok(!html.includes("<script"));

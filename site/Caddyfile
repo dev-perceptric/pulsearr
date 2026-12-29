@@ -16,6 +16,13 @@
 	@hidden path /Caddyfile /Dockerfile /.dockerignore
 	respond @hidden 404
 
+	# The blog's pages read the clock on every visit, so an article answers 404 until its own minute (homepage/blog/pages.ts).
+	templates /blog/* {
+		mime text/html text/xml application/xml
+	}
+	header /blog/images/* Cache-Control "public, max-age=604800"
+	header /blog/covers/* Cache-Control "public, max-age=604800"
+
 	header /version.json Cache-Control "no-store"
 	header / Cache-Control "public, max-age=600"
 	file_server

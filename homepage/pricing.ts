@@ -6,7 +6,7 @@ import { features } from "./features.ts";
 import { picker } from "./plans.ts";
 import { APP, foot, head, HOME, LINKS, PRICING } from "./shell.ts";
 
-const NAV = LINKS.map(([h, t]) => (h === "#pricing" ? (["#main", t] as const) : ([`/${h}`, t] as const)));
+const NAV = LINKS.map(([h, t]) => (h === "#pricing" ? (["#main", t] as const) : ([h.startsWith("#") ? `/${h}` : h, t] as const)));
 
 const ROWS = [
   { id: "4be2c6d8-17f3-49a5-8c0d-e90a7b35f618", source: "ChatGPT", logo: "chatgpt", pages: "/pricing, /compare", company: "Fernhollow Labs", about: "Software, 51–200 people", score: 74 },

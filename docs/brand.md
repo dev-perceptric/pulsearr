@@ -740,6 +740,12 @@ The website is the homepage, the privacy policy (`/privacy/`) and the terms (`/t
 - **Data processing addendum:** Schedule 1 of the terms. A new company that handles customers' data goes in its Annex C, after 30 days' notice to customers.
 - `tests/privacy.test.ts` and `tests/terms.test.ts` compare the cookies, times and limits with the code.
 
+### Blog (`/blog/`)
+- **Source:** one Markdown file per article in `homepage/blog/posts/`, with its title, description and `publish` time. `npm run homepage` builds `site/blog/`. `tests/blog.test.ts` checks it.
+- **Timing:** the pages are Caddy templates that read the clock, so an article answers 404 until its `publish` time and nothing lists or links to it before then. Everything can be deployed ahead. To move an article, change its `publish`, build and deploy.
+- **Covers:** a Hairline figure in our blue, the tools' logos on platforms and visitors walking in (`homepage/blog/covers.ts`). `homepage/blog/plan.ts` picks each article's figure and color. `npm run covers -- <slug>` draws them, and needs Playwright.
+- **Lists of tools:** say that PulseARR is ours, show a real screenshot of every tool, take prices from each company's own page and give the date they were checked.
+
 ### Compare pages (when we write them)
 - Title: "PulseARR vs. Baremetrics." Short, fair, with a table of plans and features and a date ("Checked Nov 10, 2026"). Never insult the other product.
 
