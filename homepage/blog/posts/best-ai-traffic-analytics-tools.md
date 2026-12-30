@@ -1,7 +1,7 @@
 ---
 title: 8 Best AI Traffic Analytics Tools in 2027
 description: Compare 8 AI traffic analytics tools that show visits from ChatGPT, Perplexity and Gemini, what those visitors do next, and what each tool costs.
-publish: 2027-01-12T20:09:00-05:00
+publish: 2026-12-31T20:09:00-05:00
 ---
 
 With the right setup, you can see how many people ChatGPT, Perplexity and Gemini send to your website, which pages they land on, and whether any of them become customers. This guide compares 8 tools that show you those visits, and several of them are free.

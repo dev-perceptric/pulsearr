@@ -1,7 +1,7 @@
 ---
 title: 8 Best Event Tracking Tools in 2027
 description: Compare 8 event tracking tools for clicks, sign-ups and trials, with real prices, setup effort and help choosing the first events to track.
-publish: 2027-01-17T12:27:00-05:00
+publish: 2027-01-05T12:27:00-05:00
 ---
 
 By the end of this guide, you'll know which tool can tell you who clicked, who signed up and who started a trial. You'll also have a short list of events to begin with, which is the part most people find harder than choosing the tool.

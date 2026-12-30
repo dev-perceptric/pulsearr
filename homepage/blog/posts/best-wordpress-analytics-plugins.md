@@ -1,7 +1,7 @@
 ---
 title: 8 Best WordPress Analytics Plugins in 2027
 description: Compare 8 WordPress analytics plugins on price, privacy, speed and where your data lives, with free options and renewal prices spelled out.
-publish: 2027-01-16T19:06:00-05:00
+publish: 2027-01-04T19:06:00-05:00
 ---
 
 It's a small joy to open your WordPress dashboard and see that forty people read yesterday's post. A good analytics plugin gives you that, and it shows you which posts are worth writing more of.

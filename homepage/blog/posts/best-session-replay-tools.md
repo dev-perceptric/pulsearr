@@ -1,7 +1,7 @@
 ---
 title: 8 Best Session Replay Tools in 2027
 description: Compare 8 session replay tools for product teams, developers and marketers, with real prices, recording limits and advice on protecting privacy.
-publish: 2027-01-20T18:17:00-05:00
+publish: 2027-01-08T18:17:00-05:00
 ---
 
 After you've read this, you'll know which session replay tool suits your team, how many recordings you'd get for your money, and how to use them without prying.

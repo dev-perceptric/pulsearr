@@ -1,7 +1,7 @@
 ---
 title: 8 Best Stripe Analytics Tools in 2027
 description: Compare 8 Stripe analytics tools, from the free reports you already have to MRR, custom SQL and revenue by channel, with real prices and limits.
-publish: 2027-01-12T18:51:00-05:00
+publish: 2026-12-31T18:51:00-05:00
 ---
 
 There's a lot of useful information sitting in your Stripe account, and the right analytics tool can turn it into answers: what you really earn each month, who's about to leave, and which marketing brought in the people who pay you.

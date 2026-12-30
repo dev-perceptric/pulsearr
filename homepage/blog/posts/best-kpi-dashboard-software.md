@@ -1,7 +1,7 @@
 ---
 title: 8 Best KPI Dashboard Software Tools in 2027
 description: Find KPI dashboard software your whole team will look at, with 8 tools compared by price for 5 and 25 people, plus help choosing your KPIs.
-publish: 2027-01-17T20:42:00-05:00
+publish: 2027-01-05T20:42:00-05:00
 ---
 
 With the right KPI dashboard software, everyone on your team can see how you're doing against your goals, without waiting for the end-of-month meeting. Small problems get noticed on a Wednesday, while there's still time to do something about them.

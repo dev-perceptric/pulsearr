@@ -1,7 +1,7 @@
 ---
 title: 8 Best Lead Tracking Software Tools in 2027
 description: Compare 8 lead tracking tools for calls, forms, deals and sign-ups, with real prices, so you know where each lead came from and what to do next.
-publish: 2027-01-18T07:38:00-05:00
+publish: 2027-01-06T07:38:00-05:00
 ---
 
 Good lead tracking software makes sure nobody who raised their hand gets forgotten. It also tells you what made them raise it, so you can do more of that.

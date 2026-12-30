@@ -1,7 +1,7 @@
 ---
 title: 8 Best Subscription Analytics Software Tools in 2027
 description: Compare 8 subscription analytics tools by the billing system you use, with real prices, retention features and honest limits for each one.
-publish: 2027-01-13T08:49:00-05:00
+publish: 2027-01-01T08:49:00-05:00
 ---
 
 Good subscription analytics software can show you something a bank balance never will: whether the customers you worked so hard to win are staying, spending more, or slipping away.

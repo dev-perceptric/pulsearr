@@ -1,7 +1,7 @@
 ---
 title: 8 Best Heatmap Tools in 2027
 description: Compare 8 heatmap tools by price, map types and limits, and learn how to read a heatmap so you fix the right thing on your page.
-publish: 2027-01-20T16:14:00-05:00
+publish: 2027-01-08T16:14:00-05:00
 ---
 
 A heatmap can show you in one glance what a page of numbers can't: the button nobody notices, the photo everyone tries to click, and the spot where most people stop scrolling. The right tool gets you there in an afternoon, and it may not cost you anything.

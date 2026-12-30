@@ -1,7 +1,7 @@
 ---
 title: 8 Best SaaS Metrics Dashboards in 2027
 description: See what belongs on a SaaS metrics dashboard, how to work out each number, and which of these 8 tools fits your billing setup and budget.
-publish: 2027-01-13T10:15:00-05:00
+publish: 2027-01-01T10:15:00-05:00
 ---
 
 A good SaaS metrics dashboard lets you answer "how are we doing?" in about a minute, and it holds up when an investor or a co-founder asks where a number came from. By the end of this guide you'll know what to put on yours, and which tool can build it for you.

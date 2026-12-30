@@ -1,7 +1,7 @@
 ---
 title: 8 Best Ecommerce Analytics Tools in 2027
 description: Compare 8 ecommerce analytics tools for Shopify, WooCommerce and more, by price, profit tracking and ad reporting, so you know what you really earn.
-publish: 2027-01-20T08:02:00-05:00
+publish: 2027-01-08T08:02:00-05:00
 ---
 
 The right ecommerce analytics tool shows you which products make money, which customers come back, and which ads deserve another dollar. This guide will help you find one that suits your store and your order volume.

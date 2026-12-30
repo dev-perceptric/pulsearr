@@ -1,7 +1,7 @@
 ---
 title: 8 Best Customer Journey Analytics Tools in 2027
 description: Compare 8 customer journey analytics tools by the part of the journey they cover, with real prices, free plans and an honest look at where each one stops.
-publish: 2027-01-16T14:23:00-05:00
+publish: 2027-01-04T14:23:00-05:00
 ---
 
 A good customer journey tool shows you the route people really take, from hearing about you to becoming a regular customer. Once you can see that route, you can fix the spot where most of them wander off.

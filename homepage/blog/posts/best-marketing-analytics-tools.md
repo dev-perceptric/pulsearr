@@ -1,7 +1,7 @@
 ---
 title: 8 Best Marketing Analytics Tools in 2027
 description: Compare 8 marketing analytics tools by the job they do, from SEO and social to ads and revenue, with real prices and a simple way to pick your first two.
-publish: 2027-01-12T14:59:00-05:00
+publish: 2026-12-31T14:59:00-05:00
 ---
 
 The right marketing analytics tools can show you which of your posts, ads and emails are worth doing again, so you spend next month on the things that bring in customers. This guide will help you find the one or two that do that for you.

@@ -1,7 +1,7 @@
 ---
 title: 9 Best Google Analytics Alternatives in 2027
 description: Compare 9 Google Analytics alternatives by price, privacy and what they show you, so you can pick one that answers the questions you care about.
-publish: 2027-01-11T08:40:00-05:00
+publish: 2026-12-30T07:00:00-05:00
 ---
 
 By the end of this post, you'll know which Google Analytics alternative fits your website, what it costs, and what you'd be giving up by switching.

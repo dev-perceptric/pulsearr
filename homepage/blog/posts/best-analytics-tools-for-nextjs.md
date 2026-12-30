@@ -1,7 +1,7 @@
 ---
 title: 8 Best Analytics Tools for Next.js in 2027
 description: Compare 8 analytics tools for Next.js by setup, route tracking, ad blockers and price, so you can add one to your layout and trust the numbers.
-publish: 2027-01-15T11:30:00-05:00
+publish: 2027-01-03T11:30:00-05:00
 ---
 
 Adding analytics to a Next.js app can take five minutes, and with the right tool you'll never have to think about route changes again. This guide will help you choose that tool and avoid the few mistakes that make the numbers wrong.

@@ -1,7 +1,7 @@
 ---
 title: 8 Best Self-Hosted Analytics Tools in 2027
 description: Compare 8 self-hosted analytics tools by server needs, setup, upkeep and features, so you can run one you'll still be happy with a year from now.
-publish: 2027-01-21T16:10:00-05:00
+publish: 2027-01-09T16:10:00-05:00
 ---
 
 Running your own analytics means your visitor data stays on a machine you control, there's no monthly plan to outgrow, and you can keep your history for as long as you like. If you're reasonably comfortable with a server, it can be one of the more satisfying weekend projects around.

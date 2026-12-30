@@ -1,7 +1,7 @@
 ---
 title: 8 Best Cookieless Analytics Tools in 2027
 description: Compare 8 cookieless analytics tools by how they count visitors, what they can't tell you, and price, with a plain look at cookie banners.
-publish: 2027-01-21T18:51:00-05:00
+publish: 2027-01-09T18:51:00-05:00
 ---
 
 A good cookieless analytics tool lets you see your traffic without leaving anything on your visitors' devices. You can learn which pages people read and where they came from, and the people themselves stay strangers. For many websites that's all the detail they ever needed.
