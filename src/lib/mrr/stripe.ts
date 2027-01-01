@@ -162,6 +162,8 @@ export function fromStripe(data: StripeData, opts: { currency: string; asOf: str
   const extraLines = new Map<string, Obj[]>();
   for (const { invoiceId, line } of data.invoiceLines ?? []) extraLines.set(invoiceId, [...(extraLines.get(invoiceId) ?? []), line]);
   const invoices: Invoice[] = [];
+  // Discounts on each line, read last: which ones count depends on every coupon found anywhere in the data.
+  const off: { line: InvoiceLine; amounts: unknown[] }[] = [];
   for (const inv of data.invoices ?? []) {
     const id = str(inv.id);
     if (!id || !mine(inv)) continue;
@@ -179,7 +181,7 @@ export function fromStripe(data: StripeData, opts: { currency: string; asOf: str
       const ii = get(parent, "invoice_item_details");
       const isSub = l.type === "subscription" || get(parent, "type") === "subscription_item_details";
       const per = get(l, "period");
-      lines.push({
+      const line: InvoiceLine = {
         id: lineId,
         kind: isSub ? "subscription" : "invoiceitem",
         subscriptionId: idOf(l.subscription) ?? idOf(get(si, "subscription")) ?? idOf(get(ii, "subscription")) ?? subId,
@@ -187,11 +189,14 @@ export function fromStripe(data: StripeData, opts: { currency: string; asOf: str
         priceId: takePrice(l.price ?? l.plan) ?? idOf(get(l, "pricing", "price_details", "price")),
         quantity: num(l.quantity) ?? 1,
         amount: num(l.amount) ?? 0,
-        discount: list(l.discount_amounts).reduce<number>((acc, d) => acc + (num(get(d, "amount")) ?? 0), 0),
+        discount: 0,
         proration: l.proration === true || get(si, "proration") === true || get(ii, "proration") === true,
         periodStart: num(get(per, "start")) ?? created,
         periodEnd: num(get(per, "end")) ?? created,
-      });
+      };
+      lines.push(line);
+      off.push({ line, amounts: list(l.discount_amounts) });
+      for (const d of list(l.discount_amounts)) takeDiscount(get(d, "discount"));
     }
     const status = str(inv.status);
     const transitions = get(inv, "status_transitions");
@@ -206,6 +211,15 @@ export function fromStripe(data: StripeData, opts: { currency: string; asOf: str
       amountDue: num(inv.amount_due) ?? 0,
       lines,
     });
+  }
+
+  // A discount for one invoice ("once" coupons, and any coupon put straight on an invoice) never lowers MRR, the same as
+  // for the subscription as it is now. Otherwise the next invoice would turn part of the customer's new MRR into
+  // expansion. A discount that can't be matched to its coupon counts.
+  const once = new Set(coupons.filter((c) => c.duration === "once").map((c) => c.id));
+  const oneInvoice = new Set(discounts.filter((d) => d.scope === "invoice" || once.has(d.couponId)).map((d) => d.id));
+  for (const { line, amounts } of off) {
+    line.discount = amounts.reduce<number>((acc, d) => acc + (oneInvoice.has(idOf(get(d, "discount")) ?? "") ? 0 : (num(get(d, "amount")) ?? 0)), 0);
   }
 
   const charges: Charge[] = (data.charges ?? []).filter(mine).flatMap((c) => {

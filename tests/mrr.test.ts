@@ -53,6 +53,7 @@ test("every case in docs/m1-plan.md section 6 has a fixture", () => {
     "cancel_at_period_end",
     "coupon_100_then_paid",
     "coupon_50_three_months",
+    "coupon_once_then_full",
     "euro_customer_usd_workspace",
     "monthly_to_annual_proration",
     "pause_and_resume",
@@ -335,6 +336,55 @@ test("API versions from 2025 map the same as older ones", () => {
   const a = run(fx).result.movements.map((m) => [m.day, m.kind, m.amount]);
   const b = run(fx, modern).result.movements.map((m) => [m.day, m.kind, m.amount]);
   assert.deepEqual(b, a);
+});
+
+test("a one-invoice coupon never changes past MRR, before or after the next invoice, however Stripe writes it", () => {
+  const fx = fixtures.find((f) => f.name === "coupon_once_then_full")!;
+  const moves = (stripe: StripeData, asOf = fx.asOf) => run({ ...fx, asOf }, stripe).result.movements.map((m) => [m.day, m.kind, m.amount]);
+  const edit = (fn: (stripe: StripeData) => void) => {
+    const copy = structuredClone(fx.stripe);
+    fn(copy);
+    return copy;
+  };
+  const only = [["2026-02-01", "new", 3000]];
+  // The same history during the first month and after every renewal.
+  const firstMonth = edit((s) => void (s.invoices = s.invoices!.filter((i) => i.id === "in_once_1")));
+  assert.deepEqual(moves(firstMonth, "2026-02-10"), only);
+  assert.deepEqual(moves(fx.stripe, "2026-03-01"), only);
+  // 2025 shape: the discount names its coupon by id, and the coupon is a row of its own.
+  type D = Record<string, unknown>;
+  const first = (s: StripeData) => s.invoices!.find((i) => i.id === "in_once_1")! as D & { discount: D | null; discounts: unknown[]; lines: { data: (D & { discount_amounts: D[] })[] } };
+  const modern = edit((s) => {
+    const inv = first(s);
+    const { coupon, ...rest } = inv.discount!;
+    inv.discounts = [{ ...rest, source: { type: "coupon", coupon: (coupon as D).id } }];
+    inv.discount = null;
+  });
+  assert.deepEqual(moves(modern), only);
+  // Any coupon put straight on one invoice only touches that invoice, whatever its own duration.
+  const direct = edit((s) => {
+    const d = first(s).discount!;
+    Object.assign(d, { subscription: null, invoice: "in_once_1" });
+    (d.coupon as D).duration = "forever";
+    (s.coupons![0] as D).duration = "forever";
+  });
+  assert.deepEqual(moves(direct), only);
+  // Beside a coupon that lasts, only the lasting one lowers MRR: $5 off for 3 months, and the first month half price.
+  const both = edit((s) => {
+    const coupon = { id: "co_five", object: "coupon", amount_off: 500, currency: "usd", duration: "repeating", duration_in_months: 3, percent_off: null };
+    const five = { id: "di_five", object: "discount", coupon, customer: "cus_once", start: 1769904000, end: 1777593600, subscription: "sub_once" };
+    for (const inv of s.invoices!.slice(0, 3) as ReturnType<typeof first>[]) {
+      inv.discounts = [...(inv.discount ? [inv.discount] : []), five];
+      inv.lines.data[0]!.discount_amounts.push({ amount: 500, discount: "di_five" });
+    }
+  });
+  assert.deepEqual(moves(both), [["2026-02-01", "new", 2500], ["2026-05-01", "expansion", 500]]);
+  // A discount nobody can name (its coupon isn't loaded) still counts, as it was charged.
+  const unknown = edit((s) => {
+    Object.assign(first(s), { discount: null, discounts: ["di_once"] });
+    s.coupons = [];
+  });
+  assert.deepEqual(moves(unknown), [["2026-02-01", "new", 1500], ["2026-03-01", "expansion", 1500]]);
 });
 
 test("referencedIds names every price and coupon a loader needs", () => {

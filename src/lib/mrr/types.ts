@@ -74,7 +74,7 @@ export type InvoiceLine = {
   quantity: number;
   /** Cents before discounts. */
   amount: number;
-  /** Cents of discounts on this line. */
+  /** Cents of discounts on this line, without those for one invoice only, which never count toward MRR. */
   discount: number;
   proration: boolean;
   periodStart: number;

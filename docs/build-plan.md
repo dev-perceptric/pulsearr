@@ -87,7 +87,7 @@ Stripe, Braintree, Chargebee, Recurly, Paddle (beta), Rebill (beta), Apple App S
 
 **The MRR rules (written down once, tested forever):**
 - Annual plans count as 1/12 a month. Quarterly as 1/3. Weekly as 52/12 = 4.33 weeks a month.
-- Coupons lower MRR. 100%-off coupons, free trials and one-time fees count as zero.
+- Coupons lower MRR for as long as they last. 100%-off coupons, free trials and one-time fees count as zero. A coupon for one invoice only never counts: the customer is at the full price from day one, and the next invoice changes nothing.
 - A customer more than 30 days past due counts as churned. If they pay later, it's a reactivation.
 - Every currency is turned into the team's chosen currency at that day's rate, and the rate used is stored.
 - Each change becomes one row in `mrr_movements` (new, expansion, contraction, churn, reactivation) with the Stripe event that caused it. Every chart is a sum over those rows.

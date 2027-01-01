@@ -10,7 +10,8 @@
 //      moment. Paused (status paused, or pause_collection from the end of the paid period until resumes_at),
 //      incomplete and incomplete_expired count 0.
 //   3. Before that, invoice history. A subscription's own recurring line (never a proration line) starts a
-//      billing point: its amount after discounts counts from the line's period start to its end. A proration
+//      billing point: its amount after discounts counts from the line's period start to its end (discounts for one
+//      invoice only are left out, by fromStripe). A proration
 //      line marks a change point at its period start: the items it names change to the new price and quantity,
 //      priced as in 2. A void invoice counts 0 for its period. Draft invoices don't count.
 //   Metered prices count the last invoiced amount from the end of the period it billed.
