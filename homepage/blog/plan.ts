@@ -43,4 +43,7 @@ export const COVERS: Record<string, Cover> = {
   "best-funnel-analysis-tools": { figure: "sieve", color: "navy", own: false },
   "best-self-hosted-analytics-tools": { figure: "cabinet", color: "ice", own: false },
   "best-cookieless-analytics-tools": { figure: "cookie", color: "blue", own: false },
+  "best-datafast-alternatives": { figure: "lockers", color: "ice" },
+  "pulsearr-vs-datafast": { figure: "settle", color: "blue" },
+  "what-is-revenue-attribution": { figure: "plot", color: "navy" },
 };
