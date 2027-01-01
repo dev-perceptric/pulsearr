@@ -1,7 +1,7 @@
 ---
 title: 8 Best Multi-Touch Attribution Tools in 2027
 description: Compare 8 multi-touch attribution tools by models, price and data needs, with a worked example that shows how each model splits the credit for one sale.
-publish: 2027-01-04T07:15:00-05:00
+publish: 2027-01-05T09:27:00-05:00
 ---
 
 By the end of this guide you'll be able to look at any multi-touch attribution tool and know what it's doing with your numbers, whether you have enough data for it, and roughly what it'll cost.

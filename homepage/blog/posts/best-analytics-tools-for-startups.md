@@ -1,7 +1,7 @@
 ---
 title: 9 Best Analytics Tools for Startups in 2027
 description: Compare 9 analytics tools for startups by stage, free plan and startup offer, so you can learn what's working without spending your runway on dashboards.
-publish: 2027-01-02T17:49:00-05:00
+publish: 2027-01-03T16:56:00-05:00
 ---
 
 A startup can get a surprisingly good analytics setup for nothing, or close to it. This guide will help you choose the one or two tools that suit where your company is today, so you can get back to building.

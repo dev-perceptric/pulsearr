@@ -1,7 +1,7 @@
 ---
 title: 8 Best Customer Analytics Tools in 2027
 description: Compare 8 customer analytics tools for finding your best customers, what they're worth and why they stay, with prices, free plans and limits for each.
-publish: 2027-01-03T15:36:00-05:00
+publish: 2027-01-04T16:59:00-05:00
 ---
 
 Some of your customers are worth ten times more than others, and you may already have a hunch about which ones. A customer analytics tool turns that hunch into something you can act on: who your best customers are, what they have in common, and where to find more people like them.

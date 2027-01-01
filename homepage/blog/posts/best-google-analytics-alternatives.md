@@ -333,7 +333,7 @@ A couple of things to weigh up:
 - Starter covers one website and one team member.
 - The standard script uses cookies. There's a cookieless one, and DataFast is upfront that it's less accurate for revenue over longer periods.
 
-Overall, pick DataFast if you sell through something other than Stripe or you want session replay. If you'd rather see MRR, churn and other subscription numbers next to your traffic, PulseARR is closer to what you need.
+Overall, pick DataFast if you sell through something other than Stripe or you want session replay. DataFast says it can report MRR and churn too. If you run a SaaS on Stripe and want a fuller set of subscription numbers, or you have a team to share them with, PulseARR is closer to what you need.
 
 #### DataFast pricing
 

@@ -40,10 +40,12 @@ test("nothing shows an article, or links to it, before its time", () => {
   }
 });
 
-test("three to five articles a day, at least an hour apart", () => {
+test("two to four articles every day from January 1, at least an hour apart", () => {
   const day = (p: { publish: string }) => p.publish.slice(0, 10);
-  const days = Map.groupBy(all, day);
-  assert.deepEqual([...days].filter(([, list]) => list.length < 3 || list.length > 5).map(([d]) => d), []);
+  const days = [...Map.groupBy(all.filter((p) => day(p) >= "2027-01-01"), day)];
+  assert.deepEqual(days.filter(([, list]) => list.length < 2 || list.length > 4).map(([d]) => d), []);
+  // No day is left out.
+  days.slice(1).forEach(([d], i) => assert.equal(Date.parse(d) - Date.parse(days[i]![0]), 24 * MIN * MIN * 1000, `nothing goes out the day before ${d}`));
   all.slice(1).forEach((p, i) => assert.ok(out(p) - out(all[i]!) >= MIN * MIN, `${p.slug} follows too soon`));
 });
 

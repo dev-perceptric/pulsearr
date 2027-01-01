@@ -1,7 +1,7 @@
 ---
 title: 7 Best Marketing Dashboard Software Tools in 2027
 description: Compare 7 marketing dashboard tools by price per client, data sources and setup time, with a worked example for reporting on 10 clients.
-publish: 2027-01-04T17:16:00-05:00
+publish: 2027-01-05T14:09:00-05:00
 ---
 
 If putting together the monthly marketing report takes you a whole morning, good marketing dashboard software can hand most of that morning back. You connect your accounts once, choose what to show, and the numbers fill themselves in from then on.

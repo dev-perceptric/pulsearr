@@ -277,7 +277,7 @@ Here are DataFast's main features:
 A couple of things to weigh up:
 
 - There's a trial but no free plan.
-- It's built around payments, so subscription numbers such as churn need another tool.
+- Starter covers one website and one person, so a small team will need Growth.
 
 Overall, DataFast is a strong choice for solo founders who sell through something other than Stripe.
 

@@ -1,7 +1,7 @@
 ---
 title: 8 Best MCP Servers for Marketing in 2027
 description: Compare 8 MCP servers for marketing that let Claude or ChatGPT work with your analytics, ads, SEO, email and CRM, with setup effort and real prices.
-publish: 2027-01-03T07:17:00-05:00
+publish: 2027-01-04T07:50:00-05:00
 ---
 
 Imagine asking Claude or ChatGPT "Which channel brought in the most customers last month?" and getting an answer from your own numbers. That's what an MCP server makes possible, and this guide will help you pick the right ones for your marketing work.

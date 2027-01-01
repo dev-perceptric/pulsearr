@@ -1,7 +1,7 @@
 ---
 title: 8 Best Funnel Analysis Tools in 2027
 description: Compare 8 funnel analysis tools, including free ones, and learn how to read drop-off, set a time limit and find the step to fix first.
-publish: 2027-01-09T07:09:00-05:00
+publish: 2027-01-11T18:24:00-05:00
 ---
 
 Somewhere between "I'm interested" and "I'm in", you're losing people. A funnel tool shows you the exact step where it happens, so you can fix one page with confidence instead of redesigning five on a hunch.

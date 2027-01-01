@@ -319,7 +319,7 @@ Here are DataFast's main features:
 A couple of things to weigh up:
 
 - Starter covers one website and one person.
-- It's focused on visitors and payments, so you'll want another tool for MRR and churn.
+- It can report MRR and churn, going by its documentation. Visitors and payments come first, though, so check in the trial that it has the subscription numbers you need.
 
 Overall, DataFast suits solo founders who sell in more than one way and want to see which channel pays.
 

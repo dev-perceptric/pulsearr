@@ -1,7 +1,7 @@
 ---
 title: 7 Best MRR Trackers in 2027
 description: Compare 7 MRR trackers, including free ones, and learn how to work out your MRR correctly so the number on your screen is one you can trust.
-publish: 2027-01-02T08:34:00-05:00
+publish: 2027-01-02T08:36:00-05:00
 ---
 
 An MRR tracker gives you one number that tells you whether your business is growing, and it keeps that number up to date without you touching a spreadsheet at midnight.

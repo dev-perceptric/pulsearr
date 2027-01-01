@@ -1,7 +1,7 @@
 ---
 title: 8 Best Open Source Web Analytics Tools in 2027
 description: Compare 8 open source web analytics tools by license, features and price, and see what each one keeps for its paid version before you commit.
-publish: 2027-01-07T11:15:00-05:00
+publish: 2027-01-09T09:48:00-05:00
 ---
 
 With open source analytics, you can check exactly what a tool records about your visitors, keep using it if the company changes direction, and often pay nothing at all. That's a rare amount of control over something as personal as visitor data.

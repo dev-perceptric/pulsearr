@@ -1,7 +1,7 @@
 ---
 title: What Is Revenue Attribution? A Plain Guide for SaaS
 description: Learn what revenue attribution is, how the main models share credit, and how to set it up for a SaaS in five steps, with worked examples you can follow.
-publish: 2027-01-11T17:26:00-05:00
+publish: 2027-01-06T13:21:00-05:00
 ---
 
 Revenue attribution helps you answer a question every small SaaS team runs into sooner or later: we're writing posts, sending emails and paying for a few ads, so which of those is bringing in the customers?
