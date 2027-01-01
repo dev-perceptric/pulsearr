@@ -76,7 +76,7 @@ export function blogFiles(files: Files): Record<string, string> {
   const all = posts();
   const bySlug = new Map(all.map((p) => [p.slug, p]));
   const made = all.map((post): [Post, Rendered] => {
-    if (post.body.replace(/\{\{chart:\w+\}\}/g, "").includes("{{")) throw new Error(`${post.slug} has {{ in its text, which the server would run`);
+    if (post.body.replace(/\{\{chart:\w+\}\}|```[\s\S]*?```|`[^`\n]+`/g, "").includes("{{")) throw new Error(`${post.slug} has {{ in its text, which the server would run`);
     if (!Number.isFinite(unix(post)) || !post.title || !post.description) throw new Error(`${post.slug} needs a title, a description and a publish time`);
     return [post, render(post.body, (slug, words) => {
       const other = bySlug.get(slug);

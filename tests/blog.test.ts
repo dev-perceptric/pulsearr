@@ -5,6 +5,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { COVERS } from "../homepage/blog/plan.ts";
 import { posts } from "../homepage/blog/posts.ts";
+import { render } from "../homepage/blog/render.ts";
 import { blog } from "../scripts/homepage.mjs";
 import { between, read } from "./doc.ts";
 
@@ -60,4 +61,12 @@ test("every article has its cover, its pictures and one title", () => {
     assert.equal(between(html, "<h1", ">").length, 1);
     assert.ok(post.description.length <= LONGEST_ABOUT, `${post.slug}: ${post.description.length} characters`);
   }
+});
+
+test("code keeps its straight quotes, and braces the server would fill in are written out", () => {
+  const { html } = render("He's `it's {{ad.name}}` and \"so\" it's\n\n```js\nconst a = 'b', c = \"{{D}}\";\n```\n", () => "");
+  const code = [...html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g)].map((m) => m[1]!);
+  assert.equal(code.length, 2);
+  for (const c of code) assert.ok(!/[“”’]/.test(c) && !c.includes("{{"), c);
+  assert.match(html, /He’s .* and “so” it’s/);
 });

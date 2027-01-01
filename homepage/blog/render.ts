@@ -6,9 +6,11 @@ import { chart } from "./charts.ts";
 const WORDS_A_MINUTE = 230;
 export type Rendered = { html: string; contents: { id: string; title: string }[]; minutes: number };
 
-/** Curly quotes in the words, leaving the tags alone. */
+/** Curly quotes in the words, leaving the tags and any code alone: code is there to be copied, and a curly quote breaks it. */
 // Matches a tag's end and the words after it, such as `>the "best" one`.
-const curly = (html: string) => html.replace(/>[^<]+/g, (words) => words.replaceAll("&#39;", "’").replaceAll("'", "’").replace(/(^>|[\s(“])&quot;/g, "$1“").replaceAll("&quot;", "”"));
+const quotes = (html: string) => html.replace(/>[^<]+/g, (words) => words.replaceAll("&#39;", "’").replaceAll("'", "’").replace(/(^>|[\s(“])&quot;/g, "$1“").replaceAll("&quot;", "”"));
+// Braces in code are written so that the server, which fills in {{ }}, shows them as they are.
+const curly = (html: string) => html.split(/(<code[^>]*>[\s\S]*?<\/code>)/).map((part, i) => (i % 2 ? part.replaceAll("{{", "{&#123;") : quotes(i ? `>${part}` : part).slice(i ? 1 : 0))).join("");
 const idOf = (title: string) => title.toLowerCase().replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
 
 /** `sister` makes a link to another article, which may not be out yet. */
