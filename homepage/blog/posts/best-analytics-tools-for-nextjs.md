@@ -154,7 +154,7 @@ Overall, PostHog is the one we'd point most product teams to when the question i
 - **Free:** 1 project, one year of data
 - **Pay-as-you-go:** the same free allowance, 6 projects, two years of data
 
-Extra events cost from $0.00005 each, or $0.000198 if they're tied to a known person. See [PostHog's pricing](https://posthog.com/pricing).
+Extra events cost from $0.00005 each, or $0.000248 if they're tied to a known person. See [PostHog's pricing](https://posthog.com/pricing).
 
 ### 4. Plausible
 

@@ -53,7 +53,7 @@ You can do this for your best seller tonight with a calculator. It's a good habi
 | Google Analytics | Seeing what happens before the sale | Free | No paid plan needed |
 | Lifetimely | Profit and lifetime value on Shopify | Up to 50 orders a month | $49 a month |
 | Metorik | WooCommerce stores | 30-day trial | $25 a month |
-| Polar Analytics | Growing brands with data everywhere | None listed | Custom |
+| Polar Analytics | Growing brands with data everywhere | None listed | $750 a month |
 | Putler | Selling in several places | 14-day trial | $20 a month |
 | Glew | Stores on other platforms | Free trial | $249 a month, paid yearly |
 | Northbeam | Big ad budgets | None listed | Custom |
@@ -196,7 +196,7 @@ It uses your average over the last three months, so one busy December won't push
 ### 5. Polar Analytics
 
 **Best for:** Growing brands with data everywhere
-**Pricing:** Custom
+**Pricing:** From $750 a month
 **Website:** [polaranalytics.com](https://www.polaranalytics.com/)
 
 ![The Polar Analytics homepage](images/polar-analytics.webp)
@@ -215,17 +215,17 @@ Here are Polar's main features:
 
 A couple of things to weigh up:
 
-- Prices aren't on the website, so you'll need to book a demo.
+- It starts at $750 a month, and the price goes up with your sales.
 - It's more than a small store needs. If one person runs the whole shop, start with something lighter.
 
 Overall, it's one to consider when several people rely on the numbers and pulling them together takes hours a week.
 
 #### Polar Analytics pricing
 
-- **Core:** custom
+- **Core:** from $750 a month, based on your online sales
 - **Custom:** you choose the products you want
 
-See [Polar's pricing page](https://www.polaranalytics.com/pricing) for what's in each plan.
+The starting price comes from [Polar's Shopify App Store page](https://apps.shopify.com/polar-analytics), and [its own pricing page](https://www.polaranalytics.com/pricing) shows what's in each plan.
 
 ### 6. Putler
 
@@ -340,7 +340,7 @@ Tools charge by orders, revenue or a flat rate, which makes them tricky to compa
 | Metorik | $75 | Orders |
 | Glew Pro | From $249 | Not explained on the page |
 
-Shopify's reports would add nothing if you're already on Shopify. Polar and Northbeam give each store its own quote.
+Shopify's reports would add nothing if you're already on Shopify. Polar starts at $750 a month, and Northbeam gives each store its own quote.
 
 ## How to choose
 
@@ -377,7 +377,7 @@ Try four: sales, conversion rate, average order value, and what you keep after c
 
 ### What about Triple Whale?
 
-It's a well-known name for Shopify brands. We couldn't open its website to check prices and features when we wrote this, so we left it out instead of guessing. It's reasonable to add it to your own shortlist.
+It's a well-known name for Shopify brands, and it's reasonable to add it to your own shortlist. Its [Shopify App Store page](https://apps.shopify.com/triplewhale-1) lists a free plan, then $219 and $749 a month. The free plan includes first-click and last-click attribution, and credit shared across several touches starts at $219.
 
 ## Where to go from here
 

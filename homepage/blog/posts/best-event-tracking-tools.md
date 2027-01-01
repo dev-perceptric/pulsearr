@@ -82,7 +82,7 @@ Here are PostHog's main features:
 
 A couple of things to weigh up:
 
-- Events tied to a known person cost more than anonymous ones once you pass the free amount. They're $0.000198 each, compared with $0.00005.
+- Events tied to a known person cost more than anonymous ones once you pass the free amount. They start at $0.000248 each, compared with $0.00005.
 - On the free plan, extra events are dropped when you reach the limit, so keep an eye on your usage if traffic is growing.
 
 Overall, PostHog is where we'd send a small technical team first, because the free allowance is big and very little is held back.

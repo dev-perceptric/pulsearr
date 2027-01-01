@@ -30,7 +30,7 @@ People usually start looking around for one of these reasons:
 The biggest question is how a tool finds out about a payment. There are three ways, and they take very different amounts of work:
 
 1. **It reads your payment tool.** You connect Stripe once, and sales, renewals and refunds arrive on their own. PulseARR and Swetrix work this way, as DataFast does.
-2. **You send each payment.** Your website or server tells the tool about every sale. Plausible, Fathom, Umami and OpenPanel work this way. It's fine for a simple checkout, and a renewal that happens on Stripe's side is easy to miss.
+2. **You send each payment.** Your website or server tells the tool about every sale. Plausible, Fathom and OpenPanel work this way, and so does Umami unless you're on its paid cloud plan. It's fine for a simple checkout, and a renewal that happens on Stripe's side is easy to miss.
 3. **It doesn't track money.** You'd compare channels by sign-ups instead.
 
 It also helps to check these before you start a trial:
@@ -60,7 +60,7 @@ On your own with one website, the picture changes. DataFast's Starter plan is $1
 | Swetrix | Stripe or Paddle without cookies | Reads Stripe and Paddle | $19 a month |
 | OpenPanel | Web and product analytics on a small budget | You send it | $2.50 a month |
 | Plausible | Simple reports for content sites | You send it | $9 a month |
-| Umami | A generous free plan | You send it | $20 a month |
+| Umami | A generous free plan | You send it, or it imports on paid cloud plans | $20 a month |
 | Fathom | Many websites on one bill | You send it | $15 a month |
 | Rybbit | Replays and journeys without cookies | Not on its feature list | $19 a month |
 | PostHog | Product teams with developers | You build the report | Pay for what you use |
@@ -193,7 +193,7 @@ Plausible is a lightweight analytics tool that fits everything you need on one p
 
 Moving over from DataFast would mean a calmer dashboard and less detail. Plausible doesn't follow individual people, so you won't see one customer's journey.
 
-It can show revenue by source and page on the Business plan, and you send it the amount when a sale happens on your site. One limit matters here. Plausible says that messages from your payment tool [can't be linked to the visit that led to the payment](https://plausible.io/docs/ecommerce-revenue-tracking), so renewals won't be credited to a channel.
+It can show revenue by source and page on the Business plan, and you send it the amount when a sale happens on your site. A first payment can be credited to its visit if you record it on your thank-you page. Plausible says that messages sent by your payment tool [can't be linked to the visit](https://plausible.io/docs/ecommerce-revenue-tracking), so later renewals won't be credited to a channel.
 
 Here are Plausible's main features:
 
@@ -227,7 +227,7 @@ These are for up to 10,000 pageviews a month. See [Plausible's pricing](https://
 
 Umami is an open source analytics tool that works without cookies. If DataFast's missing free plan is what sent you looking, this is a good place to begin.
 
-The free Hobby plan covers 100,000 events a month on one website. It includes funnels, journeys and even a revenue report, which most tools keep for paid plans. You [record a sale by sending an event](https://umami.is/docs/revenue) with an amount and a currency.
+The free Hobby plan covers 100,000 events a month on one website. It includes funnels, journeys and even a revenue report, which most tools keep for paid plans. You [record a sale by sending an event](https://umami.is/docs/revenue) with an amount and a currency. On the paid cloud plans, Umami can also [import payments and refunds](https://docs.umami.is/docs/cloud/payment-providers) from Stripe, Paddle and four other providers every hour.
 
 Here are Umami's main features:
 
@@ -241,7 +241,7 @@ A few things to weigh up:
 
 - The free plan keeps 6 months of data, so you can't compare this year with last year.
 - Counting pauses on the free plan if you go over your limit.
-- It doesn't read Stripe, so there's no MRR or churn.
+- Its docs describe payments and refunds, with no mention of MRR or churn.
 
 Overall, Umami is a great first tool for one website with no budget yet.
 
@@ -499,7 +499,7 @@ DataFast's Starter plan is $9 a month for 10,000 events, and Growth is $19. At 1
 
 ### Which DataFast alternatives connect to Stripe?
 
-PulseARR and Swetrix both read Stripe through a read-only connection. SegMetrics connects to payment tools too. With Plausible, Fathom, Umami and OpenPanel, you send the sale yourself.
+PulseARR and Swetrix both read Stripe through a read-only connection. SegMetrics connects to payment tools too, and Umami imports Stripe payments on its paid cloud plans. With Plausible, Fathom and OpenPanel, you send the sale yourself.
 
 ### Does DataFast use cookies?
 
