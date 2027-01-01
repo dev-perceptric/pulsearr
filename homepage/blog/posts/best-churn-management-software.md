@@ -284,7 +284,7 @@ Here are Paddle Retain's main features, all included with Paddle Billing:
 
 A couple of things to weigh up:
 
-- The page says Retain can work with other billing systems, but it doesn't list a price for that. You'd need to ask.
+- Without Paddle Billing, expect a separate bill. Paddle's help page says Retain [starts at $500 a month](https://www.paddle.com/help/profitwell-metrics/retain/get-started/how-much-does-retain-cost) for smaller companies, and larger ones pay based on results.
 - Moving to Paddle for the churn tools alone would be a very big change.
 
 Overall, if you already use Paddle, check that Retain is set up before you pay for anything else on this list.

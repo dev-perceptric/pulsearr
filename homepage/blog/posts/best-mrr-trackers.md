@@ -49,10 +49,10 @@ Say your MRR went up by $300 last month. That could be $300 of new customers and
 |---|---|---|---|
 | PulseARR | Seeing where new MRR came from | 2,500 events, no time limit | $9 a month |
 | MRR.io | A small tracker that's only about MRR | Up to 100 paying customers | $19 a month |
-| ProfitWell Metrics | Free tracking at any size | Completely free | No paid plan |
+| ProfitWell Metrics | Free tracking at any size | Completely free | Add-on plan, price not public |
 | ChartMogul | A free start with room to grow | Up to $10K MRR | $57 a month, billed yearly |
 | Stripe Billing | People who already bill on Stripe | Included with Billing | 0.7% of billing volume |
-| Baremetrics | MRR from app stores and billing tools together | See pricing note | $49 a month |
+| Baremetrics | MRR from app stores and billing tools together | Core metrics, up to $180K a year in revenue | $49 a month |
 | Geckoboard | Putting MRR on a TV or in Slack | 14-day trial | $79 a month, billed yearly |
 
 ### 1. PulseARR
@@ -246,7 +246,7 @@ Here are Baremetrics' main features:
 
 A couple of things to weigh up:
 
-- Launch has one connection, so joining two sources means Growth, from $189 a month.
+- Launch has one connection, so joining two sources means Growth, from $189 a month billed yearly.
 - For MRR alone, $49 a month is a fair bit more than the free picks above.
 
 Overall, it's worth paying for when several sources need to become one number and you're tired of doing it by hand.
@@ -254,10 +254,10 @@ Overall, it's worth paying for when several sources need to become one number an
 #### Baremetrics pricing
 
 - **Launch:** $49 a month, up to $360K in yearly recurring revenue
-- **Growth:** from $189 a month, up to $3.6M
-- **Scale:** from $749 a month, above $3.6M
+- **Growth:** from $189 a month billed yearly, up to $3.6M
+- **Scale:** from $749 a month billed yearly, above $3.6M
 
-Pricing note: Baremetrics' [integrations page](https://baremetrics.com/integrations) mentions a free start up to $180K in yearly recurring revenue. We couldn't find that on its [pricing page](https://baremetrics.com/pricing), so please check with them.
+Growth and Scale cost more if you pay month by month: $255 and $1,152. There's also a [build-your-own plan](https://baremetrics.com/pricing-build-your-own), which is easy to miss. Its core metrics are free until you reach $180K in yearly recurring revenue, and you pay for any extras you add.
 
 ### 7. Geckoboard
 

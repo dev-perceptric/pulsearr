@@ -47,8 +47,8 @@ If you'd like a slower introduction to the numbers, our guide to [SaaS analytics
 |---|---|---|---|
 | PulseARR | Seeing the customers and channels behind each change | 2,500 events, no time limit | $9 a month |
 | ChartMogul | More than one billing system | Up to $10K MRR | $57 a month, billed yearly |
-| Baremetrics | A ready dashboard with forecasting | See the pricing note | $49 a month |
-| ProfitWell Metrics | A full dashboard for free | Completely free | No paid plan |
+| Baremetrics | A ready dashboard with forecasting | Core metrics, up to $180K a year in revenue | $49 a month |
+| ProfitWell Metrics | A full dashboard for free | Completely free | Add-on plan, price not public |
 | Putler | Subscriptions plus one-time sales | 14-day trial | $20 a month |
 | Metabase | Building your own from a database | Free if you host it | $100 a month |
 | Geckoboard | An office TV or shared screen | 14-day trial | $79 a month, billed yearly |
@@ -148,7 +148,7 @@ Here are Baremetrics' main features:
 
 A couple of things to weigh up:
 
-- Custom dashboards begin on Growth, which costs $189 a month. Launch gives you the standard ones.
+- Custom dashboards begin on Growth, which starts at $189 a month billed yearly. Launch gives you the standard ones.
 - Your plan is set by your revenue. Passing $360K a year moves you up to Growth, whether or not you need its extras.
 
 Overall, Baremetrics is a strong all-rounder for a company with steady revenue that wants to plan ahead as well as look back.
@@ -156,12 +156,12 @@ Overall, Baremetrics is a strong all-rounder for a company with steady revenue t
 #### Baremetrics pricing
 
 - **Launch:** $49 a month, up to $360K in yearly recurring revenue
-- **Growth:** from $189 a month, up to $3.6M
-- **Scale:** from $749 a month, above $3.6M
+- **Growth:** from $189 a month billed yearly, up to $3.6M
+- **Scale:** from $749 a month billed yearly, above $3.6M
 
 Add-ons for failed payments and cancellation surveys are $129 a month each. See [Baremetrics' pricing](https://baremetrics.com/pricing).
 
-One thing to ask about: Baremetrics' [integrations page](https://baremetrics.com/integrations) says it's free until you reach $180K in yearly recurring revenue, and the pricing page doesn't mention that. If you're under that size, it's worth checking with them before you pay.
+Growth and Scale cost more if you pay month by month: $255 and $1,152. There's also a [build-your-own plan](https://baremetrics.com/pricing-build-your-own), which is easy to miss. Its core metrics are free until you reach $180K in yearly recurring revenue, and you pay for any extras you add.
 
 ### 4. ProfitWell Metrics
 
@@ -190,7 +190,7 @@ Overall, this is the one to try first if you have no budget at all. You can alwa
 
 #### ProfitWell Metrics pricing
 
-It's free, and there's no paid version of Metrics to upgrade to. Details are on [Paddle's page](https://www.paddle.com/profitwell-metrics), which also links to a live demo.
+Metrics is free. Paddle also describes a paid plan called [Metrics Plus](https://www.paddle.com/help/profitwell-metrics/measure/subscription-metrics/metrics-plus), with extra bulk exports, and you have to email them for the price. Details are on [Paddle's page](https://www.paddle.com/profitwell-metrics), which also links to a live demo.
 
 ### 5. Putler
 

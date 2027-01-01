@@ -49,8 +49,8 @@ Each tool below closes one or two of those gaps, and none of them closes all fou
 | Stripe Billing | The reports you may already have | Included with Billing | 0.7% of billing volume |
 | Stripe Sigma | Custom questions about any payment | 30-day trial | $15 a month |
 | ChartMogul | Stripe plus other billing systems | Up to $10K MRR | $57 a month, billed yearly |
-| ProfitWell Metrics | Free subscription reports | Completely free | No paid plan |
-| Baremetrics | Recovering failed Stripe payments | See the note below | $49 a month |
+| ProfitWell Metrics | Free subscription reports | Completely free | Add-on plan, price not public |
+| Baremetrics | Recovering failed Stripe payments | Core metrics, up to $180K a year in revenue | $49 a month |
 | Putler | Stripe, PayPal and online stores together | 14-day trial | $20 a month |
 | DataFast | One-time sales and small online shops | 14-day trial | $9 a month |
 
@@ -256,10 +256,10 @@ Overall, Baremetrics earns its price when failed payments are a real leak. If th
 #### Baremetrics pricing
 
 - **Launch:** $49 a month, up to $360K in yearly recurring revenue
-- **Growth:** from $189 a month, up to $3.6M
-- **Scale:** from $749 a month, above $3.6M
+- **Growth:** from $189 a month billed yearly, up to $3.6M
+- **Scale:** from $749 a month billed yearly, above $3.6M
 
-About that note in the table: Baremetrics' [integrations page](https://baremetrics.com/integrations) says it's free until you reach $180K in yearly recurring revenue, and its [pricing page](https://baremetrics.com/pricing) doesn't mention this. If you're under that size, ask them before you pay.
+Growth and Scale cost more if you pay month by month: $255 and $1,152. There's also a [build-your-own plan](https://baremetrics.com/pricing-build-your-own), which is easy to miss. Its core metrics are free until you reach $180K in yearly recurring revenue, and you pay for any extras you add.
 
 ### 7. Putler
 

@@ -49,8 +49,8 @@ On its own, "MRR grew by $9,776" sounds like good news, and it is. But the chart
 |---|---|---|---|
 | PulseARR | Revenue by channel, next to your MRR | 2,500 events, no time limit | $9 a month |
 | ChartMogul | Trusted numbers as you grow | Up to $10K MRR | $57 a month, billed yearly |
-| Baremetrics | Winning back failed payments | See the pricing note | $49 a month |
-| ProfitWell Metrics | Free subscription reports | Completely free | No paid plan |
+| Baremetrics | Winning back failed payments | Core metrics, up to $180K a year in revenue | $49 a month |
+| ProfitWell Metrics | Free subscription reports | Completely free | Add-on plan, price not public |
 | Stripe Billing | Not adding another tool | Included with Billing | 0.7% of billing volume |
 | Mixpanel | Seeing what people do in your product | 1 million events a month | $0, then by usage |
 | Amplitude | Bigger product teams | 2 million events a month | $0, then by usage |
@@ -160,12 +160,12 @@ Overall, Baremetrics makes sense if failed payments are costing you more than th
 #### Baremetrics pricing
 
 - **Launch:** $49 a month, up to $360K in yearly recurring revenue
-- **Growth:** from $189 a month, up to $3.6M
-- **Scale:** from $749 a month, above $3.6M
+- **Growth:** from $189 a month billed yearly, up to $3.6M
+- **Scale:** from $749 a month billed yearly, above $3.6M
 
 See [Baremetrics' pricing](https://baremetrics.com/pricing).
 
-One thing to ask about: Baremetrics' [integrations page](https://baremetrics.com/integrations) says it's free until you reach $180K in yearly recurring revenue, and the pricing page doesn't mention that. If you're under that size, it's worth checking with them before you pay.
+Growth and Scale cost more if you pay month by month: $255 and $1,152. There's also a [build-your-own plan](https://baremetrics.com/pricing-build-your-own), which is easy to miss. Its core metrics are free until you reach $180K in yearly recurring revenue, and you pay for any extras you add.
 
 ### 4. ProfitWell Metrics
 

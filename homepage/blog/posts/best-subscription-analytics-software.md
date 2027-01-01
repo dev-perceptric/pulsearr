@@ -51,8 +51,8 @@ Some of these tools do the billing as well as the analytics. Chargebee, Maxio an
 |---|---|---|---|
 | PulseARR | Seeing which channels bring customers who stay | 2,500 events, no time limit | $9 a month |
 | ChartMogul | Companies with several billing systems | Up to $10K MRR | $57 a month, billed yearly |
-| ProfitWell Metrics | Comparing yourself with others for free | Completely free | No paid plan |
-| Baremetrics | A daily look at trials, revenue and churn | See pricing note | $49 a month |
+| ProfitWell Metrics | Comparing yourself with others for free | Completely free | Add-on plan, price not public |
+| Baremetrics | A daily look at trials, revenue and churn | Core metrics, up to $180K a year in revenue | $49 a month |
 | Chargebee | Billing and analytics in one system | $0 a month plus 0.80% | $99 a month plus 0.65% |
 | RevenueCat | Mobile apps | Up to $2,500 a month in revenue | 1% of tracked revenue |
 | Maxio | B2B companies with contracts and invoices | None listed | $599 a month |
@@ -154,7 +154,7 @@ Here are ProfitWell's main features, all of them free:
 
 A couple of things to weigh up:
 
-- There's one free product and no paid tier, so there's nothing to upgrade to if you need more.
+- The one paid upgrade, [Metrics Plus](https://www.paddle.com/help/profitwell-metrics/measure/subscription-metrics/metrics-plus), mostly adds bulk exports, and its price isn't public.
 - It covers customers from the moment they're in your billing system. How they found you is a job for another tool.
 
 Overall, ProfitWell Metrics gives you a lot for nothing, and the benchmarks alone are a good reason to connect it.
@@ -190,10 +190,10 @@ Overall, Baremetrics is a good pick for hands-on founders who'll act on what the
 #### Baremetrics pricing
 
 - **Launch:** $49 a month, up to $360K in yearly recurring revenue
-- **Growth:** from $189 a month, up to $3.6M
-- **Scale:** from $749 a month, above $3.6M
+- **Growth:** from $189 a month billed yearly, up to $3.6M
+- **Scale:** from $749 a month billed yearly, above $3.6M
 
-Pricing note: the [integrations page](https://baremetrics.com/integrations) says Baremetrics is free until $180K in yearly recurring revenue, while the [pricing page](https://baremetrics.com/pricing) starts at $49. It's worth asking which one applies to you.
+Growth and Scale cost more if you pay month by month: $255 and $1,152. There's also a [build-your-own plan](https://baremetrics.com/pricing-build-your-own), which is easy to miss. Its core metrics are free until you reach $180K in yearly recurring revenue, and you pay for any extras you add.
 
 ### 5. Chargebee
 
